@@ -43,9 +43,10 @@ Whenever $D_3(i,j,k) > 0$, test whether it arises from a Simpson's-paradox mixtu
   - Benchmark two-sample $\Delta_{Y;ij\mid k}^{(2)} + D_3^Y$ power vs. $N \in [500, 50\text{k}]$ and add an `eff_stratum_n` sparsity diagnostic.
   - Port inner loop to Rust (`_pext_u64` + IPF) only once Python gates pass cleanly.
 - **`v0.3` — Real `DEV` Zero-Phylogeny Biological Targets:**
-  1. **Human Canonical 5' Splice Sites (`GENCODE` `[-3..+6]` + flanks, $N \approx 200\text{k}$, + `Wong 2018` `BRCA2` MPSA):** Prune `+3..+6` indirect stacking shadows, test whether `-1/+5` compensatory seesaw is an **unshielded collider**, and separate true U1-bulge 3-body synergies ($D_3$) from pairwise triangles & U2/U12 subtype mixtures (`WEFT-Secant`).
-  2. **APOBEC3A Somatic Hairpin Windows (`~/data/weft_shared/pcawg/`):** Verify retention of true WC stem rungs `(-4,+1), (-5,+2), (-6,+3)` while pruning stacking off-diagonals `(-4,+2), (-5,+1)`.
-  3. **Stretch:** Bacterial tRNA / SAM-I riboswitch crystal-structure base triples (`9-12-23`, `13-22-46`) vs. `R-scape` + `plmDCA` (with explicit phylogenetic caution).
+  1. **HARPE DPR (`+17..+35` Randomized Synthetic Promoters, `DEV 121,930`, ALREADY STAGED LOCALLY via `weft-audit`!):** Zero phylogeny, zero genomic GC drift, and `weft-audit` `CP1-T1` just proved **78–86 / 171 pairs are FWER-significant above Order-1** (including **60–68 non-adjacent long-range pairs**, adding `+0.034–0.039` held-out `ΔR²`)! Ideal flagship showcase to de-hairball 60+ long-range pairs into direct physical contacts vs. transitive chains vs. unshielded colliders vs. true 3-body synergies! *(Note: reuse `weft-audit`'s audited block-local Hoeffding centering + Order-1 Gram orthogonalization when porting to continuous readouts.)*
+  2. **Human Canonical 5' Splice Sites (`GENCODE` `[-3..+6]` + flanks, $N \approx 200\text{k}$, + `Wong 2018` `BRCA2` MPSA):** Prune `+3..+6` indirect stacking shadows, test whether `-1/+5` compensatory seesaw is an **unshielded collider**, and separate true U1-bulge 3-body synergies ($D_3$) from pairwise triangles & U2/U12 subtype mixtures (`WEFT-Secant`).
+  3. **APOBEC3A Somatic Hairpin Windows (`~/data/weft_shared/pcawg/`):** Verify retention of true WC stem rungs `(-4,+1), (-5,+2), (-6,+3)` while pruning stacking off-diagonals `(-4,+2), (-5,+1)`.
+  4. **Stretch:** Bacterial tRNA / SAM-I riboswitch crystal-structure base triples (`9-12-23`, `13-22-46`) vs. `R-scape` + `plmDCA` (with explicit phylogenetic caution).
 
 ---
 

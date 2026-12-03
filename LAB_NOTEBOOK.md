@@ -24,6 +24,17 @@
 
 ---
 
+## Entry 001 — 2026-12-03 — Cross-Repo Sync from `weft-phase` (`v0.1`/`v0.2`) & `weft-audit` (`CP1-T1` `e678c60`)
+- **Action:** Audited post-governance findings across `weft-phase` and `weft-audit` before starting Wave 1, confirmed zero scope overlap, and folded 5 concrete mathematical/data upgrades directly into `TRIAGE.md` §5 and `tracks/{01,03,04,07,08}_*.md`:
+  1. Added already-local **HARPE DPR (`DEV 121,930`, `60–68` FWER long-range pairs above Order-1)** as a flagship zero-phylogeny `v0.3` testbed for `01_weft_skeleton` and `04_weft_scalefree`.
+  2. Added **6-class pyrimidine mutation stratification** (`1.69×` gain in `weft-audit` `v2`) + already-local **`1000G chr22` `±5..±8` palindromic pairs** into `03_weft_repair` Mystery A.
+  3. Adopted **Kirchhoff rank-12 flow-conservation whitening** (`1.33×–6.91×` Fisher gain in `weft-phase`) for multi-step adjacent dinucleotide/DNA-shape aggregates (`03_weft_repair`, `07_weft_radon`).
+  4. Embedded **`weft-phase`'s Noncoherent Squaring-Loss Ceiling** ($\text{AUROC}^*=1-\frac{1}{2}e^{-\lambda/4}$) + **slope-balanced lag / 1-line `Lag-1/Poly-AT/Poly-U` red-noise guard** into `07_weft_radon` and `08_weft_spacer_deferred`.
+  5. Adopted `weft-audit`'s audited **block-local Hoeffding centering + Order-1 Gram orthogonalization** idiom for continuous-readout tracks.
+- **Next:** Launch Wave 1 (`01_weft_skeleton`, `03_weft_repair`, `02_weft_fiber`).
+
+---
+
 *(Template for future entries)*
 ```markdown
 ## Entry NNN — YYYY-MM-DD — [TRACK_ID] v0.X — Short Descriptive Title

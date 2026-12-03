@@ -66,3 +66,15 @@ Any model-auditing side-ideas surfaced during evaluation are explicitly **exclud
 - Auditing `Evo2` / `AlphaGenome` / `SpliceAI` / `Borzoi` on whether they capture `WEFT-Skeleton` colliders vs. chains, or `WEFT-Repair` `SBS2 vs SBS13` `+2..+8` interactions → **`weft-audit`**.
 - Auditing `ESM-2` / `ESM-3` / `SaProt` / `ProGen2` on dual-trait epistasis or higher-order protein couplings → **`weft-audit`**.
 - Auditing `Riboformer` / `iXnos` / `choros` or `RibonanzaNet` / `RiNALMo` residuals → already routed to **`weft-audit` Habitat #6**.
+
+---
+
+## 5. Cross-Repo Findings Absorbed from `weft-phase` & `weft-audit` (2026-12-03)
+
+Five empirical and mathematical discoveries from the first `SANDBOX` runs in `weft-phase` (`74baae4` + `v0.1`/`v0.2`) and `weft-audit` (`e678c60`) have been folded directly into Tracks `01`, `03`, `04`, `07`, and `08`:
+
+1. **Zero-Download High-Epistasis `DEV` Testbed (`HARPE DPR`, `DEV 121,930`):** `weft-audit` `CP1-T1` proved `78–86 / 171` Order-2 pairs (`60–68` non-adjacent long-range pairs, `+0.034–0.039` held-out `ΔR²` above Order-1) on randomized `+17..+35` promoters already staged locally → added as flagship `v0.3` `DEV` showcase for **`01_weft_skeleton`** and **`04_weft_scalefree`**.
+2. **6-Class Mutation Stratification + Local `1000G chr22` `±5..±8` Palindromic Epistasis:** `weft-audit` Habitat #2 (`v2`) proved `16/32` FWER pairs strictly beyond 9-mer `Baymer` + GC/CpG with palindromic strand symmetry at `±5..±8`, and splitting into the **6 pyrimidine mutation classes** boosted OOF gain `1.69×` (`+14,058` bits on `chr22`, led by `C>A`/`C>G`/`T>A`) → folded into **`03_weft_repair`** Mystery A.
+3. **Kirchhoff Rank-12 Dinucleotide Flow-Conservation Whitening (`weft-phase` `v0.1`/`v0.2`):** Adjacent dinucleotide indicators satisfy 3 exact flow constraints ($\implies$ exact rank 12; `1.33×–6.91×` Fisher gain, `λ = 1.005`) → adopted for multi-step adjacent-dinucleotide / DNA-shape whitening in **`03_weft_repair`** and **`07_weft_radon`**.
+4. **Noncoherent Squaring-Loss Ceiling & Asymmetric-Lag Red-Noise Trap (`weft-phase` `v0.2`):** Proved exact $\text{AUROC}^*_{\text{rot}}(\lambda)=1-\frac{1}{2}e^{-\lambda/4}$ (72–79% low-SNR single-window collapse) and proved `~80%` of `M_acf`'s apparent MNase win was non-periodic poly(dA:dT) lag-slope red noise → reinforces keeping **`08_weft_spacer_deferred`** parked and adds mandatory **slope-balanced lag contrasts + 1-line `Lag-1 / Poly-AT / Poly-U` controls** to **`07_weft_radon`** and **`08_weft_spacer`**.
+5. **Reusable Audited Statistical Idiom (`weft-audit` Entry 6):** `weft-audit`'s first spontaneous internal review subagent caught 3 P1 bugs pre-freeze and crystallized exact **block-local Hoeffding centering + Order-1 Gram orthogonalization** — reused directly across continuous-outcome `weft-hillclimb` tracks.

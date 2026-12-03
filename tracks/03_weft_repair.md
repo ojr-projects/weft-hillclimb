@@ -23,6 +23,7 @@ Any sequence-determined dinucleotide energy or 3D DNA-shape observable $f(a,b)$ 
 $$T_{\text{phys}}(i, j) = \hat\theta_{ij}^\top \Sigma_{ij}^{-1} B \big(B^\top \Sigma_{ij}^{-1} B\big)^{-1} B^\top \Sigma_{ij}^{-1} \hat\theta_{ij} \sim \chi^2_d \quad (d \ll 9).$$
 - Compressing $9\text{ df} \to 1\text{ df}$ cuts the FWER threshold over 378 pairs from $\chi^2_9 \approx 32.5$ to $\chi^2_1 \approx 14.5$ (**$2.4\text{–}3.0\times$ smaller $N$**).
 - Evaluating a **pre-registered frozen 1-df PCAWG transfer vector** over the targeted `+2..+8` window (21 pairs) drops the threshold to $\chi^2_1(0.05/21) \approx 9.4$ (**$4\text{–}6\times$ smaller $N$**), turning `N = 1k–5k` experimental repair-KO clones (`Petljak 2022`, `Zou 2021`) from blind ($<15\%$ power) to decisive ($>80\%$ power)!
+- **Kirchhoff Rank-12 Flow-Conservation Whitening (from `weft-phase` `v0.1`/`v0.2`):** When pooling or jointly testing overlapping adjacent dinucleotide / DNA-shape steps across `+1..+8`, the 16 dinucleotide indicators satisfy 3 exact flow constraints ($\sum_a I_{ab}(t-1) = \sum_c I_{bc}(t)$), leaving **exact rank 12** (`weft-phase` empirically measured `1.33×–6.91×` Fisher gain with exact `λ = 1.005` calibration!). Use exact rank-12 eigenspace whitening for multi-step biophysical aggregates rather than rank-deficient 16-channel covariance.
 
 ---
 
@@ -41,9 +42,10 @@ $$T_{\text{phys}}(i, j) = \hat\theta_{ij}^\top \Sigma_{ij}^{-1} B \big(B^\top \S
      - Project onto `V_4` (diag vs off-diag) & DNA-shape/stacking (`Roll/HelT/MGW/ProT/\Delta G^\circ` at `+1..+4`);
      - Stratify strictly by **`YTCA` (A3A-dominant) vs `RTCA` (A3B-dominant)** to rule out A3A/A3B mixture immediately!
      - Test **replication-fork directionality (`RFD` leading vs lagging strand)**, **transcription strand asymmetry**, and **tumor `UNG` / `REV1` / `SMUG1` / `POLQ` expression** (PCAWG/TCGA).
-  3. **2-Hour Kill Gate A-0 on Mystery A (`SBS5_C` / `SBS1_C` cached PCAWG):**
-     - Re-run `SBS5_C` vs local matched controls **strictly stratified by all 16 `NCN` trinucleotides (`--strata`)**, non-CpG only, matched on 50-bp GC + `umap k50 == 1.0` + RepeatMasker.
-     - *Kill Gate:* If `(-3,-2)` / `(+2,+3)` collapses below FWER $< 0.01$ or loses $> 50\%$ of $\mathrm{KL}_2$, Mystery A was a Simpson's trinucleotide/CpG pooling artifact—document and **stop Mystery A** without downloading `NanoSeq`. Only if it survives cleanly, test `NanoSeq` (*Nature* 2021/2025) in `v0.2`.
+  3. **2-Hour Kill Gate A-0 on Mystery A (`SBS5` + Already-Local `1000G chr22`, Strictly 6-Class Stratified!):**
+     - *Upgrade from `weft-audit` Habitat #2 (`v2`):* On local `1000G chr22` (`25.24M` accessible bases), `weft-audit` already proved **16/32 pairs are FWER-significant strictly beyond 9-mer `Baymer` + GC/CpG** with **palindromic strand symmetry at `±5..±8`** (`[-5,-3]`, `[+3,+5]`, `[-5,-4]`, `[+4,+5]`, `[-7,-6]`, `[+7,+8]`), and splitting by the **6 pyrimidine mutation classes (`C>T`, `C>A`, `C>G`, `T>C`, `T>A`, `T>G`)** boosted OOF signal **`1.69×`** (led by `C>A`, `C>G`, `T>A`)!
+     - Therefore: (a) re-run cached PCAWG `SBS5` vs local matched controls **strictly split by the 6 mutation classes AND stratified by all 16 `NCN`/`NTN` trinucleotides (`--strata`)**, non-CpG only, matched on 50-bp GC + `umap k50 == 1.0` + RepeatMasker; AND (b) project local `1000G chr22`'s `±5..±8` palindromic pairs (`C>A`, `C>G`, `T>A`) onto our 1–3 df $V_4$/DNA-shape/stacking subspace to test whether universal B-DNA mechanics explains those `±5..±8` interactions!
+     - *Kill Gate:* If 6-class + 16-tri-stratified `SBS5` collapses below FWER $< 0.01$ or loses $> 50\%$ of $\mathrm{KL}_2$, document the `SBS5` pooling artifact and focus Mystery A's biophysical dissection purely on `1000G` germline `±5..±8` (before ever downloading `NanoSeq`).
 - **`v0.2` — Causal Experimental KO Validation (`Petljak 2022` `WT` / `ΔUNG` / `ΔREV1` / `ΔA3B` + `Zou 2021` BER/MMR KOs):**
   - **Clever `ΔUNG` Zero-SBS13 Design (Zero Peeking — Frozen PCAWG `Δθ_(+2,+3)` 1-df Template):**
     - *Test B1 (WT Positive Control):* `Petljak WT` `SBS2` vs `SBS13` projected onto frozen PCAWG `Δθ_(+2,+3)` ($p < 0.01$, same sign).

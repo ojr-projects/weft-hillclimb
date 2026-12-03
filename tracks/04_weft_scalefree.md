@@ -39,7 +39,9 @@ $$\mathcal{M}_{\text{add}}(4 \times 4) = \left\{ M \in \mathbb{R}^{4 \times 4} :
 
 ## 3. `v0.2 → v0.3` Real `DEV` Climb (Only If `v0.1` Clears)
 - **`v0.2`:** Fast branch-and-bound / canonical-cone projection (`< 0.5 ms`/pair) + extension of 12-variable Scott LP + PAVA to **$4^3$ three-way epistasis**.
-- **`v0.3`:** Real `DEV` discovery on **Wong 2018 5'SS MPSA** (bounded PSI $\in [0,1]$ with severe floor/ceiling saturation) and **GB1 / avGFP DMS**, cleanly partitioning every pair into: (1) removable global curvature, (2) shared-link order-preserving specific epistasis, and (3) certified non-removable epistasis—head-to-head against Dunn & Anderson (*Psych Methods* 2024/2026) and Carlson, Andrews & Simons (*PNAS* Sept 2025).
+- **`v0.3`:** Real `DEV` discovery on:
+  1. **HARPE DPR (`DEV 121,930`, `+17..+35` randomized synthetic promoters, ALREADY STAGED LOCALLY via `weft-audit`!):** Massive clean Order-2 epistasis (`78–86/171` FWER pairs, `+0.034–0.039` held-out `ΔR²` above Order-1) with zero LD/genomic drift — ideal showcase separating removable global transcription nonlinearity from shared-link `GE-WEFT` and certified non-removable `ACM-L2` epistasis! *(Reuse `weft-audit`'s audited block-local Hoeffding + Order-1 Gram orthogonalization idiom.)*
+  2. **Wong 2018 5'SS MPSA** (bounded PSI $\in [0,1]$ with severe floor/ceiling saturation) and **GB1 / avGFP DMS**, cleanly partitioning every pair into: (1) removable global curvature, (2) shared-link order-preserving specific epistasis, and (3) certified non-removable epistasis—head-to-head against Dunn & Anderson (*Psych Methods* 2024/2026) and Carlson, Andrews & Simons (*PNAS* Sept 2025).
 
 ---
 

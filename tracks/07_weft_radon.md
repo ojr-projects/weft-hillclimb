@@ -49,7 +49,9 @@ For each target rung $r$, compute anti-diagonal alignment weights $\tilde{w}_{n,
 
 ---
 
-## 4. Fatal-Flaw Fences
-1. **Existential `RNAfold` Cliff:** Never chase canonical hairpin AUC.
-2. **LOO Bootstrap Threshold ($m \ge 6\text{ bp}$):** Fails on short 3–4 bp stems and cannot work for structural *exclusion* (`m6A`, where no stem exists—must fall back to Linear Op A vs. `RNAfold -p` `p_unpaired`).
-3. **Bulge Fragmentation:** 1-nt bulges halve alignment purity unless $\Delta c \in \{-1,0,+1\}$ blur is included and verified in `v0.1`.
+## 4. Fatal-Flaw Fences (Updated with `weft-phase` `v0.1`/`v0.2` Theorems)
+1. **Existential `RNAfold` Cliff & Noncoherent Squaring-Loss Ceiling (`weft-phase` `v0.2`):** Never chase canonical hairpin AUC. `weft-phase` proved that unknown shift/phase imposes exact quadratic squaring loss ($\text{AUROC}^*_{\text{rot}}(\lambda)=1-\frac{1}{2}e^{-\lambda/4} \approx \frac{1}{2}+\frac{\lambda}{8}$ vs. known-phase $\Phi(\sqrt{\lambda/2})$), destroying 72–79% of low-SNR single-sequence AUROC margin — confirming why `WEFT-Radon` must remain **set-wise / LOO-Boltzmann** (accumulating $m-1$ stem rungs to escape low $\lambda$) and should include a **shift-marginalized Markov/Boltzmann LLR** comparator where relevant.
+2. **Asymmetric-Lag Red-Noise Trap (`weft-phase` `M_acf` Audit):** Comparing unequal mean lags/spans leaks non-periodic homopolymer/dinucleotide autocorrelation (which drove ~80% of `M_acf`'s apparent MNase win via poly(dA:dT) slope!). **Mandatory Fence:** Enforce strictly **slope-balanced lag/span contrasts** AND always report a **1-line `Lag-1 / Poly-AT / Poly-U` slope negative control** right alongside Radon statistics.
+3. **Kirchhoff Rank-12 Whitening for Overlapping Steps (`weft-phase` `v0.1`):** If aggregating overlapping dinucleotide/stacking features across adjacent stem rungs, project onto the exact **rank-12 Kirchhoff flow-conservation eigenspace** rather than rank-deficient 16-channel covariance.
+4. **LOO Bootstrap Threshold ($m \ge 6\text{ bp}$):** Fails on short 3–4 bp stems and cannot work for structural *exclusion* (`m6A`, where no stem exists—must fall back to Linear Op A vs. `RNAfold -p` `p_unpaired`).
+5. **Bulge Fragmentation:** 1-nt bulges halve alignment purity unless $\Delta c \in \{-1,0,+1\}$ blur is included and verified in `v0.1`.
