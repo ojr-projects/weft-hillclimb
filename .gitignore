@@ -221,3 +221,37 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# WEFT-Hillclimb genomics, large data, scratch & secrets
+data/
+raw/
+scratch/
+*.bam
+*.bam.bai
+*.cram
+*.crai
+*.fastq
+*.fastq.gz
+*.fq.gz
+*.fa
+*.fa.gz
+*.fasta
+*.fasta.gz
+*.vcf.gz
+*.bcf
+*.bigWig
+*.bw
+*.bed.gz
+*.h5
+*.hdf5
+*.parquet
+*.npz
+*.npy
+*.pt
+*.pth
+*.safetensors
+*.pem
+*.key
+.env
+*.local.json
+target/

@@ -1,0 +1,28 @@
+# Live Multi-Track Sandbox State (`AUDIT_STATE.md`) — `weft-hillclimb`
+
+> **Governance Mode:** Two-Speed `SANDBOX` → Builder-Submitted `CONFIRMATORY` (Per-Track, Zero Mechanical `AUDIT_DEBT` Halts).
+> **Last Updated:** 2026-12-03 (Initial 8-agent triage completed; repo scaffolded and ready for Wave 1 `SANDBOX` starts.)
+
+---
+
+## Per-Track Live Status Board
+
+| Track ID | Track Name | Triage Tier | Current Mode | Current Version | Held-Out Vaults (`VAL_DEV` / `VAULT_FINAL`) | Last Internal Review | Open Fable Steers | Next Concrete Action |
+|---|---|---|---|---|---|---|---|---|
+| **`01_weft_skeleton`** | `WEFT-Skeleton` (Pythagorean CMI + 5-Regime Graph + `WEFT-Secant`) | **TIER 1 (`CLIMB NOW`)** | `SANDBOX — READY` | `v0.0` | `N/A (Toy First)` | — | `NONE` | Build `<150`-line Python `v0.1` 5-regime synthetic exactness + FWER gate in `sandbox/01_weft_skeleton/` |
+| **`02_weft_fiber`** | `WEFT-Fiber` ($2^k$ Möbius Single-Molecule Footprinting on `DAF-seq`/`SMF`) | **TIER 1 (`CLIMB NOW`)** | `SANDBOX — READY` | `v0.0` | `N/A (Toy First)` | — | `NONE` | Build `v0.1` Boltzmann sliding-nucleosome + enzyme-rate $\bar m_r$ simulator & verify `DAF-seq`/`GSE155069` access |
+| **`03_weft_repair`** | `WEFT-Repair` (`SBS2 vs SBS13` `+2..+8` Causal + Low-df $V_4$/Shape KO Rescue + 2h `SBS5` Gate) | **TIER 1 (`CLIMB NOW`)** | `SANDBOX — READY` | `v0.0` | `SEALED` *(PCAWG `DEV` only)* | — | `NONE` | Run `v0.1` `weft-phys` projector + cached PCAWG `SBS2 vs SBS13` (`RFD`, `YTCA/RTCA`) + 2h `SBS5_C` Kill Gate A-0 |
+| **`04_weft_scalefree`** | `WEFT-ScaleFree` (Two-Tier `ACM-L2` + `GE-WEFT` + LD-Balancing) | **TIER 2 (`48h TOY GATE`)** | `TOY_GATE — QUEUED` | `v0.0` | `N/A (Toy First)` | — | `NONE` | 48h `v0.1` 10-distortion null + LD + Arm-1B `Dorado WGA` zeroing shootout |
+| **`05_weft_ribo`** | `WEFT-Ribo` (Nested $\mathcal{G}_6 \subset \mathcal{A}_{20} \subset \mathcal{C}_{61}$ + Cond-Binomial `dd`) | **TIER 2 (`48h TOY GATE`)** | `TOY_GATE — QUEUED` | `v0.0` | `N/A (Toy First)` | — | `NONE` | 48h `v0.1` synthetic RNase-cancellation + yeast RNase I (`GSE89704`/`GSE115162`) gate |
+| **`06_weft_protdd`** | `WEFT-ProtDD` (Dual-Trait `dd` + Sequential SIM $k=2,3,4$ + Harmonic/SKAT) | **TIER 2 (`48h TOY GATE`)** | `TOY_GATE — QUEUED` | `v0.0` | `N/A (Toy First)` | — | `NONE` | 48h `v0.1` 4-gate sigmoid/censoring synthetic harness + 1-day `Makowski`/`CR9114` smoke |
+| **`07_weft_radon`** | `WEFT-Radon` (LOO-Boltzmann Radon-Amari for Non-Canonical / Pseudoknot / `ΔnusA` Stems) | **TIER 2 (`48h TOY GATE`)** | `TOY_GATE — QUEUED` | `v0.0` | `N/A (Toy First)` | — | `NONE` | 2h `v0.1` 4-null synthetic gate + 1-day check for ≥1 `RNAfold`-blind hit (`Rend-seq`/`ΔnusA`/Drosha/PRF) |
+| **`08_weft_spacer_deferred`** | `WEFT-Spacer` (Dual-Anchor Lariat-seq `eBP × AG` & Cross-Tensor) | **TIER 3 (`DEFERRED`)** | `DEFERRED` | `v0.0` | `N/A` | — | `NONE` | Keep parked behind Tracks `01`–`07`; revisit only with synthetic N2 oracle gate |
+
+---
+
+## Mode Definitions
+- `SANDBOX — READY` / `SANDBOX — ACTIVE`: Open hillclimbing on synthetic or `DEV` data; spontaneous internal code/data review subagents; zero `AUDIT_DEBT` halts.
+- `TOY_GATE — QUEUED` / `TOY_GATE — RUNNING`: Strict 48-hour falsification gate before promoting to Tier-1 `SANDBOX` or marking `DROPPED`.
+- `CONFIRMATORY — AWAITING AUDIT`: Track candidate frozen and self-submitted by builder for Claude Fable deep review (`AUDIT 1` / `AUDIT 2` / `AUDIT 3`).
+- `PROMOTED`: Cleared confirmatory verification and spun out as a standalone publication/repository.
+- `DROPPED`: Cleanly falsified with a crisp post-mortem logged in `LAB_NOTEBOOK.md`.
