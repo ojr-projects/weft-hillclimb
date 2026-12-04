@@ -45,3 +45,43 @@
   - Full re-run of `v01_skeleton_synthetic.py` confirmed **`ALL GATES PASS: True`**.
 
 - **Decision:** `v0.1` cleared decisively. Advance immediately to **`v0.2`** (`|S|=2` diamond-graph pruning, Two-Sample $2\times 4^3$ case-vs-control dual, `WEFT-Secant` rank-2 NTF mixture-vs-synergy diagnostic, and `eff_stratum_n` sparsity check).
+
+
+---
+
+## Entry 002 — 2026-12-04 — `[01_weft_skeleton]` `v0.2` — Order-2 (`|S|=2`) Diamond Pruning, Two-Sample $2\times 4^3$ Dual & `WEFT-Secant` (`ALL GATES PASS`)
+
+- **Core Implementation:**
+  - [`scripts/weft_skeleton_v2.py`](scripts/weft_skeleton_v2.py):
+    1. Generalized $(4, 4, K)$ exact Pythagorean engine ($|S|=2 \implies K=16$ strata, 256 cells), $O(1)$-in-$N$ exact within-$S$ permutation (`permute_within_s_tables`), and `stratum_diagnostics` (`eff_stratum_n`, `kish_n_strata`, `n_informative_strata`, `n_per_active_df`).
+    2. Exact Two-Sample ($2\times 4^3 = 128$-cell) case-control dual: $D_{\text{KL}}(P\|Q_0) = \Delta_{Y;\,ij\mid k}^{(2)} + D_3^Y(i,j,k)$, where $Q_0 = \hat{P}_{[ijk][Yik][Yjk]}$ decouples across $X_k$ into 4 independent $2\times 4^2$ IPF slices (with per-slice normalization + exact Hall-cut LP facial reduction) and $Q_2 = \hat{P}_{[ijk][Yij][Yik][Yjk]}$ uses 4-marginal $e$-flat IPF + LP facial reduction, calibrated via conditional-binomial bootstrap preserving $N_{ijk}$ identically with Jeffreys `0.5` null-generator smoothing.
+    3. `WEFT-Secant`: $4\times 16$ mode-$m$ flattening SVD spectra + batched vectorized multi-start exact latent-class EM for Rank-$K$ KL-NTF (`fit_ntf_kl` / `fit_ntf_kl_batch`) + exchangeable $\hat{Q}_{\text{NTF2}}$ parametric bootstrap (`calibrate_weft_secant`).
+  - [`scripts/v02_skeleton_gates.py`](scripts/v02_skeleton_gates.py) $\to$ [`results/v02_gate_summary.json`](results/v02_gate_summary.json) (123.6s total wall time).
+
+- **Key Mathematical & Statistical Findings During `v0.2`:**
+  1. **Zero-Friction $|S|=2$ Pythagorean Lift:** Treating composite $S=(X_{k_1}, X_{k_2})$ as a 16-state variable keeps the exact 3-marginal Pythagorean theorem $I(i;j\mid S) = \Delta_{ij\mid S}^{(2)} + D_{3+}(i,j;S)$ and $O(1)$-in-$N$ exact Fisher–Yates permutation intact to machine epsilon (`2.23e-15`–`2.89e-15`).
+  2. **Sparse-Cell Separation Fix in Two-Sample Bootstrap:** Raw unregularized plug-in conditional-binomial bootstrap from $\hat{Q}_0/\hat{Q}_2$ suffered mild anti-conservative optimism (`FPR = 0.10–0.17`) at small $N$ (`500–2,000`) due to sparse-cell separation locking $\hat p_1 \in \{0, 1\}$. Principled Jeffreys (`0.5` pseudo-count) smoothing strictly on the plug-in bootstrap generator fixed calibration cleanly to `0.02–0.06` across ALL $N \in [500, 50\text{k}]$ with zero power loss (`1.000 -> 1.000`).
+  3. **Non-Negative Rank-2 KL-NTF Beats Matrix Flattening SVD on Adversarial Binary XOR:** Binary purine/pyrimidine 3-body XOR has exact algebraic flattening rank `2` (`pop_max_sigma3 = 0.0000`, fooling SVD completely), yet non-negative tensor rank `4 > 2` — so `WEFT-Secant` KL-NTF catches it at `1.000` (`40/40`) while holding `0.025` FPR on both 50/50 and 90/10 (U2/U12-like) hidden $K=2$ PWM mixtures!
+  4. **Hidden Hall-Cut Boundary Face in $2\times 4\times 4$ `Q_0` (Caught by Review Subagent):** A $2\times 4\times 4$ slice is a capacitated transportation polytope where 2×2 Hall cuts create non-Fréchet zero-faces; worse, `pyth_res` stayed `< 1e-16` even with unconverged `q0` (masking `g_cond`/`delta2_y` bias). Adding per-slice unit scaling + `_lp_facial_reduce_2x4x4` dropped sparse `max_q0_merr` across 500 adversarial tables from `1.59e-5` to `5.27e-16`.
+
+- **Gate Results (`results/v02_gate_summary.json`, post-review re-run):**
+  - **Gate 1 (`|S|=2` Diamond Pruning & 95%-Conserved Sparsity, 4.97s):**
+    - `max_pyth_res`: diamond = `2.89e-15`, skewed 95%-conserved = `2.23e-15`.
+    - 4-cycle double-stacked RNA hairpin diamond ($R=25, N=5\text{k}$): **`|S|=2` `F1 = 1.000`** (`diag FP = 0/50`) vs. Oracle-Fail **`|S|=1` `F1 = 0.800`** (`diag FP = 50/50`).
+    - 95%-conserved diamond (`maj = 0.942`, $R=200$ each): `null_FPR = 0.050–0.075` across $N \in [500, 20\text{k}]$, `true_pwr` rises `0.495 -> 0.905 -> 1.000 -> 1.000` tracking `eff_stratum_n = 138 -> 339 -> 715 -> 2,288` (`kish_n_strata ~ 1.25` vs `16.0` uniform).
+  - **Gate 2 (Two-Sample $2\times 4^3$ Dual, 52.72s):**
+    - `max_pyth_res = 3.77e-15`.
+    - Mediator-Leakage Null ($N=5\text{k}, R=200$): `G_cond FPR = 0.065`, `Delta2_Y FPR = 0.045`, `D3_Y FPR = 0.060` vs. Oracle-Fail unconditioned $2\times 4^2$ WEFT **`FPR = 1.000`**.
+    - Power & orthogonality curve ($N = 500 \to 50\text{k}, R=50$): pure 2-body `pwr_D2` rises `0.46 -> 0.80 -> 1.00` (from $N=2\text{k}$) with orthogonal `fpr_D3 = 0.02–0.06`; pure 3-body `pwr_D3` rises `0.82 -> 0.98 -> 1.00` (from $N=2\text{k}$) with orthogonal `fpr_D2 = 0.02–0.10`.
+  - **Gate 3 (`WEFT-Secant` Mixture vs. Synergy, 65.88s, $N=5\text{k}, R=40$ each):**
+    - `mix2_balanced` (50/50): naive `D_3 = 1.000` $\to$ `WEFT-Secant = 0.025` (`KL = 0.00441`).
+    - `mix2_90_10` (90/10 U2/U12 ratio): naive `D_3 = 1.000` $\to$ `WEFT-Secant = 0.025` (`KL = 0.00425`).
+    - `synergy_z4`: naive `D_3 = 1.000` $\to$ `WEFT-Secant = 1.000` (`KL = 0.21458`).
+    - `synergy_bin_xor` (`pop_s3 = 0.0000`, SVD blind!): naive `D_3 = 1.000` $\to$ `WEFT-Secant = 1.000` (`KL = 0.15247`).
+    - Overall **`WEFT-Secant F1 = 0.9877`** (`TP=80, FP=2, FN=0`).
+
+- **Fresh Internal Code & Math Review (Subagent `9bc10f86-14ca-4734-9dad-28ddbca442e6`):**
+  - Verified bit-packing, `_get_3way_marginal_matrix(16)` & `_A_TWOSAMPLE_Q2` (`1.39e-17`), `permute_within_s_tables` (`KS p=0.9211`), exact population truths of all diamond/two-sample/mixture generators, and EM monotonicity (`KL = 0.0` exact recovery on asymmetric $K=2$ mixtures).
+  - Found & fixed **2 P1 + 2 P2 issues**: (1) `fit_q0_twosample` Hall-cut LP facial reduction + per-slice scale invariance; (2) empty-table `ValueError` in `calibrate_weft_secant` & partial keys in `fit_ntf_kl`; (3) empty-table divide warning in `calibrate_twosample_triplet`; (4) `kish_n_strata` added to `stratum_diagnostics`. Full re-run verified `ALL v0.2 GATES PASS: True`.
+
+- **Decision:** `v0.2` cleared decisively (Python runtime is fast enough — 5s for `|S|=2`, 53s for 900 full two-sample bootstraps — that we should hit real `DEV` biology in `v0.3` first before porting any hot loop to Rust). Next: SHA256-lock `splits/SPLIT_PROTOCOL.md` and run **`v0.3`** on local **HARPE DPR (`DEV 121,930`)**, Human 5'SS (`[-3..+6]` + `Wong 2018`), and `APOBEC3A` hairpins!
