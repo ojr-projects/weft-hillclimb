@@ -1110,3 +1110,124 @@ def calibrate_weft_secant(
         "max_sigma3": sv["max_sigma3"],
         "boot_kl_q95": float(np.quantile(boot_kls, 0.95)),
     }
+
+
+def calibrate_weft_secant_excess(
+    obs_tab_444: np.ndarray,
+    rank: int = 2,
+    n_boot: int = 100,
+    n_restarts_obs: int = 24,
+    n_restarts_boot: int = 8,
+    rng: np.random.Generator | None = None,
+) -> dict[str, object]:
+    """Pairwise-baselined WEFT-Secant Excess Intersection-Union Test (v0.4).
+
+    Defines the pairwise-baselined secant excess:
+        Delta_secant^(K)(P) = D_secant^(K)(P) - D_secant^(K)(Q_pair)
+
+    Geometric properties across all 4 regimes:
+      1. Pure pairwise rank-4 stem (D_3 = 0): P = Q_pair => Delta_secant = 0 identically!
+         (Fixes raw D_secant^(2)(P) false rejections on 4-state WC stems!)
+      2. Hidden K=2 PWM mixture (D_3 > 0): in population (N -> inf), D_secant^(2)(P) = 0
+         <= D_secant^(2)(Q_pair) => population Delta_secant <= 0 (finite-sample 27-df projection
+         adds +O(27/(2N)), which is why p_secant_mix2 in p_iut is essential!).
+      3. Pure irreducible 3-body synergy (D_3 > 0, Delta^(2) = 0): Q_pair is rank-1 =>
+         D_secant^(2)(Q_pair) = 0 < D_secant^(2)(P) => Delta_secant > 0!
+      4. Mixed rank-4 stem + irreducible 3-body base triple (e.g., tRNA 13-22-46):
+         D_3 > 0 AND D_secant^(2)(P) > D_secant^(2)(Q_pair) => Delta_secant > 0!
+
+    Intersection-Union Calibration:
+      - p_pair : parametric Q_pair bootstrap for H_0^pair (D_3 = 0, testing D_3 AND Delta_secant)
+      - p_mix2 : parametric Q_NTF2 bootstrap for H_0^mix2 (K=2 order-1 mixture, testing D_secant^(2))
+      - p_iut  = max(p_d3_pair, p_secant_mix2)  (valid level-alpha IUT rejecting ONLY when
+                 BOTH pairwise-only AND hidden K=2 mixture nulls are rejected!)
+    """
+    if rng is None:
+        rng = np.random.default_rng(0)
+    tot = float(np.sum(obs_tab_444))
+    n_seq = int(np.rint(tot))
+    if n_seq <= 0:
+        return {
+            "d3": 0.0,
+            "ntf_kl_p": 0.0,
+            "ntf_kl_qpair": 0.0,
+            "delta_secant": 0.0,
+            "p_d3_pair": 1.0,
+            "p_delta_secant_pair": 1.0,
+            "p_secant_mix2": 1.0,
+            "p_iut": 1.0,
+            "verdict": "empty_table",
+        }
+
+    # Import here to avoid circular import at module load time
+    from weft_skeleton import pythagorean_decompose
+
+    obs_dec = pythagorean_decompose(obs_tab_444, tol=1e-15, max_iter=2000, exact_facial_lp=True)
+    obs_ex = pythagorean_decompose(obs_tab_444, tol=1e-11, max_iter=400, exact_facial_lp=False)
+    q_pair = np.maximum(obs_dec["q_pair"], 0.0)
+    q_pair_sum = float(q_pair.sum())
+    if q_pair_sum > 0.0:
+        q_pair = q_pair / q_pair_sum
+
+    # High-precision NTF fits for point estimates & Q_NTF2 bootstrap generator.
+    # Use paired Common Random Numbers (CRN) so fit_p and fit_qp share identical starts
+    # (eliminating local-optimum EM mismatch when P == Q_pair on boundary faces!).
+    crn_hi = int(rng.integers(0, 2**63))
+    fit_p = fit_ntf_kl(obs_tab_444, rank=rank, n_restarts=n_restarts_obs, max_iter=300, rng=np.random.default_rng(crn_hi))
+    fit_qp = fit_ntf_kl(q_pair, rank=rank, n_restarts=n_restarts_obs, max_iter=300, rng=np.random.default_rng(crn_hi))
+    ntf_kl_p = float(fit_p["kl_residual"])
+    ntf_kl_qp = float(fit_qp["kl_residual"])
+    delta_secant_hi = ntf_kl_p - ntf_kl_qp
+
+    # 1) Parametric Q_pair bootstrap: calibrates D_3 AND Delta_secant under H_0^pair (P = Q_pair)
+    qp_flat = q_pair.ravel()
+    boot_pair = rng.multinomial(n_seq, qp_flat, size=n_boot).reshape(n_boot, 4, 4, 4).astype(np.float64)
+    bd_pair = pythagorean_decompose(boot_pair, tol=1e-11, max_iter=400, exact_facial_lp=False)
+    p_d3_pair = float((1 + np.sum(bd_pair["d3"] >= float(obs_ex["d3"]) - 1e-15)) / (n_boot + 1))
+
+    # Compute strictly exchangeable paired-CRN Delta_secant = NTF(P) - NTF(Q_pair(P)) on [obs, boot_pair]:
+    # each replicate b in 0..n_boot gets i.i.d. random starts shared between P_b and Q_pair(P_b).
+    all_p_pair = np.concatenate([obs_tab_444[None, :, :, :], boot_pair], axis=0)
+    all_qp_pair = np.concatenate([obs_ex["q_pair"][None, :, :, :], bd_pair["q_pair"]], axis=0)
+    crn_boot = int(rng.integers(0, 2**63))
+    kl_p_pair = fit_ntf_kl_batch(
+        all_p_pair, rank=rank, n_restarts=n_restarts_boot, max_iter=180, rng=np.random.default_rng(crn_boot)
+    )
+    kl_qp_pair = fit_ntf_kl_batch(
+        all_qp_pair, rank=rank, n_restarts=n_restarts_boot, max_iter=180, rng=np.random.default_rng(crn_boot)
+    )
+    dsec_pair_all = kl_p_pair - kl_qp_pair
+    p_dsec_pair = float((1 + np.sum(dsec_pair_all[1:] >= dsec_pair_all[0] - 1e-12)) / (n_boot + 1))
+
+    # 2) Parametric Q_NTF2 bootstrap: calibrates D_secant^(K)(P) under H_0^mix2 (hidden K-state mixture)
+    qntf_flat = np.maximum(np.asarray(fit_p["q_ntf"]).ravel(), 0.0)
+    qntf_flat /= max(float(qntf_flat.sum()), 1e-300)
+    boot_mix = rng.multinomial(n_seq, qntf_flat, size=n_boot).reshape(n_boot, 4, 4, 4).astype(np.float64)
+    all_mix = np.concatenate([obs_tab_444[None, :, :, :], boot_mix], axis=0)
+    kl_mix_all = fit_ntf_kl_batch(all_mix, rank=rank, n_restarts=n_restarts_boot, max_iter=180, rng=rng)
+    p_secant_mix2 = float((1 + np.sum(kl_mix_all[1:] >= kl_mix_all[0] - 1e-12)) / (n_boot + 1))
+
+    # Valid Intersection-Union Test p-value: must reject BOTH H_0^pair (D_3=0) AND H_0^mix2 (K=2 mixture)
+    p_iut = max(p_d3_pair, p_secant_mix2)
+    if p_d3_pair > 0.05:
+        verdict = "pairwise_only_no_d3" if ntf_kl_qp > 0.01 else "null_no_d3"
+    elif p_secant_mix2 > 0.05:
+        verdict = "explained_by_K2_mixture"
+    elif p_dsec_pair <= 0.05 and delta_secant_hi > 0.0:
+        verdict = "irreducible_3body_excess"
+    elif ntf_kl_qp > 0.01:
+        verdict = "irreducible_3body_on_rank4_stem"
+    else:
+        verdict = "irreducible_3body_iut"
+
+    return {
+        "d3": float(obs_dec["d3"]),
+        "ntf_kl_p": ntf_kl_p,
+        "ntf_kl_qpair": ntf_kl_qp,
+        "delta_secant": float(delta_secant_hi),
+        "p_d3_pair": p_d3_pair,
+        "p_delta_secant_pair": p_dsec_pair,
+        "p_secant_mix2": p_secant_mix2,
+        "p_iut": float(p_iut),
+        "verdict": verdict,
+    }

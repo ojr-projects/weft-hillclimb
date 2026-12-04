@@ -2,9 +2,9 @@
 
 - **Track Brief:** [`tracks/01_weft_skeleton.md`](../../tracks/01_weft_skeleton.md)
 - **Triage Tier:** **TIER 1 — `CLIMB NOW`** (`Climbability 9.0 / Upside 8.5`)
-- **Current Mode:** `SANDBOX — ACTIVE (STONE'S THROW PAUSE)`
-- **Current Version:** `v0.3` *(All 4 Real `DEV` Targets Complete + Internal Review Complete)*
+- **Current Mode:** `SANDBOX — READY TO FREEZE FOR AUDIT 1`
+- **Current Version:** `v0.4` *(Stone's-Throw Polish Complete + Internal Review Complete)*
 - **Held-Out Vaults (`VAL_DEV` / `VAULT_FINAL`):** `SEALED — SHA256-locked in splits/SPLIT_PROTOCOL.md (100% untouched)`
-- **Last Fresh Internal Code/Data Review:** `2026-12-04 (Subagent 5291b7fe — 2 P0 + 2 P1 + 1 P2 fixed incl. nested leak-free CV & gated WEFT-Secant, all 4 scripts re-run & verified)`
+- **Last Fresh Internal Code/Data Review:** `2026-12-04 (Subagent 09bd0acd — 3 P1 + 3 P2 fixed incl. in-fold D3 selection & CRN Secant excess, full re-run verified with 0 warnings)`
 - **Open Claude Fable Steers:** `NONE`
-- **Next Concrete Action:** **Stone's Throw Pause** — decide with O.J.R. whether to (A) test 1 focused `v0.4` upgrade (e.g., `WEFT-Secant` Rank-2 pairwise-residual delta $\Delta_{\text{secant}} = D_{\text{secant}}^{(2)}(P) - D_{\text{secant}}^{(2)}(Q_{\text{pair}})$ + `R-scape`/full-RF00005 comparison + `Wong 2018` `IKBKAP`/`SMN1` cross-locus replication on `DEV`), OR (B) freeze & self-submit `HANDOFF_01_WEFT_SKELETON_AUDIT_1.md` to Claude Fable for `AUDIT 1` before unsealing `VAL_DEV`.
+- **Next Concrete Action:** Freeze candidate commit, write 1-page `docs/audit/HANDOFF_01_WEFT_SKELETON_AUDIT_1.md` (with claims-to-artifact ledger, oracle-fail proofs, and 5-line copy-paste prompt), and self-submit to Claude Fable for **`AUDIT 1`** on O.J.R.'s go-ahead.

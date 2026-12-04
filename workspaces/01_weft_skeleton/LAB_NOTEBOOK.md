@@ -129,3 +129,41 @@
 - **Stone's Throw Pause (`AGENTS.md` §3 Mode A #4):**
   - `WEFT-Skeleton` now has machine-precision synthetic proofs (`v0.1`/`v0.2`) AND compelling, leak-free real biological discoveries across 4 distinct domains (`v0.3` `DEV` — including `+0.0179` / `+0.0280` held-out `ΔR²` from pure 3-body $D_3^Y$ strictly above *all* pairwise interactions, APOBEC3A shadow pruning, and blind `#1/#2 of 1,450` recovery of tRNA crystal base triple `13-22-46`).
   - **One clean Stone's-Throw question before `AUDIT 1` freeze:** Notice our review uncovered a subtle geometric upgrade for `WEFT-Secant` — on tables with strong rank-4 pairwise stems ($Q_{\text{pair}}$ already has `ntf2_kl_qpair > 0`), comparing $D_{\text{secant}}^{(2)}(P)$ directly against $D_{\text{secant}}^{(2)}(Q_{\text{pair}})$ cleanly isolates *3-body* non-mixture excess! Worth deciding with O.J.R. whether to do a quick `v0.4` polish (+ `Wong 2018` `IKBKAP`/`SMN1` cross-locus replication on `DEV`) or freeze now for Claude Fable `AUDIT 1`.
+
+
+---
+
+## Entry 004 — 2026-12-04 — `[01_weft_skeleton]` `v0.4` — Stone's-Throw Polish (Pairwise-Baselined `WEFT-Secant` IUT, 3-Locus `Wong 2018` Replication & Rfam AUROC/AUPRC Shootout)
+
+- **Scripts & Artifacts:**
+  - Added `calibrate_weft_secant_excess` (CRN-paired pairwise-baselined $\Delta_{\text{secant}}^{(2)} = D_{\text{secant}}^{(2)}(P) - D_{\text{secant}}^{(2)}(Q_{\text{pair}})$ + Berger Intersection-Union Test `p_iut = max(p_d3_pair, p_secant_mix2)`) to [`scripts/weft_skeleton_v2.py`](scripts/weft_skeleton_v2.py).
+  - [`scripts/v04_stones_throw.py`](scripts/v04_stones_throw.py) $\to$ [`results/v04_stones_throw_dev.json`](results/v04_stones_throw_dev.json) (185.9s, 0 warnings).
+
+- **Part 1 — Pairwise-Baselined `WEFT-Secant` Excess + IUT (`N = 5,000, R = 25` per regime):**
+  - `rank4_wc_stem_null` (**Oracle-Fail**): raw `WEFT-Secant` falsely rejected **`1.00`** (`KL_P = 0.4251`); IUT dropped it cleanly to **`0.00`** (`0/25`, `Delta_sec = +0.0027`).
+  - `mix2_90_10_null`: **`IUT = 0.04`** (`1/25`, nominal 5%).
+  - `synergy_z4` (`1.00`, `Delta_sec = +0.2154`), `synergy_bin_xor` (`1.00`, `Delta_sec = +0.1537`), `mixed_wc_stem_plus_triple` (`1.00`, `KL_P = 0.5991` vs `KL_Qpair = 0.5861`, `Delta_sec = +0.0131`).
+  - **Overall IUT `F1 = 0.9934`** (`TP=75, FP=1, FN=0`).
+
+- **Part 2 — Cross-Locus Experimental Replication (`Wong 2018` `BRCA2`, `IKBKAP`, `SMN1` — Strictly `DEV` Buckets `0..49`, Strictly In-Fold Nested 5-Fold CV):**
+  - **`BRCA2` (`N = 8,074`):** `11/21` pairs, `6/35` Bonf-sig $D_3^Y$ triplets; in-fold nested CV $R^2$: `0.73885 → +all21 0.78007 (+0.04123) → +in-fold D3 0.80497` (**`+0.02490` strictly above ALL 21 pairs!**).
+  - **`SMN1` (`N = 7,806`):** `12/21` pairs, `12/35` Bonf-sig $D_3^Y$ triplets; in-fold nested CV $R^2$: `0.65215 → +all21 0.71757 (+0.06541) → +in-fold D3 0.74263` (**`+0.02506` strictly above ALL 21 pairs!**).
+  - **`IKBKAP` (`N = 8,036`):** `1/21` pairs, `1/35` Bonf-sig $D_3^Y$ triplet (`[-2,-1,+3]`); in-fold nested CV $R^2$: `0.67602 → +all21 0.68694 (+0.01092) → +in-fold D3 0.69475` (**`+0.00780` strictly above ALL 21 pairs!**).
+  - **Cross-Locus Landscape Correlation:** `BRCA2 vs SMN1` 35-triplet $D_3^Y$ Spearman $\rho = \mathbf{0.7910}$ (`p = 1.55e-8`), Pearson $r = \mathbf{0.6819}$ (`p = 6.46e-6`). **6 Bonferroni-significant 3-body U1-bulge triplets replicate across $\ge 2$ loci:** `['+3','+4','+5']`, `['+3','+5','+6']`, `['-1','+3','+4']`, `['-1','+3','+5']`, `['-2','-1','+3']`, `['-3','-2','-1']`.
+
+- **Part 3 — Rfam `tRNA` (`RF00005`) & `SAM-I` (`RF00162`) AUROC/AUPRC Shootout & Crystal-Triple Excess (`DEV`):**
+  - **tRNA (`RF00005`):** All methods saturate (`Stem-vs-Shadow AUROC/AUPRC = 1.0000`, `All-LR AUPRC = 0.9877–0.9956`).
+  - **SAM-I (`RF00162`, $L=108, M_{\text{eff}}=112$):**
+    - `Stem-vs-Shadow`: `Marginal MI (0.8430 / 0.8655) → WEFT-Skeleton |S|=1 (0.8665 / 0.9050) → |S|=2 (0.8803 / 0.9091)` vs `plmDCA reg=0.001 (0.9362 / 0.9443)`.
+    - `All-LR (|i-j|>=4)`: `Marginal MI (0.8842 / 0.6970) → WEFT-Skeleton |S|=1 (0.8904 / 0.7843, +0.0873 AUPRC!)` vs `plmDCA (0.9638 / 0.8230)`. Cleanly defines our domain boundary (Fence #1): global Potts wins pairwise ranking on long phylogenetic MSAs, whereas `WEFT-Skeleton` owns calibrated pruning/colliders, 3-body $D_3$, and `WEFT-Secant` excess.
+  - **Real tRNA Crystal Triples (`M_eff`-weighted IUT vs `plmDCA` tri-min rank):**
+    - `Sprinzl_13-22-46`: `D3=0.0718`, `KL_P=0.1597`, `KL_Qpair=0.1064`, **`Delta_sec=+0.0534`, `p_iut=0.005` $\to$ `irreducible_3body_excess`** (`plmDCA` rank `2/1450`).
+    - `Sprinzl_10-25-45`: `D3=0.0000`, `Delta_sec=+0.0000`, `p_iut=1.0` $\to$ `pairwise_only_no_d3` (`plmDCA` rank `766/1450`).
+    - `Sprinzl_8-14-21`: `p_iut=0.194` $\to$ `explained_by_K2_mixture` (`plmDCA` rank `3/1450`).
+    - `Sprinzl_9-12-23`: `D3=0.0055`, `p_iut=0.0846` $\to$ `pairwise_only_no_d3` (`plmDCA` rank `1/1450` — showing `plmDCA` cannot distinguish a pairwise triangle from an irreducible 3-body triple!).
+
+- **Fresh Internal Code & Math Review (Subagent `09bd0acd-a9a0-48c7-b67e-2d7d4d730823`):**
+  - Verified Berger IUT level-$\alpha$ validity, zero-SS-prior blindness, vault guards, and BRCA2 seed stability.
+  - Caught & fixed **3 P1 + 3 P2 issues**: (1) SMN1 `tri_order[:8]` truncation (recovered `12/35` sig triplets & added `['-2','-1','+3']` to 6 cross-locus hits); (2) strictly in-fold $D_3^Y$ feature selection inside `_nested_cv_r2` (zero selection leakage!); (3) CRN-paired EM starts in `calibrate_weft_secant_excess` (`Sprinzl_10-25-45` `p_dsec = 0.965`); (4) `verdict` edge-case label; (5) `plmDCA max_iter=500` (`0` warnings); (6) SAM-I `top_lr_set 250 -> 600` (`AUPRC 0.7669 -> 0.7843`) + `n_boot=200` on crystal triples. Full post-fix re-run verified cleanly.
+
+- **Decision:** Stone's-Throw polish complete and spotless. Ready to freeze and write `docs/audit/HANDOFF_01_WEFT_SKELETON_AUDIT_1.md` for Claude Fable **`AUDIT 1`** whenever O.J.R. gives the word!

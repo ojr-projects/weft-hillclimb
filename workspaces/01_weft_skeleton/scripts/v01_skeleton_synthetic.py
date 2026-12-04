@@ -218,7 +218,7 @@ def simulate_L20_world(n: int = 5000, seed: int = 42) -> tuple[np.ndarray, dict]
 # 2. Authentic Baselines: Marginal WEFT and plmDCA (L2-Pseudolikelihood + APC)
 # ---------------------------------------------------------------------------
 
-def fit_plmdca_scores(seqs: np.ndarray, reg_lambda: float = 0.01) -> np.ndarray:
+def fit_plmdca_scores(seqs: np.ndarray, reg_lambda: float = 0.01, max_iter: int = 500) -> np.ndarray:
     """Standard plmDCA (Ekeberg et al. 2013): L2-regularized multinomial pseudolikelihood
     with zero-sum gauge symmetrized Frobenius norm and APC correction.
 
@@ -243,7 +243,7 @@ def fit_plmdca_scores(seqs: np.ndarray, reg_lambda: float = 0.01) -> np.ndarray:
         clf = LogisticRegression(
             C=c_val,
             solver="lbfgs",
-            max_iter=200,
+            max_iter=max_iter,
         )
         clf.fit(x_other, y)
         # coef_ shape: (n_classes, 4*(L-1)) if n_classes >= 3, else (1, 4*(L-1))
