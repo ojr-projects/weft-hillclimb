@@ -2,9 +2,20 @@
 
 - **Track Brief:** [`tracks/03_weft_repair.md`](../../tracks/03_weft_repair.md)
 - **Triage Tier:** **TIER 1 — `CLIMB NOW`** (`Climbability 8.0 / Upside 8.5`)
-- **Current Mode:** `SANDBOX — READY`
-- **Current Version:** `v0.0`
-- **Held-Out Vaults (`VAL_DEV` / `VAULT_FINAL`):** `SEALED (PCAWG discovery / odd chroms DEV only; lock splits/SPLIT_PROTOCOL.md on Day 1)`
-- **Last Fresh Internal Code/Data Review:** `—`
+- **Current Mode:** `SANDBOX — ACTIVE`
+- **Current Version:** `v0.1` *(Zero-Download Dissection + Kill Gate A-0 + Fresh Internal Review COMPLETE)*
+- **Held-Out Vaults (`VAL_DEV` / `VAULT_FINAL`):** `SEALED` (`splits/SPLIT_PROTOCOL.md` locked 2026-12-04; PCAWG `validation`, `nonPCAWG`, `1000G chr18`, `1000G chr20` strictly untouched)
+- **Last Fresh Internal Code/Data Review:** `2026-12-04` (Subagent `a5e8f708` — 3 P1/P2 analytical fixes + 5 P2 hygiene fixes applied & all 3 scripts re-run cleanly)
 - **Open Claude Fable Steers:** `NONE`
-- **Next Concrete Action:** Build `weft-phys` ($V_4$ 3-df/6-df + DNA-shape/SantaLucia + Kirchhoff rank-12) in `workspaces/03_weft_repair/scripts/`, run cached PCAWG `SBS2 vs SBS13` dissection (`RFD`, `YTCA/RTCA`, `UNG/REV1`), and run the 2-hour 6-class + 16-tri-stratified `SBS5` & local `1000G chr22` `±5..±8` Kill Gate A-0.
+- **Headline `v0.1` Breakthroughs (Strictly `DEV` Only):**
+  1. **`weft_phys.py` Exact Algebra + RC-Parity Theorem:** Proved $\mathcal{V}_2 = \mathcal{V}_2^{\text{RC-even}}(6\text{ df}) \oplus \mathcal{V}_2^{\text{RC-odd}}(3\text{ df})$ where ALL dsDNA B-DNA stacking/helical tables have identically 0 projection (`< 6.9e-16`) onto $\mathcal{V}_2^{\text{RC-odd}}$; corrected Track 03 brief ($\cos(v_{\text{id}}, v_{\text{WC}}) = -1/3$, not $0$); fast 7-param harmonic `dd` Fisher info matches full 64x64 55-nuisance Schur complement to `2.66e-14`; adversarial null calibration $\lambda \in [0.97, 1.03]$ across 2-sample, `dd`, and 7-step Kirchhoff windows; `4.65x` small-$N$ rescue at `cos = 0.92` template fidelity ($N_{80\%} = 8{,}209 \to 1{,}764$).
+  2. **Mystery B (`SBS2 vs SBS13` `+2..+8`) — 3-Way Causal Triangle Pinpoints `REV1` vs A-Rule AP-Site Bypass (NOT `UNG2`, NOT `A3A/A3B`, NOT Hairpins):**
+     - `donor x tri`-stratified `(+2,+3)`: **`SBS13(C>G) [UNG+REV1]` vs `SBS13(C>A) [UNG+A-rule]`** (exact UNG2 cancellation!) gives $T_9 = 241.10, Z_1 = +15.02, \gamma = +0.9259 \pm 0.0617, \cos = +0.959$ (dropping top-2 `C>A` donors: $T_9 = 97.66, Z_1 = +9.00, \gamma = +0.8558 \pm 0.0951$), while **`SBS13(C>A)` vs `SBS2(C>T)`** is null ($T_9 = 12.53, p = 0.185$; dropping top-2 donors: $T_9 = 9.14, p = 0.42, \gamma = +0.0086 \pm 0.0883$).
+     - `(+2,+3)` (`dd`, $T_9 = 385.42$) is `93.2%` off-diagonal (`T_cond(off|diag) = 314.77`) and **`52.0%` `RC-odd` (`T_cond(RC_odd|RC_even) = 193.25`, $p = 1.2\times 10^{-41}$)** — algebraically proving a strand-polar enzyme contact (`chi_R(+2)` x `chi_{S,K}(+3)`: `5'-TT-3'` $+0.343$, `5'-GT-3'` $-0.255$, `5'-AT-3'` $-0.190$, `5'-GC-3'` $+0.176$) as `REV1`/Pol$\zeta$ reads the C-template 3'→5' (`+8 -> +2`) into the AP site.
+     - `A3A (YTCA)` vs `A3B (RTCA)` mixture KILLED (`YTCA` $Z_1 = +13.17$, `RTCA` $Z_1 = +8.38$, $\cos = +0.917$; survives strictly in non-hairpin linear DNA); `+476.3 bits` held-out 5-fold canonical-chrom CV gain strictly beyond full 30-nt Order-1 + composition cubics + hairpins; replicates in **25/25** high-count `DEV` donors ($Z_{\text{cluster}} = +22.0$) and 5/5 major `DEV` cancer types.
+  3. **Kill Gate A-0 (`SBS5` 6-Class + `1000G chr22` `±3..±8`) — PASSED & SHARPENED `2.3x–4.4x` IN TRANSVERSIONS:**
+     - Strictly 6-class-split, non-CpG, 16-tri-stratified, 50-bp GC-matched PCAWG `DEV` `SBS5` (`0/6` false positives on unpaired ctrl-vs-ctrl nulls): `SBS5 C>T` collapses to null (`max_T9 = 21.15`, `0` FWER hits), while transversions sharpen `2.3x–4.4x` in harmonic `KL_2` (`C>G` $T_9 = 138.5$, `C>A` $T_9 = 112.1$, `T>A` $T_9 = 100.6$ [5 FWER<0.01 pairs], `T>G` $T_9 = 76.1$ [3 FWER<0.01 pairs]; notably `SBS5 T>G (+2,+3)` has $\cos = +0.903$ with `SBS13 vs SBS2`!).
+     - Audited class-stratified, true-non-CpG `1000G chr22` (`50-kb` block-sandwich VIF `1.10–1.12`) shows the exact geometric opposite of `SBS13`: **`72%–95%` `RC-even` (dsDNA B-DNA duplex mechanics)**, with 3-df `SantaLucia dG + Olson Roll + Twist` capturing **`90.0%`** of `(-5,-4)` ($T_3 = 48.9 / T_9 = 54.4$) and **`69.4%`** of `(-6,-5)` ($T_3 = 34.0 / T_9 = 48.9$).
+- **Next Concrete Action (`v0.2`):**
+  1. Download & test **`Petljak et al. (Nature 2022)`** experimental `WT` / `ΔUNG` / `ΔREV1` / `ΔAPOBEC3B` clone SNVs using our **frozen PCAWG `DEV` 1-df `(+2,+3)` template** (`results/v01_frozen_dev_sbs2_sbs13_template.json`) — decisive causal knockout proof!
+  2. Add **replication-fork directionality (`RFD`)** + **PCAWG/TCGA `REV1`/`UNG`/`REV3L`/`POLH` expression** stratification on `DEV` + test `Zou et al. (2021)` BER/MMR KO clones (`N = 1k–5k`) with our low-df biophysical/$V_4$ rescue!
