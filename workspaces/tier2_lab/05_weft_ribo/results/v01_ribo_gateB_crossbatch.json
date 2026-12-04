@@ -1,0 +1,42 @@
+{
+  "elapsed_sec": 182.3,
+  "cross_batch": {
+    "train_B1_test_B2_unseen_genes": {
+      "n_tr_sites": 87043,
+      "n_te_sites": 57958,
+      "rho_tr": 0.078,
+      "sel_adj_nonadj_tri": [
+        80,
+        80,
+        69
+      ],
+      "dLL_adj_vs_o1": 1449.03,
+      "dLL_o2all_vs_adj": 1486.74,
+      "dLL_tri_vs_o2all": 382.16,
+      "dLL_full_vs_adj": 1868.9,
+      "dLL_full_vs_o1": 3317.94
+    },
+    "train_B2_test_B1_unseen_genes": {
+      "n_tr_sites": 57958,
+      "n_te_sites": 87043,
+      "rho_tr": 0.1168,
+      "sel_adj_nonadj_tri": [
+        80,
+        80,
+        12
+      ],
+      "dLL_adj_vs_o1": 1183.39,
+      "dLL_o2all_vs_adj": 1488.24,
+      "dLL_tri_vs_o2all": 69.68,
+      "dLL_full_vs_adj": 1557.91,
+      "dLL_full_vs_o1": 2741.3
+    }
+  },
+  "gamble_syn": {
+    "gamble_12_inhib_syn_pairs_PA": {
+      "n_dev_sites": 102,
+      "wt_basal_z": 3.67,
+      "eif5a_dd_z": -3.42
+    }
+  }
+}

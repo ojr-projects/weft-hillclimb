@@ -83,3 +83,70 @@
 - **Internal Code & Math Integrity Review (`3d7ed76c`):**
   - Caught & fixed 3 P0 bugs: (1) near-singular SIM radial-scale nullspace in Gate 4 Hessian (`cond 32,400 -> 22.2`, eliminating 88x shared-pair variance inflation); (2) EIV attenuation + missing `cov12` + missing `psi_alpha` in `run_paired_dd_continuous` (`alpha_hat` bias dropped from `-21%` to `+0.6%`, power `0.96 -> 1.00`); (3) `458x` harmonic variance leak into `B^perp SKAT` wild bootstrap (applied to both `protdd_v01_gate.py` and `run_v01_real_smoke.py`); plus P2 monomorphic-site SVD floor. All 25-rep synthetic gates & real smokes re-run cleanly post-fix.
 - **Decision:** **PROMOTE to Tier-1 `SANDBOX`!** Strongest differentiating wedge confirmed as `CR9114` $2^{16}$ (and `Omicron RBD` $2^{15}$) dual-trait `Latent-IF dd` + sequential $k=3,4$ epistasis; next (`v0.2`) benchmark head-to-head against `MoCHI` / `vcregression` on `DEV` and add step-down absorption to Gate 3 Harmonic+SKAT.
+
+---
+
+## Entry 003 — 2026-12-04 — `[07_weft_radon]` `v0.1` & `v0.2` — Synthetic + `RNAfold`-Blind Real `DEV` Gate PASSED (`PROMOTE -> SANDBOX`)
+
+- **Hypothesis & Core Mathematical Construction:**
+  - Implemented **Centered Leave-One-Rung-Out (LOO) Boltzmann Radon-Amari (Operator C)** with **exact 4-way Markov buffer** (`|i'-i|, |j'-j|, |i'-j|, |j'-i| >= 3` and local stem window `<= 10`), **bulge blur** ($\Delta c \in \{-1, 0, +1\}$, off-center weight `0.35`), **unsupervised 3'-poly-U tail masking** (`u_frac > 0.45`), **cohort-mean weight baseline** $\bar{w}_{c,s}$ (eliminating localized poly-U avoidance bias), **exact cohort Amari $\mathcal{H}_2$ double-centering with 2-term product-rule delta-method influence functions**, and **cohort-band residualized Pass-2** (`c > c1_cohort + 10`) for crossing-stem H-type pseudoknots (eliminating per-sequence `argmax` selection truncation that biased Pass-2 null to `-9.1`).
+  - Crucially discovered that extending the evaluation grid down to **`s = 3` (`j - i = 3`)** while keeping stem alignment strictly at `markov_buf = 3` enables **100% selection-free, `RNAfold`-impossible measurement of non-canonical tetraloop base pairs** (`G₁·A₄` in `GNRA`, `U₁·G₄` in `UNCG` — structurally forbidden by ViennaRNA's `j - i >= 4` hairpin loop rule!).
+- **Scripts, Splits & Artifacts:**
+  - `workspaces/tier2_lab/07_weft_radon/scripts/radon_v01_gate.py` -> `results/v01_radon_gate.json`
+  - `workspaces/tier2_lab/07_weft_radon/scripts/radon_v02_dev_smoke.py` -> `results/v02_radon_dev_smoke.json`
+  - Vault protocol locked prior to real data: `workspaces/tier2_lab/07_weft_radon/splits/SPLIT_PROTOCOL.md` (inherits all `weft-microbe` seals: *C. vibrioides*, *V. natriegens*, and *B. subtilis* `block_id % 5 ∈ {3, 4}` physically sealed).
+- **Synthetic `v0.1` Shootout (`results/v01_radon_gate.json`, `N=1,348, L=45, 40 reps`, post-review):**
+  - **4 Adversarial Nulls (`alpha = 0.05` one-sided):**
+    - `N1_dinuc_ecoli`: `NaiveBoltz = 1.00 (+139.9)` | `LOO: WC = 0.00 (-0.6), GU-AC = 0.10 (+0.1), G.A = 0.05 (+1.1), CG_ap = 0.07`
+    - `N2_gc_het_012`: `NaiveBoltz = 1.00 (+134.7)` | `LOO: WC = 0.03 (-0.5), GU-AC = 0.00 (-0.1), G.A = 0.03 (+1.0), CG_ap = 0.07`
+    - `N3_polyU_rednoise` (`Lag1 = 0.542, PolyU = 0.725`): `NaiveBoltz = 1.00 (+111.6)` | `LOO: WC = 0.00 (-1.2), GU-AC = 0.10 (+0.1), G.A = 0.05 (+1.1), CG_ap = 0.03`
+    - `N4_dsdna_palindrome`: `LOO: WC = 1.00 (+27.8)` (true palindrome WC), **`GU-AC = 0.12 (+0.1), G.A = 0.05 (+1.1), CG_ap = 0.03`**
+  - **ViennaRNA 2.8.0 `RNAfold` Null Hallucination Oracle-Fail (`N1` pure random null):** `mean_pairs = 10.16/seq`, hallucinated **`WC_inv = +135.0`, `GU>AC = +44.0`, `GC>AU = +29.1`**!
+  - **8-Cell Jitter/Bulge Power Grid (`bulge {0%, 30%} x sigma_d {0, 2, 4, 6}`):** `LOO_blur` achieves **`1.00` power** on `WC+GU` (`Z = +13.5..+19.0`) & `CG_ap` (`Z = +9.8..+13.5`), `0.87..1.00` on `GU-AC` (`Z = +3.9..+6.2`), and `0.93..1.00` on rung-resolved `G·A` (`Z = +4.6..+6.7`).
+  - **Crossing-Stem H-Type Pseudoknot (`N=1,348, L=55`):** `RNAfold` Stem-2 recall = `31.3%` (only when breaking Stem 1); **`LOO Pass-1 Z = +14.1 -> Pass-2 (Crossing Stem 2) Z = +8.7 (p = 1.55e-18)`** vs **`Stem-1-Only Null Pass-2 Z = +0.6 (p = 0.287)`**.
+- **Real-Data `v0.2` Make-or-Break `DEV` Smoke (`results/v02_radon_dev_smoke.json`, post-review):**
+  - **Pillar A (*E. coli* `Rend-seq` `DEV`, `N=1,348` on `NC_000913.2`, exact same loci where `weft-microbe` Gate 3A failed at `p=0.086` / `T_diag p=0.661`):**
+    - **Gate 3A Rescued:** **`LOO Z_wc = +18.95 (p = 2.32e-80)`** (`High-TE >= 0.7: +18.73` vs `Low-TE < 0.3: +5.52`; `GC-matched BG: -0.51, p = 0.70`).
+    - **`RNAfold`-Blind Hit #1 (`s = 3` Tetraloop Non-Canonical Pairs — 100% forbidden in ViennaRNA DP!):**
+      - **`5'-G₁ · A₄-3'` (`GNRA` sheared trans-Hoogsteen/sugar-edge):** **`Z = +4.43`** overall (**`Z = +5.20, p = 1.0e-7`** in High-TE vs `-0.35` in Low-TE!), `GA_vs_CU = +4.22` (`+4.63` High-TE), flipping **EXACTLY to `-4.22`** on antisense reverse complement, and `+0.54` (`G₁·A₄ = -0.16`) on GC-matched BG!
+      - **`5'-U₁ · G₄-3'` (`UNCG` trans-wobble):** **`Z = +3.39 (p = 3.5e-4)`** vs reversed `5'-G₁ · U₄-3' = -0.88` (directional!) and `+0.30` on BG!
+    - **`RNAfold`-Blind Hit #2 (Selection-Free `s = 5` Oriented `5'-C₀ · G₅-3'` Apical Closure):** **`Z = +3.51 (p = 2.2e-4)`** (`High-TE = +3.76`, `Low-TE = +0.18`, `BG = -1.76`, sharply peaking at `s = 5` in `s = 4..8` sweep).
+  - **Pillar B (*B. subtilis* `WT vs ΔnusA` `Term-seq`, `GSE67058`, `DEV` ONLY `N = 546`, `910` non-DEV/buffer rows rejected by first-line vault guard):**
+    - **`RNAfold`-Blind Hit #3 (Selection-Free `GU-vs-AC` RNA Strandedness):** **`Z = +2.64 (p = 0.0041)`**, flipping **EXACTLY to `-2.64`** on reverse complement! (Also clean species dissociation: *B. subtilis* lacks *E. coli*'s `s=3` tetraloop `G₁·A₄`/`U₁·G₄` peak.)
+    - **Honest Negative on `WT vs ΔnusA` `dd`:** `RNAfold MFE` (`t=+3.84`) + `U-tract` (`t=-6.06`) dominate NusA dependence; adding `LOO_Radon` features gives **`ΔR² = -0.0113`** (`0.0618 -> 0.0505`) on 5-fold spatial-block CV.
+- **Internal Code & Math Integrity Review (`7e3b8822`):**
+  - Caught & fixed 2 P1 bugs: (1) missing 2nd product-rule term `+(w - w_bar) * I_bar` in cohort delta-method influence function for `M_uni` (jackknife influence correlation `0.9669 -> 0.999998`; propagated identically to `radon_v02_dev_smoke.py`), and (2) off-by-1 endpoint guard in `plant_hairpins` silently dropping ~14% of valid stems at `sigma_d = 6`. Both `v0.1` and `v0.2` re-run cleanly post-fix.
+- **Decision:** **PROMOTE (`READY FOR STANDALONE WORKSPACE / v0.3`)!** Clears `tracks/07_weft_radon.md` §3 Go/No-Go cleanly via **3 genuinely `RNAfold`-blind real hits** (especially `s=3` `RNAfold`-forbidden `GNRA` `G₁·A₄` and `UNCG` `U₁·G₄` tetraloop pairs!). Next (`v0.3`): expand to **Mikl 2020 PRF MPRA (`GSE145684`)** crossing Stem-2 pseudoknots & **Drosha pri-miRNA** non-canonical basal/apical epistasis (and drop chasing `ΔnusA` MFE prediction).
+
+---
+
+## Entry 004 — 2026-12-04 — `[05_weft_ribo]` `v0.1` — Synthetic Gate A & Yeast RNase I `DEV` Gate B PASSED (`PROMOTE -> SANDBOX`)
+
+- **Hypothesis & Core Mathematical Construction:**
+  - Built **Exact 3-Way Amari Pythagorean Alphabet Split** ($\mathcal{G}_6 \subset \mathcal{A}_{20} \subset \mathcal{C}_{61}$) via nested $61\times 61$ block-marginal IPF (`pyth_err = 2.08e-17..2.67e-17`) AND proved where alphabet coarsening and discrete IPF genuinely fail to commute: on paired **$2 \times 61 \times 61$ `dd` tables** (`Exact nested 61x61 dd KL = -7.59e-19` vs `Naive coarsened G6 dd KL = +0.00368` Simpson/IPF hallucination!).
+  - Built **Bias-Cancelling Conditional-Binomial `dd`** with exact Schur-complement per-gene fixed effects $\alpha_g$, **Beta-Binomial MoM Quasi-Binomial Overdispersion-Capped Site Weights** (killing Zipf gene dominance where top-50 genes carry 52.6% of yeast reads!), **Gene-Clustered Rademacher Wild Bootstrap**, and **Zero-RAM `O(N)` `bincount` Adaptive Sparse Empirical-Bayes Screening** (replacing dense L2 ridge which overfitted 1,685 unselected interaction cells to negative held-out `ΔLL = -28.9`!).
+- **Scripts, Splits & Artifacts:**
+  - `workspaces/tier2_lab/05_weft_ribo/scripts/ribo_v01_gate.py` -> `results/v01_ribo_gate.json`
+  - `workspaces/tier2_lab/05_weft_ribo/scripts/ribo_v01_gateB_yeast_dev.py` -> `results/v01_ribo_gateB_yeast_dev.json`
+  - `workspaces/tier2_lab/05_weft_ribo/scripts/ribo_v01_gateB_crossbatch.py` -> `results/v01_ribo_gateB_crossbatch.json`
+  - Vault protocol locked prior to real data: `workspaces/tier2_lab/05_weft_ribo/splits/SPLIT_PROTOCOL.md` (deterministic gene-level SHA256 split: `DEV` 50%, `VAL_DEV` 25% SEALED, `VAULT_FINAL` 25% SEALED; first-line parser guard skipped `2,983 / 6,008` nuclear yeast ORFs).
+- **Synthetic Gate A (`results/v01_ribo_gate.json`, 25 reps, post-review):**
+  - **Null Calibration (Zipf top-10% genes = `67.3%` reads, nonlinear site RNase bias, `od_rho=0.04`, `AR(1) phi=0.65`):** `SingleCond (oracle-fail) = 1.00`, `UncappedSite (oracle-fail) = 1.00`, `QB+Site = 0.08` -> **`QB+GeneCluster = 0.00`**!
+  - **Planted Power & Held-Out Unseen-Gene `ΔLL` (12 splits):** `non-adj(-2,0) power = 0.93`, `off-target FWER = 0.07`; Sparse EB **`dLL(O2_all vs O1+Adj) = +17.2` (`100% > 0`)**, **`dLL(O3_tri vs O2_all) = +1.9` (`58% > 0`)**, **`dLL(Full vs O1+Adj) = +19.1` (`100% > 0`)**.
+- **Real Yeast RNase I `DEV` Gate B (`GSE89704` `eIF5A` Depletion, `N = 173,239` `DEV` codon sites across `1,983` genes, exact integer footprint counts reconstructed from RPM quanta):**
+  - **Exact 0-nt Frame Calibration:** `89.5%` reading-frame-0 periodicity, START cliff `+15 nt`, STOP cliff `+12 nt` (`4.1x` `eIF5A` stop-codon surge at `+12 nt` -> exact calibrated A-site delta = `+12 nt`).
+  - **Conditional-Binomial `dd` `G6` Scan (`-6..0`, `rho_hat = 0.0820`, `17/21` pairs FWER `<= 0.05`):** Led by **non-adjacent `(-2, 0)` (`T = 604.8`)** ahead of adjacent `(-1, 0)` (`462.8`) and `(-2, -1)` (`390.2`)!
+  - **Strictly Held-Out Unseen-Gene 5-Fold CV `ΔLL` (Inside `DEV`):** **`5/5` folds strictly positive on EVERY tier!!**
+    - `total ΔLL(Adj vs O1) = +5,623.8` (`5/5`)
+    - **`total ΔLL(O2_all vs O1+Adj) = +5,805.5` (`5/5`)** — led blind on `O1+Adj` residuals by **`G6(-2,0): Acidic-ProGly` (`Z = +18.23`)** and **`AA(-2,0): D-P` (`Z = +15.21`, canonical Schuller 2017 `eIF5A` `DxP` motif!)**!
+    - **`total ΔLL(O3_tri vs O2_all) = +1,584.1` (`5/5`)** — pure Order-3 tripeptides above ALL Order-1 + Order-2!
+    - **`total ΔLL(Full vs O1+Adj) = +7,389.5` (`5/5`; total `+13,013.4` vs Order-1)!**
+  - **Independent Cross-Batch Unseen-Gene Replication (`results/v01_ribo_gateB_crossbatch.json`):** Because `WT1HS vs WT2HS` (processed 4 months apart, `GSM2387084` vs `GSM2532891`) showed real library-batch drift (`max_T = 117.1`, still `5.2x` smaller than `eIF5A dd` `604.8`), verified strictly **Batch 1 (`d1/WT1`) <-> Batch 2 (`d2/WT2`) across disjoint unseen `DEV` genes**:
+    - `train_B1 -> test_B2 (57,958 unseen sites)`: **`ΔLL(Full vs O1+Adj) = +1,868.9`** (`+1,486.7` non-adj + `+382.2` Order-3)!
+    - `train_B2 -> test_B1 (87,043 unseen sites)`: **`ΔLL(Full vs O1+Adj) = +1,557.9`** (`+1,488.2` non-adj + `+69.7` Order-3)!
+  - **Textbook $2 \times 2$ Mechanistic Double Dissociation (`syn|AA` Decoding vs `AA`/`G6` PTC):**
+    - **Exact 3-Way Amari Pythagorean Split (`pyth_err = 0.0`):** Basal `WT` pausing is **`73.1% syn|AA`** (`26.9% G6+AA`), whereas `eIF5A`-depletion `dd` shifts dramatically to **`48.4% G6+AA`** (`G6: 6.6% -> 10.2%`, `AA|G6: 20.3% -> 38.2%`, `syn|AA: 73.1% -> 51.5%`)!
+    - **Landmark Motifs (post-420-codon Order-1 adjustment):** **Gamble 2016 12 synonymous inhibitory pairs (`N = 102`)** pause in `WT` (`Z = +3.67`) and invert on `eIF5A dd` (`Z = -3.42`); **`Pro-Pro` (`AA`, `N = 1,556`)** does the exact opposite (`WT = -3.18` -> **`eIF5A dd = +12.30`**)!
+- **Internal Code & Math Integrity Review (`7e3b8822`):**
+  - Caught & fixed 1 P1 bug: `fit_cond_binomial_with_gene_fe` checked only `max(|d_beta|)` for convergence (leaving `alpha_g` unconverged under strong DE or `P=0`); fixed to `max(max_beta_step, max_alpha_step) < 1e-5` and re-run cleanly.
+- **Decision:** **PROMOTE (`READY FOR STANDALONE WORKSPACE / v0.2`)!** Overwhelming pass on BOTH Gate A and real yeast RNase I Gate B. Next (`v0.2`): add hierarchical BLOSUM62/group-shrunk Order-3 + batch-stratified replicate-robust SEs + expand to bacterial antibiotics (`GSE86536` Cam/Lzd, `GSE64488` `Δefp`, `GSE61619` Ery/Tel) & yeast disomes.
