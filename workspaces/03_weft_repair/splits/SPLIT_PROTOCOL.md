@@ -4,6 +4,7 @@
 > - **2026-12-04 08:40 UTC (Initial Lock, `v0.1`):** §1, §2, and §3A locked prior to touching any real biological data in `03_weft_repair`.
 > - **2026-12-04 13:35 UTC (`AUDIT 1`, Pass 2 Amendment):** Added §3B (`scratch/` external KO & OK-Seq SHA256s), §4 (voluntary `WEFT v1` burned-claims ledger), and initial §5 `VAL_DEV` plan.
 > - **2026-12-04 15:45 UTC (`AUDIT 1`, Pass 3 Amendment):** Replaced §5 with operational, test-by-test pre-registered `VAL_DEV` specification (Families 1 & 2, 9 primary tests, few-cluster-valid H1 inference, TOST margins, fixed `lag_sign = +1`), added SHA256 locks for `v01_frozen_dev_sbs2_sbs13_template.json` and `v03_val_dev_confirmatory.py`, added direct source URLs for Zou/OK-Seq, corrected germline replication provenance, and logged `VAULT_FINAL` `manifest.json` metadata disclosure.
+> - **2026-12-04 19:05 UTC (`AUDIT 1`, Pass 4 Amendment — `T03-S25`, `T03-S26`):** Upgraded H3 TOST SE to donor-cluster conservative `max(se_model, se_donor_jackknife_cr1)` over all donors in the `dd`; added `T03-S26` hygiene riders (exact $2^K$ sign-flip when $K \le 20$, `K_eff` & per-donor sign count, analytic CR1 docstring, one-sided H1b wording `γ < +0.25`, safe `K_inf < 2` FAIL dict, one-shot no-overwrite guard + runtime SHA256 recording on unseal, unclustered label on H2a/H2b); re-locked `v03_val_dev_confirmatory.py` SHA256 (`1eec3f69...`) and updated `DEV` dry-run row.
 >
 > **Governance:** Two-Speed `SANDBOX` (`DEV` only) -> Builder-Submitted `CONFIRMATORY` (`AUDIT 1` -> `VAL_DEV` -> `AUDIT 2` -> `VAULT_FINAL` -> `AUDIT 3`).
 > **Holdout Scope Ruling (O.J.R., 2026-12-04):** Held-out splits are defined **within-track only**; parent `WEFT v1` or sibling-track analyses do not burn Track 03's `VAL_DEV`/`VAULT_FINAL`. Section 4 is retained as voluntary extra conservatism.
@@ -70,10 +71,10 @@ f9e50e8987478ccff83557ab4815b20bb0108cdc159f98eeb6cb8daa2f674f01  scratch/03_wef
 0667f01947619063409a61f34157299a639034aa43772ab6e3994c92edde0ec2  scratch/03_weft_repair/okseq_rfd/GM06990_RFD.bw
 ```
 
-### C. Frozen `DEV` Templates & Pre-Registered `VAL_DEV` Script (Locked 2026-12-04 15:45 UTC; `T03-S20`)
+### C. Frozen `DEV` Templates & Pre-Registered `VAL_DEV` Script (Re-Locked 2026-12-04 19:05 UTC; `T03-S20`, `T03-S25`)
 ```text
 9e0430e2142707ea6eea415b6133047acf1531fe4a064fb074828a731f58befe  workspaces/03_weft_repair/results/v01_frozen_dev_sbs2_sbs13_template.json
-a994217bd3fa1d682d17fb0efa464f040c1ae944a0c2cf55b6e5b75cad87f3fe  workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py
+1eec3f695b29b1b6ce0f2e4e7d866b0218afdd2da8464991593bb1ed0a59d7ee  workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py
 ```
 
 ---
@@ -88,20 +89,21 @@ a994217bd3fa1d682d17fb0efa464f040c1ae944a0c2cf55b6e5b75cad87f3fe  workspaces/03_
 
 ## 5. Operational Pre-Registered `VAL_DEV` Analysis Plan (`AUDIT 2`; `T03-S20`, `T03-S21`)
 
-Implemented verbatim in frozen `workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py` (`SHA256: a994217bd3fa1d682d17fb0efa464f040c1ae944a0c2cf55b6e5b75cad87f3fe`), dry-run on `DEV` (`results/v03_dev_dryrun_confirmatory.json`, **9/9 PASS**). Upon `AUDIT 1` GO, it is executed **once** via:
+Implemented verbatim in frozen `workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py` (`SHA256: 1eec3f695b29b1b6ce0f2e4e7d866b0218afdd2da8464991593bb1ed0a59d7ee`), dry-run on `DEV` (`results/v03_dev_dryrun_confirmatory.json`, **9/9 PASS**). Upon `AUDIT 1` GO, it is executed **once** (enforced by one-shot no-overwrite guard; runtime SHA256s of `MAF_GZ`, `PROB_CSV`, and `chr18` VCF logged in output JSON) via:
 `python3 workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py --split val_dev --confirm-audit1-go`
 
 ### Family 1 — PCAWG `validation` (`911` donors; 5 primary tests, Holm-Bonferroni at family-wise $\alpha = 0.05$)
 - **Cohort construction:** Raw PCAWG MAF filtered strictly to `split == "validation"` aliquots, `Variant_Type == "SNP"`, `i_OXOGFAIL/i_REMAPFAIL/i_snv_near_indel != True`, `i_repeat_masker` empty, unique `(chr, pos, alt)`, joined with `SigProfilier_PCAWG_WGS_probabilities_SBS.csv` at `P(SBS2) >= 0.70` (`C>T` only) or `P(SBS13) >= 0.70` (`C>G` or `C>A` only).
-- **Few-cluster-valid inference (`T03-S21`):** For H1a & H1b, `K_inf` counts only donors contributing $\ge 1$ SNV to *both* arms within at least one shared trinucleotide stratum (pre-registered minimum **`K_inf >= 10`**). Conservative SE = `max(se_model, se_wild_cr1)` where `se_wild_cr1` is the small-$K$ CR1/Rademacher cluster SE $\sqrt{\tfrac{K}{K-1}\sum_k (u_k - \hat\gamma h_k)^2}/\sum_k h_k$, evaluated against $t_{K_{\text{inf}}-1}$ (with `B = 2,000` donor Rademacher sign-flip permutation p-value co-reported).
+- **Few-cluster-valid inference (`T03-S21`, `T03-S26`):** For H1a & H1b, `K_inf` counts only donors contributing $\ge 1$ SNV to *both* arms within at least one shared trinucleotide stratum (pre-registered minimum **`K_inf >= 10`**; if `K_inf < 2`, returns a pre-registered FAIL dict). Conservative SE = `max(se_model, se_cr1)` where `se_cr1` is the analytic CR1 cluster SE $\sqrt{\tfrac{K}{K-1}\sum_k (u_k - \hat\gamma h_k)^2}/\sum_k h_k$, evaluated against $t_{K_{\text{inf}}-1}$ (co-reporting `K_eff = (Σh)²/Σh²`, per-donor $\gamma_k > 0$ count, and exact $2^K$ donor sign-flip p-value when $K_{\text{inf}} \le 20$).
+- **Donor-cluster TOST SE for H3 (`T03-S25`):** H3 uses `se_cons = max(se_model, se_donor_jackknife_cr1)` computed via exact delete-1 donor jackknife over all donors in the `dd` ($K = 91$ on `DEV`), with normal reference in both TOST arms and the 95% CI.
 
 | Test ID | Contrast & Stratification | Primary Statistic | Sidedness / Null | Success Rule (Holm across 5) | `DEV` Dry-Run Result |
 |---|---|---|---|---|---|
-| **H1a** | `SBS13(C>G) vs SBS13(C>A)` `(+2,+3)`, `donor × tri` | Frozen `b_23_fg` $\hat\gamma / \text{se}_{\text{cons}}$ ($t_{K_{\text{inf}}-1}$) | 1-sided ($\gamma > 0$) | `K_inf >= 10` & $\hat\gamma > 0$ & `p_holm < 0.05` | `K_inf=14`, $\hat\gamma=+0.9259 \pm 0.0729$, `p_holm=1.59e-8` (**PASS**) |
-| **H1b** | `SBS13(C>A) vs SBS2(C>T)` `(+2,+3)`, `donor × tri` | Upper-bound $(\hat\gamma - 0.25) / \text{se}_{\text{cons}}$ ($t_{K_{\text{inf}}-1}$) | 1-sided ($\gamma < +0.25$) | `K_inf >= 10` & `p_holm < 0.05` | `K_inf=14`, $\hat\gamma=-0.1027 \pm 0.0736$, `p_holm=3.51e-4` (**PASS**) |
-| **H2a** | `SBS13(C>G+C>A) vs SBS2(C>T)` `(+2,+3)`, `donor × tri` | `T_cond(RC_odd_3df \| RC_even_6df)` ($\chi^2_3$) | 1-sided upper | `p_holm < 0.05` | `T=253.94`, `p_holm=3.67e-54` (**PASS**) |
-| **H2b** | `SBS13(C>G+C>A) vs SBS2(C>T)` `(+2,+3)`, `donor × tri` | `T_cond(off_6df \| diag_3df)` ($\chi^2_6$) | 1-sided upper | `p_holm < 0.05` | `T=414.44`, `p_holm=1.10e-85` (**PASS**) |
-| **H3** | OK-Seq HeLa (`\|RFD\| >= 0.25`, **fixed `lag_sign = +1`**) lag vs lead `dd` `(+2,+3)` | TOST on frozen `b_23_fg` $\Delta\gamma_{\text{lag-lead}}$ | TOST $\|\Delta\gamma\| < 0.30$ | `p_TOST_holm < 0.05` | $\Delta\gamma=+0.1006 \pm 0.0705$, `p_holm=0.00235` (**PASS**) |
+| **H1a** | `SBS13(C>G) vs SBS13(C>A)` `(+2,+3)`, `donor × tri` | Frozen `b_23_fg` $\hat\gamma / \text{se}_{\text{cons}}$ ($t_{K_{\text{inf}}-1}$) | 1-sided ($\gamma > 0$) | `K_inf >= 10` & $\hat\gamma > 0$ & `p_holm < 0.05` | `K_inf=14` (`K_eff=4.9`, `14/14 >0`), $\hat\gamma=+0.9259 \pm 0.0729$, `p_holm=1.59e-8` (exact $2^{14}$ `p=6.10e-5`, **PASS**) |
+| **H1b** | `SBS13(C>A) vs SBS2(C>T)` `(+2,+3)`, `donor × tri` | One-sided upper bound $(\hat\gamma - 0.25) / \text{se}_{\text{cons}}$ ($t_{K_{\text{inf}}-1}$) | 1-sided ($\gamma < +0.25$) | `K_inf >= 10` & `p_holm < 0.05` | `K_inf=14` (`K_eff=4.76`), $\hat\gamma=-0.1027 \pm 0.0736$, `p_holm=3.51e-4` (**PASS**) |
+| **H2a** | `SBS13(C>G+C>A) vs SBS2(C>T)` `(+2,+3)`, `donor × tri` | Unclustered model `T_cond(RC_odd_3df \| RC_even_6df)` ($\chi^2_3$) | 1-sided upper | `p_holm < 0.05` | `T=253.94`, `p_holm=3.67e-54` (**PASS**) |
+| **H2b** | `SBS13(C>G+C>A) vs SBS2(C>T)` `(+2,+3)`, `donor × tri` | Unclustered model `T_cond(off_6df \| diag_3df)` ($\chi^2_6$) | 1-sided upper | `p_holm < 0.05` | `T=414.44`, `p_holm=1.10e-85` (**PASS**) |
+| **H3** | OK-Seq HeLa (`\|RFD\| >= 0.25`, **fixed `lag_sign = +1`**) lag vs lead `dd` `(+2,+3)` | TOST on frozen `b_23_fg` $\Delta\gamma_{\text{lag-lead}}$ using `max(se_model, se_donor_jackknife_cr1)` | TOST $\|\Delta\gamma\| < 0.30$ | `p_TOST_holm < 0.05` | $\Delta\gamma=+0.1006 \pm 0.0921$ (`CI [-0.0799, +0.2811]`), `p_holm=0.01519` (**PASS**) |
 
 ### Family 2 — 1000G 30x `chr18` (`VAL_DEV`, unburned; 4 primary tests, Holm-Bonferroni at family-wise $\alpha = 0.05$)
 - **Cohort construction:** `1000g_30x_chr18.annotated.vcf.gz` (`FILTER == "PASS"`, biallelic SNVs matching uppercase repeat-masked `hg38.fa.gz` over 51-bp window, true CpG excluded for C-mutations). For H4a/H4b, 2:1 local `±500 bp` (`MIN_SEP=32`) exact-trinucleotide + 50-bp GC-matched (`±1`) repeat-masked controls (deterministically capped at `40,000`/class, class-stratified sum across 6 pyrimidine classes). All SEs use exact **50-kb block sandwich** variance.

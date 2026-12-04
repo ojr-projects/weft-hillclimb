@@ -162,3 +162,15 @@
   - **`v02_pcawg_dev_rfd_and_expr.py` (`T03-S10`, `S11`):** Verified BigWig SHA256s; saved `lag_sign = +1` & OK-Seq convention verification; added 95% CIs on `Δγ_lag-lead` (`[-0.0376, +0.2388]` HeLa; `[-0.0922, +0.2777]` Consensus) & `T_cond(RC_odd|even)`; removed live Xena call (`n=11` RNA-seq dropped from claims).
   - **`v02b_dev_cg_generalization.py` (`T03-S2`, `S3`, `S4`, `S5`, `S7`):** Full overhaul with `donor × tri` stratification, donor-cluster bootstrap SEs (`B=200`), `tri × GC-quintile`, exact `Z_odd | RC_even6` AND `Z_odd | all8`, 50-kb block sandwich + `tri × 1-Mb` / `tri × GC-quintile` on `chr22`, complete contrast families (`C>A vs C>T`, `T>A vs T>C`), and 2-sided Holm/BH multiplicity control. Withdrew `"universal Pyr>G / dCMP-insertion"` framing; restated honestly as a transition (`C>T`/`T>C`) vs transversion (`C>G`/`C>A`, `T>G`) `RC-odd` separation outside APOBEC, retaining somatic `v02b` as `DEV`-only exploratory and pre-registering only `chr18` germline `VCN C>G` & `C>A vs C>T` for `VAL_DEV`.
 - **Parity Verification (`T03-S15`):** Committed `scripts/verify_audit1_pass2_parity.py` verifying 100% numeric parity between all 7 frozen JSONs and `STATUS.md` / `HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS2.md`.
+
+
+---
+
+## Entry 005 — `AUDIT 1`, Pass 3 & Pass 4 Protocol Lock (`v03_val_dev_confirmatory.py`, `T03-S20`–`T03-S26`) — 2026-12-04
+
+- **Pass 3 (`e846ccd`) & Claude Fable Verdict:** All Pass-1/Pass-2 steers (`S1`–`S24`) were verified and cleared, all `DEV` JSONs reproduced bit-for-bit from `git archive e846ccd`, and `VAL_DEV` was confirmed physically sealed. Only **one gating steer (`T03-S25`)** remained: upgrading H3's TOST equivalence SE from model SE (`0.0705`) to donor-cluster conservative SE (`max(se_model, se_donor_jackknife_cr1)`), plus optional `T03-S26` one-shot hygiene riders.
+- **Pass 4 Diff-Only Fixes (`v03_val_dev_confirmatory.py`, re-locked `SHA256: 1eec3f695b29b1b6ce0f2e4e7d866b0218afdd2da8464991593bb1ed0a59d7ee`):**
+  1. **`T03-S25` (H3 donor-cluster CR1 SE):** Implemented exact delete-1 donor jackknife over all $K = 91$ donors in the `dd` (`se_donor_jackknife_cr1 = 0.0921` vs `se_model = 0.0705`, `se_conservative = 0.0921`). On `DEV`: $\Delta\gamma = +0.1006 \pm 0.0921$, 95% CI `[-0.0799, +0.2811]`, TOST $|\Delta\gamma| < 0.30$ **`p_holm = 0.01519` (PASS)**.
+  2. **`T03-S26` (all 7 hygiene riders):** Exact $2^K$ donor sign-flip enumeration when $K_{\text{inf}} \le 20$ (`H1a` exact $2^{14}$ `p = 6.104e-5`), co-reported `K_eff` (`4.9` / `4.76`) & `n_pos_donors` (`14/14` / `6/14`), analytic CR1 docstring fix, one-sided H1b wording (`γ < +0.25`), safe `K_inf < 2` pre-registered FAIL dict, one-shot no-overwrite guard + runtime SHA256 logging of `MAF_GZ`/`PROB_CSV`/`vcf_gz` on execution, and explicit `"unclustered_model_chi2"` tag on H2a/H2b.
+  3. **`DEV` Dry-Run (`results/v03_dev_dryrun_confirmatory.json`, `124.04s`):** **9/9 pre-registered tests PASS** (`H1a`, `H1b`, `H2a`, `H2b`, `H3`, `H4a`, `H4b`, `H5a`, `H5b`).
+- **Status:** Ready for diff-only `AUDIT 1`, Pass 4 clearance -> one-shot `VAL_DEV` unseal via `v03_val_dev_confirmatory.py --split val_dev --confirm-audit1-go`.

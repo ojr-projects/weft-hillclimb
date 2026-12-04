@@ -149,17 +149,18 @@ def few_cluster_donor_inference(
     m_a: np.ndarray,
     m_b: np.ndarray,
     b_vec: np.ndarray,
-    n_wild: int = 2000,
+    n_perm_mc: int = 2000,
     seed: int = 2026120401,
 ) -> dict:
-    """Exact donor x tri stratified 1-df projection with few-cluster-valid inference (T03-S21):
+    """Exact donor x tri stratified 1-df projection with few-cluster-valid inference (T03-S21, T03-S26):
       - Counts K_inf = donors contributing >= 1 SNV to BOTH arms in at least one shared tri stratum.
       - Computes per-donor score u_k = b^T U_k and info h_k = b^T I_k b (exact additive over donors).
       - Point estimate: gamma_hat = sum(u_k) / sum(h_k), model SE = 1 / sqrt(sum(h_k)).
-      - Wild-cluster Rademacher SE (B=2000): centered residuals e_k = u_k - gamma_hat * h_k,
-        SE_wild = sqrt( (K/(K-1)) * sum(e_k^2) ) / sum(h_k) (exact analytical Rademacher wild-cluster
-        SE, also verified against B=2000 Rademacher sign-flip permutation of u_k under H0: gamma=0!).
-      - Conservative SE = max(se_model, se_wild) with df = K_inf - 1 (t_{K_inf - 1} reference).
+      - Analytic CR1 cluster-robust SE: centered residuals e_k = u_k - gamma_hat * h_k,
+        se_cr1 = sqrt( (K/(K-1)) * sum(e_k^2) ) / sum(h_k).
+      - Conservative SE = max(se_model, se_cr1) with df = K_inf - 1 (t_{K_inf - 1} reference).
+      - Co-reports effective cluster count K_eff = (sum h_k)^2 / sum(h_k^2), per-donor gamma_k > 0 count,
+        and exact 2^K donor sign-flip p-value when K_inf <= 20 (else Monte Carlo B=n_perm_mc).
     """
     m = m_a | m_b
     y = m_b[m].astype(np.int64)
@@ -179,7 +180,6 @@ def few_cluster_donor_inference(
     n_a_inf = 0
     n_b_inf = 0
     for k in range(K_all):
-        # Check if donor contributes to BOTH arms in at least one shared trinucleotide stratum
         has_both = np.any((tens[k, :, 0, :].sum(axis=1) > 0) & (tens[k, :, 1, :].sum(axis=1) > 0))
         if not has_both:
             continue
@@ -196,32 +196,57 @@ def few_cluster_donor_inference(
 
     K_inf = len(u_list)
     if K_inf < 2:
-        return {"K_inf": K_inf, "too_few_donors": True}
+        # Safe non-crashing pre-registered FAIL dict (T03-S26.5)
+        return {
+            "K_inf_donors": int(K_inf),
+            "K_eff_donors": 0.0,
+            "n_pos_donors": 0,
+            "too_few_donors": True,
+            "gamma_hat": 0.0,
+            "se_conservative": float("inf"),
+            "p_1s_pos_t": 1.0,
+            "p_2s_t": 1.0,
+            "p_signflip_1s_pos": 1.0,
+            "p_upper_lt_025_t": 1.0,
+        }
 
     u_k = np.array(u_list, dtype=np.float64)
     h_k = np.array(h_list, dtype=np.float64)
     H_tot = float(h_k.sum())
+    K_eff = float((H_tot ** 2) / max(float(np.sum(h_k ** 2)), 1e-18))
+    gamma_k = np.divide(u_k, h_k, out=np.zeros_like(u_k), where=h_k > 1e-18)
+    n_pos_donors = int(np.sum(gamma_k > 0))
     gamma_hat = float(u_k.sum() / max(H_tot, 1e-18))
     se_model = 1.0 / math.sqrt(max(H_tot, 1e-18))
 
-    # CR1 cluster-robust / Rademacher wild-cluster SE with small-K (K/(K-1)) correction
+    # Analytic CR1 cluster-robust SE with small-K (K/(K-1)) correction
     e_k = u_k - gamma_hat * h_k
-    se_wild = math.sqrt((K_inf / max(K_inf - 1, 1)) * float(np.sum(e_k ** 2))) / max(H_tot, 1e-18)
-    se_cons = max(se_model, se_wild)
+    se_cr1 = math.sqrt((K_inf / max(K_inf - 1, 1)) * float(np.sum(e_k ** 2))) / max(H_tot, 1e-18)
+    se_cons = max(se_model, se_cr1)
     t_stat = gamma_hat / max(se_cons, 1e-18)
     df_t = K_inf - 1
     p_1s_pos_t = float(t_dist.sf(t_stat, df=df_t))
     p_2s_t = float(2.0 * t_dist.sf(abs(t_stat), df=df_t))
 
-    # Non-inferiority / upper-bound test H0: gamma >= +0.25 vs H1: gamma < +0.25
+    # One-sided upper-bound test H0: gamma >= +0.25 vs H1: gamma < +0.25 (T03-S26.4)
     t_lt_025 = (gamma_hat - 0.25) / max(se_cons, 1e-18)
     p_lt_025_t = float(t_dist.cdf(t_lt_025, df=df_t))
 
-    # Exact donor-level Rademacher sign-flip permutation test of H0: gamma = 0 (B=2000)
-    rng = np.random.default_rng(seed)
-    signs = rng.choice([-1.0, 1.0], size=(n_wild, K_inf))
-    u_perm = signs @ u_k
-    p_signflip_1s_pos = float((1 + np.sum(u_perm >= u_k.sum())) / (n_wild + 1))
+    # Exact 2^K donor sign-flip enumeration when K_inf <= 20; Monte Carlo otherwise (T03-S26.1)
+    if K_inf <= 20:
+        n_enum = 1 << K_inf
+        idx_bits = np.arange(n_enum, dtype=np.uint32)[:, None]
+        shifts = np.arange(K_inf, dtype=np.uint32)[None, :]
+        signs = np.where(((idx_bits >> shifts) & 1) == 1, 1.0, -1.0)
+        u_perm = signs @ u_k
+        p_signflip_1s_pos = float(np.mean(u_perm >= u_k.sum() - 1e-12))
+        sf_mode = f"exact_2^{K_inf}"
+    else:
+        rng = np.random.default_rng(seed)
+        signs = rng.choice([-1.0, 1.0], size=(n_perm_mc, K_inf))
+        u_perm = signs @ u_k
+        p_signflip_1s_pos = float((1 + np.sum(u_perm >= u_k.sum())) / (n_perm_mc + 1))
+        sf_mode = f"mc_B{n_perm_mc}"
 
     # Also compute template-free T9 and T_cond(RC_odd | RC_even)
     I_sym = 0.5 * (I_tot + I_tot.T)
@@ -232,6 +257,8 @@ def few_cluster_donor_inference(
 
     return {
         "K_inf_donors": int(K_inf),
+        "K_eff_donors": round(K_eff, 2),
+        "n_pos_donors": int(n_pos_donors),
         "n_a_informative": int(n_a_inf),
         "n_b_informative": int(n_b_inf),
         "T9_donor_strat": round(T9, 2),
@@ -239,12 +266,13 @@ def few_cluster_donor_inference(
         "p_cond_RC_odd_given_even": float(f"{rco['p']:.3e}"),
         "gamma_hat": round(gamma_hat, 4),
         "se_model": round(se_model, 4),
-        "se_wild_cr1": round(se_wild, 4),
+        "se_cr1": round(se_cr1, 4),
         "se_conservative": round(se_cons, 4),
         "df_t": int(df_t),
         "t_stat_cons": round(t_stat, 3),
         "p_1s_pos_t": float(f"{p_1s_pos_t:.3e}"),
         "p_2s_t": float(f"{p_2s_t:.3e}"),
+        "signflip_mode": sf_mode,
         "p_signflip_1s_pos": float(f"{p_signflip_1s_pos:.3e}"),
         "p_upper_lt_025_t": float(f"{p_lt_025_t:.3e}"),
         "ci95_t_cons": [
@@ -366,10 +394,11 @@ def run_pcawg_family(split: str, b_23: np.ndarray, b_odd: np.ndarray) -> dict:
     m_13 = m_cg | m_ca
 
     # H1a & H1b: Few-cluster-valid causal triangle
-    h1a = few_cluster_donor_inference(arr20, tri_arr, donor_arr, m_ca, m_cg, b_23, n_wild=2000, seed=2026120411)
-    h1b = few_cluster_donor_inference(arr20, tri_arr, donor_arr, m_ct, m_ca, b_23, n_wild=2000, seed=2026120412)
+    h1a = few_cluster_donor_inference(arr20, tri_arr, donor_arr, m_ca, m_cg, b_23, n_perm_mc=2000, seed=2026120411)
+    h1b = few_cluster_donor_inference(arr20, tri_arr, donor_arr, m_ct, m_ca, b_23, n_perm_mc=2000, seed=2026120412)
 
     # H2a & H2b: Conditional RC_odd|RC_even and off|diag on donor x tri SBS13 vs SBS2 (+2,+3)
+    # Note (T03-S26.7): model-based (unclustered) chi^2 conditional tests.
     i2, i3 = OFF_IDX_20[2], OFF_IDX_20[3]
     st_dt = donor_arr * 16 + tri_arr
     t0_h2, t1_h2 = wp.build_stratified_2sample_tables(arr20, m_13.astype(np.int8), st_dt, i2, i3)
@@ -378,6 +407,7 @@ def run_pcawg_family(split: str, b_23: np.ndarray, b_odd: np.ndarray) -> dict:
     c_rco = wp.conditional_subspace_test(r_h2["U"], r_h2["I"], subs["V4_rc_odd_3df"])
     c_off = wp.conditional_subspace_test(r_h2["U"], r_h2["I"], subs["V4_off_6df"])
     h2a = {
+        "inference_type": "unclustered_model_chi2",
         "n_sbs2": int(r_h2["n0"]),
         "n_sbs13": int(r_h2["n1"]),
         "T9_nonconfirmatory": round(float(r_h2["T9_score"]), 2),
@@ -386,6 +416,7 @@ def run_pcawg_family(split: str, b_23: np.ndarray, b_odd: np.ndarray) -> dict:
         "p_cond_RC_odd": float(f"{c_rco['p']:.3e}"),
     }
     h2b = {
+        "inference_type": "unclustered_model_chi2",
         "T_cond_off_6df_given_diag": round(float(c_off["T"]), 2),
         "df": int(c_off["df"]),
         "p_cond_off": float(f"{c_off['p']:.3e}"),
@@ -433,19 +464,45 @@ def run_pcawg_family(split: str, b_23: np.ndarray, b_odd: np.ndarray) -> dict:
     r_dd = wp.score_and_fisher_factorial_dd(t00, t01, t10, t11)
     p_dd = wp.project_subspace_test(r_dd["U"], r_dd["I"], b_23[:, None])
     dg = float(p_dd["gamma"])
-    se_dg = float(p_dd["se"])
+    se_model_dg = float(p_dd["se"])
+
+    # T03-S25: Exact donor-cluster delete-1 jackknife (finite-sample CR1) SE over all donors in the dd!
+    dn_r = donor_arr[all_idx]
+    uniq_dr, inv_dr = np.unique(dn_r, return_inverse=True)
+    K_dr = len(uniq_dr)
+    arm_r = cond_r.astype(np.int64) * 2 + grp_r.astype(np.int64)
+    cell_r = arr20[all_idx, i2].astype(np.int64) * 4 + arr20[all_idx, i3].astype(np.int64)
+    flat_r = ((inv_dr * 16 + tri_arr[all_idx].astype(np.int64)) * 4 + arm_r) * 16 + cell_r
+    tens_r = np.bincount(flat_r, minlength=K_dr * 1024).reshape(K_dr, 16, 4, 16)
+    tot_r = tens_r.sum(axis=0)  # (16, 4, 16)
+    jack_g = np.empty(K_dr, dtype=np.float64)
+    for k_d in range(K_dr):
+        loo = tot_r - tens_r[k_d]
+        rl = wp.score_and_fisher_factorial_dd(
+            [loo[s, 0].reshape(4, 4) for s in range(16)],
+            [loo[s, 1].reshape(4, 4) for s in range(16)],
+            [loo[s, 2].reshape(4, 4) for s in range(16)],
+            [loo[s, 3].reshape(4, 4) for s in range(16)],
+        )
+        jack_g[k_d] = wp.project_subspace_test(rl["U"], rl["I"], b_23[:, None])["gamma"]
+    se_jack_dg = math.sqrt(((K_dr - 1.0) / max(K_dr, 1)) * float(np.sum((jack_g - float(np.mean(jack_g))) ** 2)))
+    se_cons_dg = max(se_model_dg, se_jack_dg)
+
     margin = 0.30
-    p_gt_neg = float(norm.sf((dg - (-margin)) / max(se_dg, 1e-18)))
-    p_lt_pos = float(norm.cdf((dg - (+margin)) / max(se_dg, 1e-18)))
+    p_gt_neg = float(norm.sf((dg - (-margin)) / max(se_cons_dg, 1e-18)))
+    p_lt_pos = float(norm.cdf((dg - (+margin)) / max(se_cons_dg, 1e-18)))
     p_tost = max(p_gt_neg, p_lt_pos)
     h3 = {
         "lag_sign_apriori": LAG_SIGN_APRIORI,
+        "K_donors_in_dd": int(K_dr),
         "n_lagging_total": int(m_lag.sum()),
         "n_leading_total": int(m_lead.sum()),
         "lag_to_lead_ratio": round(float(m_lag.sum() / max(m_lead.sum(), 1)), 3),
         "gamma_lag_minus_lead": round(dg, 4),
-        "se_dd": round(se_dg, 4),
-        "ci95_gamma_dd": [round(dg - 1.96 * se_dg, 4), round(dg + 1.96 * se_dg, 4)],
+        "se_model": round(se_model_dg, 4),
+        "se_donor_jackknife_cr1": round(se_jack_dg, 4),
+        "se_conservative": round(se_cons_dg, 4),
+        "ci95_gamma_dd_cons": [round(dg - 1.96 * se_cons_dg, 4), round(dg + 1.96 * se_cons_dg, 4)],
         "tost_margin": margin,
         "p_tost": float(f"{p_tost:.3e}"),
     }
@@ -769,11 +826,33 @@ def main() -> None:
     if args.split == "val_dev" and not args.confirm_audit1_go:
         raise RuntimeError("SEALED: --split val_dev requires --confirm-audit1-go after Claude Fable renders AUDIT 1 GO.")
 
+    out_name = "v03_dev_dryrun_confirmatory.json" if args.split == "dev" else "v03_val_dev_confirmatory.json"
+    out_path = SCRIPT_DIR.parent / "results" / out_name
+    # T03-S26.6: Refuse to overwrite an existing VAL_DEV confirmatory result!
+    if args.split == "val_dev" and out_path.exists():
+        raise RuntimeError(f"ONE-SHOT GUARD: {out_path} already exists; refusing to overwrite confirmatory VAL_DEV output.")
+
     t0 = time.time()
     for p, sha in EXPECTED_SHA.items():
         guard_path(p, args.split)
         verify_sha256(p, sha)
     guard_path(MAF_GZ, args.split)
+
+    # Record runtime SHA256 of un-locked large inputs at execution time (T03-S26.6)
+    def _sha256(p: Path) -> str:
+        h = hashlib.sha256()
+        with open(p, "rb") as f:
+            for ch in iter(lambda: f.read(1 << 20), b""):
+                h.update(ch)
+        return h.hexdigest()
+
+    vcf_target = GERMLINE_DIR / f"1000g_30x_{'chr22' if args.split == 'dev' else 'chr18'}.annotated.vcf.gz"
+    guard_path(vcf_target, args.split)
+    runtime_shas = {
+        MAF_GZ.name: _sha256(MAF_GZ),
+        PROB_CSV.name: _sha256(PROB_CSV),
+        vcf_target.name: _sha256(vcf_target),
+    }
 
     tmpl = json.loads(TEMPLATE_JSON.read_text())["templates"]["(+2,+3)"]
     b_23 = np.array(tmpl["unit_theta_fg_v4"], dtype=np.float64)
@@ -786,11 +865,10 @@ def main() -> None:
     fam1 = run_pcawg_family(args.split, b_23, b_odd)
     fam2 = run_germline_family(args.split, b_odd)
 
-    out_name = "v03_dev_dryrun_confirmatory.json" if args.split == "dev" else "v03_val_dev_confirmatory.json"
-    out_path = SCRIPT_DIR.parent / "results" / out_name
     out = {
         "split": args.split,
         "runtime_sec": round(time.time() - t0, 2),
+        "runtime_input_sha256": runtime_shas,
         "family1_pcawg_somatic": fam1,
         "family2_1000g_germline": fam2,
     }
