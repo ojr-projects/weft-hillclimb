@@ -38,8 +38,8 @@ import numpy as np
 from scipy.optimize import linprog
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = SCRIPT_DIR.parents[3]
-SCRATCH_DIR = REPO_ROOT / "scratch" / "tier2_lab"
+REPO_ROOT = SCRIPT_DIR.parents[2]
+SCRATCH_DIR = REPO_ROOT / "scratch" / "04_weft_scalefree"
 SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
 CANON_CACHE_PATH = SCRATCH_DIR / "canon_additive_orders_4x4.npy"
 SO_PATH = SCRATCH_DIR / "_acm_pava_4x4.so"

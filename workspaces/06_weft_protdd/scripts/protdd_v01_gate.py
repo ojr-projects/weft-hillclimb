@@ -44,10 +44,9 @@ from scipy.optimize import minimize_scalar
 from scipy.special import expit
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-SCALEFREE_SCRIPTS = SCRIPT_DIR.parents[1] / "04_weft_scalefree" / "scripts"
-sys.path.insert(0, str(SCALEFREE_SCRIPTS))
+sys.path.insert(0, str(SCRIPT_DIR))
 
-from scalefree_engine import (
+from sim_utils import (
     _sandwich_wald_and_boot,
     eval_hinge_basis,
     fit_monotone_sim,

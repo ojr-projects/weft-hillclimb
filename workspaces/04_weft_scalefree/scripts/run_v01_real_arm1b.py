@@ -42,8 +42,8 @@ from scalefree_engine import (
     run_weft_anova,
 )
 
-REPO_ROOT = SCRIPT_DIR.parents[3]
-SCRATCH_ARM1B = REPO_ROOT / "scratch" / "tier2_lab" / "arm1b"
+REPO_ROOT = SCRIPT_DIR.parents[2]
+SCRATCH_ARM1B = REPO_ROOT / "scratch" / "04_weft_scalefree" / "arm1b"
 HARPE_DIR = Path("/home/oliver/code/weft-audit/data/raw/harpe")
 RESULTS_DIR = SCRIPT_DIR.parent / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)

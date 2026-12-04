@@ -31,9 +31,7 @@ from scipy.optimize import minimize
 from scipy.special import expit
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-SCALEFREE_SCRIPTS = SCRIPT_DIR.parents[1] / "04_weft_scalefree" / "scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
-sys.path.insert(0, str(SCALEFREE_SCRIPTS))
 
 from protdd_v01_gate import (
     AA_TO_IDX,
@@ -45,10 +43,10 @@ from protdd_v01_gate import (
     run_paired_dd_continuous,
     run_stepdown_binary_order_k_scan,
 )
-from scalefree_engine import _sandwich_wald_and_boot
+from sim_utils import _sandwich_wald_and_boot
 
-REPO_ROOT = SCRIPT_DIR.parents[3]
-DATA_DIR = REPO_ROOT / "scratch" / "tier2_lab" / "protdd_data"
+REPO_ROOT = SCRIPT_DIR.parents[2]
+DATA_DIR = REPO_ROOT / "scratch" / "06_weft_protdd" / "protdd_data"
 RESULTS_DIR = SCRIPT_DIR.parent / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
