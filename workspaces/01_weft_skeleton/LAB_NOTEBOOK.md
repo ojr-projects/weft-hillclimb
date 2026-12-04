@@ -85,3 +85,47 @@
   - Found & fixed **2 P1 + 2 P2 issues**: (1) `fit_q0_twosample` Hall-cut LP facial reduction + per-slice scale invariance; (2) empty-table `ValueError` in `calibrate_weft_secant` & partial keys in `fit_ntf_kl`; (3) empty-table divide warning in `calibrate_twosample_triplet`; (4) `kish_n_strata` added to `stratum_diagnostics`. Full re-run verified `ALL v0.2 GATES PASS: True`.
 
 - **Decision:** `v0.2` cleared decisively (Python runtime is fast enough — 5s for `|S|=2`, 53s for 900 full two-sample bootstraps — that we should hit real `DEV` biology in `v0.3` first before porting any hot loop to Rust). Next: SHA256-lock `splits/SPLIT_PROTOCOL.md` and run **`v0.3`** on local **HARPE DPR (`DEV 121,930`)**, Human 5'SS (`[-3..+6]` + `Wong 2018`), and `APOBEC3A` hairpins!
+
+
+---
+
+## Entry 003 — 2026-12-04 — `[01_weft_skeleton]` `v0.3` — Real Biological `DEV` Targets 1–4 (`HARPE DPR`, Human `5'SS` + `Wong 2018`, `APOBEC3A`, Rfam `tRNA`/`SAM-I`)
+
+- **Vault Seal (`splits/SPLIT_PROTOCOL.md`):** SHA256-locked BEFORE measuring any real biological signal; first-line `DEV`-only parser guards verified across all four scripts; `VAL_DEV` and `VAULT_FINAL` 100% untouched.
+
+- **Target 1 — HARPE DPR (`+17..+35`, `DEV N = 121,930`, [`v03_t1_harpe_dpr.py`](scripts/v03_t1_harpe_dpr.py) $\to$ [`v03_t1_harpe_dpr_dev.json`](results/v03_t1_harpe_dpr_dev.json), 89.1s):**
+  - **Dual Anti-Mirage Oracle-Fail (Pure Monotone-Additive Nulls):**
+    - Naive 1-sample Top-10% MI (Berkson collider): **`12 / 171` FAKE pairs** (`max G² = 329.9`) vs. monotone-residualized 2-sample `Y_res`: **`0 / 171`** (`max G² = 26.5`).
+    - Raw HARPE score $2^{\eta+\epsilon}-1$ linear residualization: **`19 / 171` FAKE pairs** (`max G² = 80.3`) vs. monotone-link (`IsotonicRegression`) residualization: **`0 / 171`** (`max G² = 26.1`).
+  - **Real Signal (`max_pyth_res = 1.49e-14`):** `71 / 171` Bonferroni-sig residual pairs (`18` adjacent, `53` long-range), `68 / 71` surviving $|S|=1$ as direct 2-body contacts (expected in a uniform i.i.d. library with zero background LD), plus **`15` Bonferroni-significant 3-body $D_3^Y$ synergies** led by canonical **MTE (`[+17,+18,+19]`, $G^2 = 445.0, p = 3.2\times 10^{-77}$)** and **DPE (`[+27,+28,+29]`, $G^2 = 251.2, p = 3.2\times 10^{-38}$, >2× its 2-body $\Delta_2 = 116.5$!)**. All top 5 reject Rank-2 mixtures under `WEFT-Secant` (`p = 0.0099`).
+  - **Leak-Free Nested 5-Fold `DEV` CV `ΔR²`:**
+    - `comp_cubic = 0.14259`, `O1 + comp_lin = 0.23613`, `O1 + monotone + comp = 0.24026`
+    - `+ 68 direct pairs = 0.33383` (`+0.09357`); `+ all 171 pairs = 0.33817` (`+0.09791`)
+    - **`+ top 10 WEFT-Skeleton D_3^Y triplets = 0.35610`** (**`ΔR² = +0.01793` strictly above ALL 171 pairs!**).
+
+- **Target 2 — Human Canonical 5'SS (`GENCODE v46`, `DEV N_GT = 107,395`) + `Wong 2018` `BRCA2` MPSA (`DEV N_GT = 8,074`) ([`v03_t2_human_5ss.py`](scripts/v03_t2_human_5ss.py) $\to$ [`v03_t2_human_5ss_dev.json`](results/v03_t2_human_5ss_dev.json), 30s):**
+  - **GENCODE v46 (`+GT = 98.64%`, `-GT = 98.68%`; `max_pyth_s1 = 8.47e-16, s2 = 1.60e-14`):**
+    - Confirmed classic **`-1 / +5` compensatory seesaw**: `OR(G@-1 & G@+5) = 0.1392` (`nonG-nonG = 937` vs `GG = 64,638`); conditioning on `+3` **amplifies** $\Delta_{-1,+5\mid +3}^{(2)} / I(-1;+5) = 1.127\times$!
+    - Conditioning (`|S|=2`) shrinks indirect pairs (`-2/+6` by `52.4%`, `-1/+5` by `47.8%`), while honestly revealing global splicing-threshold selection creates a dense 7-site clique (validating Fatal-Flaw Fence #1!).
+    - Massive irreducible 3-body synergies in `GT`-only donors (`[-1,+4,+5]` $D_3\;G^2 = 1{,}133.9$, `[-1,+5,+6]` $G^2 = 1{,}033.4$, `[-1,+3,+5]` $G^2 = 634.4$, `[+4,+5,+6]` $G^2 = 601.8$; all `WEFT-Secant p = 0.0099`).
+  - **`Wong 2018` `BRCA2` MPSA (Zero Phylogeny, `DEV N_GT = 8,074`, `max_pyth = 1.37e-15`):**
+    - `9 / 21` Bonferroni-sig pairs (`+5/+6` $G^2 = 164.4$, `-1/+3` $G^2 = 75.6$) and **`4 / 35` Bonferroni-sig 3-body $D_3^Y$ synergies** (`[-1,+3,+4]` $G^2 = 110.3$, `[+3,+5,+6]`, `[+3,+4,+5]`, `[-3,-2,-1]`).
+    - **Leak-Free Nested 5-Fold `DEV` CV `ΔR²`:** `O1 + monotone + comp = 0.74057` $\to$ `+ all 21 pairs = 0.78226 (+0.04169)` $\to$ **`+ top 4 WEFT-Skeleton D_3^Y triplets = 0.81029` (`ΔR² = +0.02803` strictly above ALL 21 pairs!!)**.
+
+- **Target 3 — APOBEC3A Somatic Hairpins (`PCAWG` `SBS2` `DEV N = 99,188` & `SBS13` `DEV N = 77,480`, [`v03_t3_apobec3a_hairpins.py`](scripts/v03_t3_apobec3a_hairpins.py) $\to$ [`v03_t3_apobec3a_dev.json`](results/v03_t3_apobec3a_dev.json), 10.8s):**
+  - Exact Pythagorean residuals `4.33e-14` (`SBS2`) / `2.60e-14` (`SBS13`).
+  - **Dominant 3-nt-loop WC stem rungs retained:** `(-4,+2)` (`SBS2` `341.4 → 303.8`, `89%` ret, `1.19×` WC; `SBS13` `226.6 → 210.1`, `93%` ret, `1.23×` WC), `(-3,+1)` (`92–96%` ret, `1.11×` WC), `(-5,+3)` all survive Bonferroni $|S|=1$; secondary 4-nt rung `(-5,+2)` also survives (`1.09–1.14×` WC).
+  - **Off-diagonal stacking shadows pruned cleanly:** Naive Bonferroni hits `(-4,+3)` (`47.0 → 26.9` given `+2`, `sig=False`) and `(-4,+1)` (`31.5 → 19.3` given `-3`, `WC=1.00×`, `sig=False`) are pruned as transitive shadows!
+  - **3-body loop-closing synergy:** `[-4, +1, +2]` fires in `SBS2` ($D_3^Y\;G^2 = 66.9, p = 3.1\times 10^{-5}$, boot `p = 0.005`) and is null in `SBS13` ($G^2 = 26.0, p = 0.52$).
+
+- **Stretch Target 4 — Rfam tRNA (`RF00005`, `DEV N = 600, M_eff = 347.4`) & SAM-I Riboswitch (`RF00162`, `DEV N = 267, M_eff = 112.0`) ([`v03_t4_rfam_triples.py`](scripts/v03_t4_rfam_triples.py) $\to$ [`v03_t4_rfam_triples_dev.json`](results/v03_t4_rfam_triples_dev.json), 17.0s):**
+  - **tRNA (`RF00005`):** `100%` (`21/21`) canonical WC stem rungs survive (`92.6%` retention) while `79.4%` of off-diagonal shadows are pruned (`29.8%` retention). Across all **`1,450`** scanned rung+base triples, textbook crystal-structure covarying base triple **`Sprinzl 13–22–46` (`C13:G22–m7G46`) ranked `#1 / 1,450` unweighted and `#2 / 1,450` $M_{\text{eff}}$-weighted** (`meff_D3 = 0.0718`, `boot_p = 0.005`, `WEFT-Secant p = 0.0099 -> irreducible_3body`, `pyth = 5.6e-16`)! Conserved `8-14-21` is cleanly flagged as `explained_by_K2_mixture` (`secant_p = 0.1782`), and invariant `10-25-45` / `9-12-23` as `no_d3_signal_pairwise_rank_gt2`.
+  - **SAM-I (`RF00162`):** `84.9%` canonical stem recall (`90.0%` shadow pruning!), **`4/4` pseudoknot rungs recovered (`p = 0.005`)**, and top $D_3$ hits `[53, 61, 64]` (`boot_p = 0.005`, `secant_p = 0.0099`) & `[53, 61, 91]` (`boot_p = 0.0299`, `secant_p = 0.0099`) separated cleanly from noise (`rank3–5` `no_d3_signal`).
+
+- **Fresh Internal Code & Data Integrity Review (Subagent `5291b7fe-7bf1-415a-bc8b-09d5979455a5`):**
+  - Verified all first-line vault guards, SHA256 hashes, strand coordinates (`chr21` `±1` shift test: `97.9%/99.1% GT` vs `0.00%`), `SBS2` 30-nt anchor, and Sprinzl tRNA base-triple alignments (`C-G-G / U-A-A / U-G-G` at `13-22-46`).
+  - Caught & fixed **2 P0 + 2 P1 + 1 P2 bugs**: (1) P0 nested leak-free CV `R^2` in T1 & T2 (confirmed `+0.01793` above all 171 HARPE pairs and `+0.02803` above all 21 `BRCA2` pairs hold cleanly!); (2) P0 gating `WEFT-Secant` verdicts strictly on $D_3$ significance + adding `ntf2_kl_qpair` + $M_{\text{eff}}$-weighted Secant in T4; (3) P1 working dual Oracle-Fail in T1 (`12/171` Berkson & `19/171` raw-scale linear vs `0/171`); (4) P1 `best_d2 = inf` fix in T4 (recovered 4 amplified SAM-I rungs); (5) P2 zero-division guard in `compute_phylo_weights`. All 4 scripts re-run and verified cleanly.
+
+- **Stone's Throw Pause (`AGENTS.md` §3 Mode A #4):**
+  - `WEFT-Skeleton` now has machine-precision synthetic proofs (`v0.1`/`v0.2`) AND compelling, leak-free real biological discoveries across 4 distinct domains (`v0.3` `DEV` — including `+0.0179` / `+0.0280` held-out `ΔR²` from pure 3-body $D_3^Y$ strictly above *all* pairwise interactions, APOBEC3A shadow pruning, and blind `#1/#2 of 1,450` recovery of tRNA crystal base triple `13-22-46`).
+  - **One clean Stone's-Throw question before `AUDIT 1` freeze:** Notice our review uncovered a subtle geometric upgrade for `WEFT-Secant` — on tables with strong rank-4 pairwise stems ($Q_{\text{pair}}$ already has `ntf2_kl_qpair > 0`), comparing $D_{\text{secant}}^{(2)}(P)$ directly against $D_{\text{secant}}^{(2)}(Q_{\text{pair}})$ cleanly isolates *3-body* non-mixture excess! Worth deciding with O.J.R. whether to do a quick `v0.4` polish (+ `Wong 2018` `IKBKAP`/`SMN1` cross-locus replication on `DEV`) or freeze now for Claude Fable `AUDIT 1`.
