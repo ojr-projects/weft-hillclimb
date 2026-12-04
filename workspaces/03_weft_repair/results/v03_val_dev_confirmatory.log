@@ -1,0 +1,7 @@
+[PCAWG validation] Loaded N=96,336 canonical APOBEC SNVs across 81 donors (19.6s)
+[1000G chr18] Loaded N=1,097,437 PASS repeat-masked non-CpG SNVs (19.2s)
+
+=== CONFIRMATORY SUMMARY (VAL_DEV) ===
+Family 1 (PCAWG): {"H1a": true, "H1b": true, "H2a": true, "H2b": true, "H3": true} | Holm p: {'H1a_CG_vs_CA_1s_t': 8.274e-08, 'H1b_CA_vs_CT_lt025_t': 0.002078, 'H2a_cond_RC_odd_3df': 9.304e-66, 'H2b_cond_off_6df': 2.41e-84, 'H3_RFD_TOST_030': 0.01293}
+Family 2 (1000G): {"H4a": true, "H4b": true, "H5a": true, "H5b": true} | Holm p: {'H4a_m5m4_dG_Roll_Twist_3df_sand': 1.329e-09, 'H4b_m5m3_T9_sand': 1.028e-17, 'H5a_VCN_CG_vs_CT_Zodd_sand_2s': 3.692e-11, 'H5b_VCN_CA_vs_CT_Zodd_sand_2s': 3.955e-18}
+[SAVED] /home/oliver/code/weft-hillclimb/workspaces/03_weft_repair/results/v03_val_dev_confirmatory.json (47.8s)
