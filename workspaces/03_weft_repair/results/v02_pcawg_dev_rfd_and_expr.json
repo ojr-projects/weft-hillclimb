@@ -1,6 +1,6 @@
 {
   "split_seal": "PCAWG discovery (DEV) ONLY; validation (VAL_DEV) and nonPCAWG (VAULT_FINAL) untouched.",
-  "runtime_sec": 28.12,
+  "runtime_sec": 72.78,
   "n_dev_canonical_apobec_snvs": 99935,
   "rfd_leading_vs_lagging": {
     "empirical_lagging_enrichment_HeLa_ge025": {

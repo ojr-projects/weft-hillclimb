@@ -32,7 +32,6 @@ import os
 import subprocess
 import sys
 import time
-import urllib.request
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -43,7 +42,7 @@ os.environ.setdefault("MKL_NUM_THREADS", "3")
 import numpy as np
 import pandas as pd
 import pyBigWig
-from scipy.stats import norm, spearmanr
+from scipy.stats import norm
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
@@ -105,72 +104,6 @@ def verify_split_sha() -> None:
             h.update(ch)
     if h.hexdigest() != EXPECTED_SPLIT_SHA:
         raise RuntimeError(f"SHA256 mismatch on {SPLIT_TSV}")
-
-
-def xena_query(edn: str):
-    req = urllib.request.Request(
-        "https://pcawg.xenahubs.net/data/",
-        data=edn.encode("utf-8"),
-        headers={"Content-Type": "text/plain", "User-Agent": "Mozilla/5.0"},
-    )
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode("utf-8"))
-
-
-def fetch_pcawg_dev_expression(valid_dev_donors: set) -> Tuple[Dict[str, Dict[str, float]], dict]:
-    """Query UCSC Xena PCAWG donor log-FPKM dataset strictly for TARGET_GENES and strictly
-    for valid_dev_donors (split == 'discovery' ONLY — never even downloads VAL_DEV values!)."""
-    ds = "tophat_star_fpkm_uq.v2_aliquot_gl.donor.log"
-    samples = xena_query(
-        f'(map :value (query {{:select [:value] :from [:code] '
-        f':join [:field [:= :field.id :field_id] :dataset [:= :dataset.id :dataset_id]] '
-        f':where [:and [:= :dataset.name "{ds}"] [:= :field.name "sampleID"]] '
-        f':order-by [[:ordering :asc]]}}))'
-    )
-    # FIRST-LINE VAULT GUARD: filter sample list strictly to discovery (DEV) donors BEFORE fetching values!
-    dev_samples = [s for s in samples if s in valid_dev_donors]
-
-    ensg_list = list(TARGET_GENES.values())
-    like_clauses = " ".join(f'[:like :field.name "{e}%"]' for e in ensg_list)
-    probes = xena_query(
-        f'(map :name (query {{:select [:field.name] :from [:field] '
-        f':join [:dataset [:= :dataset.id :dataset_id]] '
-        f':where [:and [:= :dataset.name "{ds}"] [:or {like_clauses}]]}}))'
-    )
-    probe_to_sym = {}
-    for pr in probes:
-        base = pr.split(".")[0]
-        for sym, ensg in TARGET_GENES.items():
-            if base == ensg:
-                probe_to_sym[pr] = sym
-
-    if not probes or not dev_samples:
-        return {}, {"n_samples_xena": len(samples), "n_dev_samples": len(dev_samples), "n_probes_found": len(probes)}
-
-    probes_edn = " ".join(f'"{p}"' for p in probes)
-    samples_edn = " ".join(f'"{s}"' for s in dev_samples)
-    vals = xena_query(f'(fetch [{{:table "{ds}" :columns [{probes_edn}] :samples [{samples_edn}]}}])')
-    # vals is list of lists: one per probe, aligned with `dev_samples`
-    expr_by_gene: Dict[str, Dict[str, float]] = {sym: {} for sym in TARGET_GENES}
-    matched_dev_donors = set()
-    for p_idx, pr in enumerate(probes):
-        sym = probe_to_sym[pr]
-        arr_v = vals[p_idx]
-        for s_idx, donor_id in enumerate(dev_samples):
-            v = arr_v[s_idx]
-            if v is not None and not (isinstance(v, str) and v == "NaN"):
-                fv = float(v)
-                if math.isfinite(fv):
-                    expr_by_gene[sym][donor_id] = fv
-                    matched_dev_donors.add(donor_id)
-    meta = {
-        "xena_dataset": ds,
-        "n_total_xena_donors": len(samples),
-        "n_dev_donors_with_expr": len(matched_dev_donors),
-        "n_genes_matched": sum(1 for g, d in expr_by_gene.items() if len(d) > 0),
-        "probes_matched": probe_to_sym,
-    }
-    return expr_by_gene, meta
 
 
 def main() -> None:
@@ -362,8 +295,10 @@ def main() -> None:
 
     n_pos_hela = int(np.sum(rfd_ori_hela >= 0.25))
     n_neg_hela = int(np.sum(rfd_ori_hela <= -0.25))
-    lag_sign = +1 if n_pos_hela >= n_neg_hela else -1
-    print(f"[RFD HeLa] rfd_ori >= +0.25: {n_pos_hela:,} vs <= -0.25: {n_neg_hela:,} => lagging template sign = {lag_sign:+d} (ratio={max(n_pos_hela,n_neg_hela)/max(min(n_pos_hela,n_neg_hela),1):.3f}x)", flush=True)
+    # A-priori fixed lag_sign = +1 from physical OK-Seq convention (T03-S10 / T03-S20):
+    # RFD = (C-W)/(C+W) > 0 indicates rightward forks where + strand is lagging-strand template.
+    lag_sign = +1
+    print(f"[RFD HeLa] rfd_ori >= +0.25: {n_pos_hela:,} vs <= -0.25: {n_neg_hela:,} (a-priori lag_sign={lag_sign:+d}, ratio={n_pos_hela/max(n_neg_hela,1):.3f}x)", flush=True)
 
     # Orient so +1 = physical LAGGING template, -1 = physical LEADING template!
     rfd_lag_hela = lag_sign * rfd_ori_hela

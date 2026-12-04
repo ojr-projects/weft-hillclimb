@@ -1,25 +1,30 @@
 # Split & Vault Seal Protocol — `03_weft_repair` (`WEFT-Repair`)
 
-> **Locked:** 2026-12-04 (prior to touching any real biological data in `03_weft_repair`).
+> **Provenance & Dated Amendments (`T03-S23`):**
+> - **2026-12-04 08:40 UTC (Initial Lock, `v0.1`):** §1, §2, and §3A locked prior to touching any real biological data in `03_weft_repair`.
+> - **2026-12-04 13:35 UTC (`AUDIT 1`, Pass 2 Amendment):** Added §3B (`scratch/` external KO & OK-Seq SHA256s), §4 (voluntary `WEFT v1` burned-claims ledger), and initial §5 `VAL_DEV` plan.
+> - **2026-12-04 15:45 UTC (`AUDIT 1`, Pass 3 Amendment):** Replaced §5 with operational, test-by-test pre-registered `VAL_DEV` specification (Families 1 & 2, 9 primary tests, few-cluster-valid H1 inference, TOST margins, fixed `lag_sign = +1`), added SHA256 locks for `v01_frozen_dev_sbs2_sbs13_template.json` and `v03_val_dev_confirmatory.py`, added direct source URLs for Zou/OK-Seq, corrected germline replication provenance, and logged `VAULT_FINAL` `manifest.json` metadata disclosure.
+>
 > **Governance:** Two-Speed `SANDBOX` (`DEV` only) -> Builder-Submitted `CONFIRMATORY` (`AUDIT 1` -> `VAL_DEV` -> `AUDIT 2` -> `VAULT_FINAL` -> `AUDIT 3`).
+> **Holdout Scope Ruling (O.J.R., 2026-12-04):** Held-out splits are defined **within-track only**; parent `WEFT v1` or sibling-track analyses do not burn Track 03's `VAL_DEV`/`VAULT_FINAL`. Section 4 is retained as voluntary extra conservatism.
 
 ---
 
 ## 1. Strict Disjoint Split Definitions
 
 ### A. Somatic Cancer WGS (Mystery B: `SBS2 vs SBS13` `+2..+8`; Mystery A: `SBS5`)
-- **`DEV` (SANDBOX Open — Only Data Touched in `v0.1`–`v0.2`):**
+- **`DEV` (SANDBOX Open — Only Data Touched in `v0.1`–`v0.2b`):**
   - PCAWG `discovery` donor split (`split == "discovery"`, 920 donors) from frozen `/home/oliver/code/WEFT/benchmarks/splits/pcawg_donor_split_v1.tsv`.
   - Pre-extracted cohort files strictly under `/home/oliver/code/WEFT/data/pcawg/cohorts/discovery/` (`SBS2.tsv.gz`, `SBS13.tsv.gz`, `SBS5_C.tsv.gz`, etc.).
   - Raw PCAWG MAF (`/home/oliver/code/WEFT/data/pcawg/final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz`) filtered **as the very first line of every parser loop** to aliquots belonging strictly to `split == "discovery"`.
 - **`VAL_DEV` (SEALED Throughout `SANDBOX` — Untouched Until `AUDIT 1` Clears):**
-  - PCAWG `validation` donor split (`split == "validation"`, 911 donors) and `/home/oliver/code/WEFT/data/pcawg/cohorts/validation/*`.
+  - PCAWG `validation` donor split (`split == "validation"`, 911 donors, zero donor/specimen/aliquot overlap with `discovery`).
 - **`VAULT_FINAL` (SEALED Throughout `SANDBOX` & `VAL_DEV` — Untouched Until `AUDIT 2` Clears):**
   - External independent non-PCAWG WGS cohorts under `/home/oliver/code/WEFT/data/nonpcawg/`.
 
-### B. 1000G 30x Germline Polymorphism (Mystery A: `±5..±8` Biophysical Dissection)
-- Inherited strictly from `weft-audit` Habitat #2 lock:
-  - **`DEV` (SANDBOX Open):** `chr22` (`/home/oliver/code/WEFT/data/germline/chr22_a3_bench.tsv.gz`, `1000g_30x_chr22.annotated.vcf.gz`).
+### B. 1000G 30x Germline Polymorphism (Same-Individuals, Different-Chromosome Replication)
+- Inherited from `weft-audit` Habitat #2 chromosome split (note: `chr22`, `chr18`, and `chr20` come from the same 1000G individuals, so `chr18` vs `chr22` is **same-individuals, independent-chromosome** replication, not independent individuals):
+  - **`DEV` (SANDBOX Open):** `chr22` (`chr22_a3_bench.tsv.gz`, `1000g_30x_chr22.annotated.vcf.gz`).
   - **`VAL_DEV` (SEALED):** `chr18` (`1000g_30x_chr18.annotated.vcf.gz`).
   - **`VAULT_FINAL` (SEALED):** `chr20` (`1000g_30x_chr20.annotated.vcf.gz`).
 
@@ -30,14 +35,14 @@
 
 ## 2. Mandatory First-Line Parser Vault Guard
 Every real-data script in `workspaces/03_weft_repair/scripts/` MUST:
-1. Verify the SHA256 of `pcawg_donor_split_v1.tsv` (for PCAWG scripts) before parsing any SNV.
-2. Enforce a **first-line path & record exclusion guard** rejecting any path containing `validation`, `nonpcawg`, `chr18`, or `chr20`, and skipping any PCAWG donor where `split != "discovery"`.
+1. Verify locked SHA256 checksums before parsing any SNV.
+2. Enforce a **first-line path & record exclusion guard** rejecting any path containing `validation`, `nonpcawg`, `chr18`, or `chr20` during `DEV` runs (and rejecting `nonpcawg` / `chr20` during `VAL_DEV` runs), and skipping any PCAWG donor outside the active split.
 
 ---
 
-## 3. Cryptographic SHA256 Checksums (Locked 2026-12-04)
+## 3. Cryptographic SHA256 Checksums
 
-### A. Frozen Local `WEFT` Reference & `DEV` Files
+### A. Frozen Local `WEFT` Reference & `DEV` Files (Locked 2026-12-04 08:40 UTC)
 ```text
 854ecdf287326dc16b7497f35b71e8d12a55a9299a8a95473eb7e37902631e2c  /home/oliver/code/WEFT/benchmarks/splits/pcawg_donor_split_v1.tsv
 765ba9ed3151288ed8a6777ef07b274f5802553e0650970dc7d39be431439975  /home/oliver/code/WEFT/data/pcawg/cohorts/discovery/SBS2.tsv.gz
@@ -46,15 +51,16 @@ cd05cd39e86c89f587c33a61ddb7ecaae7e59c4e1422265dff61d3a74c8f267e  /home/oliver/c
 d8f8399d6a4e4d9f4c2e7c77594615d848200cd6ba3ad1cf270afd9840067ae9  /home/oliver/code/WEFT/data/germline/chr22_a3_bench.tsv.gz
 ```
 
-### B. External `scratch/` Experimental KO & OK-Seq Inputs (`T03-S10`, `T03-S19`)
-Canonical sources & SHA256 checksums verified on load by every `v02_*` script:
+### B. External `scratch/` Experimental KO & OK-Seq Inputs (Locked 2026-12-04 13:35 UTC; URLs completed 15:45 UTC)
+Canonical sources & SHA256 checksums verified on load by every `v02_*` / `v03_*` script:
 - **Petljak et al. (2022) *Nature* (`doi:10.1038/s41586-022-04972-y`):**
-  - `41586_2022_4972_MOESM10_ESM/Table_S8_SBS.txt` (`https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-022-04972-y/MediaObjects/41586_2022_4972_MOESM10_ESM.zip`)
-  - `41586_2022_4972_MOESM3_ESM.xlsx` (`https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-022-04972-y/MediaObjects/41586_2022_4972_MOESM3_ESM.xlsx`)
+  - `Table_S8_SBS.txt`: `https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-022-04972-y/MediaObjects/41586_2022_4972_MOESM10_ESM.zip`
+  - `41586_2022_4972_MOESM3_ESM.xlsx`: `https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-022-04972-y/MediaObjects/41586_2022_4972_MOESM3_ESM.xlsx`
 - **Zou et al. (2021) *Nature Cancer* (`doi:10.1038/s43018-021-00200-0`, Mendeley Data `doi:10.17632/ymn3ykkmyx.3`):**
-  - `ymn3ykkmyx-3/MutationData/denovo_subs_43genes.txt`
+  - `denovo_subs_43genes.txt`: `https://data.mendeley.com/public-files/datasets/ymn3ykkmyx/files/` (archive `ymn3ykkmyx-3.zip` via `https://data.mendeley.com/datasets/ymn3ykkmyx/3`)
 - **OK-Seq RFD Tracks (`CL-CHEN-Lab/OK-Seq`, hg19):**
-  - `HeLa_S3_RFD.bw`, `GM06990_RFD.bw`
+  - `HeLa_S3_RFD.bw`: `https://github.com/CL-CHEN-Lab/OK-Seq/raw/master/data/RFD_bigwig/HeLa_S3_RFD.bw`
+  - `GM06990_RFD.bw`: `https://github.com/CL-CHEN-Lab/OK-Seq/raw/master/data/RFD_bigwig/GM06990_RFD.bw`
 
 ```text
 2fb5d95894edb9eb5fc3fdc56d36107fbf88929076e7b7dbf7ad5ee9e0744bca  scratch/03_weft_repair/petljak2022/41586_2022_4972_MOESM10_ESM/Table_S8_SBS.txt
@@ -64,34 +70,47 @@ f9e50e8987478ccff83557ab4815b20bb0108cdc159f98eeb6cb8daa2f674f01  scratch/03_wef
 0667f01947619063409a61f34157299a639034aa43772ab6e3994c92edde0ec2  scratch/03_weft_repair/okseq_rfd/GM06990_RFD.bw
 ```
 
----
-
-## 4. Burned-Claims Ledger (`T03-S1`)
-
-Before unsealing `VAL_DEV` or `VAULT_FINAL`, we explicitly record every contrast previously evaluated on PCAWG `validation` or `nonPCAWG` WGS by parent `WEFT v1` (`/home/oliver/code/WEFT/benchmarks/results/`). **None of these burned contrasts may be counted as confirmatory replication on `VAL_DEV` or `VAULT_FINAL`** (they may be shown only as non-confirmatory re-runs for completeness):
-
-1. **PCAWG `validation` (`p5_pcawg/factorial_dd/validation/` & `a2_mechanistic/dd_dissect/PCAWG_val_*`):**
-   - `SBS2_vs_SBS13` (full `±10` order-2 `dd`, plus `TCA_stem0`, `hairpin_stem2plus`, `joint_tri_stem`, `linear_stem0` dissections).
-   - `MMR_MSI_T_vs_SBS3_T`, `SBS13_vs_SBS5_C`, `SBS17a_vs_SBS3_T`, `SBS17b_vs_SBS17a`, `SBS17b_vs_SBS3_T`, `SBS18_vs_SBS5_C`, `SBS1_vs_SBS5_C`, `SBS22_vs_SBS3_T`, `SBS2_vs_SBS5_C`, `SBS7a_vs_SBS5_C`, `SBS9_vs_SBS3_T`.
-2. **External `nonPCAWG` WGS (`a1_nonpcawg/wgs_dd/` & `a2_mechanistic/dd_dissect/nonPCAWG_*`):**
-   - `SBS2_vs_SBS13` (full `±10` order-2 `dd` including `(+2,+3) G^2 = 838.5`, plus `TCA_stem0`, `hairpin_stem2plus`, `joint_tri_stem`, `linear_stem0`).
-   - `MMR_MSI_T_vs_SBS3_T`, `SBS13_vs_SBS5_C`, `SBS17a_vs_SBS3_T`, `SBS17b_vs_SBS3_T`, `SBS18_vs_SBS5_C`, `SBS1_vs_SBS5_C`, `SBS22_vs_SBS3_T`, `SBS28_vs_SBS3_T`, `SBS2_vs_SBS5_C`, `SBS4_vs_SBS5_C`, `SBS7a_vs_SBS5_C`.
-3. **1000G 30x Germline (`chr18` `VAL_DEV`, `chr20` `VAULT_FINAL`):**
-   - **0 burned contrasts.** Neither `WEFT v1` nor `weft-audit` has unsealed `chr18` or `chr20` (confirmed by ext4 `atime` `2026-12-02` prior to Track 03).
+### C. Frozen `DEV` Templates & Pre-Registered `VAL_DEV` Script (Locked 2026-12-04 15:45 UTC; `T03-S20`)
+```text
+9e0430e2142707ea6eea415b6133047acf1531fe4a064fb074828a731f58befe  workspaces/03_weft_repair/results/v01_frozen_dev_sbs2_sbs13_template.json
+a994217bd3fa1d682d17fb0efa464f040c1ae944a0c2cf55b6e5b75cad87f3fe  workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py
+```
 
 ---
 
-## 5. Strictly Non-Burned Pre-Registered `VAL_DEV` Plan (`AUDIT 2`)
+## 4. Voluntary Burned-Claims Ledger & `VAULT_FINAL` Metadata Disclosure (`T03-S1`, `T03-S23`)
 
-Only genuinely **non-burned** hypotheses (never previously evaluated on PCAWG `validation` or `1000G chr18`) are pre-registered for confirmatory testing upon `AUDIT 1` clearance:
+1. **Parent `WEFT v1` historical evaluations (voluntary conservatism):** Parent `WEFT v1` previously evaluated unfactored 9-df `SBS2_vs_SBS13` (plus `TCA_stem0`/`hairpin`/`linear` dissections and 11 other signature pairs) on PCAWG `validation` and `nonPCAWG`. Even though O.J.R.'s 2026-12-04 holdout-scope ruling defines holdouts within-track only, we voluntarily exclude unfactored `SBS2 vs SBS13` `T9` from confirmatory claims in §5 and report it strictly as non-confirmatory context.
+2. **Germline `chr18`/`chr20`:** No Track 03 script has ever opened `1000g_30x_chr18.annotated.vcf.gz` or `1000g_30x_chr20.annotated.vcf.gz` (verified by code guards and 2026-12-02 ext4 `atime`).
+3. **`VAULT_FINAL` `nonpcawg/cohorts/manifest.json` 13:36:11 `atime` disclosure (`T03-S23`):** No Track 03 script or Chat 3 command opened `nonpcawg/cohorts/manifest.json` (our §4 ledger was compiled exclusively via `ls -1 ~/code/WEFT/benchmarks/results/...`). If a sibling chat or background process touched `manifest.json` at 13:36:11, Chat 3 has never read its contents; all `nonpcawg` data files remain untouched since 2026-12-03.
 
-1. **PCAWG `validation` (`911` donors) — 4 Pre-Registered Non-Burned Hypotheses (Holm-Bonferroni across 4):**
-   - **H1 (Causal Triangle — `SBS13 C>G` vs `SBS13 C>A`):** Within-donor `donor × tri` stratified `(+2,+3)` `T9` and `T_cond(RC_odd | RC_even)` + frozen `DEV` 1-df projection (with donor-cluster bootstrap SE), testing whether `SBS13 C>G` separates strongly from `SBS13 C>A` while `SBS13 C>A vs SBS2 C>T` remains non-positive.
-   - **H2 (Conditional `RC-odd` Subspace & `off(6)` Dominance on `SBS2 vs SBS13`):** Conditional `T_cond(RC_odd | RC_even)` and `T_cond(off | diag)` on `(+2,+3)` (never computed in `WEFT v1`, which tested only unfactored 9-df `G^2`), plus 5-fold CV `ΔLL` above Order-1 + composition cubics + hairpins. *(Note: unfactored `T9` on `SBS2 vs SBS13` is burned and reported strictly as non-confirmatory.)*
-   - **H3 (OK-Seq Replication Strand Symmetry):** Conditional `RC-odd` and frozen `DEV` `(+2,+3)` `SBS2 vs SBS13` projection stratified by OK-Seq leading vs lagging strand (`|RFD| >= 0.25`), reporting 95% CI on `Δγ_lag-lead`.
-   - **H4 (Non-CpG `SBS5` 6-Class Transversion Null):** 6-class 50-bp GC-matched `SBS5` calibration + `max T9` across all 189 pairs (never evaluated on PCAWG `validation`).
-2. **1000G 30x `chr18` (`VAL_DEV`, completely unburned) — 2 Pre-Registered Hypotheses (Holm-Bonferroni across 2):**
-   - **H5 (`chr18` `(-5,-4)` Biophysical `dG+Roll+Twist` & `RC-even` Dominance):** `50-kb` block-sandwich `T9`, conditional `T_cond(RC_even | RC_odd)` and `T_cond(dG+Roll+Twist | phys_perp)` on `chr18` `±3..±8` (with `true_cpg` exclusion).
-   - **H6 (`chr18` Non-APOBEC `VCN` `C>G` & `C>A` vs `C>T` `(+2,+3)` `RC-odd` Axis):** `50-kb` block-sandwich conditional `Z_odd | RC_even` (2-sided) for `VCN C>G vs C>T` and `VCN C>A vs C>T` (testing the corrected `DEV` finding that germline `(+2,+3)` separates `C>T` from *both* transversions, with `C>G vs C>A` null).
-   - *(Note: Somatic `v02b` non-APOBEC contrasts are retained as `DEV`-only descriptive/exploratory per O.J.R.'s `T03-S5` scope narrowing and are NOT entered into `VAL_DEV`.)*
+---
 
+## 5. Operational Pre-Registered `VAL_DEV` Analysis Plan (`AUDIT 2`; `T03-S20`, `T03-S21`)
+
+Implemented verbatim in frozen `workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py` (`SHA256: a994217bd3fa1d682d17fb0efa464f040c1ae944a0c2cf55b6e5b75cad87f3fe`), dry-run on `DEV` (`results/v03_dev_dryrun_confirmatory.json`, **9/9 PASS**). Upon `AUDIT 1` GO, it is executed **once** via:
+`python3 workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py --split val_dev --confirm-audit1-go`
+
+### Family 1 — PCAWG `validation` (`911` donors; 5 primary tests, Holm-Bonferroni at family-wise $\alpha = 0.05$)
+- **Cohort construction:** Raw PCAWG MAF filtered strictly to `split == "validation"` aliquots, `Variant_Type == "SNP"`, `i_OXOGFAIL/i_REMAPFAIL/i_snv_near_indel != True`, `i_repeat_masker` empty, unique `(chr, pos, alt)`, joined with `SigProfilier_PCAWG_WGS_probabilities_SBS.csv` at `P(SBS2) >= 0.70` (`C>T` only) or `P(SBS13) >= 0.70` (`C>G` or `C>A` only).
+- **Few-cluster-valid inference (`T03-S21`):** For H1a & H1b, `K_inf` counts only donors contributing $\ge 1$ SNV to *both* arms within at least one shared trinucleotide stratum (pre-registered minimum **`K_inf >= 10`**). Conservative SE = `max(se_model, se_wild_cr1)` where `se_wild_cr1` is the small-$K$ CR1/Rademacher cluster SE $\sqrt{\tfrac{K}{K-1}\sum_k (u_k - \hat\gamma h_k)^2}/\sum_k h_k$, evaluated against $t_{K_{\text{inf}}-1}$ (with `B = 2,000` donor Rademacher sign-flip permutation p-value co-reported).
+
+| Test ID | Contrast & Stratification | Primary Statistic | Sidedness / Null | Success Rule (Holm across 5) | `DEV` Dry-Run Result |
+|---|---|---|---|---|---|
+| **H1a** | `SBS13(C>G) vs SBS13(C>A)` `(+2,+3)`, `donor × tri` | Frozen `b_23_fg` $\hat\gamma / \text{se}_{\text{cons}}$ ($t_{K_{\text{inf}}-1}$) | 1-sided ($\gamma > 0$) | `K_inf >= 10` & $\hat\gamma > 0$ & `p_holm < 0.05` | `K_inf=14`, $\hat\gamma=+0.9259 \pm 0.0729$, `p_holm=1.59e-8` (**PASS**) |
+| **H1b** | `SBS13(C>A) vs SBS2(C>T)` `(+2,+3)`, `donor × tri` | Upper-bound $(\hat\gamma - 0.25) / \text{se}_{\text{cons}}$ ($t_{K_{\text{inf}}-1}$) | 1-sided ($\gamma < +0.25$) | `K_inf >= 10` & `p_holm < 0.05` | `K_inf=14`, $\hat\gamma=-0.1027 \pm 0.0736$, `p_holm=3.51e-4` (**PASS**) |
+| **H2a** | `SBS13(C>G+C>A) vs SBS2(C>T)` `(+2,+3)`, `donor × tri` | `T_cond(RC_odd_3df \| RC_even_6df)` ($\chi^2_3$) | 1-sided upper | `p_holm < 0.05` | `T=253.94`, `p_holm=3.67e-54` (**PASS**) |
+| **H2b** | `SBS13(C>G+C>A) vs SBS2(C>T)` `(+2,+3)`, `donor × tri` | `T_cond(off_6df \| diag_3df)` ($\chi^2_6$) | 1-sided upper | `p_holm < 0.05` | `T=414.44`, `p_holm=1.10e-85` (**PASS**) |
+| **H3** | OK-Seq HeLa (`\|RFD\| >= 0.25`, **fixed `lag_sign = +1`**) lag vs lead `dd` `(+2,+3)` | TOST on frozen `b_23_fg` $\Delta\gamma_{\text{lag-lead}}$ | TOST $\|\Delta\gamma\| < 0.30$ | `p_TOST_holm < 0.05` | $\Delta\gamma=+0.1006 \pm 0.0705$, `p_holm=0.00235` (**PASS**) |
+
+### Family 2 — 1000G 30x `chr18` (`VAL_DEV`, unburned; 4 primary tests, Holm-Bonferroni at family-wise $\alpha = 0.05$)
+- **Cohort construction:** `1000g_30x_chr18.annotated.vcf.gz` (`FILTER == "PASS"`, biallelic SNVs matching uppercase repeat-masked `hg38.fa.gz` over 51-bp window, true CpG excluded for C-mutations). For H4a/H4b, 2:1 local `±500 bp` (`MIN_SEP=32`) exact-trinucleotide + 50-bp GC-matched (`±1`) repeat-masked controls (deterministically capped at `40,000`/class, class-stratified sum across 6 pyrimidine classes). All SEs use exact **50-kb block sandwich** variance.
+
+| Test ID | Contrast & Pair | Primary Statistic | Sidedness / Null | Success Rule (Holm across 4) | `DEV` (`chr22`) Dry-Run Result |
+|---|---|---|---|---|---|
+| **H4a** | Class-stratified SNV vs 2:1 local ctrl, `(-5,-4)` | 50-kb sandwich `T_sand(dG+Roll+Twist, 3 df)` ($\chi^2_3$) | 1-sided upper + `RC-even > RC-odd` | `p_holm < 0.05` & `T_cond(RC_even\|odd) > T_cond(RC_odd\|even)` | `T_3_sand=18.49`, `30.24 > 3.45`, `p_holm=3.48e-4` (**PASS**) |
+| **H4b** | Class-stratified SNV vs 2:1 local ctrl, `(-5,-3)` | 50-kb sandwich `T9_sand` ($\chi^2_9$) | 1-sided upper + `RC-even > RC-odd` | `p_holm < 0.05` & `T_cond(RC_even\|odd) > T_cond(RC_odd\|even)` | `T9_sand=55.28`, `53.90 > 7.59`, `p_holm=3.24e-8` (**PASS**) |
+| **H5a** | `VCN C>G vs C>T`, `(+2,+3)`, `tri`-stratified | 50-kb sandwich conditional `Z_odd \| RC_even6` (frozen `b_odd`) | 2-sided (with sign $> 0$) | `Z > 0` & `p_2s_holm < 0.05` | `Z_sand=+6.20`, `p_holm=2.30e-9` (**PASS**) |
+| **H5b** | `VCN C>A vs C>T`, `(+2,+3)`, `tri`-stratified | 50-kb sandwich conditional `Z_odd \| RC_even6` (frozen `b_odd`) | 2-sided (with sign $> 0$) | `Z > 0` & `p_2s_holm < 0.05` | `Z_sand=+4.87`, `p_holm=2.28e-6` (**PASS**) |
+
+*(Non-confirmatory / exploratory exclusions: Somatic `v02b` contrasts, `SBS5` 6-class heterogeneity, `VCN C>G vs C>A` secondary arm, and unfactored `SBS2 vs SBS13` `T9` are excluded from confirmatory pass/fail scoring.)*

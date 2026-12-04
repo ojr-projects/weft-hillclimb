@@ -209,22 +209,27 @@ def eval_somatic_contrast(
     flat = ((inv_d * 16 + tr) * 2 + y) * 16 + cell
     tens = np.bincount(flat, minlength=K_d * 512).reshape(K_d, 16, 2, 16)
 
-    U_d = np.zeros((K_d, 9), dtype=np.float64)
-    I_d = np.zeros((K_d, 9, 9), dtype=np.float64)
+    U_d_list, I_d_list = [], []
     n0_eff = 0
     n1_eff = 0
     for k in range(K_d):
-        if tens[k, :, 0, :].sum() == 0 or tens[k, :, 1, :].sum() == 0:
+        # Informative donor: contributes >= 1 SNV to BOTH arms in at least one shared tri stratum (T03-S22)
+        if not np.any((tens[k, :, 0, :].sum(axis=1) > 0) & (tens[k, :, 1, :].sum(axis=1) > 0)):
             continue
         rk = wp.score_and_fisher_2sample(
             [tens[k, s, 0].reshape(4, 4) for s in range(16)],
             [tens[k, s, 1].reshape(4, 4) for s in range(16)],
         )
-        U_d[k] = rk["U"]
-        I_d[k] = rk["I"]
+        U_d_list.append(rk["U"])
+        I_d_list.append(rk["I"])
         n0_eff += int(rk["n0"])
         n1_eff += int(rk["n1"])
 
+    K_inf = len(U_d_list)
+    if K_inf == 0:
+        return {"n_a": n_a, "n_b": n_b, "n_donors_informative": 0, "too_small": True}
+    U_d = np.array(U_d_list, dtype=np.float64)
+    I_d = np.array(I_d_list, dtype=np.float64)
     U_tot = U_d.sum(axis=0)
     I_tot = 0.5 * (I_d.sum(axis=0) + I_d.sum(axis=0).T)
     ev = np.linalg.eigvalsh(I_tot)
@@ -237,40 +242,45 @@ def eval_somatic_contrast(
 
     out = summarize_U_I(U_tot, I_tot, T9_dt, p9_dt, n0_eff, n1_eff, b_full, b_odd, b_even, subs)
     out["n_donors_total"] = int(K_d)
+    out["n_donors_informative"] = int(K_inf)
     out["n_a_raw"] = n_a
     out["n_b_raw"] = n_b
 
-    # Donor-cluster bootstrap (B=200) on per-donor (U_d, I_d)
-    rng = np.random.default_rng(seed)
+    # Donor-cluster bootstrap (B=200) ONLY when K_inf >= 10 informative donors (T03-S22 guard!)
     B_even = subs["V4_rc_even_6df"]
-    g_full_b = np.empty(n_boot, dtype=np.float64)
-    a_odd6_b = np.empty(n_boot, dtype=np.float64)
-    a_odd8_b = np.empty(n_boot, dtype=np.float64)
-    for bi in range(n_boot):
-        w = rng.multinomial(K_d, np.full(K_d, 1.0 / K_d))
-        Ub = w @ U_d
-        Ib = np.tensordot(w, I_d, axes=([0], [0]))
-        g_full_b[bi] = wp.project_subspace_test(Ub, Ib, b_full[:, None])["gamma"]
-        a_odd6_b[bi] = cond_odd_given_rceven6(Ub, Ib, b_odd, B_even)["alpha"]
-        a_odd8_b[bi] = wp.conditional_subspace_test(Ub, Ib, b_odd[:, None])["alpha"]
+    if K_inf >= 10:
+        rng = np.random.default_rng(seed)
+        g_full_b = np.empty(n_boot, dtype=np.float64)
+        a_odd6_b = np.empty(n_boot, dtype=np.float64)
+        a_odd8_b = np.empty(n_boot, dtype=np.float64)
+        for bi in range(n_boot):
+            w = rng.multinomial(K_inf, np.full(K_inf, 1.0 / K_inf))
+            Ub = w @ U_d
+            Ib = np.tensordot(w, I_d, axes=([0], [0]))
+            g_full_b[bi] = wp.project_subspace_test(Ub, Ib, b_full[:, None])["gamma"]
+            a_odd6_b[bi] = cond_odd_given_rceven6(Ub, Ib, b_odd, B_even)["alpha"]
+            a_odd8_b[bi] = wp.conditional_subspace_test(Ub, Ib, b_odd[:, None])["alpha"]
 
-    sd_gf = float(np.std(g_full_b, ddof=1))
-    sd_o6 = float(np.std(a_odd6_b, ddof=1))
-    sd_o8 = float(np.std(a_odd8_b, ddof=1))
-    z_gf_c = out["gamma_full"] / max(sd_gf, 1e-12)
-    z_o6_c = out["alpha_odd_cond_rc_even6"] / max(sd_o6, 1e-12)
-    z_o8_c = out["alpha_odd_cond_all8"] / max(sd_o8, 1e-12)
-    out["donor_cluster_boot_B200"] = {
-        "se_full_cluster": round(sd_gf, 4),
-        "Z_full_cluster": round(z_gf_c, 2),
-        "p_full_cluster_2s": float(f"{2.0 * norm.sf(abs(z_gf_c)):.3e}"),
-        "se_odd_cond_rc_even6_cluster": round(sd_o6, 4),
-        "Z_odd_cond_rc_even6_cluster": round(z_o6_c, 2),
-        "p_odd_cond_rc_even6_cluster_2s": float(f"{2.0 * norm.sf(abs(z_o6_c)):.3e}"),
-        "se_odd_cond_all8_cluster": round(sd_o8, 4),
-        "Z_odd_cond_all8_cluster": round(z_o8_c, 2),
-        "p_odd_cond_all8_cluster_2s": float(f"{2.0 * norm.sf(abs(z_o8_c)):.3e}"),
-    }
+        sd_gf = float(np.std(g_full_b, ddof=1))
+        sd_o6 = float(np.std(a_odd6_b, ddof=1))
+        sd_o8 = float(np.std(a_odd8_b, ddof=1))
+        z_gf_c = out["gamma_full"] / max(sd_gf, 1e-12)
+        z_o6_c = out["alpha_odd_cond_rc_even6"] / max(sd_o6, 1e-12)
+        z_o8_c = out["alpha_odd_cond_all8"] / max(sd_o8, 1e-12)
+        out["donor_cluster_boot_B200"] = {
+            "K_inf_donors": int(K_inf),
+            "se_full_cluster": round(sd_gf, 4),
+            "Z_full_cluster": round(z_gf_c, 2),
+            "p_full_cluster_2s": float(f"{2.0 * norm.sf(abs(z_gf_c)):.3e}"),
+            "se_odd_cond_rc_even6_cluster": round(sd_o6, 4),
+            "Z_odd_cond_rc_even6_cluster": round(z_o6_c, 2),
+            "p_odd_cond_rc_even6_cluster_2s": float(f"{2.0 * norm.sf(abs(z_o6_c)):.3e}"),
+            "se_odd_cond_all8_cluster": round(sd_o8, 4),
+            "Z_odd_cond_all8_cluster": round(z_o8_c, 2),
+            "p_odd_cond_all8_cluster_2s": float(f"{2.0 * norm.sf(abs(z_o8_c)):.3e}"),
+        }
+    else:
+        out["donor_cluster_boot_B200"] = {"K_inf_donors": int(K_inf), "too_few_informative_donors": True}
 
     # 2. tri-only reference & 3. tri x GC-quintile sensitivity
     t0_tri, t1_tri = wp.build_stratified_2sample_tables(a2, y.astype(np.int8), tr, 0, 1)
@@ -669,15 +679,15 @@ def main() -> None:
         "germline_chr22_ALL_TG_vs_TA": eval_chr22_contrast(arr22_sf, tri22, pos22, gc22_bin, m22 == 5, m22 == 4, b_full, b_odd, b_even, subs),
     }
 
-    # Multiplicity control (Holm-Bonferroni & BH-FDR) across ALL evaluated contrasts (cluster/sandwich 2-sided p for Z_odd|RC_even6!)
+    # Multiplicity control (Holm-Bonferroni & BH-FDR) across ALL non-degenerate contrasts (K_inf >= 10 for somatic; T03-S22)
     p_all_odd6: Dict[str, float] = {}
     for cname, d in cg_results.items():
         for k, v in d.items():
-            if not v.get("too_small"):
+            if not v.get("too_small") and not v["donor_cluster_boot_B200"].get("too_few_informative_donors"):
                 p_all_odd6[f"somatic_C.{cname}.{k}"] = v["donor_cluster_boot_B200"]["p_odd_cond_rc_even6_cluster_2s"]
     for cname, d in tg_results.items():
         for k, v in d.items():
-            if not v.get("too_small"):
+            if not v.get("too_small") and not v["donor_cluster_boot_B200"].get("too_few_informative_donors"):
                 p_all_odd6[f"somatic_T.{cname}.{k}"] = v["donor_cluster_boot_B200"]["p_odd_cond_rc_even6_cluster_2s"]
     for k, v in chr22_res.items():
         if not v.get("too_small"):
@@ -710,7 +720,7 @@ def main() -> None:
         print(f"\n--- {sec_lbl} ---")
         for cname, d in sec_dict.items():
             for k, v in d.items():
-                if v.get("too_small"):
+                if v.get("too_small") or v["donor_cluster_boot_B200"].get("too_few_informative_donors"):
                     continue
                 cb = v["donor_cluster_boot_B200"]
                 print(f"  {cname:28s} {k:8s} | nA={v['n_a']:6d} nB={v['n_b']:6d} | Z_full={v['Z_full']:+6.2f} (cl={cb['Z_full_cluster']:+6.2f}) | Z_odd|e6={v['Z_odd_cond_rc_even6']:+6.2f} (cl={cb['Z_odd_cond_rc_even6_cluster']:+6.2f}) | Z_odd|8={v['Z_odd_cond_all8']:+6.2f} (cl={cb['Z_odd_cond_all8_cluster']:+6.2f})")

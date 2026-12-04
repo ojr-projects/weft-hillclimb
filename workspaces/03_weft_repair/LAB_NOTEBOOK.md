@@ -11,7 +11,9 @@
 
 ---
 
-## Entry 001 — 2026-12-04 — `[03_weft_repair] v0.1` — Exact $V_4$/RC-Parity Engine, PCAWG `DEV` 3-Way Causal Triangle (`REV1` Pinpointed!), & Kill Gate A-0 (`SBS5` + `1000G chr22`)
+## Entry 001 — 2026-12-04 — `[03_weft_repair] v0.1` — Exact $V_4$/RC-Parity Engine, PCAWG `DEV` 3-Way Causal Triangle, & Kill Gate A-0 (`SBS5` + `1000G chr22`)
+
+> **[HISTORICAL LOG — PARTIALLY SUPERSEDED BY ENTRY 004 (`AUDIT 1`, Pass 2–3)]:** Superseded phrases below include `"REV1/Polζ primer-template grip"` (`T03-S11`), `"DEAD NULL"` -> `"not positive"` (`T03-S6`), `"algebraically guaranteed"` / `"spans ALL B-DNA"` (`T03-S9`), `"4.65×"` unfactored (`T03-S18`), and unclustered `T9`/in-sample `Z_1df` labels (`T03-S6`/`S7`). See Entry 004 and `STATUS.md` for current verified claims.
 
 - **Split Seal Locked First (`splits/SPLIT_PROTOCOL.md`):**
   - Locked SHA256 hashes of `pcawg_donor_split_v1.tsv` (`854ecdf...`), PCAWG `discovery` cohorts (`SBS2`, `SBS13`, `SBS5_C`), and `1000G chr22` (`chr22_a3_bench.tsv.gz`).
@@ -77,7 +79,9 @@
 
 ---
 
-## Entry 002 — 2026-12-04 — `[03_weft_repair] v0.2` — Zero-Peeking Causal KO Validation (`Petljak 2022`), `6×` Small-$N$ KO Rescue (`Zou 2021`), & PCAWG `DEV` `RFD` Leading/Lagging Polarity
+## Entry 002 — 2026-12-04 — `[03_weft_repair] v0.2` — Zero-Peeking Causal KO Validation (`Petljak 2022`), Small-$N$ KO Rescue (`Zou 2021`), & PCAWG `DEV` `RFD` Polarity
+
+> **[HISTORICAL LOG — PARTIALLY SUPERSEDED BY ENTRY 004 (`AUDIT 1`, Pass 2–3)]:** Superseded claims & pre-rerun numbers below include `"UNG2 is causally necessary and sufficient"` (`T03-S11`), `"REV1_KO ... 23.8% ... preserve the full (+2,+3) shift"` (`T03-S15`/`S17`), `"dead null"` (`T03-S6`), `"6× / 6.0×"` rescue (`T03-S13`), `"0/11"` `ATP2B4` (`T03-S14`), `"confirms universal polarity"` (`T03-S10`), and pre-rerun `128,761`/`193` counts (`T03-S15`). See Entry 004 and `STATUS.md` for current verified claims.
 
 - **Zero-Peeking & Vault Seal Discipline:**
   - All `Petljak 2022` and `Zou 2021` tests used **exclusively** 1-df templates frozen from PCAWG `discovery` (`DEV`) prior to touching KO data.
@@ -124,7 +128,9 @@
 
 ---
 
-## Entry 003 — 2026-12-04 — `[03_weft_repair] v0.2b` — Stone's Throw Unification (Universal Human `Pyr>G` `(+2,+3)` Law) & Freeze for Claude Fable `AUDIT 1`
+## Entry 003 — 2026-12-04 — `[03_weft_repair] v0.2b` — Stone's Throw Generalization Exploration & Initial Freeze for `AUDIT 1`
+
+> **[HISTORICAL LOG — SUPERSEDED BY ENTRY 004 (`AUDIT 1`, Pass 2–3)]:** The `"Universal Human Pyr>G Law"` framing (`T03-S3`), `"exact-0.0-APOBEC"` wording & `D=765/694` specimen-vs-donor labels (`T03-S7`), marginal `Z_odd` (`T03-S4`), and ad-hoc Pass-1 cluster/sandwich numbers (`T03-S2`) below are **SUPERSEDED** by Entry 004 (`v02b` overhaul with committed `donor × tri`, conditional `Z_odd|RC_even6` & `Z_odd|all8`, donor-cluster & 50-kb sandwich SEs, and complete contrast families). See Entry 004 and `STATUS.md` for current verified claims.
 
 - **Hypothesis Tested (Stone's Throw Pause):** Prompted by `Petljak REV1_KO` retaining `23.8%` `C>G` with intact `(+2,+3)` ($\gamma = +0.84$) and `Petljak VCN C>G vs C>T` ($Z = +2.83$), tested whether our frozen PCAWG `DEV` `SBS13-vs-SBS2` `(+2,+3)` strand-polar motif (`b_full` split into orthogonal `b_rc_odd` and `b_rc_even`) generalizes across non-APOBEC somatic `C>G`, shared nascent-dCMP-insertion `T>G` (`Pyr>G`), and human germline `1000G DEV chr22`.
 - **Script & Artifact:** `workspaces/03_weft_repair/scripts/v02b_dev_cg_generalization.py` -> `results/v02b_dev_cg_generalization.json` (`N = 5,096,474` unique non-CpG non-repeat PCAWG `DEV` SNVs + `1000G DEV chr22` true non-CpG SNVs).
