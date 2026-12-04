@@ -74,3 +74,50 @@
 - **Decision / Next Step (`v0.2`):**
   - **STRONG ADVANCE TO `v0.2`!** The `REV1 vs A-rule` 3-way causal triangle + `RC-odd` vs `RC-even` geometric dichotomy between `SBS13` (strand-polar enzyme contact) and `1000G chr22`/`SBS5 C>A/C>G` (dsDNA B-DNA mechanics) is an extraordinary `v0.1` foundation.
   - Next (`v0.2`): Test our frozen 1-df PCAWG `DEV` `(+2,+3)` template on **`Petljak et al. (Nature 2022)`** `WT` / `ΔUNG` / `ΔREV1` / `ΔAPOBEC3B` clones (direct causal KO proof!), add `RFD` + `REV1`/`UNG` tumor expression on `DEV`, and benchmark low-df biophysical rescue on **`Zou et al. (2021)`** BER/MMR KO clones.
+
+---
+
+## Entry 002 — 2026-12-04 — `[03_weft_repair] v0.2` — Zero-Peeking Causal KO Validation (`Petljak 2022`), `6×` Small-$N$ KO Rescue (`Zou 2021`), & PCAWG `DEV` `RFD` Leading/Lagging Polarity
+
+- **Zero-Peeking & Vault Seal Discipline:**
+  - All `Petljak 2022` and `Zou 2021` tests used **exclusively** 1-df templates frozen from PCAWG `discovery` (`DEV`) prior to touching KO data.
+  - `VAL_DEV` (PCAWG `validation`, `1000G chr18`) and `VAULT_FINAL` (`nonPCAWG WGS`, `1000G chr20`) remained 100% sealed (verified by independent reviewer `932b6602`, including Xena pre-filtering `dev_samples` before `fetch`).
+
+- **Scripts & Artifacts:**
+  - `workspaces/03_weft_repair/scripts/v02_petljak_causal_ko.py` -> `results/v02_petljak_causal_ko.json`
+  - `workspaces/03_weft_repair/scripts/v02_zou2021_lowdf_rescue.py` -> `results/v02_zou2021_lowdf_rescue.json`
+  - `workspaces/03_weft_repair/scripts/v02_pcawg_dev_rfd_and_expr.py` -> `results/v02_pcawg_dev_rfd_and_expr.json`
+
+- **1. `Petljak et al. (Nature 2022)` Causal KO & Gain-of-Function Validation (`128,761` de novo SNVs across `193` non-red daughter clones, `100.0%` `hg19` Ref match, deduplicated per cell line):**
+  - **6/6 frozen PCAWG `DEV` `+2..+7` templates replicate** in REV1-intact clones (`WT + A3B_KO + SMUG_KO`, `90` clones):
+    - `(+2,+3)`: $T_9 = 262.37$, $Z_1 = +15.79$, $\gamma = +0.846 \pm 0.054$, $\cos = +0.965$ (within-clone bootstrap $Z_{\text{clone}} = +14.12$).
+    - `(+6,+7)`: $Z_1 = +6.93$, $\cos = +0.931$; `(+2,+4)`: $Z_1 = +6.42$, $\cos = +0.891$; `(+4,+5)`: $Z_1 = +3.64$; `(+3,+4)`: $Z_1 = +3.54$; `(+5,+6)`: $Z_1 = +3.35$.
+    - `WT` alone (`48` clones): `clone x tri` $Z_1 = +6.41$ ($\gamma = +0.724 \pm 0.113$, $\cos = +0.806$, $Z_{\text{clone}} = +7.62$); replicates in 4/4 UNG-proficient cell lines (`BT-474` $Z = +10.56$, `MDA-MB-453` $Z = +11.62$, `HT-1376` $Z = +3.60$ [9-df blind], `JSC-1` $Z = +3.18$ [9-df blind]).
+  - **Pure endogenous `APOBEC3A` (`A3B_KO`) replicates the exact 3-way triangle:**
+    - `C>G vs C>T`: $T_9 = 164.94, Z_1 = +12.50, \gamma = +0.819 \pm 0.066, \cos = +0.967$.
+    - `C>G vs C>A`: $T_9 = 48.02, Z_1 = +5.52, \gamma = +0.709 \pm 0.129, \cos = +0.653$.
+    - `C>A vs C>T`: **dead null** ($Z_1 = +0.35, \gamma = +0.042 \pm 0.121$).
+  - **Symmetric Loss-of-Function (`UNG2_KO`) + Gain-of-Function (`UNG-GFP`) Causal Routing Proof:**
+    - **`UNG2_KO` (`96.6%` `C>T`):** `UNG2_KO` total `TCN` vs isogenic `WT+A3B_KO C>T`-only gives **$Z_1 = +3.85$ ($p = 5.9\times 10^{-5}$, $\gamma = +0.216 \pm 0.056$, $\cos = +0.621$, cross-arm clone bootstrap $Z_{\text{clone}} = +3.11$)** — 9-df WEFT is blind (`T9 = 30.15`), while `UNG2_KO` total vs `WT+A3B_KO` pooled is cleanly **null** ($Z_1 = -1.15, Z_{\text{clone}} = -0.99$)! Identical in `BT-474 UNG2_KO vs SMUG_KO C>T` ($Z_1 = +3.80, Z_{\text{clone}} = +3.86$) vs `SMUG_KO` pooled ($Z_1 = +0.45$, null), and positive in both `BT-474` ($Z = +3.22$) and `MDA-MB-453` ($Z = +2.06$) individually.
+    - **`UNG-GFP` gain-of-function in naturally UNG-deficient `BC-1`:** Restoring `UNG-GFP` turns on `C>G vs C>T` ($Z_1 = +2.37, p = 0.0089$) and `C>G vs C>A` ($Z_1 = +2.49, p = 0.0064$) AND **reciprocally depletes `C>T`** (`UNG-GFP C>T vs WT C>T`: $Z_1 = -2.07, \gamma = -0.308 \pm 0.149$).
+    - **`SMUG_KO` specificity control:** Intact `C>G vs C>T` ($Z_1 = +7.76, \gamma = +1.282 \pm 0.165, \cos = +0.881$).
+  - **Key Mechanistic Revision from `REV1_KO`:** `REV1_KO` clones in both `BT-474` and `MDA-MB-453` retain `23.8%` `C>G` (`488` dedup SNVs) and preserve the full `(+2,+3)` `C>G vs C>T` shift ($Z_1 = +3.72, p = 1.0\times 10^{-4}, \gamma = +0.836 \pm 0.225, \cos = +0.726$; `BT-474` $Z = +2.40$, `MDA-MB-453` $Z = +2.19$; `dd vs WT` $Z = +0.09, p = 0.54$). Moreover, non-`TCN` (`VCN`) `C>G vs C>T` in `Petljak` clones also shows a positive projection ($Z_1 = +2.83, \cos = +0.608$). Thus **`UNG2` is causally necessary and sufficient** to route deaminated `TCN` into the `+2..+8` `C>G` bypass switch, whereas **`REV1` alone is NOT strictly required** — pointing to a shared AP-site `C>G` bypass/extension polymerase grip (`Polζ`/`REV3L`/`POLD3` or redundant TLS polymerases) downstream of `UNG2`.
+
+- **2. `Zou et al. (Nature Cancer 2021)` Small-$N$ KO Rescue Benchmark (`20,980` repeat-masked SNVs, `100.0%` `hg19` match, 3:1 50-bp GC+tri controls):**
+  - Across `35` pan-cancer `DEV` (`SBS18`, `MMR_MSI_C`, `MMR_MSI_T`) template pairs on `N = 512–3,176` KO clones:
+    - 9-df whole-window WEFT (`189`-pair FWER): **`2 / 35` hits** (94% blind).
+    - Zero-peeking 1-df frozen PCAWG `DEV` projector: **`12 / 35` hits (`10` rescued — `6.0×` more discoveries!)**: `OGG1` (`N=606`: `(+2,+3)` $Z=+3.51, p_{\text{perm}}=2.0\times 10^{-3}$; `(-3,-2)` $Z=+3.06$), `MSH6_T` (`N=1,904`: 4/5 pairs), `MSH6_C` (`N=3,176`: `(-3,-2)` $Z=+2.46$), `MLH1_T` (`N=676`: `(+2,+5)` $Z=+3.98, \cos=+0.88$), `PMS2_T` (`N=1,169`: 3/5 pairs), `EXO1_T` (`N=512`: `(+2,+4)` $Z=+2.51, \cos=+0.79$).
+  - Exact within-stratum permutations (`B=500`) confirm textbook `N(0,1)` calibration (`perm_null_sd_Z ∈ [0.94, 1.04]`).
+  - `ATP2B4` control: **`0 / 11` false positives** on `MMR_MSI` (`0/6`) and non-`C>A` `SBS18` (`0/5`), while its `72.5%` `C>A` subset genuinely recovers ambient-O2 iPSC culture `SBS18` at $N=305$ (`(+2,+3)` $Z=+3.83, p_{\text{perm}}=2.0\times 10^{-3}$).
+
+- **3. PCAWG `DEV` OK-Seq `RFD` Leading vs. Lagging + Xena Expression (`99,935` canonical `DEV` APOBEC SNVs):**
+  - Empirical lagging-strand enrichment verified (`1.489×` lagging/leading at `HeLa |RFD| >= 0.25`).
+  - `(+2,+3)` replicates **identically on both lagging (`Z1 = +17.06, gamma = +0.742 ± 0.044, cos = +0.951, RC_odd = 59.3%`) and leading (`Z1 = +11.82, gamma = +0.645 ± 0.055, cos = +0.982, RC_odd = 53.8%`) templates** (lag-vs-lead `dd`: `HeLa` $Z = +1.43, p = 0.154$; `HeLa+GM` masked consensus $Z = +0.98, p = 0.326$; `C>G vs C>A` lagging $\gamma = +0.915$ vs leading $\gamma = +1.085$). Rules out lagging-strand-only Okazaki processing and confirms universal `3'->5'` template-strand bypass polarity!
+  - PCAWG `DEV` Xena RNA-seq covers only `n = 11` APOBEC donors (severely underpowered, 5/11 donors missing one class; all $p > 0.05$, reported honestly as inconclusive).
+
+- **4. Fresh Internal Code & Data Integrity Review (`932b6602-9150-4210-9fc0-fc7efce8cf37`):**
+  - Caught & fixed 3 P1 bugs directly: (1) `Petljak` `parse_table_s1` sample-swap overwrite (`JSC-1_B.22` restored to `WT` 48/48 clones); (2) `GM06990_RFD.bw` `-2.0` missing-data sentinel (`8.8%` of genome) masked to `NaN`; (3) sparse-table IPF convergence (`max_iter=400, tol=1e-9`) & `rcond=1e-3` in `weft_phys.py` (dropping sparse $n\approx 40$ `T9` blowups from `57/300` to `0/300`, `ATP2B4_T` `null_fp005: 18 -> 0`).
+  - Added sibling-clone dedup, exact `within_clone`/`cross_arm` clone bootstraps (`Petljak`), exact within-stratum hypergeometric permutations + `C>A` vs `C>T+C>G` subtype split (`Zou`). All scripts re-run cleanly.
+
+- **Decision / Stone's Throw Pause:**
+  - `v0.2` has cleared every major biological and statistical gate (`Petljak` LOF+GOF causal proof, `Zou` `6×` small-$N$ rescue, `RFD` template polarity, `SBS5` + `chr22` `RC-even` vs `RC-odd` geometric dichotomy). Ready for either a brief Stone's Throw check on `DEV` or immediate freeze & self-submission of **`docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_1.md`** to Claude Fable for **`AUDIT 1`** (prior to touching `VAL_DEV`!).

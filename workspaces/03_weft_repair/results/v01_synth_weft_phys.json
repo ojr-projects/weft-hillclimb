@@ -1,5 +1,5 @@
 {
-  "runtime_sec": 11.7,
+  "runtime_sec": 11.12,
   "algebraic_verification": {
     "err_Q_orthonorm": 0.0,
     "err_QM_orth": 0.0,

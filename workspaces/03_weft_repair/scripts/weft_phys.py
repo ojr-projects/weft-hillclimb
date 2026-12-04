@@ -254,7 +254,7 @@ def build_biophys_subspaces() -> Dict[str, np.ndarray]:
 # ---------------------------------------------------------------------------
 # 3. Exact Stratified IPF + Rao Score + Profiled Fisher Information
 # ---------------------------------------------------------------------------
-def ipf_2x4x4_null(n0: np.ndarray, n1: np.ndarray, max_iter: int = 200, tol: float = 1e-11) -> Tuple[np.ndarray, np.ndarray]:
+def ipf_2x4x4_null(n0: np.ndarray, n1: np.ndarray, max_iter: int = 400, tol: float = 1e-9) -> Tuple[np.ndarray, np.ndarray]:
     """Exact null IPF for a single stratum 2x4x4 table (matching (g,a), (g,b), and (a,b) margins).
     Returns (mu0, mu1) each of shape (4, 4).
     """
@@ -411,11 +411,11 @@ def score_and_fisher_2sample(
         g2_total += _g2_term(n0, mu0) + _g2_term(n1, mu1)
 
     I_tot = 0.5 * (I_tot + I_tot.T)
-    I_pinv = np.linalg.pinv(I_tot, rcond=1e-10)
+    I_pinv = np.linalg.pinv(I_tot, rcond=1e-3)
     theta_hat = I_pinv @ U
     T9_score = float(max(0.0, U @ theta_hat))
     eigvals = np.linalg.eigvalsh(I_tot)
-    df_eff = int(np.sum(eigvals > 1e-10 * max(float(eigvals[-1]), 1.0))) if eigvals[-1] > 0 else 0
+    df_eff = int(np.sum(eigvals > 1e-3 * float(eigvals[-1]))) if eigvals[-1] > 1e-12 else 0
 
     return {
         "U": U,
@@ -466,11 +466,11 @@ def score_and_fisher_factorial_dd(
             g2_total += _g2_term(a, m)
 
     I_tot = 0.5 * (I_tot + I_tot.T)
-    I_pinv = np.linalg.pinv(I_tot, rcond=1e-10)
+    I_pinv = np.linalg.pinv(I_tot, rcond=1e-3)
     theta_hat = I_pinv @ U
     T9_score = float(max(0.0, U @ theta_hat))
     eigvals = np.linalg.eigvalsh(I_tot)
-    df_eff = int(np.sum(eigvals > 1e-10 * max(float(eigvals[-1]), 1.0))) if eigvals[-1] > 0 else 0
+    df_eff = int(np.sum(eigvals > 1e-3 * float(eigvals[-1]))) if eigvals[-1] > 1e-12 else 0
 
     return {
         "U": U,
