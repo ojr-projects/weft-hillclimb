@@ -289,11 +289,13 @@ def run_stepdown_binary_order_k_scan(
             X, y, order=order, Z_nuis=Z_cur, stratified_sim=True,
             n_boot=n_boot, seed=seed + 37 * step, oof_precomputed=oof,
         )
-        # Mask already-selected tuples
+        # Mask already-selected tuples and break bootstrap-floor ties by largest Wald t_obs
         p_vec = res["p_fwer"].copy()
+        t_vec = res["t_obs"].copy()
         for s_idx in selected_set:
-            p_vec[s_idx] = 1.0
-        best_idx = int(np.argmin(p_vec))
+            p_vec[s_idx] = 2.0
+            t_vec[s_idx] = -1.0
+        best_idx = int(min(range(len(tuples)), key=lambda idx: (float(p_vec[idx]), -float(t_vec[idx]))))
         if p_vec[best_idx] > alpha:
             break
         selected.append(tuples[best_idx])

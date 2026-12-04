@@ -1,0 +1,77 @@
+{
+  "config": {
+    "reps": 20,
+    "fast": false
+  },
+  "elapsed_sec": 970.9606986045837,
+  "gate2b_k3_to_k4": {
+    "elapsed_sec": 104.49913120269775,
+    "mean_k3_selected": 2.05,
+    "null_fwer": {
+      "phi2_only_k4": 1.0,
+      "seq_phi3_adaptive_k4": 0.05
+    },
+    "power": {
+      "seq_phi3_adaptive_k4_power": 0.9
+    }
+  },
+  "gate3_stepdown_and_loocs": {
+    "indep_alt": {
+      "elapsed_sec": 284.58757042884827,
+      "mean_cov": 0.10848645833333333,
+      "mean_n_cc": 9.25,
+      "rates": {
+        "onepass_salt": 0.65,
+        "onepass_hydro": 0.45,
+        "onepass_cc": 0.7,
+        "onepass_offtarget": 0.25,
+        "stepdown_salt": 0.65,
+        "stepdown_hydro": 0.45,
+        "stepdown_cc": 0.75,
+        "stepdown_offtarget": 0.2,
+        "loocs_salt": 0.6,
+        "loocs_hydro": 0.35,
+        "loocs_cc": 0.2,
+        "loocs_offtarget": 0.15
+      }
+    },
+    "ld_null": {
+      "elapsed_sec": 254.32348799705505,
+      "mean_cov": 0.12284479166666666,
+      "mean_n_cc": 7.5,
+      "rates": {
+        "onepass_salt": 0.0,
+        "onepass_hydro": 0.0,
+        "onepass_cc": 0.0,
+        "onepass_offtarget": 0.15,
+        "stepdown_salt": 0.0,
+        "stepdown_hydro": 0.0,
+        "stepdown_cc": 0.0,
+        "stepdown_offtarget": 0.15,
+        "loocs_salt": 0.0,
+        "loocs_hydro": 0.0,
+        "loocs_cc": 0.0,
+        "loocs_offtarget": 0.25
+      }
+    },
+    "ld_alt": {
+      "elapsed_sec": 327.538738489151,
+      "mean_cov": 0.12260520833333333,
+      "mean_n_cc": 9.2,
+      "rates": {
+        "onepass_salt": 0.35,
+        "onepass_hydro": 0.4,
+        "onepass_cc": 0.6,
+        "onepass_offtarget": 0.2,
+        "stepdown_salt": 0.45,
+        "stepdown_hydro": 0.45,
+        "stepdown_cc": 0.6,
+        "stepdown_offtarget": 0.3,
+        "loocs_salt": 0.15,
+        "loocs_hydro": 0.2,
+        "loocs_cc": 0.1,
+        "loocs_offtarget": 0.25
+      }
+    }
+  }
+}
