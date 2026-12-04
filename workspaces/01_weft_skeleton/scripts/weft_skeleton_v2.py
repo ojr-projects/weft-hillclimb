@@ -1075,7 +1075,7 @@ def calibrate_weft_secant(
     n_restarts_boot: int = 12,
     rng: np.random.Generator | None = None,
 ) -> dict[str, float]:
-    """WEFT-Secant test: H_0: P_ijk is a Rank-K order-1 PWM mixture vs. irreducible 3-body synergy.
+    """WEFT-Secant test: H_0: P_ijk is a Rank-K order-1 PWM mixture vs. non-rank-K (D_3 not explained by K-state mixture).
 
     Uses parametric multinomial bootstrap from fitted Q_NTF (with identical multi-start EM
     settings on observed and bootstrap tables for strict exchangeability!).
@@ -1131,16 +1131,21 @@ def calibrate_weft_secant_excess(
       2. Hidden K=2 PWM mixture (D_3 > 0): in population (N -> inf), D_secant^(2)(P) = 0
          <= D_secant^(2)(Q_pair) => population Delta_secant <= 0 (finite-sample 27-df projection
          adds +O(27/(2N)), which is why p_secant_mix2 in p_iut is essential!).
-      3. Pure irreducible 3-body synergy (D_3 > 0, Delta^(2) = 0): Q_pair is rank-1 =>
-         D_secant^(2)(Q_pair) = 0 < D_secant^(2)(P) => Delta_secant > 0!
-      4. Mixed rank-4 stem + irreducible 3-body base triple (e.g., tRNA 13-22-46):
+      3. Pure 3-body synergy with zero pairwise marginals (D_3 > 0 and I(i;j)=I(i;k)=I(j;k)=0):
+         Q_pair is rank-1 => D_secant^(2)(Q_pair) = 0 < D_secant^(2)(P) => Delta_secant > 0!
+         (Note: Delta^(2) = 0 alone does NOT imply Q_pair is rank-1 if I(i;k) > 0 or I(j;k) > 0.)
+      4. Mixed rank-4 stem + 3-body base triple (e.g., tRNA 13-22-46):
          D_3 > 0 AND D_secant^(2)(P) > D_secant^(2)(Q_pair) => Delta_secant > 0!
 
     Intersection-Union Calibration:
       - p_pair : parametric Q_pair bootstrap for H_0^pair (D_3 = 0, testing D_3 AND Delta_secant)
       - p_mix2 : parametric Q_NTF2 bootstrap for H_0^mix2 (K=2 order-1 mixture, testing D_secant^(2))
       - p_iut  = max(p_d3_pair, p_secant_mix2)  (valid level-alpha IUT rejecting ONLY when
-                 BOTH pairwise-only AND hidden K=2 mixture nulls are rejected!)
+                 BOTH pairwise-only AND hidden K=2 mixture nulls are rejected! Note that
+                 Delta_secant is reported as an excess diagnostic and does not enter p_iut;
+                 the rank-4 WC-stem fix is driven by the p_d3_pair gate inside p_iut.
+                 Rejection implies "D_3 > 0 and not explained by a K=2 order-1 mixture",
+                 NOT exclusion of K >= 3 latent mixtures.)
     """
     if rng is None:
         rng = np.random.default_rng(0)
@@ -1214,11 +1219,11 @@ def calibrate_weft_secant_excess(
     elif p_secant_mix2 > 0.05:
         verdict = "explained_by_K2_mixture"
     elif p_dsec_pair <= 0.05 and delta_secant_hi > 0.0:
-        verdict = "irreducible_3body_excess"
+        verdict = "d3_not_K2_mixture_excess"
     elif ntf_kl_qp > 0.01:
-        verdict = "irreducible_3body_on_rank4_stem"
+        verdict = "d3_not_K2_mixture_on_rank4_stem"
     else:
-        verdict = "irreducible_3body_iut"
+        verdict = "d3_not_K2_mixture_iut"
 
     return {
         "d3": float(obs_dec["d3"]),

@@ -1,55 +1,95 @@
 {
   "version": "v0.4_stones_throw",
-  "elapsed_seconds": 185.9,
+  "elapsed_seconds": 159.59,
   "part1_secant_excess": {
     "n_seq": 5000,
     "n_reps_per_regime": 25,
     "regimes": {
       "rank4_wc_stem_null": {
-        "is_true_irreducible_3body": false,
+        "is_true_d3_not_K2_mixture": false,
         "n_reps": 25,
         "oracle_fail_raw_secant_rate": 1.0,
+        "oracle_fail_raw_secant_ci95": [
+          0.8628,
+          1.0
+        ],
         "iut_secant_excess_rate": 0.0,
+        "iut_secant_excess_ci95": [
+          0.0,
+          0.1372
+        ],
         "mean_d3": 0.00274,
         "mean_ntf2_kl_p": 0.42515,
         "mean_ntf2_kl_qpair": 0.42246,
         "mean_delta_secant": 0.00269
       },
       "mix2_90_10_null": {
-        "is_true_irreducible_3body": false,
+        "is_true_d3_not_K2_mixture": false,
         "n_reps": 25,
         "oracle_fail_raw_secant_rate": 0.04,
+        "oracle_fail_raw_secant_ci95": [
+          0.001,
+          0.2035
+        ],
         "iut_secant_excess_rate": 0.04,
+        "iut_secant_excess_ci95": [
+          0.001,
+          0.2035
+        ],
         "mean_d3": 0.00908,
         "mean_ntf2_kl_p": 0.00427,
         "mean_ntf2_kl_qpair": 0.0024,
         "mean_delta_secant": 0.00187
       },
       "synergy_z4": {
-        "is_true_irreducible_3body": true,
+        "is_true_d3_not_K2_mixture": true,
         "n_reps": 25,
         "oracle_fail_raw_secant_rate": 1.0,
+        "oracle_fail_raw_secant_ci95": [
+          0.8628,
+          1.0
+        ],
         "iut_secant_excess_rate": 1.0,
+        "iut_secant_excess_ci95": [
+          0.8628,
+          1.0
+        ],
         "mean_d3": 0.23873,
         "mean_ntf2_kl_p": 0.2169,
         "mean_ntf2_kl_qpair": 0.00149,
         "mean_delta_secant": 0.21542
       },
       "synergy_bin_xor": {
-        "is_true_irreducible_3body": true,
+        "is_true_d3_not_K2_mixture": true,
         "n_reps": 25,
         "oracle_fail_raw_secant_rate": 1.0,
+        "oracle_fail_raw_secant_ci95": [
+          0.8628,
+          1.0
+        ],
         "iut_secant_excess_rate": 1.0,
+        "iut_secant_excess_ci95": [
+          0.8628,
+          1.0
+        ],
         "mean_d3": 0.19995,
         "mean_ntf2_kl_p": 0.15499,
         "mean_ntf2_kl_qpair": 0.00128,
         "mean_delta_secant": 0.15371
       },
       "mixed_wc_stem_plus_triple": {
-        "is_true_irreducible_3body": true,
+        "is_true_d3_not_K2_mixture": true,
         "n_reps": 25,
         "oracle_fail_raw_secant_rate": 1.0,
+        "oracle_fail_raw_secant_ci95": [
+          0.8628,
+          1.0
+        ],
         "iut_secant_excess_rate": 1.0,
+        "iut_secant_excess_ci95": [
+          0.8628,
+          1.0
+        ],
         "mean_d3": 0.01323,
         "mean_ntf2_kl_p": 0.59912,
         "mean_ntf2_kl_qpair": 0.58606,
@@ -66,6 +106,7 @@
     }
   },
   "part2_wong_3loci_dev": {
+    "caveat": "Shared DEV variant library (cross-context concordance, not independent replication); 35-triplet correlation p-values treat overlapping triplets as independent; >=2-loci overlap uses full-DEV selection.",
     "loci": {
       "BRCA2": {
         "n_gt_dev": 8074,
@@ -450,6 +491,39 @@
         "pearson_p": 0.153
       }
     },
+    "concordant_in_all_3_loci": [],
+    "concordant_in_ge_2_loci": [
+      [
+        "+3",
+        "+4",
+        "+5"
+      ],
+      [
+        "+3",
+        "+5",
+        "+6"
+      ],
+      [
+        "-1",
+        "+3",
+        "+4"
+      ],
+      [
+        "-1",
+        "+3",
+        "+5"
+      ],
+      [
+        "-2",
+        "-1",
+        "+3"
+      ],
+      [
+        "-3",
+        "-2",
+        "-1"
+      ]
+    ],
     "replicated_in_all_3_loci": [],
     "replicated_in_ge_2_loci": [
       [
@@ -549,7 +623,11 @@
           "p_delta_secant_pair": 0.005,
           "p_secant_mix2": 0.005,
           "p_iut": 0.005,
-          "verdict": "irreducible_3body_excess",
+          "verdict": "d3_not_K2_mixture_excess",
+          "secant_k3_kl": 0.0884,
+          "secant_k3_p": 0.0099,
+          "secant_k4_kl": 0.05292,
+          "secant_k4_p": 0.0297,
           "plmdca_tri_min_rank": 2,
           "n_candidates": 1450
         },
@@ -566,10 +644,14 @@
           "ntf2_kl_qpair": 0.12678,
           "delta_secant": 0.0,
           "p_d3_pair": 1.0,
-          "p_delta_secant_pair": 0.9652,
+          "p_delta_secant_pair": 0.9055,
           "p_secant_mix2": 0.005,
           "p_iut": 1.0,
           "verdict": "pairwise_only_no_d3",
+          "secant_k3_kl": 0.06861,
+          "secant_k3_p": 0.0099,
+          "secant_k4_kl": 0.02882,
+          "secant_k4_p": 0.1287,
           "plmdca_tri_min_rank": 766,
           "n_candidates": 1450
         },
@@ -585,11 +667,15 @@
           "ntf2_kl_p": 0.04195,
           "ntf2_kl_qpair": 0.02589,
           "delta_secant": 0.01605,
-          "p_d3_pair": 0.0398,
-          "p_delta_secant_pair": 0.0846,
-          "p_secant_mix2": 0.194,
-          "p_iut": 0.194,
+          "p_d3_pair": 0.0299,
+          "p_delta_secant_pair": 0.0647,
+          "p_secant_mix2": 0.1741,
+          "p_iut": 0.1741,
           "verdict": "explained_by_K2_mixture",
+          "secant_k3_kl": 0.02194,
+          "secant_k3_p": 0.2574,
+          "secant_k4_kl": 0.01338,
+          "secant_k4_p": 0.0891,
           "plmdca_tri_min_rank": 3,
           "n_candidates": 1450
         },
@@ -606,10 +692,14 @@
           "ntf2_kl_qpair": 0.5589,
           "delta_secant": 0.01262,
           "p_d3_pair": 0.0846,
-          "p_delta_secant_pair": 0.0199,
+          "p_delta_secant_pair": 0.01,
           "p_secant_mix2": 0.005,
           "p_iut": 0.0846,
           "verdict": "pairwise_only_no_d3",
+          "secant_k3_kl": 0.23434,
+          "secant_k3_p": 0.0099,
+          "secant_k4_kl": 0.01778,
+          "secant_k4_p": 0.0792,
           "plmdca_tri_min_rank": 1,
           "n_candidates": 1450
         }

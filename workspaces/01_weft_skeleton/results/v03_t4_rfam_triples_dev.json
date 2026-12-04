@@ -2,7 +2,7 @@
   "target": "v0.3_T4_RFAM_TRNA_AND_SAMI_DEV",
   "split": "DEV_ONLY (SHA256 buckets 0..59; buckets 60..99 sealed)",
   "phylogenetic_caution": "Includes 80%-identity M_eff weighting and WEFT-Secant clade-mixture diagnostics; evolutionary MSAs retain residual tree correlation.",
-  "elapsed_seconds": 16.97,
+  "elapsed_seconds": 15.55,
   "trna_rf00005_dev": {
     "n_dev": 600,
     "m_eff_80": 347.43,
@@ -71,7 +71,7 @@
           "secant_ntf2_kl_qpair": 0.10636,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.04613,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 143.5
         },
         {
@@ -145,7 +145,7 @@
           "secant_ntf2_kl_qpair": 0.0926,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.05495,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 149.75
         },
         {
@@ -169,7 +169,7 @@
           "secant_ntf2_kl_qpair": 0.10636,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.04613,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 143.5
         },
         {
@@ -193,7 +193,7 @@
           "secant_ntf2_kl_qpair": 0.12048,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.06981,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 150.0
         },
         {
@@ -217,7 +217,7 @@
           "secant_ntf2_kl_qpair": 0.10346,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.07326,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 148.75
         },
         {
@@ -241,7 +241,7 @@
           "secant_ntf2_kl_qpair": 0.11521,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.07418,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 150.0
         },
         {
@@ -265,7 +265,7 @@
           "secant_ntf2_kl_qpair": 0.07638,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.03829,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 150.0
         },
         {
@@ -289,7 +289,7 @@
           "secant_ntf2_kl_qpair": 0.07907,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.06999,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 149.75
         },
         {
@@ -313,7 +313,7 @@
           "secant_ntf2_kl_qpair": 0.15147,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.1143,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 149.5
         },
         {
@@ -337,7 +337,7 @@
           "secant_ntf2_kl_qpair": 0.12101,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.06541,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 150.0
         },
         {
@@ -361,7 +361,7 @@
           "secant_ntf2_kl_qpair": 0.0339,
           "secant_p_k2": 0.0198,
           "secant_max_sigma3": 0.03392,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 150.0
         }
       ]
@@ -461,7 +461,7 @@
           "secant_ntf2_kl_qpair": 0.25453,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.09115,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 51.0
         },
         {
@@ -485,7 +485,7 @@
           "secant_ntf2_kl_qpair": 0.30352,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.10201,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 56.25
         },
         {
@@ -677,7 +677,7 @@
           "secant_ntf2_kl_qpair": 0.32603,
           "secant_p_k2": 0.0099,
           "secant_max_sigma3": 0.08388,
-          "secant_verdict": "irreducible_3body",
+          "secant_verdict": "d3_not_K2_mixture",
           "eff_stratum_n": 55.75
         }
       ]

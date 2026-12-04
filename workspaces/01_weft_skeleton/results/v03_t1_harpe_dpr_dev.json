@@ -2,7 +2,7 @@
   "target": "v0.3_T1_HARPE_DPR_DEV",
   "split": "DEV_ONLY (harpe_dpr_cell_dev.tsv SHA256 verified)",
   "n_seq": 121930,
-  "elapsed_seconds": 89.09,
+  "elapsed_seconds": 67.68,
   "oracle_fail_anti_mirage": {
     "naive_1sample_top10_mi_berkson_fake_pairs": 12,
     "naive_1sample_top10_mi_max_g2": 329.94,
@@ -498,6 +498,7 @@
         18,
         19
       ],
+      "berkson_caveat": "descriptive_only_top10_threshold_selected_ensemble",
       "top10_N": 12193,
       "top10_d3_g2": 201.96,
       "top10_d3_p_chi2_27": 1.051e-28,
@@ -506,7 +507,7 @@
       "secant_ntf2_kl_qpair": 0.017782,
       "secant_p_value": 0.0099,
       "secant_max_sigma3": 0.01887,
-      "verdict": "irreducible_3body"
+      "verdict": "d3_not_K2_mixture"
     },
     {
       "triplet_genomic": [
@@ -514,6 +515,7 @@
         19,
         20
       ],
+      "berkson_caveat": "descriptive_only_top10_threshold_selected_ensemble",
       "top10_N": 12193,
       "top10_d3_g2": 196.8,
       "top10_d3_p_chi2_27": 1.008e-27,
@@ -522,7 +524,7 @@
       "secant_ntf2_kl_qpair": 0.012932,
       "secant_p_value": 0.0099,
       "secant_max_sigma3": 0.01416,
-      "verdict": "irreducible_3body"
+      "verdict": "d3_not_K2_mixture"
     },
     {
       "triplet_genomic": [
@@ -530,6 +532,7 @@
         28,
         29
       ],
+      "berkson_caveat": "descriptive_only_top10_threshold_selected_ensemble",
       "top10_N": 12193,
       "top10_d3_g2": 123.59,
       "top10_d3_p_chi2_27": 2.585e-14,
@@ -538,7 +541,7 @@
       "secant_ntf2_kl_qpair": 0.006425,
       "secant_p_value": 0.0099,
       "secant_max_sigma3": 0.01388,
-      "verdict": "irreducible_3body"
+      "verdict": "d3_not_K2_mixture"
     },
     {
       "triplet_genomic": [
@@ -546,6 +549,7 @@
         20,
         21
       ],
+      "berkson_caveat": "descriptive_only_top10_threshold_selected_ensemble",
       "top10_N": 12193,
       "top10_d3_g2": 132.8,
       "top10_d3_p_chi2_27": 6.253e-16,
@@ -554,7 +558,7 @@
       "secant_ntf2_kl_qpair": 0.006777,
       "secant_p_value": 0.0099,
       "secant_max_sigma3": 0.01116,
-      "verdict": "irreducible_3body"
+      "verdict": "d3_not_K2_mixture"
     },
     {
       "triplet_genomic": [
@@ -562,6 +566,7 @@
         34,
         35
       ],
+      "berkson_caveat": "descriptive_only_top10_threshold_selected_ensemble",
       "top10_N": 12193,
       "top10_d3_g2": 80.18,
       "top10_d3_p_chi2_27": 3.54e-07,
@@ -570,9 +575,22 @@
       "secant_ntf2_kl_qpair": 0.006066,
       "secant_p_value": 0.0099,
       "secant_max_sigma3": 0.00932,
-      "verdict": "irreducible_3body"
+      "verdict": "d3_not_K2_mixture"
     }
   ],
+  "dev_5fold_cv_r2_fulldev_selected_fixed_alpha10": {
+    "comp_cubic_only": 0.14259,
+    "order1_plus_comp_lin": 0.23613,
+    "order1_monotone_plus_comp": 0.24026,
+    "plus_weft_skeleton_direct_pairs": 0.33383,
+    "delta_r2_direct_pairs": 0.09357,
+    "plus_all_sig_pairs": 0.33427,
+    "plus_all_171_pairs": 0.33817,
+    "plus_direct_pairs_and_top_d3_triplets": 0.35171,
+    "delta_r2_d3_above_direct_pairs": 0.01788,
+    "plus_all_171_pairs_and_top_d3_triplets": 0.3561,
+    "delta_r2_d3_above_all_171_pairs": 0.01793
+  },
   "dev_5fold_cv_r2": {
     "comp_cubic_only": 0.14259,
     "order1_plus_comp_lin": 0.23613,

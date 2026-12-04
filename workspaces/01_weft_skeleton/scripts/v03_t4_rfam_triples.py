@@ -7,7 +7,7 @@ STRICT VAULT GUARD (AGENTS.md §2.6 & splits/SPLIT_PROTOCOL.md):
   - Explicit Phylogenetic Caution (tracks/01_weft_skeleton.md §2.4 & §3.1):
     Computes exact 80%-identity phylogenetic sequence weights w_m and M_eff = sum(1/w_m),
     reporting BOTH unweighted and M_eff-reweighted Pythagorean decompositions alongside
-    WEFT-Secant (separating clade/K=2 mixtures from irreducible 3-body base triples)
+    WEFT-Secant (separating clade/K=2 mixtures from non-K2 3-body base triples)
     and plmDCA pairwise comparators.
 
 Outputs:
@@ -358,7 +358,7 @@ def scan_stem_base_triples(
         if p_d3_meff > 0.05:
             sec_verdict = "no_d3_signal_pairwise_rank_gt2" if sec_w["p_secant"] <= 0.05 else "no_d3_signal"
         else:
-            sec_verdict = "irreducible_3body" if sec_w["p_secant"] <= 0.05 else "explained_by_K2_mixture"
+            sec_verdict = "d3_not_K2_mixture" if sec_w["p_secant"] <= 0.05 else "explained_by_K2_mixture"
         sd = stratum_diagnostics(u_tab)
         return {
             "label": label,
@@ -412,6 +412,19 @@ def main() -> None:
     #   13-22-46 -> rf (13, 21, 45) -> 0-based (12, 20, 44)
     #   10-25-45 -> rf (10, 24, 44) -> 0-based (9, 23, 43)
     #   8-14-21 -> rf (8, 14, 20) -> 0-based (7, 13, 19)
+    # Hard-coded SS_cons & RF consensus assertion verifying Sprinzl -> RF00005 column map (T01-S10):
+    canon_t_set = set(canon_t)
+    ss_t = trna["ss_rf"]
+    rf_t = trna["rf_cons"]
+    assert (9, 23) in canon_t_set, f"Sprinzl 10-25 (0-based 9,23) missing from RF00005 SS_cons canon_pairs!"
+    assert (11, 21) in canon_t_set, f"Sprinzl 12-23 (0-based 11,21) missing from RF00005 SS_cons canon_pairs!"
+    assert (12, 20) in canon_t_set, f"Sprinzl 13-22 (0-based 12,20) missing from RF00005 SS_cons canon_pairs!"
+    assert rf_t[7].upper() == "U" and rf_t[13].upper() == "A" and rf_t[19].upper() == "A", (
+        f"Unexpected conserved U8/A14/A21 bases in RF00005 RF: {rf_t[7]},{rf_t[13]},{rf_t[19]}"
+    )
+    assert ss_t[43] == "," and ss_t[44] == "," and rf_t[44].lower() == "g", (
+        f"Unexpected variable-loop 45/46 annotation in RF00005: ss={ss_t[43:45]}, rf={rf_t[43:45]}"
+    )
     trna_named = {
         "Sprinzl_9-12-23": (8, 11, 21),
         "Sprinzl_13-22-46": (12, 20, 44),

@@ -26,7 +26,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from scipy.stats import chi2, pearsonr, spearmanr
+from scipy.stats import beta as beta_dist, chi2, pearsonr, spearmanr
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import Ridge
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -93,9 +93,17 @@ def _gen_mixed_wc_stem_plus_triple(
     return rng.multinomial(n, p).reshape(4, 4, 4).astype(np.float64)
 
 
+def _clopper_pearson_ci95(k: int, n: int) -> list[float]:
+    lo = 0.0 if k == 0 else float(beta_dist.ppf(0.025, k, n - k + 1))
+    hi = 1.0 if k == n else float(beta_dist.ppf(0.975, k + 1, n - k))
+    return [round(lo, 4), round(hi, 4)]
+
+
 def run_part1_secant_excess(seed: int = 401, n_seq: int = 5000, n_reps: int = 25) -> dict:
-    """Prove pairwise-baselined WEFT-Secant Excess + IUT fixes rank-4 WC stems cleanly
-    while maintaining 100% power on Z_4 parity, binary XOR, and mixed WC-stem+triple!
+    """Verify Berger IUT (p_iut = max(p_d3_pair, p_secant_mix2)) + pairwise-baselined
+    Delta_secant excess diagnostic across 5 synthetic regimes (T01-S7: note that the
+    rank-4 WC-stem fix is driven by the p_d3_pair gate inside p_iut; Delta_secant is
+    an interpretable excess diagnostic and does not enter the decision rule).
     """
     rng = np.random.default_rng(seed)
     regimes = [
@@ -134,10 +142,12 @@ def run_part1_secant_excess(seed: int = 401, n_seq: int = 5000, n_reps: int = 25
                     fp += 1
 
         summary[name] = {
-            "is_true_irreducible_3body": is_true_3body,
+            "is_true_d3_not_K2_mixture": is_true_3body,
             "n_reps": n_reps,
             "oracle_fail_raw_secant_rate": round(raw_sec_rej / n_reps, 4),
+            "oracle_fail_raw_secant_ci95": _clopper_pearson_ci95(raw_sec_rej, n_reps),
             "iut_secant_excess_rate": round(iut_rej / n_reps, 4),
+            "iut_secant_excess_ci95": _clopper_pearson_ci95(iut_rej, n_reps),
             "mean_d3": round(float(np.mean(d3_vals)), 5),
             "mean_ntf2_kl_p": round(float(np.mean(kl_p_vals)), 5),
             "mean_ntf2_kl_qpair": round(float(np.mean(kl_qp_vals)), 5),
@@ -319,7 +329,11 @@ def _analyze_wong_single_locus(s7: np.ndarray, y_gt: np.ndarray, seed: int) -> d
 
 
 def run_part2_wong_3loci(seed: int = 402) -> dict:
-    """Replicate Wong 2018 5'SS 3-body D_3^Y synergies across BRCA2, IKBKAP, and SMN1 (DEV ONLY)."""
+    """Cross-context concordance of Wong 2018 5'SS 3-body D_3^Y across BRCA2, IKBKAP, and SMN1 (DEV ONLY).
+    Note (T01-S11): all three loci share the identical DEV 5'SS sequence library; this measures
+    cross-context concordance (not independent sequence replication), and 35-triplet correlation
+    p-values treat position-overlapping triplets as independent.
+    """
     # Column map in psi_9nt.txt: 0=ss, 1=brca2_9nt, 3=ikbkap_9nt, 5=smn1_9nt
     loci_cols = {"BRCA2": 1, "IKBKAP": 3, "SMN1": 5}
     locus_seqs: dict[str, list[str]] = {k: [] for k in loci_cols}
@@ -382,8 +396,11 @@ def run_part2_wong_3loci(seed: int = 402) -> dict:
         clean_loci[lname] = {k: v for k, v in d.items() if k != "g2_d3_all35"}
 
     return {
+        "caveat": "Shared DEV variant library (cross-context concordance, not independent replication); 35-triplet correlation p-values treat overlapping triplets as independent; >=2-loci overlap uses full-DEV selection.",
         "loci": clean_loci,
         "cross_locus_35triplet_d3_corr": cross_corr,
+        "concordant_in_all_3_loci": replicated_all3,
+        "concordant_in_ge_2_loci": replicated_ge2,
         "replicated_in_all_3_loci": replicated_all3,
         "replicated_in_ge_2_loci": replicated_ge2,
     }
@@ -526,9 +543,20 @@ def _rfam_auroc_shootout(sto_name: str, named_triples: dict[str, tuple[int, int,
             "auprc": round(float(average_precision_score(yt, sc)), 4),
         }
 
-    # (C) Base-Triple Spotlight: Pairwise-Baselined WEFT-Secant Excess + plmDCA triangle-min rank
+    # (C) Base-Triple Spotlight: Pairwise-Baselined WEFT-Secant Excess (K=2, plus K=3 & K=4 sweep per T01-S7)
+    #     + plmDCA triangle-min rank (builder-constructed heuristic)
     triple_spotlight = []
     if named_triples:
+        # Structural SS_cons/RF assertion verifying Sprinzl -> RF00005 map (T01-S10)
+        if sto_name == "RF00005.sto":
+            ss_rf = data["ss_rf"]
+            rf_cons = data["rf_cons"]
+            assert (9, 23) in canon_set and (11, 21) in canon_set and (12, 20) in canon_set, (
+                "RF00005 SS_cons failed Sprinzl D-stem assertion (10-25, 12-23, 13-22)!"
+            )
+            assert rf_cons[7].upper() == "U" and rf_cons[13].upper() == "A" and rf_cons[19].upper() == "A"
+            assert ss_rf[43] == "," and ss_rf[44] == "," and rf_cons[44].lower() == "g"
+
         # Build all rung+base candidate triples for rank comparison against plmDCA triangle-min
         hi_cols = [c for c in range(n_col) if occ[c] >= 0.70]
         cand_set = set()
@@ -548,6 +576,8 @@ def _rfam_auroc_shootout(sto_name: str, named_triples: dict[str, tuple[int, int,
         for lbl, tri in named_triples.items():
             _u, wtab, nv, mv = weighted_triplet_table(msa, weights, tri[0], tri[1], tri[2])
             exc = calibrate_weft_secant_excess(wtab, rank=2, n_boot=200, n_restarts_obs=20, n_restarts_boot=8, rng=rng)
+            sec_k3 = calibrate_weft_secant(wtab, rank=3, n_boot=100, n_restarts_obs=20, n_restarts_boot=8, rng=rng)
+            sec_k4 = calibrate_weft_secant(wtab, rank=4, n_boot=100, n_restarts_obs=20, n_restarts_boot=8, rng=rng)
             triple_spotlight.append({
                 "label": lbl,
                 "rf_pos_1based": [x + 1 for x in tri],
@@ -561,6 +591,10 @@ def _rfam_auroc_shootout(sto_name: str, named_triples: dict[str, tuple[int, int,
                 "p_secant_mix2": round(exc["p_secant_mix2"], 4),
                 "p_iut": round(exc["p_iut"], 4),
                 "verdict": exc["verdict"],
+                "secant_k3_kl": round(sec_k3["ntf_kl_residual"], 5),
+                "secant_k3_p": round(sec_k3["p_secant"], 4),
+                "secant_k4_kl": round(sec_k4["ntf_kl_residual"], 5),
+                "secant_k4_p": round(sec_k4["p_secant"], 4),
                 "plmdca_tri_min_rank": plm_rank_map[tuple(sorted(tri))],
                 "n_candidates": len(cand_list),
             })

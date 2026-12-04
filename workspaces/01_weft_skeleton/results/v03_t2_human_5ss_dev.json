@@ -1,9 +1,11 @@
 {
   "target": "v0.3_T2_HUMAN_5SS_AND_WONG2018_DEV",
   "split": "DEV_ONLY (GENCODE odd autosomes; Wong 2018 SHA256 buckets 0..49)",
-  "elapsed_seconds": 31.96,
+  "elapsed_seconds": 30.92,
   "gencode_qc": {
     "n_unique_dev_donors": 108855,
+    "n_unique_dev_genes": 10044,
+    "kish_gene_effective_n": 5263.2,
     "plus_strand_n": 54282,
     "plus_strand_gt_frac": 0.9864,
     "minus_strand_n": 54573,
@@ -13,6 +15,7 @@
     "other_dinuc_total": 183
   },
   "gencode_5ss_dev": {
+    "confirmatory_status": "EXPLORATORY_DESCRIPTIVE_DEV_ONLY (withdrawn from confirmatory VAL_DEV set per T01-S5)",
     "n_gt_donors": 107395,
     "max_pyth_res_s1": 8.465450562766819e-16,
     "max_pyth_res_s2": 1.604966159973742e-14,
@@ -400,7 +403,7 @@
         "p_secant_k2": 0.0099,
         "ntf3_kl": 0.005123,
         "max_sigma3": 0.02007,
-        "verdict": "irreducible_3body"
+        "verdict": "d3_not_K2_mixture"
       },
       {
         "triplet": [
@@ -417,7 +420,7 @@
         "p_secant_k2": 0.0099,
         "ntf3_kl": 0.003231,
         "max_sigma3": 0.01311,
-        "verdict": "irreducible_3body"
+        "verdict": "d3_not_K2_mixture"
       },
       {
         "triplet": [
@@ -434,7 +437,7 @@
         "p_secant_k2": 0.0099,
         "ntf3_kl": 0.003331,
         "max_sigma3": 0.00644,
-        "verdict": "irreducible_3body"
+        "verdict": "d3_not_K2_mixture"
       },
       {
         "triplet": [
@@ -451,7 +454,7 @@
         "p_secant_k2": 0.0099,
         "ntf3_kl": 0.006701,
         "max_sigma3": 0.00876,
-        "verdict": "irreducible_3body"
+        "verdict": "d3_not_K2_mixture"
       },
       {
         "triplet": [
@@ -468,7 +471,7 @@
         "p_secant_k2": 0.0099,
         "ntf3_kl": 0.003374,
         "max_sigma3": 0.01219,
-        "verdict": "irreducible_3body"
+        "verdict": "d3_not_K2_mixture"
       },
       {
         "triplet": [
@@ -485,7 +488,7 @@
         "p_secant_k2": 0.0099,
         "ntf3_kl": 0.004375,
         "max_sigma3": 0.01319,
-        "verdict": "irreducible_3body"
+        "verdict": "d3_not_K2_mixture"
       },
       {
         "triplet": [
@@ -502,7 +505,7 @@
         "p_secant_k2": 0.0099,
         "ntf3_kl": 0.003644,
         "max_sigma3": 0.02146,
-        "verdict": "irreducible_3body"
+        "verdict": "d3_not_K2_mixture"
       },
       {
         "triplet": [
@@ -519,7 +522,7 @@
         "p_secant_k2": 0.0099,
         "ntf3_kl": 0.004367,
         "max_sigma3": 0.01174,
-        "verdict": "irreducible_3body"
+        "verdict": "d3_not_K2_mixture"
       }
     ],
     "all_donors_gt_gc_subtype_check": {
@@ -535,6 +538,28 @@
       "ntf2_kl_qpair": 0.001074,
       "p_secant_k2": 0.0099,
       "max_sigma3": 0.00076
+    },
+    "t01_s5_berkson_and_gene_cluster_diagnostic": {
+      "status": "EXPLORATORY_DESCRIPTIVE_DEV_ONLY (T01-S5 option b: withdrawn from confirmatory set)",
+      "additive_pwm_selection_null": {
+        "n_pool": 1000000,
+        "n_selected": 107395,
+        "berkson_null_odds_ratio_GG_m1_p5": 0.1596,
+        "observed_odds_ratio_GG_m1_p5": 0.1392,
+        "berkson_null_m1_p4_p5_d3_g2": 1728.0,
+        "observed_m1_p4_p5_d3_g2": 1133.9
+      },
+      "gene_clustered_bootstrap_100": {
+        "n_unique_gt_genes": 10029,
+        "or_GG_m1_p5_ci95": [
+          0.1294,
+          0.1475
+        ],
+        "m1_p4_p5_d3_g2_ci95": [
+          1016.3,
+          1321.5
+        ]
+      }
     }
   },
   "wong2018_brca2_dev": {

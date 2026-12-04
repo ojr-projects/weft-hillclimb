@@ -13,7 +13,7 @@ Verifies all v0.2 gates from tracks/01_weft_skeleton.md:
            3-body differential interactions.
   Gate 3 : WEFT-Secant (Rank-2 KL-NTF + Q_NTF2 parametric bootstrap) separating
            hidden K=2 order-1 PWM mixtures (50/50 & 90/10 U2/U12-like) from
-           irreducible 3-body synergies (Z_4 parity AND adversarial binary XOR where
+           3-body synergies not explained by K=2 mixtures (Z_4 parity AND adversarial binary XOR where
            4x16 matrix flattening rank is only 2!).
 
 Outputs:
@@ -451,7 +451,7 @@ def _gen_binary_xor_synergy_table(n: int, rng: np.random.Generator, gamma: float
 
 
 def run_gate3_secant(seed: int = 203, n_seq: int = 5000, n_reps: int = 40) -> dict:
-    """Gate 3: WEFT-Secant separating K=2 mixtures (50/50 & 90/10) from irreducible synergies
+    """Gate 3: WEFT-Secant separating K=2 mixtures (50/50 & 90/10) from non-K2 3-body synergies
     (Z_4 parity & adversarial rank-2-flattening binary XOR).
     """
     rng = np.random.default_rng(seed)

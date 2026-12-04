@@ -25,7 +25,7 @@ Analyses on DEV (N <= 121,930, L=19 positions +17..+35):
   3. One-Sample Active-DPR Top-10% Ensemble + WEFT-Secant Diagnostic:
      - Compare real top-10% active DPR promoters vs matched Order-1-additive top-10%
        control; test top D_3 triplets with WEFT-Secant (hidden K=2 DPE/MTE subtype
-       mixture vs irreducible 3-body synergy).
+       mixture vs non-K2 3-body synergy; descriptive top-10% Berkson caveat).
 
 Outputs:
   workspaces/01_weft_skeleton/results/v03_t1_harpe_dpr_dev.json
@@ -127,7 +127,7 @@ def encode_seqs(seq_list: list[str]) -> np.ndarray:
 
 
 def composition_features(seqs: np.ndarray) -> np.ndarray:
-    """Window-composition cubic baseline features: GC%, G-count, AT%, and distinct 3-mers (12 cols)."""
+    """Window-composition cubic baseline features: GC-fraction, G-fraction, A-fraction, and distinct 3-mer fraction (12 cols)."""
     n_seq, length = seqs.shape
     gc = np.mean((seqs == 1) | (seqs == 2), axis=1)
     g_frac = np.mean(seqs == 2, axis=1)
@@ -518,7 +518,7 @@ def main() -> None:
         })
 
     # 5. One-Sample Active-DPR Top-10% WEFT-Secant Check on Top 3-Body Triplets
-    #    Test whether 3-body synergy in top-10% active DPR promoters is an irreducible
+    #    Descriptive top-10% (Berkson-caveated) check of K=2 mixture vs non-K2 3-body structure:
     #    3-body interaction or a hidden K=2 DPE/MTE subtype mixture!
     top10_mask = y >= np.quantile(y, 0.90)
     seqs_top10 = seqs[top10_mask]
@@ -534,9 +534,10 @@ def main() -> None:
         if p_top10_d3 > 0.05:
             verdict10 = "no_d3_signal_pairwise_rank_gt2" if sec10["p_secant"] <= 0.05 else "no_d3_signal"
         else:
-            verdict10 = "irreducible_3body" if sec10["p_secant"] <= 0.05 else "explained_by_K2_mixture"
+            verdict10 = "d3_not_K2_mixture" if sec10["p_secant"] <= 0.05 else "explained_by_K2_mixture"
         secant_results.append({
             "triplet_genomic": item["triplet_genomic"],
+            "berkson_caveat": "descriptive_only_top10_threshold_selected_ensemble",
             "top10_N": int(seqs_top10.shape[0]),
             "top10_d3_g2": round(top10_d3_g2, 2),
             "top10_d3_p_chi2_27": float(f"{p_top10_d3:.3e}"),
@@ -548,7 +549,9 @@ def main() -> None:
             "verdict": verdict10,
         })
 
-    # 6. Strictly Leak-Free Held-Out Delta-R^2 Verification (5-fold CV inside DEV; Isotonic fit strictly in-fold)
+    # 6. DEV 5-fold CV R^2 Verification (Isotonic fit strictly in-fold; note pair/triplet lists here
+    #    are selected on full DEV — strictly nested in-fold selection + tuned alpha + 17-contig 3-mer
+    #    baselines are evaluated in scripts/v05_s2_s3_stress.py!).
     r2_base_ridge = eval_pair_set_cv_r2(base["x_base"], seqs, y, [])
     r2_direct_pairs = eval_pair_set_cv_r2(base["x_base"], seqs, y, direct_pairs)
     r2_all_sig_pairs = eval_pair_set_cv_r2(base["x_base"], seqs, y, sig_pairs)
@@ -617,6 +620,7 @@ def main() -> None:
         "top15_d3_y_synergies": top_synergies_calibrated,
         "n_bonf_sig_d3_y": len(sig_d3_triplets),
         "top10_active_weft_secant": secant_results,
+        "dev_5fold_cv_r2_fulldev_selected_fixed_alpha10": cv_r2,
         "dev_5fold_cv_r2": cv_r2,
     }
     out_path = Path(__file__).resolve().parent.parent / "results" / "v03_t1_harpe_dpr_dev.json"

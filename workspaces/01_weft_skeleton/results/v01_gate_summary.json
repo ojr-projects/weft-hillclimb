@@ -1,6 +1,6 @@
 {
   "version": "v0.1",
-  "elapsed_seconds": 68.01,
+  "elapsed_seconds": 85.91,
   "all_gates_pass": true,
   "gate1_L20": {
     "n_triplets_tested": 3420,
@@ -248,6 +248,13 @@
       "wy_within_k_cmi_fwer": 0.025,
       "oracle_fail_g2_activedf_fwer": 0.245,
       "oracle_fail_g2_df36_fwer": 0.245
+    },
+    "composite_null_pure_synergy_delta2": {
+      "n_seq": 2000,
+      "n_reps": 200,
+      "n_perm": 200,
+      "within_k_perm_delta2_fpr": 0.095,
+      "asymptotic_chi2_df9_delta2_fpr": 0.09
     },
     "gate2_calibration_pass": true
   },

@@ -14,8 +14,8 @@ Biological Questions Tested on DEV:
      - Testing the classic (-1, +5) exon/intron compensatory seesaw: direct edge vs unshielded
        collider vs mediated interaction, including sign/odds-ratio of (G at -1, G at +5).
      - Ranking 3-body synergies D_3(i,j,k) and testing with WEFT-Secant (Rank-2 & Rank-3 KL-NTF)
-       to separate hidden K=2 subtype mixtures (e.g., GT/GC or U2/U12) from irreducible U1-bulge
-       3-body synergies.
+       to separate hidden K=2 subtype mixtures (e.g., GT/GC or U2/U12) from non-K2 3-body structure
+       (descriptive DEV illustration only per T01-S5; withdrawn from confirmatory set).
   2. Wong 2018 BRCA2 MPSA (DEV N ~ 16,384, zero phylogeny, experimental PSI):
      - Cross-fitted Order-1 + monotone Isotonic link + composition cubic baseline.
      - Two-Sample 2x4^3 WEFT-Skeleton Dual on residualized splicing Y_res across the 7 variable
@@ -89,8 +89,8 @@ def revcomp(s: str) -> str:
 
 def extract_gencode_dev_5ss() -> tuple[np.ndarray, dict]:
     """Stream GENCODE v46 + hg38.fa.gz strictly on DEV_CHROMS to extract unique 9-nt 5'SS [-3..+6]."""
-    # Step 1: Parse protein-coding exons strictly on DEV_CHROMS
-    tx_exons: dict[tuple[str, str, str], list[tuple[int, int]]] = defaultdict(list)
+    # Step 1: Parse protein-coding exons strictly on DEV_CHROMS (tracking gene_id for T01-S5 cluster diagnostic)
+    tx_exons: dict[tuple[str, str, str, str], list[tuple[int, int]]] = defaultdict(list)
     with gzip.open(GENCODE_GTF, "rt", encoding="utf-8") as fh:
         for line in fh:
             if line.startswith("#"):
@@ -107,38 +107,43 @@ def extract_gencode_dev_5ss() -> tuple[np.ndarray, dict]:
             attrs = parts[8]
             if 'gene_type "protein_coding"' not in attrs:
                 continue
-            # Extract transcript_id
+            # Extract transcript_id and gene_id
             ti = attrs.find('transcript_id "')
-            if ti < 0:
+            gi = attrs.find('gene_id "')
+            if ti < 0 or gi < 0:
                 continue
             ti += 15
             tj = attrs.find('"', ti)
             tx_id = attrs[ti:tj]
+            gi += 9
+            gj = attrs.find('"', gi)
+            gene_id = attrs[gi:gj]
             start = int(parts[3])  # 1-based inclusive
             end = int(parts[4])    # 1-based inclusive
             strand = parts[6]
-            tx_exons[(chrom, strand, tx_id)].append((start, end))
+            tx_exons[(chrom, strand, tx_id, gene_id)].append((start, end))
 
-    # Build unique genomic donor sites per chrom: (strand, donor_key) -> 0-based slice [lo, hi)
-    # '+' strand: upstream exon ends at `end` (1-based) => [-3..+6] is 0-based [end-3 : end+6]
-    # '-' strand: upstream exon starts at `start` (1-based) => [-3..+6] RNA is revcomp of 0-based [start-7 : start+2]
-    donors_by_chrom: dict[str, set[tuple[str, int]]] = defaultdict(set)
-    for (chrom, strand, _tx), exons in tx_exons.items():
+    # Build unique genomic donor sites per chrom: (strand, coord) -> deterministic first gene_id
+    donors_by_chrom: dict[str, dict[tuple[str, int], str]] = defaultdict(dict)
+    for (chrom, strand, _tx, gene_id), exons in tx_exons.items():
         if len(exons) < 2:
             continue
         if strand == "+":
             exons.sort(key=lambda x: x[0])
             for idx in range(len(exons) - 1):
-                # Intron starts immediately after exons[idx][1]
-                donors_by_chrom[chrom].add(("+", exons[idx][1]))
+                key = ("+", exons[idx][1])
+                if key not in donors_by_chrom[chrom] or gene_id < donors_by_chrom[chrom][key]:
+                    donors_by_chrom[chrom][key] = gene_id
         elif strand == "-":
             exons.sort(key=lambda x: x[0], reverse=True)
             for idx in range(len(exons) - 1):
-                # Intron starts immediately before exons[idx][0]
-                donors_by_chrom[chrom].add(("-", exons[idx][0]))
+                key = ("-", exons[idx][0])
+                if key not in donors_by_chrom[chrom] or gene_id < donors_by_chrom[chrom][key]:
+                    donors_by_chrom[chrom][key] = gene_id
 
     # Step 2: Stream hg38.fa.gz one chromosome at a time (skipping non-DEV chroms completely!)
     seqs_all = []
+    gene_ids_all = []
     plus_gt, plus_tot = 0, 0
     minus_gt, minus_tot = 0, 0
 
@@ -151,7 +156,7 @@ def extract_gencode_dev_5ss() -> tuple[np.ndarray, dict]:
             return
         seq_str = "".join(chunks).upper()
         n_len = len(seq_str)
-        for strand, coord in donors_by_chrom[chrom_name]:
+        for (strand, coord), gid in sorted(donors_by_chrom[chrom_name].items()):
             if strand == "+":
                 lo, hi = coord - 3, coord + 6
                 if lo < 0 or hi > n_len:
@@ -173,6 +178,7 @@ def extract_gencode_dev_5ss() -> tuple[np.ndarray, dict]:
                 if s9[3:5] == "GT":
                     minus_gt += 1
             seqs_all.append(s9)
+            gene_ids_all.append(gid)
 
     with gzip.open(HG38_FA_GZ, "rt", encoding="ascii") as fh:
         for line in fh:
@@ -197,8 +203,15 @@ def extract_gencode_dev_5ss() -> tuple[np.ndarray, dict]:
 
     raw = np.frombuffer("".join(seqs_all).encode("ascii"), dtype=np.uint8).reshape(len(seqs_all), 9)
     enc = BASE_LUT[raw].astype(np.int64)
+    uniq_genes = sorted(set(gene_ids_all))
+    g_map = {g: i for i, g in enumerate(uniq_genes)}
+    gene_idx = np.array([g_map[g] for g in gene_ids_all], dtype=np.int64)
+    g_counts = np.bincount(gene_idx)
+    kish_n_genes = float((g_counts.sum() ** 2) / np.sum(g_counts.astype(np.float64) ** 2))
     qc = {
         "n_unique_dev_donors": len(seqs_all),
+        "n_unique_dev_genes": len(uniq_genes),
+        "kish_gene_effective_n": round(kish_n_genes, 1),
         "plus_strand_n": plus_tot,
         "plus_strand_gt_frac": round(plus_gt_frac, 4),
         "minus_strand_n": minus_tot,
@@ -207,15 +220,21 @@ def extract_gencode_dev_5ss() -> tuple[np.ndarray, dict]:
         "gc_total": int(np.sum((enc[:, 3] == 2) & (enc[:, 4] == 1))),
         "other_dinuc_total": int(np.sum(~((enc[:, 3] == 2) & ((enc[:, 4] == 3) | (enc[:, 4] == 1))))),
     }
-    return enc, qc
+    return enc, gene_idx, qc
 
 
-def analyze_gencode_5ss(enc_all: np.ndarray, seed: int = 302) -> dict:
-    """Run WEFT-Skeleton (|S|=1, |S|=2, plmDCA, WEFT-Secant) on GENCODE DEV 5'SS."""
+def analyze_gencode_5ss(enc_all: np.ndarray, gene_idx_all: np.ndarray, seed: int = 302) -> dict:
+    """Run WEFT-Skeleton (|S|=1, |S|=2, plmDCA, WEFT-Secant) on GENCODE DEV 5'SS.
+
+    STATUS (T01-S5 Option b): Descriptive DEV illustration ONLY (withdrawn from confirmatory
+    VAL_DEV claims). Includes an explicit additive-PWM Berkson threshold-selection diagnostic
+    and gene-clustered bootstrap to quantify selection-induced -1/+5 seesaw and D_3!
+    """
     rng = np.random.default_rng(seed)
     # Canonical GT-only donors on the 7 variable positions {-3, -2, -1, +3, +4, +5, +6}
     gt_mask = (enc_all[:, 3] == 2) & (enc_all[:, 4] == 3)
     enc_gt = enc_all[gt_mask]
+    gene_gt = gene_idx_all[gt_mask]
     s7 = enc_gt[:, VAR_IDX_7]
     n_gt = s7.shape[0]
 
@@ -322,7 +341,7 @@ def analyze_gencode_5ss(enc_all: np.ndarray, seed: int = 302) -> dict:
         if p_d3_boot > 0.05:
             verdict = "no_d3_signal_pairwise_rank_gt2" if sec2["p_secant"] <= 0.05 else "no_d3_signal"
         else:
-            verdict = "irreducible_3body" if sec2["p_secant"] <= 0.05 else "explained_by_K2_mixture"
+            verdict = "d3_not_K2_mixture" if sec2["p_secant"] <= 0.05 else "explained_by_K2_mixture"
         top_d3_gt.append({
             "triplet": [VAR_LABELS_7[i], VAR_LABELS_7[j], VAR_LABELS_7[k]],
             "d3_nats": round(d3_val, 6),
@@ -354,7 +373,73 @@ def analyze_gencode_5ss(enc_all: np.ndarray, seed: int = 302) -> dict:
         "max_sigma3": round(sec_gc["max_sigma3"], 5),
     }
 
+    # 5. T01-S5 Berkson Threshold-Selection Diagnostic (Purely Additive PWM + Selection)
+    #    & Gene-Clustered Bootstrap on (-1,+5) OR and [-1,+4,+5] D_3!
+    p_bg = np.array([0.29, 0.21, 0.21, 0.29], dtype=np.float64)  # hg38 ~42% GC
+    pwm = np.zeros((7, 4), dtype=np.float64)
+    for col in range(7):
+        p_obs = (np.bincount(s7[:, col], minlength=4) + 1.0) / (n_gt + 4.0)
+        pwm[col] = np.log(p_obs / p_bg)
+    # Sample M = 1,000,000 independent background 7-mers and select top n_gt by additive PWM score
+    # (exact 100% additive score threshold reproducing a canonical splicing-strength selection trap!)
+    n_pool = 1_000_000
+    pool = rng.choice(4, size=(n_pool, 7), p=p_bg)
+    scores_pool = np.zeros(n_pool, dtype=np.float64)
+    for col in range(7):
+        scores_pool += pwm[col, pool[:, col]]
+    # Add realistic noise (sigma=0.6 nats) so threshold selection is soft-sigmoid matching observed marginals
+    scores_noisy = scores_pool + rng.normal(0.0, 0.6, size=n_pool)
+    sel_idx = np.argpartition(scores_noisy, n_pool - n_gt)[n_pool - n_gt :]
+    s7_berk = pool[sel_idx]
+    b_gm1 = s7_berk[:, 2] == 2
+    b_gp5 = s7_berk[:, 5] == 2
+    bn11, bn10 = int(np.sum(b_gm1 & b_gp5)), int(np.sum(b_gm1 & (~b_gp5)))
+    bn01, bn00 = int(np.sum((~b_gm1) & b_gp5)), int(np.sum((~b_gm1) & (~b_gp5)))
+    berk_or = (bn11 * bn00) / max(bn10 * bn01, 1)
+    tab_berk_tri = count_triplet_table(s7_berk[:, 2], s7_berk[:, 4], s7_berk[:, 5])  # [-1, +4, +5]
+    dec_berk_tri = pythagorean_decompose(tab_berk_tri, tol=1e-14, max_iter=1500, exact_facial_lp=True)
+
+    # Gene-clustered bootstrap (100 draws resampling whole genes!) for [-1/+5] OR and [-1,+4,+5] D_3
+    # Build per-gene 4x4x4 counts for [-1, +4, +5] (indices 2, 4, 5 in s7)
+    uniq_g_gt, inv_g = np.unique(gene_gt, return_inverse=True)
+    n_genes_gt = len(uniq_g_gt)
+    tri_code = (s7[:, 2] << 4) | (s7[:, 4] << 2) | s7[:, 5]
+    gene_tri_counts = np.zeros((n_genes_gt, 64), dtype=np.int64)
+    np.add.at(gene_tri_counts, (inv_g, tri_code), 1)
+    boot_ors = []
+    boot_d3_g2s = []
+    for _ in range(100):
+        gw = rng.multinomial(n_genes_gt, np.full(n_genes_gt, 1.0 / n_genes_gt))
+        btab = (gw @ gene_tri_counts).reshape(4, 4, 4).astype(np.float64)
+        bn_tot = float(btab.sum())
+        bdec = pythagorean_decompose(btab, tol=1e-11, max_iter=300, exact_facial_lp=False)
+        boot_d3_g2s.append(2.0 * bn_tot * float(bdec["d3"]))
+        bm1p5 = btab.sum(axis=1)  # (4, 4) for (-1, +5)
+        c11 = bm1p5[2, 2]
+        c10 = bm1p5[2, :].sum() - c11
+        c01 = bm1p5[:, 2].sum() - c11
+        c00 = bn_tot - c11 - c10 - c01
+        boot_ors.append((c11 * c00) / max(c10 * c01, 1.0))
+
+    berkson_diag = {
+        "status": "EXPLORATORY_DESCRIPTIVE_DEV_ONLY (T01-S5 option b: withdrawn from confirmatory set)",
+        "additive_pwm_selection_null": {
+            "n_pool": n_pool,
+            "n_selected": n_gt,
+            "berkson_null_odds_ratio_GG_m1_p5": round(float(berk_or), 4),
+            "observed_odds_ratio_GG_m1_p5": round(float(odds_ratio_m1_p5), 4),
+            "berkson_null_m1_p4_p5_d3_g2": round(2.0 * n_gt * float(dec_berk_tri["d3"]), 1),
+            "observed_m1_p4_p5_d3_g2": round(2.0 * n_gt * float(dec["d3"][t_idx[(2, 4, 5)]]), 1),
+        },
+        "gene_clustered_bootstrap_100": {
+            "n_unique_gt_genes": n_genes_gt,
+            "or_GG_m1_p5_ci95": [round(float(np.quantile(boot_ors, 0.025)), 4), round(float(np.quantile(boot_ors, 0.975)), 4)],
+            "m1_p4_p5_d3_g2_ci95": [round(float(np.quantile(boot_d3_g2s, 0.025)), 1), round(float(np.quantile(boot_d3_g2s, 0.975)), 1)],
+        },
+    }
+
     return {
+        "confirmatory_status": "EXPLORATORY_DESCRIPTIVE_DEV_ONLY (withdrawn from confirmatory VAL_DEV set per T01-S5)",
         "n_gt_donors": n_gt,
         "max_pyth_res_s1": max_pyth_res,
         "max_pyth_res_s2": max_pyth_s2,
@@ -366,6 +451,7 @@ def analyze_gencode_5ss(enc_all: np.ndarray, seed: int = 302) -> dict:
         },
         "top8_d3_gt_only": top_d3_gt,
         "all_donors_gt_gc_subtype_check": gc_subtype_test,
+        "t01_s5_berkson_and_gene_cluster_diagnostic": berkson_diag,
     }
 
 
@@ -571,12 +657,13 @@ def main() -> None:
     print("=== WEFT-Skeleton v0.3 — Target 2: Human 5'SS (GENCODE v46) + Wong 2018 BRCA2 (DEV) ===")
 
     t1 = time.perf_counter()
-    enc_all, qc = extract_gencode_dev_5ss()
+    enc_all, gene_idx_all, qc = extract_gencode_dev_5ss()
     print(f"[GENCODE v46 DEV Extraction ({time.perf_counter() - t1:.1f}s)] "
-          f"N={qc['n_unique_dev_donors']:,} (+GT={qc['plus_strand_gt_frac']:.4f}, -GT={qc['minus_strand_gt_frac']:.4f}; "
+          f"N={qc['n_unique_dev_donors']:,} (genes={qc['n_unique_dev_genes']:,}, Kish N_eff={qc['kish_gene_effective_n']}, "
+          f"+GT={qc['plus_strand_gt_frac']:.4f}, -GT={qc['minus_strand_gt_frac']:.4f}; "
           f"GT={qc['gt_total']:,}, GC={qc['gc_total']:,}, other={qc['other_dinuc_total']:,})")
 
-    gencode_res = analyze_gencode_5ss(enc_all, seed=302)
+    gencode_res = analyze_gencode_5ss(enc_all, gene_idx_all, seed=302)
     print(f"[GENCODE GT-only N={gencode_res['n_gt_donors']:,}] max_pyth_s1={gencode_res['max_pyth_res_s1']:.2e}, max_pyth_s2={gencode_res['max_pyth_res_s2']:.2e}")
     print("  Top 10 pairs (MI vs |S|=1 vs |S|=2 retention vs plmDCA):")
     for r in gencode_res["all_21_pairs"][:10]:

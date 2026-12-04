@@ -727,6 +727,33 @@ def run_gate2_calibration(seed: int = 123, n_reps: int = 200, n_family: int = 5,
         "oracle_fail_g2_df36_fwer": round(sparse_g2_36_rej / n_reps, 4),
     }
 
+    # Composite null check (T01-S13): Pure 3-body synergy (population Delta^(2) = 0, D_3 > 0)!
+    # Within-X_k permutation calibrates the sharper conditional-independence null (CMI = 0);
+    # verify empirical FPR of p_delta2 (within-X_k perm & asymptotic chi^2_9) under composite Delta^(2) = 0, D_3 > 0.
+    syn_perm_d2_rej = 0
+    syn_chi2_d2_rej = 0
+    syn_n = 2000
+    for _ in range(n_reps):
+        s_syn = gen_synergy_triplet(syn_n, rng, gamma=1.6)
+        tab_s = count_triplet_table(s_syn[:, 0], s_syn[:, 1], s_syn[:, 2])
+        obs_s = pythagorean_decompose(tab_s, tol=1e-10, max_iter=120, exact_facial_lp=False)
+        pt_s = permute_within_k_tables(tab_s, n_perm, rng)
+        pd_s = pythagorean_decompose(pt_s, tol=1e-10, max_iter=120, exact_facial_lp=False)
+        p_d2_perm = float((1 + np.sum(pd_s["delta2"] >= float(obs_s["delta2"]) - 1e-15)) / (n_perm + 1))
+        p_d2_chi2 = float(chi2.sf(2.0 * syn_n * float(obs_s["delta2"]), df=9))
+        if p_d2_perm <= alpha:
+            syn_perm_d2_rej += 1
+        if p_d2_chi2 <= alpha:
+            syn_chi2_d2_rej += 1
+
+    results["composite_null_pure_synergy_delta2"] = {
+        "n_seq": syn_n,
+        "n_reps": n_reps,
+        "n_perm": n_perm,
+        "within_k_perm_delta2_fpr": round(syn_perm_d2_rej / n_reps, 4),
+        "asymptotic_chi2_df9_delta2_fpr": round(syn_chi2_d2_rej / n_reps, 4),
+    }
+
     # Gate (ii) pass criteria:
     # 1) Exact Pythagorean residual < 1e-12 even across all 2,000 skewed 95%-conserved tables!
     # 2) All within-X_k WY FWER estimates within nominal 0.05 (<= 0.065 allowing 1 binomial MC SE at n_reps=200)
