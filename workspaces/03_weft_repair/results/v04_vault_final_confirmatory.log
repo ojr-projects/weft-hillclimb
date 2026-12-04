@@ -1,0 +1,8 @@
+[hg19] Loaded 23 chroms & 21-bp uppercase soft-mask (25.1s)
+[nonPCAWG WGS] Loaded N=367,933 canonical APOBEC SNVs across 307 samples (35.5s)
+[1000G chr20] Loaded N=785,829 PASS repeat-masked non-CpG SNVs (18.1s)
+
+=== CONFIRMATORY SUMMARY (VAULT_FINAL) ===
+Family 1 (nonPCAWG WGS): {"H1a": true, "H1b": true, "H2a": true, "H2b": true, "H3": true} | Holm p: {'H1a_CG_vs_CA_1s_t': 5.058e-36, 'H1b_CA_vs_CT_lt025_t': 1.681e-07, 'H2a_cond_RC_odd_3df': 4.14e-172, 'H2b_cond_off_6df': 1.439e-298, 'H3_RFD_TOST_030': 5.046e-13}
+Family 2 (1000G chr20): {"H4a": true, "H4b": true, "H5a": true, "H5b": true} | Holm p: {'H4a_m5m4_dG_Roll_Twist_3df_sand': 4.765e-05, 'H4b_m5m3_T9_sand': 3.857e-18, 'H5a_VCN_CG_vs_CT_Zodd_sand_2s': 5.493e-12, 'H5b_VCN_CA_vs_CT_Zodd_sand_2s': 7.488e-12}
+[SAVED] /home/oliver/code/weft-hillclimb/workspaces/03_weft_repair/results/v04_vault_final_confirmatory.json (61.97s)
