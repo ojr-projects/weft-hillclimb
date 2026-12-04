@@ -764,10 +764,12 @@ def run_ge_weft_stepdown(
     interacts with g''(phi) to manufacture off-target FPs on partner-sharing pairs):
     whenever unselected pairs clear Westfall-Young max-T FWER <= alpha, absorb the
     strongest pair(s) into Z_cur, warm-start refit the cross-fitted monotone SIM,
-    and re-scan the remaining pairs until min_p_fwer > alpha!
+    and re-scan the remaining pairs until min_p_fwer > alpha.
 
-    Set batch_top_k=1 (default) for exact 1-at-a-time Romano-Wolf/Westfall-Young
-    strong FWER step-down control.
+    Note: Empirically calibrated forward-stagewise step-down procedure (not exact
+    Romano-Wolf strong FWER under unabsorbed cascade alternatives; see AUDIT 1 S4).
+    If max_absorbed_pairs is reached before min_p_fwer > alpha, sets capped=True
+    and converged=False and records remaining pairs from that cap-scan.
     """
     N, L = X.shape
     pairs = list(candidate_pairs) if candidate_pairs is not None else [
@@ -789,6 +791,7 @@ def run_ge_weft_stepdown(
     fold_id = oof_cur["fold_id"]
 
     selected: List[Tuple[int, int]] = []
+    absorbed: List[Tuple[int, int]] = []
     selected_set = set()
     p_stepdown = np.ones(P, dtype=np.float64)
     t_stepdown = np.zeros(P, dtype=np.float64)
@@ -797,6 +800,7 @@ def run_ge_weft_stepdown(
     step_history: List[Dict] = []
     running_p_floor = 0.0
     converged = False
+    capped = False
 
     for step in range(max_steps):
         rem_pairs = [p for p in pairs if p not in selected_set]
@@ -838,8 +842,9 @@ def run_ge_weft_stepdown(
             break
 
         sig_local.sort(key=lambda loc_idx: -float(res["t_obs"][loc_idx]))
-        # If nuisance absorption cap reached, record all remaining p-values from this converged SIM and stop
-        if max_absorbed_pairs is not None and len(selected) >= max_absorbed_pairs:
+        # If nuisance absorption cap reached, record all remaining p-values from this cap-scan
+        # and explicitly mark capped=True, converged=False (AUDIT 1 T04-S4).
+        if max_absorbed_pairs is not None and len(absorbed) >= max_absorbed_pairs:
             for loc_idx, p_tup in enumerate(rem_pairs):
                 g_idx = pair_to_idx[p_tup]
                 pv = max(running_p_floor, float(res["p_fwer"][loc_idx]))
@@ -848,7 +853,8 @@ def run_ge_weft_stepdown(
                 if pv <= alpha:
                     selected.append(p_tup)
                     selected_set.add(p_tup)
-            converged = True
+            capped = True
+            converged = False
             break
 
         # Adaptive safe batching only if batch_top_k > 1: only co-absorb pairs that are
@@ -859,7 +865,7 @@ def run_ge_weft_stepdown(
             t_max_step = float(res["t_obs"][sig_local[0]])
             cap_k = batch_top_k
             if max_absorbed_pairs is not None:
-                cap_k = min(cap_k, max(1, max_absorbed_pairs - len(selected)))
+                cap_k = min(cap_k, max(1, max_absorbed_pairs - len(absorbed)))
             chosen_local = [
                 loc_idx for loc_idx in sig_local[:cap_k]
                 if float(res["t_obs"][loc_idx]) >= 0.5 * t_max_step
@@ -877,6 +883,7 @@ def run_ge_weft_stepdown(
             p_stepdown[g_idx] = pv
             t_stepdown[g_idx] = float(res["t_obs"][loc_idx])
             selected.append(p_tup)
+            absorbed.append(p_tup)
             selected_set.add(p_tup)
             added_this_step.append(
                 {"pair": [int(p_tup[0]), int(p_tup[1])], "t_obs": float(res["t_obs"][loc_idx]), "p_fwer": pv}
@@ -893,7 +900,7 @@ def run_ge_weft_stepdown(
                 f"added={[(a['pair'], round(a['t_obs'],1), round(a['p_fwer'],4)) for a in added_this_step]}"
             )
 
-    if not converged:
+    if not converged and not capped:
         # Fill remaining pairs from last scan if max_steps hit
         rem_pairs = [p for p in pairs if p not in selected_set]
         if rem_pairs:
@@ -914,6 +921,9 @@ def run_ge_weft_stepdown(
     return {
         "pairs": pairs,
         "selected": selected,
+        "absorbed": absorbed,
+        "n_absorbed": len(absorbed),
+        "n_cap_scan_extra": int(np.sum(p_stepdown <= alpha)) - len(absorbed),
         "p_fwer": p_stepdown,
         "t_obs": t_stepdown,
         "p_fwer_1pass": p_step0,
@@ -925,6 +935,7 @@ def run_ge_weft_stepdown(
         "Z_final": Z_cur,
         "step_history": step_history,
         "converged": converged,
+        "capped": capped,
     }
 
 
@@ -1226,10 +1237,10 @@ def _gms_snap_projection(
 ) -> np.ndarray:
     """Snap near-tied adjacent levels in proj_4x4 along its optimal cone order (GMS).
 
-    Uses plateau-aware effective SE: max(pooled_block_se, cell_level_se * sqrt(log(k_tot)))
-    so multi-cell dead-floor/ceiling plateaus (e.g. 70% censored B4) snap cleanly into a
-    flat boundary face instead of splitting on O(sqrt(log k)) order-statistic noise, while
-    strictly separated interior steps remain untouched.
+    Empirically calibrated plateau-snapping rule: uses cell-level boundary SE scaled by
+    sqrt(max(1.0, log(k_tot))) (note se_cell >= se_pool, so the cell-level term governs)
+    to snap multi-cell dead-floor/ceiling plateaus cleanly without splitting on O(sqrt(log k))
+    order-statistic noise. Masks inactive cells with tiny weight (W <= 1e-9 * max(W)).
     """
     rp, cp, k = state
     rperm = projector.perms24[rp]
@@ -1238,12 +1249,17 @@ def _gms_snap_projection(
 
     Mp = proj_4x4[np.ix_(rperm, cperm)].ravel()[ord_k]
     Wp = W_4x4[np.ix_(rperm, cperm)].ravel()[ord_k]
+    w_thresh = 1e-9 * max(float(np.max(Wp)), 1.0)
 
-    # Build initial blocks of identical values: [sum_wm, sum_w, indices_list, max_cell_var]
+    # Build initial blocks of active cells only: [sum_wm, sum_w, indices_list, max_cell_var]
     blocks = []
+    inactive_pos = []
     for pos in range(16):
-        val = float(Mp[pos])
         wt = float(Wp[pos])
+        if wt <= w_thresh:
+            inactive_pos.append(pos)
+            continue
+        val = float(Mp[pos])
         cvar = 1.0 / max(wt, 1e-15)
         if blocks and abs(val - blocks[-1][0] / blocks[-1][1]) <= 1e-10:
             blocks[-1][0] += wt * val
@@ -1253,6 +1269,9 @@ def _gms_snap_projection(
         else:
             blocks.append([wt * val, wt, [pos], cvar])
 
+    if not blocks:
+        return proj_4x4.copy()
+
     # Greedily merge closest adjacent pair with plateau-aware z-gap < kappa
     while len(blocks) > 1:
         best_g = -1
@@ -1260,10 +1279,9 @@ def _gms_snap_projection(
         for g in range(len(blocks) - 1):
             m1 = blocks[g][0] / blocks[g][1]
             m2 = blocks[g + 1][0] / blocks[g + 1][1]
-            se_pool = np.sqrt(1.0 / blocks[g][1] + 1.0 / blocks[g + 1][1])
             se_cell = np.sqrt(blocks[g][3] + blocks[g + 1][3])
             k_tot = len(blocks[g][2]) + len(blocks[g + 1][2])
-            se_eff = max(se_pool, se_cell * np.sqrt(max(1.0, np.log(k_tot))))
+            se_eff = se_cell * np.sqrt(max(1.0, np.log(k_tot)))
             z = (m2 - m1) / max(se_eff, 1e-12)
             if z < best_z:
                 best_z = z
@@ -1277,11 +1295,19 @@ def _gms_snap_projection(
         else:
             break
 
-    snapped_ord = np.empty(16, dtype=np.float64)
+    snapped_ord = np.full(16, np.nan, dtype=np.float64)
     for swm, sw, idxs, _ in blocks:
         m = swm / sw
         for pos in idxs:
             snapped_ord[pos] = m
+    if inactive_pos:
+        # Monotonically fill inactive cells from nearest active neighbor along ord_k
+        last_val = blocks[0][0] / blocks[0][1]
+        for pos in range(16):
+            if np.isnan(snapped_ord[pos]):
+                snapped_ord[pos] = last_val
+            else:
+                last_val = snapped_ord[pos]
 
     Mp_out = np.empty(16, dtype=np.float64)
     Mp_out[ord_k] = snapped_ord
@@ -1353,14 +1379,18 @@ def compute_pair_cell_stats(
     cell_w_list: List[np.ndarray] = []
     res_centered = np.zeros(N, dtype=np.float64)
 
+    counts = np.zeros(16, dtype=np.int32)
     for c in range(16):
         idx = np.flatnonzero(cell_code == c)
         cell_idx_list.append(idx)
         n_c = len(idx)
-        if n_c == 0:
+        counts[c] = n_c
+        # Harmonized with 3-way masking (AUDIT 1 T04-S13): mask cells with n_c < 2 so a
+        # single-observation cell never receives 1000x floored precision or zero noise.
+        if n_c < 2:
             cell_w_list.append(np.empty(0, dtype=np.float64))
             mu[c] = g_base[c] if (use_ld_balancing and oof is not None) else float(np.mean(y))
-            var[c] = float(np.var(y_res)) + 1.0
+            var[c] = np.nan
             continue
         yc = y_res[idx]
         if psi_all is not None and n_c >= 8:
@@ -1376,10 +1406,12 @@ def compute_pair_cell_stats(
         v_c = float(np.sum((w * w) * ((yc - r_bar) ** 2))) / denom
         var[c] = v_c
 
-    pos_vars = var[var > 1e-12]
+    active = counts >= 2
+    pos_vars = var[active & np.isfinite(var) & (var > 1e-12)]
     v_med = float(np.median(pos_vars)) if len(pos_vars) > 0 else float(np.var(y_res)) / max(N / 16.0, 1.0)
     v_floor = max(1e-3 * v_med, 1e-10)
-    var = np.maximum(var, v_floor)
+    # Inactive cells receive scale-invariant tiny weight (1e-12 / v_med) so C PAVA stays strictly positive
+    var = np.where(active, np.maximum(var, v_floor), 1e12 * max(v_med, 1.0))
 
     return mu.reshape(4, 4), var.reshape(4, 4), cell_idx_list, cell_w_list, res_centered
 
@@ -1477,7 +1509,7 @@ def run_acm_l2(
             eps_b = np.zeros((len(act_idx), 16), dtype=np.float64)
             for c in range(16):
                 ci = c_idxs[c]
-                if len(ci) == 0:
+                if len(ci) < 2:
                     continue
                 cw = c_ws[c]
                 sum_w2 = float(np.sum(cw * cw))
@@ -1565,7 +1597,7 @@ def run_acm_l2(
             eps_b = np.zeros((n_boot, 16), dtype=np.float64)
             for c in range(16):
                 ci = c_idxs[c]
-                if len(ci) == 0:
+                if len(ci) < 2:
                     continue
                 cw = c_ws[c]
                 scale = 1.0 / np.sqrt(max(1.0 - float(np.sum(cw * cw)), 0.2))

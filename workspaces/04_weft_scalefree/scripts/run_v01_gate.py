@@ -20,7 +20,7 @@ Evaluates:
        - Alt3: Smooth order-preserving positive-factor bilinear synergy
 
 Writes:
-  workspaces/tier2_lab/04_weft_scalefree/results/v01_toy_gate.json
+  workspaces/04_weft_scalefree/results/v01_toy_gate.json
 """
 
 from __future__ import annotations

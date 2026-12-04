@@ -140,18 +140,20 @@ def _group_tie_blocks(vals: np.ndarray, active_mask: Optional[np.ndarray] = None
 def scott_lp_3way_additive(
     M: np.ndarray,
     active_mask: Optional[np.ndarray] = None,
-    tol: float = 1e-10,
+    tol: Optional[float] = None,
 ) -> Tuple[bool, float, Optional[np.ndarray]]:
-    """Exact 12-variable Scott LP for M_add(4^3): M_{abc} = g(alpha_a + beta_b + gamma_c).
+    """Exact 12-variable Scott LP zero-distance shortcut for M_add(4^3): M_{abc} = g(a_a + b_b + c_c).
 
-    Variables: alpha_0..3 (0..3), beta_0..3 (4..7), gamma_0..3 (8..11), margin t (12),
-    with alpha_0 = beta_0 = gamma_0 = 0 and |vars| <= 1.
-    Returns (is_additive, optimal_margin_t, theta_64_or_None).
+    Uses scale-relative tie tolerance 1e-8 * max(span, 1.0) and margin cutoff 1e-6 (above
+    HiGHS primal feasibility tolerance 1e-7).
     """
     vals = np.asarray(M, dtype=np.float64).ravel()
     assert vals.shape == (64,)
     am = None if active_mask is None else np.asarray(active_mask, dtype=bool).ravel()
-    blocks = _group_tie_blocks(vals, active_mask=am, tol=tol)
+    act_vals = vals if am is None else vals[am]
+    span = float(np.max(act_vals) - np.min(act_vals)) if len(act_vals) > 0 else 0.0
+    tol_use = (1e-8 * max(span, 1.0)) if tol is None else float(tol)
+    blocks = _group_tie_blocks(vals, active_mask=am, tol=tol_use)
     if len(blocks) <= 1:
         return True, 1.0, np.zeros(64, dtype=np.float64)
 
@@ -184,7 +186,7 @@ def scott_lp_3way_additive(
         + [(0.0, 1.0)]
     )
     res = linprog(c_obj, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
-    if res.success and res.x[12] > 1e-8:
+    if res.success and res.x[12] > 1e-6:
         a = res.x[0:4]
         b = res.x[4:8]
         c = res.x[8:12]
@@ -196,19 +198,22 @@ def scott_lp_3way_additive(
 def scott_lp_3way_pairwise(
     M: np.ndarray,
     active_mask: Optional[np.ndarray] = None,
-    tol: float = 1e-10,
+    tol: Optional[float] = None,
 ) -> Tuple[bool, float, Optional[np.ndarray]]:
-    """Exact 37-variable Scott LP for M_pair(4^3): M_{abc} = g(phi_{ab} + phi_{ac} + phi_{bc}).
+    """Exact 37-variable Scott LP zero-distance shortcut for M_pair(4^3): M_{abc} = g(phi_{ab}+phi_{ac}+phi_{bc}).
 
     By Farkas' Lemma / Scott's Theorem on the 36-dim linear subspace L_{<=2}^0(4^3),
     M is representable as a monotone transform of SOME arbitrary Order-1 + Order-2
-    model (with ZERO Order-3 interaction!) iff this LP has optimal margin t > 0.
-    Returns (is_pairwise_monotone, optimal_margin_t, theta_64_or_None).
+    model (with ZERO Order-3 interaction) iff this LP has optimal margin t > 0.
+    Uses scale-relative tie tolerance 1e-8 * max(span, 1.0) and margin cutoff 1e-6.
     """
     vals = np.asarray(M, dtype=np.float64).ravel()
     assert vals.shape == (64,)
     am = None if active_mask is None else np.asarray(active_mask, dtype=bool).ravel()
-    blocks = _group_tie_blocks(vals, active_mask=am, tol=tol)
+    act_vals = vals if am is None else vals[am]
+    span = float(np.max(act_vals) - np.min(act_vals)) if len(act_vals) > 0 else 0.0
+    tol_use = (1e-8 * max(span, 1.0)) if tol is None else float(tol)
+    blocks = _group_tie_blocks(vals, active_mask=am, tol=tol_use)
     if len(blocks) <= 1:
         return True, 1.0, np.zeros(64, dtype=np.float64)
 
@@ -230,7 +235,7 @@ def scott_lp_3way_pairwise(
     c_obj[d] = -1.0
     bounds = [(-1.0, 1.0)] * d + [(0.0, 1.0)]
     res = linprog(c_obj, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
-    if res.success and res.x[d] > 1e-8:
+    if res.success and res.x[d] > 1e-6:
         theta = B @ res.x[:d]
         return True, float(res.x[d]), theta
     return False, (float(res.x[d]) if res.success else 0.0), None
@@ -632,16 +637,18 @@ void project_cone_batch(
     int32_t polish_rounds,
     double lower_abort,
     uint64_t base_seed,
+    const int32_t *draw_ids,   /* optional global draw indices (length B_sz) for order-invariant seeding */
     double *out_sse            /* shape (B_sz,) */
 ) {
     #pragma omp parallel for schedule(dynamic, 4)
     for (int b = 0; b < B_sz; ++b) {
+        uint64_t gid = (draw_ids != NULL) ? (uint64_t)draw_ids[b] : (uint64_t)b;
         out_sse[b] = project_cone_multistart(
             Y_batch + (size_t)b * (size_t)n,
             W, B, n, d,
             starts_batch + (size_t)b * (size_t)S * (size_t)d,
             S, als_iters, polish_rounds, lower_abort,
-            base_seed + (uint64_t)b * 1000003ULL,
+            base_seed + gid * 1000003ULL,
             NULL, NULL, NULL
         );
     }
@@ -795,6 +802,7 @@ class ACM3WayProjector:
             ctypes.c_int32,
             ctypes.c_double,
             ctypes.c_uint64,
+            ctypes.POINTER(ctypes.c_int32),
             ctypes.POINTER(ctypes.c_double),
         ]
         lib.project_cone_batch.restype = None
@@ -809,6 +817,7 @@ class ACM3WayProjector:
         als_iters: int = 15,
         polish_rounds: int = 3,
         seed: int = 0,
+        extra_starts: Optional[List[np.ndarray]] = None,
     ) -> Tuple[float, np.ndarray, np.ndarray, np.ndarray]:
         """Project single table Y onto M_add(4^3) or M_pair(4^3).
         Returns (sse, proj_flat, best_beta, best_ord).
@@ -817,7 +826,7 @@ class ACM3WayProjector:
         w_arr = np.ascontiguousarray(np.asarray(W, dtype=np.float64).ravel())
         assert y_arr.shape == (self.n,) and w_arr.shape == (self.n,)
 
-        extra = []
+        extra = list(extra_starts) if extra_starts is not None else []
         if use_scott_lp and self.n == 64:
             active = w_arr > 1e-10 * max(float(np.max(w_arr)), 1.0)
             if self.mode == "additive":
@@ -870,13 +879,16 @@ class ACM3WayProjector:
         polish_rounds: int = 2,
         lower_abort: float = 0.0,
         seed: int = 0,
+        draw_ids: Optional[np.ndarray] = None,
     ) -> np.ndarray:
-        """Batch projection for bootstrap draws (strictly conservative subset of obs starts!)."""
+        """Batch feasible-point projection for bootstrap draws (seeded by global draw index)."""
         yb = np.ascontiguousarray(np.asarray(Y_batch, dtype=np.float64).reshape(-1, self.n))
         w_arr = np.ascontiguousarray(np.asarray(W, dtype=np.float64).ravel())
         B_sz = yb.shape[0]
         if B_sz == 0:
             return np.empty(0, dtype=np.float64)
+        gids = np.arange(B_sz, dtype=np.int32) if draw_ids is None else np.ascontiguousarray(np.asarray(draw_ids, dtype=np.int32).ravel())
+        assert len(gids) == B_sz
 
         # Vectorized monotone-invariant starts for all B_sz tables in Python (~0.3 ms total!)
         Bw = self.B * w_arr[:, None]
@@ -892,7 +904,7 @@ class ACM3WayProjector:
             nrm = np.linalg.norm(coef, axis=1, keepdims=True)
             return np.where(nrm > 1e-12, coef / np.maximum(nrm, 1e-12), 1.0 / np.sqrt(self.d))
 
-        # 6 core monotone-invariant starts (strict subset of obs starts!)
+        # 6 core monotone-invariant starts
         ord_y = np.argsort(yb, axis=1)
         ranks = np.empty_like(yb)
         rows = np.arange(B_sz)[:, None]
@@ -911,14 +923,19 @@ class ACM3WayProjector:
             batch_proj(-((1.0 - ranks) ** 2)),
         ]
         if n_random_starts > 0:
-            rng = np.random.default_rng(seed + 991)
-            for _ in range(n_random_starts):
-                v = s_list[1] + 0.4 * rng.normal(size=(B_sz, self.d))
+            # Seed each draw's random starts strictly by its global draw index (AUDIT 1 T04-S7)
+            rand_blocks = np.empty((B_sz, n_random_starts, self.d), dtype=np.float64)
+            for b_i in range(B_sz):
+                rng_b = np.random.default_rng(int(seed) + 991 + 10007 * int(gids[b_i]))
+                v = s_list[1][b_i][None, :] + 0.4 * rng_b.normal(size=(n_random_starts, self.d))
                 v /= np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-12)
-                s_list.append(v)
+                rand_blocks[b_i] = v
+            starts_b = np.ascontiguousarray(
+                np.concatenate([np.stack(s_list, axis=1), rand_blocks], axis=1), dtype=np.float64
+            )
+        else:
+            starts_b = np.ascontiguousarray(np.stack(s_list, axis=1), dtype=np.float64)
 
-        # Shape (B_sz, S, d)
-        starts_b = np.ascontiguousarray(np.stack(s_list, axis=1), dtype=np.float64)
         S = int(starts_b.shape[1])
         out_sse = np.empty(B_sz, dtype=np.float64)
         self._lib.project_cone_batch(
@@ -934,6 +951,7 @@ class ACM3WayProjector:
             int(polish_rounds),
             float(lower_abort),
             ctypes.c_uint64(seed + 77),
+            gids.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
             out_sse.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
         )
         return out_sse
@@ -1132,12 +1150,21 @@ def compute_triad_cell_stats(
     v_floor = max(1e-3 * v_med, 1e-10)
     W = np.where(active, 1.0 / np.maximum(var, v_floor), 0.0)
 
+    # Interior-active 4^3 cell rank (Fatal-Flaw Fence #2, AUDIT 1 T04-S7): cells with >=5 obs
+    # whose raw cell mean sits strictly off the 2% floor/ceiling boundary!
+    y_min, y_max = float(np.min(y)), float(np.max(y))
+    y_span = max(y_max - y_min, 1e-12)
+    raw_sums = np.bincount(cell_code, weights=y, minlength=64)
+    raw_means = raw_sums / np.maximum(counts, 1)
+    interior_active = (counts >= 5) & (raw_means > y_min + 0.02 * y_span) & (raw_means < y_max - 0.02 * y_span)
+
     return {
         "mu": mu,
         "var": var,
         "W": W,
         "counts": counts,
         "n_active_cells": int(np.sum(active)),
+        "n_interior_active_64": int(np.sum(interior_active)),
         "cell_idx_list": cell_idx_list,
         "cell_w_list": cell_w_list,
         "res_centered": res_centered,
@@ -1157,12 +1184,20 @@ def run_acm_3way(
     xi: Optional[np.ndarray] = None,
     fast_max_only: bool = True,
     target_triad_idx: Optional[int] = None,
+    precomputed_stats: Optional[List[Dict]] = None,
+    warm_extra_starts: Optional[List[Optional[List[np.ndarray]]]] = None,
+    n_obs_random_starts: int = 24,
+    obs_polish_rounds: int = 3,
+    n_boot_random_starts: int = 2,
 ) -> Dict:
     """Run Tier-1 4^3 Three-Way ACM-L2 (mode='additive' or 'pairwise') across candidate triads
-    with exact Scott LP zero-distance check, WEFT LD-balancing, and GMS+plugin envelope FWER.
+    with Scott LP zero-distance shortcut, WEFT LD-balancing, and GMS+plugin envelope FWER.
+
+    Supports precomputed_stats & warm_extra_starts so ACM3_add and ACM3_pair can be evaluated
+    on IDENTICAL (mu, W) with ACM3_pair warm-started from ACM3_add (guaranteeing T_pair <= T_add).
     """
     N, L = X.shape
-    if use_ld_balancing and oof is None:
+    if precomputed_stats is None and use_ld_balancing and oof is None:
         oof = fit_oof_sim(X, y, n_folds=5, seed=seed)
 
     triads = list(candidate_triads) if candidate_triads is not None else list(combinations(range(L), 3))
@@ -1175,27 +1210,36 @@ def run_acm_3way(
     t_obs = np.zeros(M, dtype=np.float64)
     scott_feasible = np.zeros(M, dtype=bool)
     n_active_arr = np.zeros(M, dtype=np.int32)
+    n_int_active_arr = np.zeros(M, dtype=np.int32)
     stats_all = []
     projs = []
+    betas = []
     ords = []
 
     for idx, (i, j, k) in enumerate(triads):
-        st = compute_triad_cell_stats(
-            X, y, i, j, k,
-            mode=projector.mode,
-            oof=oof,
-            use_ld_balancing=use_ld_balancing,
-            pair_list_in_oof=pair_list_in_oof,
-        )
-        sse, proj, _, ord_k = projector.project(
-            st["mu"], st["W"], use_scott_lp=True, n_random_starts=16, als_iters=15, polish_rounds=3,
-            seed=seed + 17 * idx,
+        if precomputed_stats is not None:
+            st = precomputed_stats[idx]
+        else:
+            st = compute_triad_cell_stats(
+                X, y, i, j, k,
+                mode=projector.mode,
+                oof=oof,
+                use_ld_balancing=use_ld_balancing,
+                pair_list_in_oof=pair_list_in_oof,
+            )
+        es = warm_extra_starts[idx] if (warm_extra_starts is not None and idx < len(warm_extra_starts)) else None
+        sse, proj, beta_k, ord_k = projector.project(
+            st["mu"], st["W"], use_scott_lp=True,
+            n_random_starts=n_obs_random_starts, als_iters=15, polish_rounds=obs_polish_rounds,
+            seed=seed + 17 * idx, extra_starts=es,
         )
         t_obs[idx] = sse
         scott_feasible[idx] = (sse <= 1e-12)
         n_active_arr[idx] = st["n_active_cells"]
+        n_int_active_arr[idx] = st["n_interior_active_64"]
         stats_all.append(st)
         projs.append(proj)
+        betas.append(beta_k)
         ords.append(ord_k)
 
     max_t_obs = float(np.max(t_obs)) if M > 0 else 0.0
@@ -1235,8 +1279,8 @@ def run_acm_3way(
 
             sse_p = projector.project_batch(
                 proj[None, :] + eps_b, W,
-                n_random_starts=2, als_iters=10, polish_rounds=2, lower_abort=la,
-                seed=seed + 31 * idx,
+                n_random_starts=n_boot_random_starts, als_iters=10, polish_rounds=2, lower_abort=la,
+                seed=seed + 31 * idx, draw_ids=act_idx,
             )
             mb_plug[act_idx] = np.maximum(mb_plug[act_idx], sse_p)
             mb_env[act_idx] = np.maximum(mb_env[act_idx], sse_p)
@@ -1244,12 +1288,12 @@ def run_acm_3way(
             sub_e = np.flatnonzero((mb_env < us)[act_idx])
             if len(sub_e) > 0:
                 gms_c = _gms_snap_64(proj, W, ord_k, kappa=kappa)
+                g_idx = act_idx[sub_e]
                 sse_g = projector.project_batch(
                     gms_c[None, :] + eps_b[sub_e], W,
-                    n_random_starts=2, als_iters=10, polish_rounds=2, lower_abort=la,
-                    seed=seed + 31 * idx + 500,
+                    n_random_starts=n_boot_random_starts, als_iters=10, polish_rounds=2, lower_abort=la,
+                    seed=seed + 31 * idx + 500, draw_ids=g_idx,
                 )
-                g_idx = act_idx[sub_e]
                 mb_env[g_idx] = np.maximum(mb_env[g_idx], sse_g)
         return (mb_plug >= tau), (mb_env >= tau)
 
@@ -1276,6 +1320,7 @@ def run_acm_3way(
     else:
         mb_plug = np.zeros(B, dtype=np.float64)
         mb_env = np.zeros(B, dtype=np.float64)
+        all_gids = np.arange(B, dtype=np.int32)
         for idx in range(M):
             st = stats_all[idx]
             W, proj, ord_k = st["W"], projs[idx], ords[idx]
@@ -1290,14 +1335,14 @@ def run_acm_3way(
                 eps_b[:, c] = (r_cent[ci] * cw * scale) @ xi[ci, :].astype(np.float64, copy=False)
             sp = projector.project_batch(
                 proj[None, :] + eps_b, W,
-                n_random_starts=2, als_iters=10, polish_rounds=2, lower_abort=0.0,
-                seed=seed + 31 * idx,
+                n_random_starts=n_boot_random_starts, als_iters=10, polish_rounds=2, lower_abort=0.0,
+                seed=seed + 31 * idx, draw_ids=all_gids,
             )
             gms_c = _gms_snap_64(proj, W, ord_k, kappa=kappa)
             sg = projector.project_batch(
                 gms_c[None, :] + eps_b, W,
-                n_random_starts=2, als_iters=10, polish_rounds=2, lower_abort=0.0,
-                seed=seed + 31 * idx + 500,
+                n_random_starts=n_boot_random_starts, als_iters=10, polish_rounds=2, lower_abort=0.0,
+                seed=seed + 31 * idx + 500, draw_ids=all_gids,
             )
             mb_plug = np.maximum(mb_plug, sp)
             mb_env = np.maximum(mb_env, np.maximum(sp, sg))
@@ -1311,6 +1356,10 @@ def run_acm_3way(
         "max_t_obs": max_t_obs,
         "scott_feasible_count": int(np.sum(scott_feasible)),
         "min_active_cells": int(np.min(n_active_arr)) if M > 0 else 0,
+        "min_interior_active_64": int(np.min(n_int_active_arr)) if M > 0 else 0,
+        "median_interior_active_64": float(np.median(n_int_active_arr)) if M > 0 else 0.0,
+        "betas": betas,
+        "stats_all": stats_all,
         "p_fwer_plugin": p_plug,
         "p_fwer_envelope": p_env,
         "min_p_plugin": float(np.min(p_plug)) if M > 0 else 1.0,
