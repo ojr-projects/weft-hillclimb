@@ -74,7 +74,8 @@
       "order3_4x4x4": {
         "oracle_phi1_GE3_hits": 12,
         "seq_phi2_GE3_1pass_hits": 5,
-        "seq_phi2_GE3_stepdown_hits": 3,
+        "seq_phi2_GE3_stepdown_hits": 2,
+        "seq_phi2_GE3_converged": false,
         "seq_phi2_GE3_selected_pos": [
           [
             -1,
@@ -85,11 +86,6 @@
             4,
             5,
             6
-          ],
-          [
-            -3,
-            -2,
-            -1
           ]
         ],
         "acm3_add_12LP_hits": 0,
@@ -108,8 +104,8 @@
             "p_acm3_pair_env": 0.99,
             "T_acm3_add": 162.03,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 40.9,
-            "p_ge3_sd": 0.2159
+            "T_ge3_sd": 27.23,
+            "p_ge3_sd": 1.0
           },
           {
             "ss_pos": [
@@ -121,8 +117,8 @@
             "p_acm3_pair_env": 0.99,
             "T_acm3_add": 67.11,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 27.02,
-            "p_ge3_sd": 1.0
+            "T_ge3_sd": 39.39,
+            "p_ge3_sd": 0.1495
           },
           {
             "ss_pos": [
@@ -134,8 +130,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 252.87,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 28.48,
-            "p_ge3_sd": 1.0
+            "T_ge3_sd": 29.89,
+            "p_ge3_sd": 0.9701
           },
           {
             "ss_pos": [
@@ -147,8 +143,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 98.13,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 33.29,
-            "p_ge3_sd": 0.9169
+            "T_ge3_sd": 33.62,
+            "p_ge3_sd": 0.7043
           },
           {
             "ss_pos": [
@@ -160,8 +156,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 1188.03,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 36.04,
-            "p_ge3_sd": 0.6877
+            "T_ge3_sd": 33.85,
+            "p_ge3_sd": 0.6811
           },
           {
             "ss_pos": [
@@ -173,8 +169,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 71.71,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 33.41,
-            "p_ge3_sd": 0.9103
+            "T_ge3_sd": 25.45,
+            "p_ge3_sd": 1.0
           },
           {
             "ss_pos": [
@@ -186,8 +182,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 52.29,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 33.84,
-            "p_ge3_sd": 0.8804
+            "T_ge3_sd": 32.44,
+            "p_ge3_sd": 0.8206
           },
           {
             "ss_pos": [
@@ -199,8 +195,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 134.28,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 37.44,
-            "p_ge3_sd": 0.5382
+            "T_ge3_sd": 28.81,
+            "p_ge3_sd": 0.9934
           },
           {
             "ss_pos": [
@@ -212,8 +208,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 177.95,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 37.53,
-            "p_ge3_sd": 0.5249
+            "T_ge3_sd": 32.89,
+            "p_ge3_sd": 0.7874
           },
           {
             "ss_pos": [
@@ -235,15 +231,15 @@
         "M1_linear_O1": 0.30493,
         "M2_SIM_O1_global_link": 0.48592,
         "M4_SIM_plus_GE_SD_O2": 0.79382,
-        "M5_SIM_plus_O2_plus_GE3_O3": 0.86277,
+        "M5_SIM_plus_O2_plus_GE3_O3": 0.86113,
         "delta_R2_O2_above_SIM_O1": 0.3079,
-        "delta_R2_O3_above_SIM_O2": 0.04964
+        "delta_R2_O3_above_SIM_O2": 0.048
       },
       "shuffled_null": {
         "ge_min_p": 0.11295681063122924,
         "acm_env_min_p": 0.472636815920398
       },
-      "elapsed_sec": 98.8
+      "elapsed_sec": 38.9
     },
     "smn1_9nt_GU": {
       "locus": "smn1_9nt",
@@ -380,7 +376,8 @@
       "order3_4x4x4": {
         "oracle_phi1_GE3_hits": 10,
         "seq_phi2_GE3_1pass_hits": 12,
-        "seq_phi2_GE3_stepdown_hits": 10,
+        "seq_phi2_GE3_stepdown_hits": 14,
+        "seq_phi2_GE3_converged": false,
         "seq_phi2_GE3_selected_pos": [
           [
             3,
@@ -396,41 +393,6 @@
             -1,
             3,
             4
-          ],
-          [
-            -2,
-            -1,
-            3
-          ],
-          [
-            4,
-            5,
-            6
-          ],
-          [
-            3,
-            5,
-            6
-          ],
-          [
-            -1,
-            5,
-            6
-          ],
-          [
-            -1,
-            3,
-            5
-          ],
-          [
-            3,
-            4,
-            6
-          ],
-          [
-            -3,
-            -2,
-            3
           ]
         ],
         "acm3_add_12LP_hits": 2,
@@ -462,7 +424,7 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 554.42,
             "p_acm3_add_env": 0.0498,
-            "T_ge3_sd": 79.04,
+            "T_ge3_sd": 105.37,
             "p_ge3_sd": 0.0033
           },
           {
@@ -488,7 +450,7 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 170.95,
             "p_acm3_add_env": 0.6866,
-            "T_ge3_sd": 83.5,
+            "T_ge3_sd": 71.94,
             "p_ge3_sd": 0.0033
           },
           {
@@ -501,7 +463,7 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 184.78,
             "p_acm3_add_env": 0.607,
-            "T_ge3_sd": 20.77,
+            "T_ge3_sd": 30.81,
             "p_ge3_sd": 1.0
           },
           {
@@ -514,8 +476,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 189.31,
             "p_acm3_add_env": 0.597,
-            "T_ge3_sd": 49.73,
-            "p_ge3_sd": 0.0631
+            "T_ge3_sd": 57.2,
+            "p_ge3_sd": 0.01
           },
           {
             "ss_pos": [
@@ -527,7 +489,7 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 185.98,
             "p_acm3_add_env": 0.607,
-            "T_ge3_sd": 122.07,
+            "T_ge3_sd": 85.79,
             "p_ge3_sd": 0.0033
           },
           {
@@ -540,8 +502,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 171.17,
             "p_acm3_add_env": 0.6866,
-            "T_ge3_sd": 31.66,
-            "p_ge3_sd": 0.9967
+            "T_ge3_sd": 39.24,
+            "p_ge3_sd": 0.6877
           },
           {
             "ss_pos": [
@@ -553,8 +515,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 274.08,
             "p_acm3_add_env": 0.3035,
-            "T_ge3_sd": 34.18,
-            "p_ge3_sd": 0.9635
+            "T_ge3_sd": 29.52,
+            "p_ge3_sd": 1.0
           },
           {
             "ss_pos": [
@@ -566,8 +528,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 100.19,
             "p_acm3_add_env": 0.9055,
-            "T_ge3_sd": 37.34,
-            "p_ge3_sd": 0.7874
+            "T_ge3_sd": 37.79,
+            "p_ge3_sd": 0.8339
           }
         ]
       },
@@ -576,15 +538,15 @@
         "M1_linear_O1": 0.2948,
         "M2_SIM_O1_global_link": 0.68237,
         "M4_SIM_plus_GE_SD_O2": 0.79785,
-        "M5_SIM_plus_O2_plus_GE3_O3": 0.82723,
+        "M5_SIM_plus_O2_plus_GE3_O3": 0.81592,
         "delta_R2_O2_above_SIM_O1": 0.11548,
-        "delta_R2_O3_above_SIM_O2": 0.04331
+        "delta_R2_O3_above_SIM_O2": 0.032
       },
       "shuffled_null": {
         "ge_min_p": 0.31893687707641194,
         "acm_env_min_p": 0.11442786069651742
       },
-      "elapsed_sec": 132.6
+      "elapsed_sec": 44.6
     },
     "ikbkap_9nt_GU": {
       "locus": "ikbkap_9nt",
@@ -628,7 +590,8 @@
       "order3_4x4x4": {
         "oracle_phi1_GE3_hits": 0,
         "seq_phi2_GE3_1pass_hits": 1,
-        "seq_phi2_GE3_stepdown_hits": 10,
+        "seq_phi2_GE3_stepdown_hits": 2,
+        "seq_phi2_GE3_converged": false,
         "seq_phi2_GE3_selected_pos": [
           [
             -3,
@@ -639,46 +602,6 @@
             -2,
             3,
             4
-          ],
-          [
-            -2,
-            -1,
-            3
-          ],
-          [
-            -3,
-            4,
-            6
-          ],
-          [
-            -3,
-            3,
-            5
-          ],
-          [
-            -2,
-            4,
-            5
-          ],
-          [
-            -3,
-            -1,
-            3
-          ],
-          [
-            -3,
-            -2,
-            6
-          ],
-          [
-            -2,
-            -1,
-            5
-          ],
-          [
-            -1,
-            4,
-            6
           ]
         ],
         "acm3_add_12LP_hits": 1,
@@ -697,8 +620,8 @@
             "p_acm3_pair_env": 0.0398,
             "T_acm3_add": 126.89,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 77.3,
-            "p_ge3_sd": 0.0498
+            "T_ge3_sd": 38.08,
+            "p_ge3_sd": 0.8439
           },
           {
             "ss_pos": [
@@ -710,8 +633,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 71.38,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 45.37,
-            "p_ge3_sd": 0.1694
+            "T_ge3_sd": 33.35,
+            "p_ge3_sd": 0.9767
           },
           {
             "ss_pos": [
@@ -723,8 +646,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 293.04,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 80.61,
-            "p_ge3_sd": 0.0498
+            "T_ge3_sd": 46.54,
+            "p_ge3_sd": 0.1827
           },
           {
             "ss_pos": [
@@ -736,8 +659,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 33.55,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 52.3,
-            "p_ge3_sd": 0.0498
+            "T_ge3_sd": 33.69,
+            "p_ge3_sd": 0.9734
           },
           {
             "ss_pos": [
@@ -749,8 +672,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 26.45,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 60.49,
-            "p_ge3_sd": 0.0498
+            "T_ge3_sd": 29.98,
+            "p_ge3_sd": 1.0
           },
           {
             "ss_pos": [
@@ -762,8 +685,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 613.04,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 70.95,
-            "p_ge3_sd": 0.0498
+            "T_ge3_sd": 22.41,
+            "p_ge3_sd": 1.0
           },
           {
             "ss_pos": [
@@ -775,8 +698,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 47.42,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 55.62,
-            "p_ge3_sd": 0.0498
+            "T_ge3_sd": 38.0,
+            "p_ge3_sd": 0.8505
           },
           {
             "ss_pos": [
@@ -788,8 +711,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 27.86,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 78.59,
-            "p_ge3_sd": 0.0498
+            "T_ge3_sd": 42.56,
+            "p_ge3_sd": 0.4518
           },
           {
             "ss_pos": [
@@ -801,8 +724,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 33.52,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 57.15,
-            "p_ge3_sd": 0.0498
+            "T_ge3_sd": 34.37,
+            "p_ge3_sd": 0.9668
           },
           {
             "ss_pos": [
@@ -814,8 +737,8 @@
             "p_acm3_pair_env": 1.0,
             "T_acm3_add": 44.02,
             "p_acm3_add_env": 1.0,
-            "T_ge3_sd": 51.58,
-            "p_ge3_sd": 0.0498
+            "T_ge3_sd": 41.06,
+            "p_ge3_sd": 0.5914
           }
         ]
       },
@@ -824,15 +747,15 @@
         "M1_linear_O1": 0.11469,
         "M2_SIM_O1_global_link": 0.4605,
         "M4_SIM_plus_GE_SD_O2": 0.56871,
-        "M5_SIM_plus_O2_plus_GE3_O3": 0.68109,
+        "M5_SIM_plus_O2_plus_GE3_O3": 0.83318,
         "delta_R2_O2_above_SIM_O1": 0.10822,
-        "delta_R2_O3_above_SIM_O2": -0.14218
+        "delta_R2_O3_above_SIM_O2": 0.0099
       },
       "shuffled_null": {
         "ge_min_p": 0.2026578073089701,
         "acm_env_min_p": 0.17412935323383086
       },
-      "elapsed_sec": 79.3
+      "elapsed_sec": 36.8
     },
     "brca2_9nt_GUGC": {
       "locus": "brca2_9nt",
@@ -920,7 +843,7 @@
         "ge_min_p": 0.9634551495016611,
         "acm_env_min_p": 0.6915422885572139
       },
-      "elapsed_sec": 18.5
+      "elapsed_sec": 16.8
     },
     "ikbkap_9nt_GUGC": {
       "locus": "ikbkap_9nt",
@@ -987,7 +910,7 @@
         "ge_min_p": 0.9767441860465116,
         "acm_env_min_p": 0.9502487562189055
       },
-      "elapsed_sec": 22.6
+      "elapsed_sec": 22.8
     },
     "cross_context_summary_GU": {
       "acm_conserved_all3": [],
@@ -1230,7 +1153,7 @@
       "n_candidate_triads": 94,
       "oracle_phi1_GE3_hits": 66,
       "seq_phi2_GE3_1pass_hits": 66,
-      "seq_phi2_GE3_stepdown_hits": 64,
+      "seq_phi2_GE3_stepdown_hits": 66,
       "seq_phi2_GE3_absorbed_top5_dpr_pos": [
         [
           17,
@@ -1416,15 +1339,15 @@
       "M2_SIM_O1_global_link": 0.19881,
       "M3_SIM_plus_ACM_O2": 0.30269,
       "M4_SIM_plus_GE_SD_O2": 0.29761,
-      "M5_SIM_plus_O2_plus_GE3_O3": 0.30882,
+      "M5_SIM_plus_O2_plus_GE3_O3": 0.31041,
       "delta_R2_O2_above_SIM_O1": 0.0988,
-      "delta_R2_O3_above_SIM_O2": 0.01121
+      "delta_R2_O3_above_SIM_O2": 0.01279
     },
     "shuffled_null": {
       "ge_min_p": 0.7275747508305648,
       "acm_env_min_p": 0.7313432835820896
     },
-    "elapsed_sec": 981.7
+    "elapsed_sec": 1102.7
   },
   "arm1b_psph_wga_dev": {
     "n_used": 15000,
@@ -1437,7 +1360,75 @@
       "ACM_L2_gms": 0,
       "ACM_L2_envelope": 0
     },
-    "elapsed_sec": 50.1
+    "top_ge_pairs": [
+      {
+        "offsets": [
+          8,
+          9
+        ],
+        "sep": 1,
+        "T_ge_sd": 47.35,
+        "p_ge_sd": 0.004,
+        "T_acm": 6.69,
+        "p_acm_env": 1.0
+      },
+      {
+        "offsets": [
+          9,
+          10
+        ],
+        "sep": 1,
+        "T_ge_sd": 39.91,
+        "p_ge_sd": 0.004,
+        "T_acm": 1.32,
+        "p_acm_env": 1.0
+      },
+      {
+        "offsets": [
+          5,
+          6
+        ],
+        "sep": 1,
+        "T_ge_sd": 35.16,
+        "p_ge_sd": 0.0159,
+        "T_acm": 4.16,
+        "p_acm_env": 1.0
+      },
+      {
+        "offsets": [
+          -7,
+          -6
+        ],
+        "sep": 1,
+        "T_ge_sd": 29.85,
+        "p_ge_sd": 0.0956,
+        "T_acm": 9.65,
+        "p_acm_env": 1.0
+      },
+      {
+        "offsets": [
+          -12,
+          11
+        ],
+        "sep": 23,
+        "T_ge_sd": 28.51,
+        "p_ge_sd": 0.1434,
+        "T_acm": 0.01,
+        "p_acm_env": 1.0
+      },
+      {
+        "offsets": [
+          -8,
+          -7
+        ],
+        "sep": 1,
+        "T_ge_sd": 28.22,
+        "p_ge_sd": 0.1633,
+        "T_acm": 2.59,
+        "p_acm_env": 1.0
+      }
+    ],
+    "elapsed_sec": 49.6
   },
-  "total_elapsed_sec": 1383.6
+  "total_elapsed_sec": 1312.2
 }

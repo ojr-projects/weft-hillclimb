@@ -710,8 +710,28 @@ def run_arm1b_recheck(proj_2way: ACM4x4Projector, max_n: int = 15000, n_boot: in
         "ACM_L2_gms": int(np.sum(r_acm["calibrators"]["gms"]["p_fwer"] <= 0.05)),
         "ACM_L2_envelope": int(np.sum(r_acm["calibrators"]["envelope"]["p_fwer"] <= 0.05)),
     }
+    outer_offsets = d["outer_offsets"]
+    pairs = r_ge_sd["pairs"]
+    ge_hits_detail = [
+        {
+            "offsets": [int(outer_offsets[pairs[k][0]]), int(outer_offsets[pairs[k][1]])],
+            "sep": int(outer_offsets[pairs[k][1]] - outer_offsets[pairs[k][0]]),
+            "T_ge_sd": round(float(r_ge_sd["t_obs"][k]), 2),
+            "p_ge_sd": round(float(r_ge_sd["p_fwer"][k]), 4),
+            "T_acm": round(float(r_acm["t_obs"][k]), 2),
+            "p_acm_env": round(float(r_acm["calibrators"]["envelope"]["p_fwer"][k]), 4),
+        }
+        for k in np.argsort(-r_ge_sd["t_obs"])[:6]
+    ]
     print(f"  [Arm-1B Psph WGA DEV, 231 pairs] ({time.time()-t0:.1f}s) {json.dumps(hits)}")
-    return {"n_used": N, "n_pairs": 231, "hits_fwer_005": hits, "elapsed_sec": round(time.time() - t0, 1)}
+    print("  [Arm-1B Top GE-WEFT pairs]:", [(x["offsets"], x["sep"], x["T_ge_sd"], x["p_ge_sd"], x["p_acm_env"]) for x in ge_hits_detail])
+    return {
+        "n_used": N,
+        "n_pairs": 231,
+        "hits_fwer_005": hits,
+        "top_ge_pairs": ge_hits_detail,
+        "elapsed_sec": round(time.time() - t0, 1),
+    }
 
 
 def main() -> None:

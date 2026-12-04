@@ -50,3 +50,16 @@
     - `brca2_9nt_GUGC` (`N = 16,222`): Step-Down drops `11` cascade FPs (`17 → 6`), `ACM-L2 = 4` (all anchored at `-1`, reflecting the `GU`/`GC` mixture shift at `+2`); all shuffled nulls clean (`min_p = 0.692–0.977`).
   - **Arm-1B (`Psph_WGA_Dorado` `DEV`, 231 outer pairs, zero manual `log()`):** `WEFT_ANOVA_raw = 63/231`, `Log_ANOVA = 5/231` → **`ACM-L2(gms) = 0/231`**, **`ACM-L2(env) = 0/231`**, `GE-WEFT Step-Down = 3/231`.
 - **Internal Code & Data Integrity Review (`6fef60ce`):** Caught and fixed P0 (`_gms_snap_64` inactive `W == 0` guard), P1 (`run_ge_weft_3way_stepdown` final SIM refit on `max_steps` + standardized hit-count reporting), and P2 (`pair_base >= 3*L` assertion + canonical pair normalization + unrounded `delta_R2`); all 5 unit/parity checks passed (`exit 0`).
+
+
+---
+
+## Entry 003 — 2026-12-04 — `[04_weft_scalefree]` `v0.3` — Stone's Throw Upgrade Complete & Frozen for `AUDIT 1`
+
+- **Upgrades Applied:**
+  1. **Strict OOF-CV MSE Guard (`oof_cv_guard=True` + adaptive ridge `max(ridge_init, 0.05 * P)`) in `run_ge_weft_3way_stepdown`:** Prevents 27-df Order-3 absorption from degrading out-of-fold MSE on heavily floor-censored loci. On `ikbkap_9nt_GU` (`63.5%` floor), Order-3 Step-Down now halts cleanly at `2/35` triads (`[-3,-2,+5]`, `[-2,+3,+4]`) and raises 5-fold `DEV` CV $R^2$ from `0.82327 → 0.83318` (**`+0.00990`**, vs. `-0.14218` in `v0.2`).
+  2. **Arm-1B `Psph_WGA_Dorado` `GE-WEFT` `3/231` Hit Identity:** All `3/3` hits are immediately adjacent (`sep = 1`) downstream dinucleotides (`[+8,+9]` `T = 47.35, p = 0.0040`, `[+9,+10]` `T = 39.91, p = 0.0040`, `[+5,+6]` `T = 35.16, p = 0.0159`) — real nanopore helicase/reader nearest-neighbor stacking with **`0/211` non-adjacent false positives** (while `WEFT_ANOVA_raw = 63/231` and `ACM-L2(env) = 0/231`).
+  3. **Full End-to-End Clean Re-Run (`results/v02_real_dev_climb.json`, `1312.2s`):** Incorporates reviewer `6fef60ce` P0/P1/P2 fixes + OOF-CV guard:
+     - **HARPE DPR (`N_dev = 213,416`):** `M5_SIM_plus_O2_plus_GE3_O3 = 0.31041` (**`+0.01279`** above Order-2 + global monotone link; `ACM-L2(env) = 49/171`, `ACM3_pair(37-LP) = 3/17` in `+17..+21` DPR core).
+     - **Wong 2018 (`DEV`, all 3 GU contexts):** Strictly positive Order-3 `DEV` CV $\Delta R^2$ above all 21 Order-2 pairs on every locus (`brca2`: `+0.0480` → `0.8611`; `smn1`: `+0.0320` → `0.8159`; `ikbkap`: `+0.0099` → `0.8332`).
+- **Status:** Frozen as `v0.3` candidate and self-submitted to Claude Fable for **`AUDIT 1` (`DEV` Freeze Verification)** via `docs/audit/HANDOFF_04_WEFT_SCALEFREE_AUDIT_1.md`. `VAL_DEV` and `VAULT_FINAL` remain strictly sealed.

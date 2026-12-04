@@ -942,6 +942,7 @@ def run_ge_weft_3way_stepdown(
     seed: int = 0,
     xi: Optional[np.ndarray] = None,
     oof_order2_init: Optional[Dict] = None,
+    oof_cv_guard: bool = True,
     verbose: bool = False,
 ) -> Dict:
     """Tier-2 Sequential phi^(2)-Conditioned Forward-Stagewise Step-Down GE-WEFT for 4^3 Triads.
@@ -949,6 +950,11 @@ def run_ge_weft_3way_stepdown(
     Conditions on the full Order-1 + Order-2 monotone SIM (killing all k=2 -> k=3
     curvature leakage!) and scans 27-df 3-way interaction blocks with Westfall-Young
     max-T HC2 wild bootstrap and forward step-down absorption.
+
+    When oof_cv_guard=True (default), checks strict out-of-fold MSE before accepting each
+    27-df triad into the nuisance SIM; if adding 27 parameters degrades OOF MSE (e.g., on
+    heavily floor-censored loci with low effective N), Step-Down halts cleanly without
+    corrupting the nuisance model.
     """
     N, L = X.shape
     triads = list(candidate_triads) if candidate_triads is not None else list(combinations(range(L), 3))
@@ -970,6 +976,7 @@ def run_ge_weft_3way_stepdown(
         )
         fold_id = oof_cur["fold_id"]
 
+    mse_cur = float(np.mean((y - oof_cur["yhat_oof"]) ** 2))
     selected: List[Tuple[int, int, int]] = []
     selected_set = set()
     p_sd = np.ones(M, dtype=np.float64)
@@ -979,21 +986,13 @@ def run_ge_weft_3way_stepdown(
     step_history: List[Dict] = []
     running_p_floor = 0.0
     converged = False
+    stopped_by_oof_guard = False
 
     for step in range(max_steps):
         rem_triads = [t for t in triads if t not in selected_set]
         if not rem_triads:
             converged = True
             break
-
-        if step > 0:
-            oof_cur = fit_oof_generic_sim(
-                Z_cur, y, n_folds=n_folds, n_knots=n_knots, ridge_init=ridge_init,
-                seed=seed + 53 * step, fold_id=fold_id,
-                warm_models=oof_cur.get("models"),
-                max_iter=6 if Z_cur.shape[1] > 150 else 12,
-                use_irls=True,
-            )
 
         psi, Q, e_orth = build_neyman_orthogonal_frame(y, oof_cur)
         t_obs = np.zeros(len(rem_triads), dtype=np.float64)
@@ -1028,6 +1027,58 @@ def run_ge_weft_3way_stepdown(
         running_p_floor = max(running_p_floor, pv)
         p_sd[g_idx] = pv
         t_sd[g_idx] = float(t_obs[best_loc])
+
+        if max_steps == 1:
+            selected.append(best_tup)
+            selected_set.add(best_tup)
+            for loc_idx, t_tup in enumerate(rem_triads):
+                if t_tup == best_tup:
+                    continue
+                gi = triad_to_idx[t_tup]
+                p_sd[gi] = max(running_p_floor, float(p_fwer[loc_idx]))
+                t_sd[gi] = float(t_obs[loc_idx])
+            break
+
+        # Trial absorption with adaptive ridge + strict OOF-CV MSE guard
+        Z_try = np.column_stack([Z_cur, _triad_interaction_cols(X, best_tup[0], best_tup[1], best_tup[2])])
+        ridge_eff = max(ridge_init, 0.05 * float(Z_try.shape[1]))
+        oof_try = fit_oof_generic_sim(
+            Z_try, y, n_folds=n_folds, n_knots=n_knots, ridge_init=ridge_eff,
+            seed=seed + 53 * (step + 1), fold_id=fold_id,
+            warm_models=oof_cur.get("models"),
+            max_iter=6 if Z_try.shape[1] > 150 else 12,
+            use_irls=True,
+        )
+        mse_try = float(np.mean((y - oof_try["yhat_oof"]) ** 2))
+
+        if oof_cv_guard and mse_try > mse_cur:
+            # Accepting this 27-df triad degrades OOF MSE: halt cleanly without corrupting oof_cur!
+            stopped_by_oof_guard = True
+            selected.append(best_tup)
+            selected_set.add(best_tup)
+            step_history.append(
+                {
+                    "step": step, "n_sig_rem": len(sig_local), "triad": list(best_tup),
+                    "t_obs": float(t_obs[best_loc]), "p_fwer": pv, "oof_guard_halted": True,
+                }
+            )
+            for loc_idx, t_tup in enumerate(rem_triads):
+                if t_tup == best_tup:
+                    continue
+                gi = triad_to_idx[t_tup]
+                p_sd[gi] = max(running_p_floor, float(p_fwer[loc_idx]))
+                t_sd[gi] = float(t_obs[loc_idx])
+            if verbose:
+                print(
+                    f"    [GE-WEFT-3way step {step}] OOF-CV guard halted absorption of {best_tup} "
+                    f"(mse_try={mse_try:.6f} > mse_cur={mse_cur:.6f}); keeping valid OOF SIM."
+                )
+            break
+
+        # Accept absorbed triad into nuisance SIM
+        Z_cur = Z_try
+        oof_cur = oof_try
+        mse_cur = mse_try
         selected.append(best_tup)
         selected_set.add(best_tup)
         step_history.append(
@@ -1035,27 +1086,9 @@ def run_ge_weft_3way_stepdown(
         )
         if verbose:
             print(f"    [GE-WEFT-3way step {step}] added={best_tup}, T={t_obs[best_loc]:.1f}, p={pv:.4f} (n_sig_rem={len(sig_local)})")
-        Z_cur = np.column_stack([Z_cur, _triad_interaction_cols(X, best_tup[0], best_tup[1], best_tup[2])])
 
-        if step == max_steps - 1 and max_steps == 1:
-            # 1-pass fast path (e.g. oracle-fail): record remaining triads without extra refit
-            for loc_idx, t_tup in enumerate(rem_triads):
-                if t_tup == best_tup:
-                    continue
-                g_idx = triad_to_idx[t_tup]
-                pv_rem = max(running_p_floor, float(p_fwer[loc_idx]))
-                p_sd[g_idx] = pv_rem
-                t_sd[g_idx] = float(t_obs[loc_idx])
-
-    if not converged and max_steps > 1 and len(selected) > 0:
-        # Refit final SIM so oof_final includes the last absorbed triad, and score remaining triads
-        oof_cur = fit_oof_generic_sim(
-            Z_cur, y, n_folds=n_folds, n_knots=n_knots, ridge_init=ridge_init,
-            seed=seed + 53 * max_steps, fold_id=fold_id,
-            warm_models=oof_cur.get("models"),
-            max_iter=6 if Z_cur.shape[1] > 150 else 12,
-            use_irls=True,
-        )
+    if not converged and not stopped_by_oof_guard and max_steps > 1 and len(selected) > 0:
+        # oof_cur already includes the last absorbed triad; score remaining triads cleanly
         rem_triads = [t for t in triads if t not in selected_set]
         if rem_triads:
             psi, Q, e_orth = build_neyman_orthogonal_frame(y, oof_cur)
@@ -1086,6 +1119,7 @@ def run_ge_weft_3way_stepdown(
         "min_p_fwer": float(np.min(p_sd)) if M > 0 else 1.0,
         "step_history": step_history,
         "converged": converged,
+        "stopped_by_oof_guard": stopped_by_oof_guard,
         "oof_final": oof_cur,
         "Z_final": Z_cur,
     }
