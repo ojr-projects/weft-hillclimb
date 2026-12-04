@@ -31,6 +31,8 @@
 | `/home/oliver/data/weft_shared/wong2018_loci/psi_9nt.txt` | Target 2B `Wong 2018` MPSA | `c86059ef2d89179f04a604b5a730751c3f55fbb7e918c33593427245350f3984` |
 | `/home/oliver/data/weft_shared/pcawg/cohorts/discovery/SBS2.tsv.gz` | Target 3 `SBS2` (`DEV`+`VAL_DEV` split by chrom) | `765ba9ed3151288ed8a6777ef07b274f5802553e0650970dc7d39be431439975` |
 | `/home/oliver/data/weft_shared/pcawg/cohorts/discovery/SBS13.tsv.gz` | Target 3 `SBS13` (`DEV`+`VAL_DEV` split by chrom) | `cd05cd39e86c89f587c33a61ddb7ecaae7e59c4e1422265dff61d3a74c8f267e` |
+| `/home/oliver/data/weft_shared/pcawg/cohorts/null/SBS2_ctrl_null.tsv.gz` | Target 3 `SBS2` control-vs-control pseudo-label calibration (`DEV`+`VAL_DEV` by chrom; locked per `T01-S14e`) | `3eba2bfd92456c62214ba23913b687740f3aaf5b4a6ce1d8ee1e754254dc2a1b` |
+| `/home/oliver/data/weft_shared/pcawg/cohorts/null/SBS13_ctrl_null.tsv.gz` | Target 3 `SBS13` control-vs-control pseudo-label calibration (`DEV`+`VAL_DEV` by chrom; locked per `T01-S14e`) | `b1b218e04cd83fe6fa19b61148cc9a5833dc16ddbb0d20cc65fe404cd4ce5fc9` |
 | `/home/oliver/data/weft_shared/pcawg/cohorts/validation/SBS2.tsv.gz` | Target 3 `VAULT_FINAL` (**SEALED**) | `8183cf369e930446888436d56c0e827522ae30e85f54f01dba5693a0bf97e06c` |
 | `/home/oliver/data/weft_shared/pcawg/cohorts/validation/SBS13.tsv.gz` | Target 3 `VAULT_FINAL` (**SEALED**) | `5249b64bf191dd986a681198adcd6591db32c924066ec816505e5b010a444fe64` |
 | `scratch/01_weft_skeleton/rfam/RF00005.sto` | Target 4 Rfam tRNA seed (`954` seqs) | `d1a66517066e6d4fbad3bd382934406df3018ff9bdaf72f22732f4c9740c9505` |
@@ -48,10 +50,12 @@
 1. **SHA256 Hashing Read of `validation/SBS2|SBS13.tsv.gz`:** Both PCAWG validation `.tsv.gz` files were read once at `2026-12-04 11:10:45 UTC` (27 seconds before this file was first created at `11:11:12 UTC`) strictly to compute their Table §2 SHA256 digests (`sha256sum`); neither file was decompressed, parsed, or measured.
 2. **Protocol Creation vs. Commit Timestamp:** This protocol was drafted at `11:11:12 UTC` prior to running `v0.3`, updated at `11:36:46 UTC` to record observed `DEV` QC row counts (`121,930`, `16,209`, `600`, `267`), and first committed alongside `v0.3` results at `d785243`. Going forward, all pre-registration files (`VAL_DEV_PREREGISTRATION.md`) are committed prior to any unseal run.
 3. **HARPE DPR Upstream `cal` Split:** The upstream `weft-audit` partition also contains a `harpe_dpr_cell_cal.tsv` calibration manifest; it is excluded from Track 01 `DEV` by the exact `if seq not in dev_seq_set: continue` guard.
-4. **Target 3 (`PCAWG` APOBEC3A) Disclosures (`T01-S1` & `T01-S9`):**
+4. **Target 3 (`PCAWG` APOBEC3A) Disclosures (`T01-S1`, `T01-S9`, `T01-S14e`, `T01-S18`):**
    - `chrY` is unassigned (omitted from both `DEV` and `VAL_DEV`).
+   - `VAL_DEV` includes `chrX` (hemizygous in males, distinct replication-timing context from autosomes).
    - Within-track chromosome splitting (`DEV` odd autosomes vs `VAL_DEV` even autosomes + `chrX`) shares cancer donors across splits, so donor-level APOBEC3A activity creates cross-split dependence (note: the upstream `.tsv.gz` schema stores `flank`, `y`, `chrom_bin` without donor IDs).
    - Upstream control matching is on `chromosome x trinucleotide` only (no mappability or repeat-masking stratification).
+   - `cohorts/null/SBS{2,13}_ctrl_null.tsv.gz` consists of discovery controls assigned random pseudo-labels (**control-vs-control pseudo-label calibration**); it validates statistical calibration only and cannot detect case-control confounding.
    - The candidate triad `(2, 3, 4)` in `v03_t3_apobec3a_hairpins.py` is explicitly labelled **Track-03-informed** (hypothesis provenance).
 5. **Target 4 (`Rfam`) Disclosures (`T01-S9` & `T01-S10`):**
    - Bucketing is keyed on `seq_id`, so near-duplicate homologous sequences can straddle `DEV`/`VAL_DEV`/`VAULT_FINAL`, and the consensus `#=GC SS_cons` and `#=GC RF` annotations derive from the full Rfam seed alignment. Target 4 is therefore classified **exploratory only** (excluded from confirmatory `VAL_DEV` claims).

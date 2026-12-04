@@ -1,8 +1,9 @@
 # Pre-Registered `VAL_DEV` Analysis Plan (`VAL_DEV_PREREGISTRATION.md`) — Track 01 (`01_weft_skeleton`)
 
-> **Status:** COMMITTED & FROZEN BEFORE UNSEALING `VAL_DEV` (`AUDIT 1` Pass 2 — resolves `[T01-S6]`).
-> **Vault Seal:** `VAL_DEV` and `VAULT_FINAL` remain 100% sealed until Claude Fable issues a **GO** verdict on `AUDIT 1` Pass 2.
-> **Split Protocol Reference:** [`splits/SPLIT_PROTOCOL.md`](SPLIT_PROTOCOL.md).
+> **Status:** COMMITTED & FROZEN BEFORE UNSEALING `VAL_DEV` (`AUDIT 1` Pass 2 `[T01-S6]` + Pass-3 Amendment `[T01-S14]` dated 2026-12-04).
+> **Vault Seal:** `VAL_DEV` and `VAULT_FINAL` remain 100% sealed until Claude Fable issues a **GO** verdict on `AUDIT 1` Pass 3.
+> **Split Protocol Reference:** [`splits/SPLIT_PROTOCOL.md`](SPLIT_PROTOCOL.md) (including locked `cohorts/null/SBS{2,13}_ctrl_null.tsv.gz` SHA256s per `T01-S14e`).
+> **Frozen One-Shot Runner (`T01-S14b`):** [`scripts/v06_val_dev_confirmatory.py`](../scripts/v06_val_dev_confirmatory.py) (`SHA256: d6a1a2682243f468bf157620d67f6c4371659996f42d2c6ce4d954d3beedb15f`). Single execution only (`--confirm-audit1-go`; refuses to overwrite existing output JSON; every endpoint reported regardless of outcome).
 
 ---
 
@@ -10,10 +11,10 @@
 
 | Target | `VAL_DEV` Split (Sealed) | `VAL_DEV` Status | Rationale |
 |---|---|---|---|
-| **T1. HARPE DPR** (`+17..+35`) | `harpe_dpr_cell_val_dev.tsv` (`N = 60,664`) | **CONFIRMATORY** (Anti-Mirage $D_3^Y$ Discovery & Blind Selection vs Random/Null) | Clean randomized library, zero phylogeny; `DEV` proved `24/969` `Y_res_pair` Bonf-sig triplets vs `0/969` on pairwise+link nulls. **Note (`T01-S3`):** beating the 17-contiguous-3-mer baseline is **NOT** claimed (tied on `DEV`). |
-| **T2B. Wong 2018 MPSA** (`BRCA2`, `IKBKAP`, `SMN1`) | `psi_9nt.txt` SHA256 buckets `50..74` (`~4,000` GT variants/locus) | **CONFIRMATORY** (Anti-Mirage $D_3^Y$, Cross-Context Concordance & SMN1 Parsimonious Selection) | Experimental PSI, zero phylogeny; `DEV` proved `0/35` false Bonf-sig triplets across all 6 pairwise+link nulls, and SMN1 in-fold `WEFT_pair5` beats all-35 triplets (`+0.04327` vs `+0.02919` monotone-link $\Delta R^2$). |
-| **T3. PCAWG APOBEC3A** (`SBS2`, `SBS13` + `null/`) | `discovery/` & `null/` even autosomes + `chrX` | **CONFIRMATORY (with donor-sharing caveat per O.J.R. ruling `T01-S1`)** | Real-genome null panel passes `0/91` pairs & `0/7` triplets on `DEV`. Shared donors across odd/even chroms and upstream `chrom x tri` matching are disclosed as structural caveats. |
-| **T2A. GENCODE v46 5'SS** | Even autosomes A (`chr2..12`) | **EXPLORATORY / WITHDRAWN FROM CONFIRMATORY SET (`T01-S5` Option b)** | One-sample threshold-selected genomic ensemble; additive-PWM Berkson selection null (`OR=0.1596`, `D3=1728.0`) reproduces observed `-1/+5` seesaw (`0.1392`) and `[-1,+4,+5]` `D_3` (`1133.9`). |
+| **T1. HARPE DPR** (`+17..+35`) | `harpe_dpr_cell_val_dev.tsv` (`N = 60,664`) | **CONFIRMATORY** ($D_3^Y$ Exceeding Single-Index Monotone-Link Pairwise Null & Blind Selection vs Random/Null) | Clean randomized library, zero phylogeny; `DEV` showed `24/969` `Y_res_pair` Bonf-sig triplets vs `0/969` on single-index pairwise+link calibration nulls. **Note (`T01-S3`):** beating the 17-contiguous-3-mer baseline is **NOT** claimed (tied on `DEV`). |
+| **T2B. Wong 2018 MPSA** (`BRCA2`, `IKBKAP`, `SMN1`) | `psi_9nt.txt` SHA256 buckets `50..74` (`~4,000` GT variants/locus) | **CONFIRMATORY** ($D_3^Y$ Exceeding Single-Index Pairwise Null, Cross-Context Concordance & SMN1 Parsimonious Selection) | Experimental PSI, zero phylogeny; `DEV` showed `0/35` false Bonf-sig triplets across all 6 single-index pairwise+link nulls, and SMN1 in-fold `WEFT_pair5` beats all-35 triplets on the monotone-link scale (`+0.04327` vs `+0.02919`; on linear scale all-35 leads `+0.05352` vs `+0.05081` partly via link absorption, `T01-S17`). `BRCA2` claim is vs random/nulls (not all-35); `IKBKAP` is secondary (isotonic transfer artifact on 98.3% zero-inflated step target, `T01-S17`). |
+| **T3. PCAWG APOBEC3A** (`SBS2`, `SBS13` + `null/`) | `discovery/` & `null/` even autosomes + `chrX` | **CONFIRMATORY (with donor-sharing & `chrX` caveats per O.J.R. ruling `T01-S1` & `T01-S18`)** | Control-vs-control pseudo-label calibration (`cohorts/null/`) passes `0/91` pairs & `0/7` triplets on `DEV` (validates statistical calibration only, not case-control confounding). Shared donors across odd/even chroms, `chrX` hemizygosity, and upstream `chrom x tri` matching are disclosed as structural caveats. |
+| **T2A. GENCODE v46 5'SS** | Even autosomes A (`chr2..12`) | **EXPLORATORY / WITHDRAWN FROM CONFIRMATORY SET (`T01-S5` Option b)** | One-sample threshold-selected genomic ensemble; single-draw additive-PWM Berkson selection null approximately reproduces OR (`0.1596` vs obs `0.1392`, outside gene-cluster CI `[0.1294, 0.1475]`) and exceeds observed `[-1,+4,+5]` `D_3` (`1728.0` vs `1133.9`, `T01-S18`). |
 | **T4. Rfam tRNA & SAM-I** | Buckets `60..79` | **EXPLORATORY ONLY (`T01-S9`, `T01-S10`)** | `seq_id` bucketing allows near-duplicates across splits; `SS_cons`/`RF` derive from full seed; residual phylogenetic correlation; `plmDCA` beats WEFT on SAM-I pairwise contact AUROC/AUPRC. |
 
 ---
@@ -57,9 +58,9 @@
   7. `+ 17 contiguous 3-mers + frozen 9 non-contiguous` AND `+ 17 contiguous + in-fold top-10 non-contiguous`
   8. Identical arms evaluated on `null_pairwise_isotonic` and `null_pairwise_logistic` + independent-half Order-2 null.
 - **Primary Confirmatory Endpoints & Success Thresholds (T1):**
-  - **E1.1 (Anti-Mirage $D_3^Y$ Discovery):** On `VAL_DEV`, `Y_res_pair` yields `>= 10` Bonferroni-significant triplets (`p_chi2_27 <= 0.05/969`), including `>= 8/10` of the frozen `DEV` top-10 list AND `>= 3/9` of the frozen non-contiguous list (at `p <= 0.05/9`), while BOTH `null_pairwise_isotonic` and `null_pairwise_logistic` yield `<= 1` Bonferroni-significant triplet out of 969 (`max G^2_null < 0.25 * max G^2_real`).
+  - **E1.1 ($D_3^Y$ Discovery Exceeding Single-Index Monotone-Link Pairwise Nulls — exact levels per `T01-S14c`):** On `VAL_DEV`, `Y_res_pair` yields `>= 10` Bonferroni-significant triplets (`p_chi2_27 <= 0.05/969 = 5.160e-5`), including **`>= 8/10` of the frozen `DEV` top-10 list at `p_chi2_27 <= 0.05/969`** AND **`>= 3/9` of the frozen non-contiguous list at `p_chi2_27 <= 0.05/9` (`5.556e-3`)**, while BOTH `null_pairwise_isotonic` and `null_pairwise_logistic` yield `<= 1` Bonferroni-significant triplet out of 969 (`max G^2_null < 0.25 * max G^2_real`).
   - **E1.2 (Blind Selection vs. Random & Pairwise Nulls):** In-fold `WEFT_pair10` monotone-link $\Delta R^2$ above `all_171_pairs_mono` satisfies `Delta >= +0.010`, exceeds the 20-draw random-10 mean by `>= +0.010`, and exceeds both `null_pairwise_isotonic` and `null_pairwise_logistic` by `>= +0.010`.
-  - **E1.3 (Explicit Non-Claim & Secondary Comparison vs. 17 Contiguous 3-mers):** Per `DEV` `T01-S3`, we do **NOT** claim that WEFT-selection beats the 17 contiguous 3-mers on HARPE DPR; we pre-register as **secondary/diagnostic** reporting (a) gap between `WEFT_pair17` and `17_contig` (expected within `±0.002`) and (b) incremental $\Delta R^2$ of `+17_contig + noncontig` above `+17_contig` (expected small/positive `+0.0002` to `+0.001` vs negative on pairwise nulls).
+  - **E1.3 (Explicit Non-Claim & Secondary Diagnostics — cannot rescue E1.1/E1.2):** Per `DEV` `T01-S3`, we do **NOT** claim that WEFT-selection beats the 17 contiguous 3-mers on HARPE DPR; we pre-register as **secondary/diagnostic** reporting (a) gap between `WEFT_pair17` and `17_contig`, (b) incremental $\Delta R^2$ of `+17_contig + noncontig` above `+17_contig` (noting `ALPHA_GRID` floor `0.1` on real arms vs `20–80` shrinkage confounding on `17c+nc10`, `T01-S17`), and (c) **plasmid-junction (`+17`/`+35`) vs strictly-interior (`+18..+34`) + strictly-positive (`score > 0` in both reps) sensitivity** per `docs/CROSS_FEED_NOTES.md` §2 (`weft-audit` Steer 31).
 
 ---
 
@@ -90,14 +91,40 @@
   - Exact parser guard: `if chrom not in VAL_DEV_CHROMS: continue` (`chr2,4,6,8,10,12,14,16,18,20,22,chrX`; `chrY` unassigned; `validation/` VAULT_FINAL remains sealed).
   - Disclose within-track donor sharing across odd/even chroms and upstream `chrom x trinucleotide` control matching.
   - Evaluate BOTH `discovery/SBS{2,13}.tsv.gz` AND `null/SBS{2,13}_ctrl_null.tsv.gz` through the identical `v03_t3_apobec3a_hairpins.py` pipeline (with 100-draw retention-ratio bootstrap CIs, two-sample-gated Secant verdicts, and 200-draw `SBS2 vs SBS13` heterogeneity tests).
-- **Primary Confirmatory Endpoints & Success Thresholds (T3):**
-  - **E3.1 (Real-Genome Null Calibration):** On `VAL_DEV` `SBS2_ctrl_null` and `SBS13_ctrl_null`, `<= 1/91` Bonferroni-significant pairs (`p <= 0.05/91`) and `0/7` Bonferroni-significant candidate triplets (`p <= 0.05/7`).
-  - **E3.2 (Hairpin Stem Rung Retention vs. Off-Diagonal Shadows):** All three core 3-nt-loop rungs `(-3,+1)`, `(-4,+2)`, `(-5,+3)` AND 4-nt-loop rung `(-5,+2)` survive `|S|=1` Bonferroni (`p <= 0.05/91`) in both SBS2 and SBS13, with median stem-rung retention ratio exceeding median off-diagonal shadow retention ratio (reporting full bootstrap 95% CIs and transparently reporting whether shadow `(-3,+2)` survives).
-  - **E3.3 (3-Body Register-Switch $D_3^Y$):** Candidate triad `[-4, +1, +2]` replicates two-sample $D_3^Y$ in SBS2 (`p_chi2_27 <= 0.05/7` and Jeffreys `p_boot200 <= 0.05`). Formal `SBS2 vs SBS13` cohort heterogeneity is pre-registered as **secondary** (was null on `DEV`, `p = 0.149`).
+- **Primary Confirmatory Endpoints & Success Thresholds (T3 — Amended per `T01-S14a`, `T01-S18`):**
+  - **E3.1 (Control-vs-Control Pseudo-Label Calibration):** On `VAL_DEV` `null/SBS2_ctrl_null.tsv.gz` and `null/SBS13_ctrl_null.tsv.gz` (SHA256-locked in `SPLIT_PROTOCOL.md` §2; validates statistical calibration only, not case-control confounding), `<= 1/91` Bonferroni-significant pairs (`p <= 0.05/91`) and `0/7` Bonferroni-significant candidate triplets (`p <= 0.05/7`).
+  - **E3.2 (Exact Named Core Stem Rung vs. Off-Diagonal Shadow Conditional Survival — Replaces Ill-Posed Retention Median per `T01-S14a`):**
+    - *Named core stem rungs (4 pairs):* `(-3,+1)`, `(-4,+2)`, `(-5,+3)` (3-nt loop) and `(-5,+2)` (4-nt loop).
+    - *Named off-diagonal shadows (6 pairs):* `(-5,+1)`, `(-6,+2)`, `(-3,+2)`, `(-4,+3)`, `(-6,+1)`, `(-5,+4)`.
+    - *Success Rule:* **All 4/4 named core stem rungs** survive `|S|=1` Bonferroni (`p_min_delta2_y <= 0.05/91`) in **both** `SBS2` and `SBS13`, **AND at most 1/6 named off-diagonal shadows** survives `|S|=1` Bonferroni in each cohort (`<= 1/6` in SBS2 and `<= 1/6` in SBS13). *(Verified on DEV: SBS2 `4/4` core & `1/6` shadow `[(-3,+2)]`; SBS13 `4/4` core & `0/6` shadows. Per `T01-S16`, survival means conditional dependence given the best single `k`, not certified direct edge; fixed-`best_k` retention bootstrap CIs are reported as secondary diagnostics only.)*
+  - **E3.3 (3-Body Register-Switch $D_3^Y$):** Candidate triad `[-4, +1, +2]` replicates two-sample $D_3^Y$ in SBS2 (`p_chi2_27 <= 0.05/7` and Jeffreys `p_boot200 <= 0.05`). Formal `SBS2 vs SBS13` cohort heterogeneity is pre-registered as **secondary** (was null on `DEV`, `p = 0.1493`).
 
 ---
 
-## 4. Explicit List of Exploratory / Non-Confirmatory Items (Never Claimed as `VAL_DEV` Wins)
+## 4. Strict Confirmatory Decision Rule & Frozen Execution Lock (`T01-S14b`, `T01-S14d`, `T01-S15`)
+
+1. **Per-Target All-Primary Decision Rule (`T01-S14d`):**
+   - **T1 (HARPE DPR):** CONFIRMED iff **`E1.1 AND E1.2`** both pass.
+   - **T2B (Wong 2018):** CONFIRMED iff **`E2.1 AND E2.2 AND E2.3 AND E2.4`** all pass.
+   - **T3 (PCAWG APOBEC3A):** CONFIRMED iff **`E3.1 AND E3.2 AND E3.3`** all pass.
+   - **No Substitution / No Rescue:** No primary endpoint may be substituted post-hoc, and secondary/diagnostic arms (E1.3, HARPE junction/interior/+pos split, IKBKAP, linear scale, frozen-model transfer, `WEFT_pair_bonf`, `SBS2 vs SBS13` heterogeneity, `(2,3,4)`, case-only Secant) **cannot rescue a failed primary endpoint**.
+2. **Frozen Runner, Module Hashes & Fixed Seeds (`T01-S14b`, `T01-S15`):**
+   - **One-Shot Command (post-`AUDIT 1` GO only):**
+     `python -u workspaces/01_weft_skeleton/scripts/v06_val_dev_confirmatory.py --confirm-audit1-go`
+   - **Single Execution Guarantee:** Script refuses to run without `--confirm-audit1-go`, refuses to overwrite an existing `results/v06_val_dev_confirmatory.json`, verifies all 8 locked input SHA256s, and logs `git HEAD`, `workspace_dirty`, and all script/import SHA256s in the output JSON. Every endpoint is reported regardless of outcome.
+   - **Locked Runner & Import SHA256s:**
+     - `scripts/v06_val_dev_confirmatory.py`: `d6a1a2682243f468bf157620d67f6c4371659996f42d2c6ce4d954d3beedb15f`
+     - `scripts/weft_skeleton.py`: `fcef5017f6daafc5dc48337dda60b9b5d63984c730ff3ed6bf71da3158e0b733`
+     - `scripts/weft_skeleton_v2.py`: `dfa6a8a6ab63d2bf5f4d31a8b9b4e4b172d084ba6c9d8a9fa96284dd314ec5f2`
+     - `scripts/v03_t1_harpe_dpr.py`: `c03806e8d6acf24e149b76d968a612db1f531cde012e04490dd58de5546a3e3b`
+     - `scripts/v03_t2_human_5ss.py`: `629787a2e02da95b98e623b753021bf21291b29e0161d1fca40a0e82cd38088d`
+     - `scripts/v03_t3_apobec3a_hairpins.py`: `1d64df8e7e99f2e22f3d47480fd349acffdcf5a818074c12f504d2ae4088ff84`
+     - `scripts/v05_s2_s3_stress.py`: `c50e8b0bc7e3c1d01fc146300fbf8a0d32603f9ebf8d5e7c63a66c5f7640685b`
+   - **Locked Fixed Seeds:** `SEED_HARPE = 501`, `SEED_WONG = 502` (per-locus `502 + 17*idx_l`, Jeffreys `+1000`), `SEED_SBS2 = 304`, `SEED_SBS13 = 305`, `SEED_HET = 306`.
+
+---
+
+## 5. Explicit List of Exploratory / Non-Confirmatory Items (Never Claimed as `VAL_DEV` Wins)
 1. **Target 2A (`GENCODE v46` 5'SS):** Descriptive `DEV` Berkson-selection illustration only (`T01-S5` Option b).
 2. **Target 4 (`Rfam` tRNA `RF00005` & SAM-I `RF00162`):** Exploratory only (`T01-S9`, `T01-S10`).
 3. **Target 1 HARPE top-10% one-sample WEFT-Secant:** Descriptive Berkson-caveated diagnostic only (`T01-S8`).

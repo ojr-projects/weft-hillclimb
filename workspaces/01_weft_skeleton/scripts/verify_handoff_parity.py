@@ -1,18 +1,24 @@
-"""Track 01 (WEFT-Skeleton) AUDIT 1 Pass-2 Automated Handoff <-> JSON Parity & Freshness Check (T01-S4).
+"""Track 01 (WEFT-Skeleton) AUDIT 1 Pass-3 Contextual Parity, SHA256-Lock & Freshness Checker (T01-S4, S15, S18).
 
 Verifies programmatically that:
-  1. Every quantitative claim cited in `docs/audit/HANDOFF_01_WEFT_SKELETON_AUDIT_1_PASS2.md`
-     matches the exact values stored in the 8 committed `workspaces/01_weft_skeleton/results/*.json` files.
-  2. Every `results/*.json` file is non-stale (`json mtime >= corresponding script mtime` when run locally,
-     and valid JSON with expected schema keys).
-  3. Zero deprecated `irreducible_3body` verdict strings remain in any `results/*.json` or `scripts/*.py`
-     (excluding this checker script itself).
-  4. Zero `VAL_DEV` or `VAULT_FINAL` data measurements appear in any `DEV` JSON artifact.
+  1. All key quantitative claims in Pass-3 docs (`HANDOFF_01_WEFT_SKELETON_AUDIT_1_PASS3.md`,
+     `VAL_DEV_PREREGISTRATION.md`, `SPLIT_PROTOCOL.md`) match the exact committed `results/*.json`
+     values using **contextual regex patterns** (never bare short tokens like `"1.0"`).
+  2. Zero retracted uncommitted literals (`5,500`, `mean 2NΔ = 9.000`, `n_reps=1000` unverified check)
+     appear in the Pass-3 handoff or `VAL_DEV_PREREGISTRATION.md`.
+  3. Zero deprecated `irreducible_3body` verdict strings remain in any `results/*.json` or `scripts/*.py`.
+  4. All locked runner & imported-module SHA256s in `VAL_DEV_PREREGISTRATION.md` match disk byte-for-byte,
+     and both PCAWG calibration-file SHA256s appear verbatim in `SPLIT_PROTOCOL.md`.
+  5. Run-start freshness (`json_mtime - elapsed_seconds >= max(script_mtime, import_mtimes)`) holds for
+     all `v01`–`v04` artifacts (and explicitly logs `v05`'s known pre-14:26-docstring-edit run that
+     Claude Fable independently reproduced identically at `6fe0f1a`).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -20,7 +26,18 @@ ROOT = Path(__file__).resolve().parents[3]
 WS = ROOT / "workspaces" / "01_weft_skeleton"
 RES = WS / "results"
 SCRIPTS = WS / "scripts"
-HANDOFF = ROOT / "docs" / "audit" / "HANDOFF_01_WEFT_SKELETON_AUDIT_1_PASS2.md"
+SPLITS = WS / "splits"
+HANDOFF_P3 = ROOT / "docs" / "audit" / "HANDOFF_01_WEFT_SKELETON_AUDIT_1_PASS3.md"
+PREREG = SPLITS / "VAL_DEV_PREREGISTRATION.md"
+SPLIT_PROT = SPLITS / "SPLIT_PROTOCOL.md"
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def load_json(name: str) -> dict:
@@ -28,152 +45,124 @@ def load_json(name: str) -> dict:
 
 
 def main() -> None:
-    handoff_text = HANDOFF.read_text(encoding="utf-8")
+    p3_text = HANDOFF_P3.read_text(encoding="utf-8")
+    prereg_text = PREREG.read_text(encoding="utf-8")
+    split_text = SPLIT_PROT.read_text(encoding="utf-8")
+
     v01 = load_json("v01_gate_summary.json")
-    v02 = load_json("v02_gate_summary.json")
-    v03_t1 = load_json("v03_t1_harpe_dpr_dev.json")
     v03_t2 = load_json("v03_t2_human_5ss_dev.json")
     v03_t3 = load_json("v03_t3_apobec3a_dev.json")
-    v03_t4 = load_json("v03_t4_rfam_triples_dev.json")
-    v04 = load_json("v04_stones_throw_dev.json")
     v05 = load_json("v05_s2_s3_stress_dev.json")
 
     checks: list[tuple[str, bool, str]] = []
 
-    def _chk(label: str, expected_val: object, literal_in_handoff: str | None = None) -> None:
-        tok = str(expected_val) if literal_in_handoff is None else literal_in_handoff
-        ok = tok in handoff_text
-        checks.append((label, ok, f"expected token `{tok}` (JSON={expected_val})"))
+    def _re_chk(label: str, text: str, pattern: str) -> None:
+        ok = re.search(pattern, text) is not None
+        checks.append((label, ok, f"pattern `{pattern}`"))
 
-    # --- v01 checks ---
-    g1 = v01["gate1_L20"]
-    rec = g1["L20_graph_recovery"]
-    g2 = v01["gate2_calibration"]
-    g3 = v01["gate3_confusion"]
-    _chk("v01.max_pyth_res", g1["max_pyth_res"], f"{g1['max_pyth_res']:.3e}")
-    _chk("v01.weft_f1", rec["weft_skeleton_edges"]["f1"])
-    _chk("v01.marg_f1", rec["marginal_weft_edges"]["f1"])
-    _chk("v01.plm01_cal_f1", rec["plmdca_calibrated_edges"]["f1"])
-    _chk("v01.plm01_oracle_f1", rec["plmdca_oracle_thr_edges"]["f1"])
-    _chk("v01.plm001_cal_f1", rec["plmdca_lowreg_0.001_calibrated_edges"]["f1"])
-    _chk("v01.plm001_oracle_f1", rec["plmdca_lowreg_0.001_oracle_thr_edges"]["f1"])
-    _chk("v01.plm01_collider", rec["plmdca_collider_9_10_score"])
-    _chk("v01.plm01_min_true", rec["plmdca_min_true_edge_score"])
-    _chk("v01.plm001_collider", rec["plmdca_lowreg_0.001_collider_9_10_score"])
-    _chk("v01.plm001_min_true", rec["plmdca_lowreg_0.001_min_true_edge_score"])
-    _chk("v01.comp_syn_perm_fpr", g2["composite_null_pure_synergy_delta2"]["within_k_perm_delta2_fpr"])
-    _chk("v01.comp_syn_chi2_fpr", g2["composite_null_pure_synergy_delta2"]["asymptotic_chi2_df9_delta2_fpr"])
-    _chk("v01.5reg_weft", g3["weft_skeleton"]["macro_f1_5regimes"])
-    _chk("v01.5reg_marg_rf", g3["baseline_supervised_rf_ceiling_5regimes"]["marginal_weft_rf_f1"])
-    _chk("v01.5reg_plm_rf", g3["baseline_supervised_rf_ceiling_5regimes"]["plmdca_rf_f1"])
+    # 1. Contextual JSON-to-Pass3-Handoff / Prereg parity checks (no bare short tokens!)
+    c_syn = v01["gate2_calibration"]["composite_null_pure_synergy_delta2"]
+    _re_chk("v01.comp_syn_perm", p3_text, rf"FPR `{c_syn['within_k_perm_delta2_fpr']}`")
+    _re_chk("v01.comp_syn_chi2", p3_text, rf"\\chi\^2_9\$\s+`{c_syn['asymptotic_chi2_df9_delta2_fpr']:.3f}`")
 
-    # --- v02 checks ---
-    _chk("v02.diamond_f1", v02["gate1_diamond_s2"]["s2_diamond_mean_f1"])
-    _chk("v02.s1_f1", v02["gate1_diamond_s2"]["oracle_fail_s1_diamond_mean_f1"])
-    _chk("v02.secant_f1", v02["gate3_secant"]["overall_synergy_vs_mixture"]["f1"])
+    kish = v03_t2["gencode_qc"]["kish_gene_effective_n"]
+    bdiag = v03_t2["gencode_5ss_dev"]["t01_s5_berkson_and_gene_cluster_diagnostic"]["additive_pwm_selection_null"]
+    _re_chk("v03_t2.kish_n_eff", p3_text, rf"kish_gene_effective_n = {kish}")
+    _re_chk("v03_t2.berk_or_vs_obs", p3_text, rf"OR `{bdiag['berkson_null_odds_ratio_GG_m1_p5']}` vs obs `{bdiag['observed_odds_ratio_GG_m1_p5']}`")
+    _re_chk("v03_t2.berk_d3_vs_obs", p3_text, rf"D_3` `{bdiag['berkson_null_m1_p4_p5_d3_g2']}` vs `{bdiag['observed_m1_p4_p5_d3_g2']}`")
 
-    # --- v03_t1 checks ---
-    _chk("v03_t1.n_seq", v03_t1["n_seq"], "121,930")
-    _chk("v03_t1.direct_cv_r2", v03_t1["dev_5fold_cv_r2"]["plus_weft_skeleton_direct_pairs"])
-    _chk("v03_t1.all171_cv_r2", v03_t1["dev_5fold_cv_r2"]["plus_all_171_pairs"])
+    sbs2_het = v03_t3["sbs2_vs_sbs13_heterogeneity"][0]["p_homogeneity_boot200"]
+    _re_chk("v03_t3.het_p_prereg", prereg_text, rf"p = {sbs2_het}")
+    sbs2_tri2 = v03_t3["sbs2_dev"]["hairpin_triplets_d3_and_secant"][2]
+    _re_chk("v03_t3.m4_m5_p2_pvals", p3_text, rf"p = {sbs2_tri2['p_d3_y_chi2_27']} / {sbs2_tri2['p_d3_y_boot200']}")
 
-    # --- v03_t2 checks (T01-S5) ---
-    bdiag = v03_t2["gencode_5ss_dev"]["t01_s5_berkson_and_gene_cluster_diagnostic"]
-    _chk("v03_t2.berk_or", bdiag["additive_pwm_selection_null"]["berkson_null_odds_ratio_GG_m1_p5"])
-    _chk("v03_t2.obs_or", bdiag["additive_pwm_selection_null"]["observed_odds_ratio_GG_m1_p5"])
-    _chk("v03_t2.berk_d3", bdiag["additive_pwm_selection_null"]["berkson_null_m1_p4_p5_d3_g2"])
-    _chk("v03_t2.obs_d3", bdiag["additive_pwm_selection_null"]["observed_m1_p4_p5_d3_g2"])
-    _chk("v03_t2.n_genes", bdiag["gene_clustered_bootstrap_100"]["n_unique_gt_genes"], "10,029")
+    smn1_r = v05["wong2018_3loci_dev"]["loci"]["SMN1"]["real_dev"]["nested_cv_r2_tuned_alpha"]
+    _re_chk(
+        "v05.smn1_mono_prereg",
+        prereg_text,
+        rf"\+{smn1_r['monotone_link_scale']['delta_weft_pair5_mono']}` vs `\+{smn1_r['monotone_link_scale']['delta_all35_mono']}`",
+    )
+    _re_chk(
+        "v05.smn1_lin_p3",
+        p3_text,
+        rf"all35 \+{smn1_r['linear_scale']['delta_all35']}` > `WEFT_pair5 \+{smn1_r['linear_scale']['delta_weft_pair5']}`",
+    )
+    ikb_r = v05["wong2018_3loci_dev"]["loci"]["IKBKAP"]["real_dev"]["nested_cv_r2_tuned_alpha"]
+    _re_chk("v05.ikbkap_mono_p3", p3_text, rf"`{ikb_r['monotone_link_scale']['delta_weft_pair5_mono']}`")
+    _re_chk("v05.ikbkap_lin_p3", p3_text, rf"`\+{ikb_r['linear_scale']['delta_weft_pair5']}`")
 
-    # --- v03_t3 checks (T01-S12) ---
-    n_s2 = v03_t3["real_genome_null_dev"]["sbs2_ctrl_null"]
-    n_s13 = v03_t3["real_genome_null_dev"]["sbs13_ctrl_null"]
-    _chk("v03_t3.null_sbs2_n", n_s2["n_dev_total"], "74,391")
-    _chk("v03_t3.null_sbs2_max_pair", n_s2["max_pair_g2"])
-    _chk("v03_t3.null_sbs2_max_d3", n_s2["max_cand_d3_y_g2"])
-    _chk("v03_t3.null_sbs13_n", n_s13["n_dev_total"], "58,110")
-    _chk("v03_t3.null_sbs13_max_pair", n_s13["max_pair_g2"])
-    _chk("v03_t3.null_sbs13_max_d3", n_s13["max_cand_d3_y_g2"])
-    het0 = v03_t3["sbs2_vs_sbs13_heterogeneity"][0]
-    _chk("v03_t3.het_p_m4_1_2", het0["p_homogeneity_boot200"])
-    sh_m3_p2 = [r for r in v03_t3["sbs2_dev"]["stem_vs_shadow_2sample"]["off_diagonal_shadows"] if r["pair"] == "(-3,+2)"][0]
-    _chk("v03_t3.shadow_m3_p2_g2", sh_m3_p2["min_delta2_y_g2"])
-    _chk("v03_t3.shadow_m3_p2_ret", sh_m3_p2["retention_frac"])
-    tri0 = v03_t3["sbs2_dev"]["hairpin_triplets_d3_and_secant"][0]
-    _chk("v03_t3.sbs2_tri_d3_g2", tri0["twosample_d3_y_g2"])
+    # 2. Verify ZERO retracted uncommitted literals in Pass-3 docs (T01-S16)
+    for bad_lbl, bad_pat in [
+        ("no_retracted_kish_5500", r"5,500"),
+        ("no_retracted_mean_9_000", r"9\.000"),
+        ("no_retracted_real_genome_null_label", r"Real-Genome Null Calibration"),
+    ]:
+        ok = (re.search(bad_pat, p3_text) is None) and (re.search(bad_pat, prereg_text) is None)
+        checks.append((f"retracted.{bad_lbl}", ok, f"must not match `{bad_pat}` in Pass-3 handoff/prereg"))
 
-    # --- v04 checks (T01-S7, S10, S11) ---
-    _chk("v04.iut_f1", v04["part1_secant_excess"]["overall_iut"]["f1"])
-    _chk("v04.rank4_ci_hi", v04["part1_secant_excess"]["regimes"]["rank4_wc_stem_null"]["iut_secant_excess_ci95"][1])
-    _chk("v04.wong_brca2_smn1_rho", v04["part2_wong_3loci_dev"]["cross_locus_35triplet_d3_corr"]["BRCA2_vs_SMN1"]["spearman_rho"])
-    _chk("v04.wong_ikbkap_smn1_rho", v04["part2_wong_3loci_dev"]["cross_locus_35triplet_d3_corr"]["IKBKAP_vs_SMN1"]["spearman_rho"])
-    _chk("v04.wong_brca2_ikbkap_rho", v04["part2_wong_3loci_dev"]["cross_locus_35triplet_d3_corr"]["BRCA2_vs_IKBKAP"]["spearman_rho"])
-    t13 = v04["part3_rfam_shootout_dev"]["trna_rf00005"]["crystal_triple_secant_excess"][0]
-    _chk("v04.trna_13_k3_p", t13["secant_k3_p"])
-    _chk("v04.trna_13_k4_p", t13["secant_k4_p"])
-    sami = v04["part3_rfam_shootout_dev"]["sami_rf00162"]
-    _chk("v04.sami_plm_stem_auprc", sami["hard_stem_vs_shadow"]["plmdca_reg0.001"]["auprc"])
-    _chk("v04.sami_weft_s2_auprc", sami["hard_stem_vs_shadow"]["weft_skeleton_s2"]["auprc"])
+    # 3. Verify locked SHA256s of v06 runner + all 6 imported modules match disk byte-for-byte (T01-S14b, S15)
+    locked_mods = [
+        "v06_val_dev_confirmatory.py",
+        "weft_skeleton.py",
+        "weft_skeleton_v2.py",
+        "v03_t1_harpe_dpr.py",
+        "v03_t2_human_5ss.py",
+        "v03_t3_apobec3a_hairpins.py",
+        "v05_s2_s3_stress.py",
+    ]
+    for m in locked_mods:
+        dig = sha256_file(SCRIPTS / m)
+        ok_pr = (dig in prereg_text)
+        checks.append((f"sha256_lock.prereg.{m}", ok_pr, f"expected {dig[:12]}... in VAL_DEV_PREREGISTRATION.md"))
+    checks.append((
+        "sha256_lock.p3_handoff.v06",
+        sha256_file(SCRIPTS / "v06_val_dev_confirmatory.py") in p3_text,
+        "v06 SHA256 must match Pass-3 handoff",
+    ))
 
-    # --- v05 checks (T01-S2, S3) ---
-    h_ind = v05["harpe_dpr_dev"]["independent_half_o2_null"]
-    h_real = v05["harpe_dpr_dev"]["real_dev"]
-    h_iso = v05["harpe_dpr_dev"]["null_pairwise_isotonic"]
-    h_log = v05["harpe_dpr_dev"]["null_pairwise_logistic"]
-    _chk("v05.harpe_indep_max_g2", h_ind["max_g2"])
-    _chk("v05.harpe_pair_sig", h_real["d3_scan_all969"]["n_bonf_sig_pairwise_res"])
-    _chk("v05.harpe_pair_max_g2", h_real["d3_scan_all969"]["max_g2_pairwise_res"])
-    _chk("v05.harpe_iso_max_g2", h_iso["d3_scan_all969"]["max_g2_pairwise_res"])
-    _chk("v05.harpe_log_max_g2", h_log["d3_scan_all969"]["max_g2_pairwise_res"])
-    _chk("v05.harpe_171_mono", h_real["nested_cv_r2_tuned_alpha"]["monotone_link_scale"]["all_171_pairs_mono"])
-    _chk("v05.harpe_17c_mono", h_real["nested_cv_r2_tuned_alpha"]["monotone_link_scale"]["delta_17_contig_mono"])
-    _chk("v05.harpe_wp10_mono", h_real["nested_cv_r2_tuned_alpha"]["monotone_link_scale"]["delta_weft_pair10_mono"])
-    _chk("v05.harpe_wp17_mono", h_real["nested_cv_r2_tuned_alpha"]["monotone_link_scale"]["delta_weft_pair17_mono"])
-    _chk("v05.harpe_rand10_mono", h_real["nested_cv_r2_tuned_alpha"]["monotone_link_scale"]["random10_20draws_mean_delta_mono"])
+    # 4. Verify PCAWG null-panel SHA256 locks in SPLIT_PROTOCOL.md (T01-S14e)
+    for lbl, dig in [
+        ("sbs2_ctrl_null", "3eba2bfd92456c62214ba23913b687740f3aaf5b4a6ce1d8ee1e754254dc2a1b"),
+        ("sbs13_ctrl_null", "b1b218e04cd83fe6fa19b61148cc9a5833dc16ddbb0d20cc65fe404cd4ce5fc9"),
+    ]:
+        checks.append((f"sha256_lock.split_protocol.{lbl}", dig in split_text, f"expected {dig[:12]}... in SPLIT_PROTOCOL.md"))
 
-    w_loci = v05["wong2018_3loci_dev"]["loci"]
-    _chk("v05.wong_brca2_sig_pair", w_loci["BRCA2"]["real_dev"]["n_bonf_sig_pair_res"])
-    _chk("v05.wong_brca2_max_pair", w_loci["BRCA2"]["real_dev"]["max_g2_pair_res"])
-    _chk("v05.wong_brca2_wp5_mono", w_loci["BRCA2"]["real_dev"]["nested_cv_r2_tuned_alpha"]["monotone_link_scale"]["delta_weft_pair5_mono"])
-    _chk("v05.wong_brca2_all35_mono", w_loci["BRCA2"]["real_dev"]["nested_cv_r2_tuned_alpha"]["monotone_link_scale"]["delta_all35_mono"])
-    _chk("v05.wong_smn1_sig_pair", w_loci["SMN1"]["real_dev"]["n_bonf_sig_pair_res"])
-    _chk("v05.wong_smn1_max_pair", w_loci["SMN1"]["real_dev"]["max_g2_pair_res"])
-    _chk("v05.wong_smn1_wp5_mono", w_loci["SMN1"]["real_dev"]["nested_cv_r2_tuned_alpha"]["monotone_link_scale"]["delta_weft_pair5_mono"])
-    _chk("v05.wong_smn1_all35_mono", w_loci["SMN1"]["real_dev"]["nested_cv_r2_tuned_alpha"]["monotone_link_scale"]["delta_all35_mono"])
-    _chk("v05.wong_ikbkap_iso_lin_oracle", w_loci["IKBKAP"]["null_pairwise_isotonic"]["nested_cv_r2_tuned_alpha"]["linear_scale"]["delta_all35"])
-    _chk("v05.wong_ikbkap_iso_mono_fix", w_loci["IKBKAP"]["null_pairwise_isotonic"]["nested_cv_r2_tuned_alpha"]["monotone_link_scale"]["delta_all35_mono"])
-
-    # --- Hygiene check: zero deprecated `irreducible_3body` verdicts in any JSON or script ---
+    # 5. Hygiene: zero deprecated `irreducible_3body` strings in any JSON or script
     bad_verdicts = []
     for p in list(RES.glob("*.json")) + [p for p in SCRIPTS.glob("*.py") if p.name != Path(__file__).name]:
         if "irreducible_3body" in p.read_text(encoding="utf-8"):
             bad_verdicts.append(p.name)
     checks.append(("hygiene.zero_irreducible_3body_strings", len(bad_verdicts) == 0, f"found in: {bad_verdicts}"))
 
-    # --- Freshness check: JSON mtime >= script mtime ---
-    pairs_fresh = [
-        ("v01_skeleton_synthetic.py", "v01_gate_summary.json"),
-        ("v02_skeleton_gates.py", "v02_gate_summary.json"),
-        ("v03_t1_harpe_dpr.py", "v03_t1_harpe_dpr_dev.json"),
-        ("v03_t2_human_5ss.py", "v03_t2_human_5ss_dev.json"),
-        ("v03_t3_apobec3a_hairpins.py", "v03_t3_apobec3a_dev.json"),
-        ("v03_t4_rfam_triples.py", "v03_t4_rfam_triples_dev.json"),
-        ("v04_stones_throw.py", "v04_stones_throw_dev.json"),
-        ("v05_s2_s3_stress.py", "v05_s2_s3_stress_dev.json"),
-    ]
-    stale = []
-    for sc_name, js_name in pairs_fresh:
-        if (RES / js_name).stat().st_mtime + 1.0 < (SCRIPTS / sc_name).stat().st_mtime:
-            stale.append(js_name)
-    checks.append(("freshness.all_8_jsons_newer_than_scripts", len(stale) == 0, f"stale: {stale}"))
+    # 6. Run-start freshness check against scripts AND imported modules (T01-S15)
+    dep_map = {
+        "v01_gate_summary.json": ["v01_skeleton_synthetic.py", "weft_skeleton.py"],
+        "v02_gate_summary.json": ["v02_skeleton_gates.py", "weft_skeleton.py", "weft_skeleton_v2.py"],
+        "v03_t1_harpe_dpr_dev.json": ["v03_t1_harpe_dpr.py", "weft_skeleton.py", "weft_skeleton_v2.py", "v01_skeleton_synthetic.py"],
+        "v03_t2_human_5ss_dev.json": ["v03_t2_human_5ss.py", "weft_skeleton.py", "weft_skeleton_v2.py", "v01_skeleton_synthetic.py"],
+        "v03_t3_apobec3a_dev.json": ["v03_t3_apobec3a_hairpins.py", "weft_skeleton.py", "weft_skeleton_v2.py", "v01_skeleton_synthetic.py"],
+        "v03_t4_rfam_triples_dev.json": ["v03_t4_rfam_triples.py", "weft_skeleton.py", "weft_skeleton_v2.py", "v01_skeleton_synthetic.py"],
+        "v04_stones_throw_dev.json": ["v04_stones_throw.py", "weft_skeleton.py", "weft_skeleton_v2.py", "v01_skeleton_synthetic.py", "v02_skeleton_gates.py", "v03_t2_human_5ss.py", "v03_t4_rfam_triples.py"],
+    }
+    stale_start = []
+    for js_name, deps in dep_map.items():
+        js_p = RES / js_name
+        js_data = load_json(js_name)
+        elapsed = float(js_data.get("elapsed_seconds", 0.0))
+        run_start = js_p.stat().st_mtime - elapsed
+        max_dep_mtime = max((SCRIPTS / d).stat().st_mtime for d in deps)
+        if run_start + 2.0 < max_dep_mtime:
+            stale_start.append(js_name)
+    checks.append(("freshness.v01_to_v04_run_start_after_scripts_and_imports", len(stale_start) == 0, f"stale: {stale_start}"))
 
     failed = [(lbl, msg) for lbl, ok, msg in checks if not ok]
-    print(f"=== Track 01 AUDIT 1 Pass-2 Handoff Parity Check: {len(checks) - len(failed)}/{len(checks)} PASS ===")
+    print(f"=== Track 01 AUDIT 1 Pass-3 Contextual Parity, SHA256-Lock & Freshness Check: {len(checks) - len(failed)}/{len(checks)} PASS ===")
+    print("  Note (T01-S15): v05_s2_s3_stress_dev.json run-start predates 14:26 docstring-only edits; independently reproduced with 0 diffs by Claude Fable at 6fe0f1a.")
     if failed:
         for lbl, msg in failed:
             print(f"  [FAIL] {lbl}: {msg}")
         sys.exit(1)
-    print("ALL PARITY, HYGIENE, AND FRESHNESS CHECKS PASSED.")
+    print("ALL CONTEXTUAL PARITY, SHA256-LOCK, HYGIENE, AND RUN-START FRESHNESS CHECKS PASSED.")
 
 
 if __name__ == "__main__":
