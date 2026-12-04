@@ -121,3 +121,20 @@
 
 - **Decision / Stone's Throw Pause:**
   - `v0.2` has cleared every major biological and statistical gate (`Petljak` LOF+GOF causal proof, `Zou` `6×` small-$N$ rescue, `RFD` template polarity, `SBS5` + `chr22` `RC-even` vs `RC-odd` geometric dichotomy). Ready for either a brief Stone's Throw check on `DEV` or immediate freeze & self-submission of **`docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_1.md`** to Claude Fable for **`AUDIT 1`** (prior to touching `VAL_DEV`!).
+
+---
+
+## Entry 003 — 2026-12-04 — `[03_weft_repair] v0.2b` — Stone's Throw Unification (Universal Human `Pyr>G` `(+2,+3)` Law) & Freeze for Claude Fable `AUDIT 1`
+
+- **Hypothesis Tested (Stone's Throw Pause):** Prompted by `Petljak REV1_KO` retaining `23.8%` `C>G` with intact `(+2,+3)` ($\gamma = +0.84$) and `Petljak VCN C>G vs C>T` ($Z = +2.83$), tested whether our frozen PCAWG `DEV` `SBS13-vs-SBS2` `(+2,+3)` strand-polar motif (`b_full` split into orthogonal `b_rc_odd` and `b_rc_even`) generalizes across non-APOBEC somatic `C>G`, shared nascent-dCMP-insertion `T>G` (`Pyr>G`), and human germline `1000G DEV chr22`.
+- **Script & Artifact:** `workspaces/03_weft_repair/scripts/v02b_dev_cg_generalization.py` -> `results/v02b_dev_cg_generalization.json` (`N = 5,096,474` unique non-CpG non-repeat PCAWG `DEV` SNVs + `1000G DEV chr22` true non-CpG SNVs).
+- **Headline Generalization Findings (all exact-0.0-APOBEC / exact-0.0-SBS17 donors verified by reviewer `1d792053`):**
+  - **Zero-APOBEC PCAWG `DEV` `VCN` `C>G vs C>T` (`D = 765` donors, `820k vs 97k`):** $T_9 = 356.4$, $Z_{\text{full}} = +16.35$ (donor-clust `+11.71`, $\cos = +0.83$), `Z_odd | RC_even_6df = +5.82` (donor-clust `+5.62`). Replicates in pure `SBS5 VCN` ($Z_{\text{full}} = +12.29$) and `SBS40 VCN` ($Z_{\text{full}} = +4.75$).
+  - **Zero-APOBEC, Zero-SBS17 PCAWG `DEV` `T>G` (`D = 694` donors):**
+    - `T>G vs T>A` (`337k vs 177k`): $T_9 = 220.9$, $Z_{\text{full}} = +9.76$ (donor-clust `+4.39`), **`Z_odd | RC_even_6df = +12.06` (donor-clust `+6.52`, `Z_even = +2.10` — dominated by pure `RC-odd`!)**; pure `SBS5 T>G vs T>A` $Z_{\text{odd}} = +4.47$; pure `SBS40 T>G vs T>A` $Z_{\text{odd}} = +4.83$.
+    - `T>G vs T>C` (`573k vs 177k`): $T_9 = 456.7$, $Z_{\text{full}} = +17.35$ (donor-clust `+9.64`, $\cos = +0.76$), `Z_odd | RC_even_6df = +6.00` (donor-clust `+4.27`). Including `SBS17b` amplifies this to $Z_{\text{full}} = +42.66, Z_{\text{odd}|\text{even}} = +34.20, \cos = +0.90$!
+  - **Human Germline `1000G DEV chr22` (`751–752` 50-kb blocks):**
+    - `VCN C>G vs C>T` (`89k vs 28k`): $T_9 = 138.8$, $Z_{\text{full}} = +9.46$ (50-kb sand `+8.75`, $\cos = +0.82$), **`Z_odd | RC_even_6df = +5.98` (50-kb sand `+5.87`)**.
+    - `ALL T>G vs T>C` (`84k vs 25k`): $T_9 = 69.2$, $Z_{\text{full}} = +6.81$ (50-kb sand `+6.62`, $\cos = +0.75$), **`Z_odd | RC_even_6df = +3.60` (50-kb sand `+3.59`)**.
+- **Pre-Freeze Internal Review (`1d792053-b97c-4cf8-b696-0d5697c8805c`):** **PASS — 0 bugs found.** Independently verified zero held-out access, exact coordinates (`5,000/5,000` MAF `ctx[10]==ref`), exact `b_odd @ b_even = 1.6e-18`, exact conditional `Z_odd | RC_even_6df`, donor-clustered & 50-kb block-sandwich robustness, and exact `0.0` `SBS2+SBS13`/`SBS17` in filtered specimens.
+- **Decision:** **FREEZE `v0.2b` CANDIDATE & SELF-SUBMIT FOR CLAUDE FABLE `AUDIT 1`** (`docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_1.md`). Hold `VAL_DEV` (`PCAWG validation` + `1000G chr18`) and `VAULT_FINAL` (`nonPCAWG` + `1000G chr20`) sealed until `AUDIT 1` clears!
