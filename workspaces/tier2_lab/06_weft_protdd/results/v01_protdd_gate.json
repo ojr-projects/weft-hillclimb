@@ -1,0 +1,64 @@
+{
+  "config": {
+    "reps": 25,
+    "fast": false,
+    "only_gate3": false
+  },
+  "elapsed_sec": 202.0461642742157,
+  "gate1_gate2": {
+    "elapsed_sec": 64.18327045440674,
+    "gate1_null_fwer": {
+      "unstrat_WHT": 1.0,
+      "SIM_Neyman_k2": 0.04
+    },
+    "gate1_power": {
+      "SIM_Neyman_k2_power": 0.96,
+      "SIM_Neyman_k2_offtarget": 0.04
+    },
+    "gate2_null_fwer": {
+      "phi1_only_k3": 1.0,
+      "seq_phi2_k3": 0.04
+    },
+    "gate2_power": {
+      "seq_phi2_k3_power": 0.8,
+      "seq_phi2_k3_offtarget_1pass": 0.96,
+      "seq_phi2_k3_offtarget_stepdown": 0.24
+    }
+  },
+  "gate3": {
+    "elapsed_sec": 131.21932864189148,
+    "mean_aa_pair_coverage": 0.10796947368421053,
+    "mean_cc_count": 9.68,
+    "rates": {
+      "full361_salt": 0.0,
+      "full361_hydro": 0.0,
+      "full361_cc": 0.0,
+      "full361_offtarget": 0.08,
+      "harm16_salt": 0.76,
+      "harm16_hydro": 0.6,
+      "harm16_cc": 0.0,
+      "harm16_offtarget": 0.2,
+      "skat_salt": 0.0,
+      "skat_hydro": 0.0,
+      "skat_cc": 0.44,
+      "skat_offtarget": 0.08,
+      "unif_salt": 0.72,
+      "unif_hydro": 0.48,
+      "unif_cc": 0.4,
+      "unif_offtarget": 0.16
+    }
+  },
+  "gate4": {
+    "elapsed_sec": 6.642135858535767,
+    "mean_alpha_hat": 1.0273406963787801,
+    "rates": {
+      "naive_diff_shared_fwer": 1.0,
+      "naive_diff_all_null_fwer": 1.0,
+      "dd_shared_fwer": 0.0,
+      "dd_all_null_fwer": 0.0,
+      "dd_power_p1": 1.0,
+      "dd_power_p2": 1.0,
+      "dd_power_both": 1.0
+    }
+  }
+}
