@@ -1,0 +1,156 @@
+{
+  "note": "Metadata-only Rule 5 verification for WEFT-Fiber v0.2 candidate deep footprinting datasets. Corrected GSE155069 (ChIP-seq) -> E-MTAB-9033 / E-MTAB-9123 (Sonmezer & Krebs Mol Cell 2021).",
+  "daf_seq_zenodo_15391983": {
+    "status": "OK",
+    "url": "https://zenodo.org/api/records/15391983",
+    "title": "Accessory data for DAF-seq Manuscript",
+    "doi": "10.5281/zenodo.15391983",
+    "n_files": 6,
+    "total_size_mb": 830.376,
+    "files": [
+      {
+        "key": "JASPAR2022_combined_meme_matrices_homo_sapiens.txt",
+        "size_mb": 0.598,
+        "checksum": "md5:f8abb6194617dfc1e1dc1b7509e2acb9",
+        "download_url": "https://zenodo.org/api/records/15391983/files/JASPAR2022_combined_meme_matrices_homo_sapiens.txt/content"
+      },
+      {
+        "key": "gencodev45_Ensembl_canonical_TSS.bed",
+        "size_mb": 27.492,
+        "checksum": "md5:ee7cea5e1737e4589db911dd21056502",
+        "download_url": "https://zenodo.org/api/records/15391983/files/gencodev45_Ensembl_canonical_TSS.bed/content"
+      },
+      {
+        "key": "Merged_CTCF_motifs.bed",
+        "size_mb": 205.869,
+        "checksum": "md5:2d96c8ba233c770d299e5006ef6583af",
+        "download_url": "https://zenodo.org/api/records/15391983/files/Merged_CTCF_motifs.bed/content"
+      },
+      {
+        "key": "hg38.fa.out.repeatmasker.sort.bed",
+        "size_mb": 430.688,
+        "checksum": "md5:728c640c433f2f960bf9b091c7e62079",
+        "download_url": "https://zenodo.org/api/records/15391983/files/hg38.fa.out.repeatmasker.sort.bed/content"
+      },
+      {
+        "key": "analysis-HG002_WGS-4142-deepvariant.phased.vcf.gz",
+        "size_mb": 165.721,
+        "checksum": "md5:823a3542972126e6366a058617d6a8b6",
+        "download_url": "https://zenodo.org/api/records/15391983/files/analysis-HG002_WGS-4142-deepvariant.phased.vcf.gz/content"
+      },
+      {
+        "key": "blacklist_hg38_ENCODE_2020_ENCFF356LFX.bed.gz",
+        "size_mb": 0.008,
+        "checksum": "md5:393688b4f06c9ce26165d47433dd8c37",
+        "download_url": "https://zenodo.org/api/records/15391983/files/blacklist_hg38_ENCODE_2020_ENCFF356LFX.bed.gz/content"
+      }
+    ]
+  },
+  "daf_seq_bioproject_PRJNA1203351": {
+    "status": "OK",
+    "project": "PRJNA1203351",
+    "n_runs": 91,
+    "total_fastq_gb": 119.634,
+    "sample_runs": [
+      {
+        "run_accession": "SRR31837012",
+        "experiment_title": "Revio sequencing: scDAF-seq Cell B SMRTcell 1",
+        "read_count": "6028101",
+        "base_count": "29137666533",
+        "fastq_bytes": "9272167769",
+        "submitted_bytes": "",
+        "instrument_platform": "PACBIO_SMRT"
+      },
+      {
+        "run_accession": "SRR33130340",
+        "experiment_title": "Revio sequencing: scDAF-seq Cell 6 Consensus Reads",
+        "read_count": "945393",
+        "base_count": "4517497658",
+        "fastq_bytes": "",
+        "submitted_bytes": "",
+        "instrument_platform": "PACBIO_SMRT"
+      },
+      {
+        "run_accession": "SRR33130343",
+        "experiment_title": "Revio sequencing: GM12878 UBA1 M.SssI + SsDddA processed data",
+        "read_count": "184071",
+        "base_count": "686174109",
+        "fastq_bytes": "79379473",
+        "submitted_bytes": "",
+        "instrument_platform": "PACBIO_SMRT"
+      },
+      {
+        "run_accession": "SRR33130352",
+        "experiment_title": "Revio sequencing: COLO829BLT Targeted DAF-seq with Deamination Calls",
+        "read_count": "172011",
+        "base_count": "632278190",
+        "fastq_bytes": "",
+        "submitted_bytes": "",
+        "instrument_platform": "PACBIO_SMRT"
+      },
+      {
+        "run_accession": "SRR33130353",
+        "experiment_title": "Revio sequencing: GM12878 0.25 uM SsDddA 20 minutes phased NAPA Reads",
+        "read_count": "17926",
+        "base_count": "76563849",
+        "fastq_bytes": "",
+        "submitted_bytes": "",
+        "instrument_platform": "PACBIO_SMRT"
+      },
+      {
+        "run_accession": "SRR33130354",
+        "experiment_title": "Revio sequencing: GM12878 1 uM SsDddA 20 minutes phased NAPA Reads",
+        "read_count": "25230",
+        "base_count": "109238452",
+        "fastq_bytes": "",
+        "submitted_bytes": "",
+        "instrument_platform": "PACBIO_SMRT"
+      },
+      {
+        "run_accession": "SRR33130360",
+        "experiment_title": "Revio sequencing: scDAF-seq Cell 11 Consensus Reads",
+        "read_count": "840252",
+        "base_count": "2582640088",
+        "fastq_bytes": "",
+        "submitted_bytes": "",
+        "instrument_platform": "PACBIO_SMRT"
+      },
+      {
+        "run_accession": "SRR33130898",
+        "experiment_title": "Revio sequencing: Heart SLC39A4 Targeted DAF-seq",
+        "read_count": "1296755",
+        "base_count": "2754189616",
+        "fastq_bytes": "491771658",
+        "submitted_bytes": "",
+        "instrument_platform": "PACBIO_SMRT"
+      }
+    ]
+  },
+  "boulanger_ont_smf_EMTAB14663": {
+    "status": "OK",
+    "accession": "E-MTAB-14663",
+    "url": "https://www.ebi.ac.uk/biostudies/api/v1/studies/E-MTAB-14663",
+    "title": "SMF-ONT in S2 and OSC Drosophila cell lines",
+    "release_date": null,
+    "links": [],
+    "ena_summary": null
+  },
+  "sonmezer_smf_EMTAB9033": {
+    "status": "OK",
+    "accession": "E-MTAB-9033",
+    "url": "https://www.ebi.ac.uk/biostudies/api/v1/studies/E-MTAB-9033",
+    "title": "Amplicon based single molecule footprinting on ES cells and derivatives",
+    "release_date": null,
+    "links": [],
+    "ena_summary": null
+  },
+  "sonmezer_smf_EMTAB9123": {
+    "status": "OK",
+    "accession": "E-MTAB-9123",
+    "url": "https://www.ebi.ac.uk/biostudies/api/v1/studies/E-MTAB-9123",
+    "title": "Bait-capture based single molecule footprinting on ES cells and derivatives",
+    "release_date": null,
+    "links": [],
+    "ena_summary": null
+  }
+}
