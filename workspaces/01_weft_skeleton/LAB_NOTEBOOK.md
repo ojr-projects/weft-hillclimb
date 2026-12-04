@@ -167,3 +167,10 @@
   - Caught & fixed **3 P1 + 3 P2 issues**: (1) SMN1 `tri_order[:8]` truncation (recovered `12/35` sig triplets & added `['-2','-1','+3']` to 6 cross-locus hits); (2) strictly in-fold $D_3^Y$ feature selection inside `_nested_cv_r2` (zero selection leakage!); (3) CRN-paired EM starts in `calibrate_weft_secant_excess` (`Sprinzl_10-25-45` `p_dsec = 0.965`); (4) `verdict` edge-case label; (5) `plmDCA max_iter=500` (`0` warnings); (6) SAM-I `top_lr_set 250 -> 600` (`AUPRC 0.7669 -> 0.7843`) + `n_boot=200` on crystal triples. Full post-fix re-run verified cleanly.
 
 - **Decision:** Stone's-Throw polish complete and spotless. Ready to freeze and write `docs/audit/HANDOFF_01_WEFT_SKELETON_AUDIT_1.md` for Claude Fable **`AUDIT 1`** whenever O.J.R. gives the word!
+
+
+---
+
+## Entry 005 — 2026-12-04 — `[01_weft_skeleton]` `AUDIT 1` Freeze & Builder Self-Submission (`7dad4c6`)
+- **Action:** Frozen code & regenerated JSON artifacts at commit **`7dad4c6`** (`7dad4c6280c065b9cc6d67c54ab7c13f0f19ecd2`), verified clean workspace status and exact JSON line mappings across all 7 artifacts, flipped `STATUS.md` to `CONFIRMATORY — AWAITING AUDIT 1`, and wrote 1-page handoff packet [`docs/audit/HANDOFF_01_WEFT_SKELETON_AUDIT_1.md`](../../docs/audit/HANDOFF_01_WEFT_SKELETON_AUDIT_1.md).
+- **Vault Status:** `VAL_DEV` and `VAULT_FINAL` remain 100% physically sealed per `splits/SPLIT_PROTOCOL.md`. Awaiting Claude Fable `AUDIT 1` verdict before unsealing `VAL_DEV`.
