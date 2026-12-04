@@ -1,0 +1,83 @@
+{
+  "config": {
+    "reps": 25,
+    "fast": false
+  },
+  "elapsed_sec": 102.41449117660522,
+  "amari_pythagorean": {
+    "pure_G6_ProGly_Basic": {
+      "kl_total": 0.013232209128981712,
+      "kl_g6": 0.013232209128981903,
+      "kl_aa_given_g6": -1.9870939473541654e-17,
+      "kl_syn_given_aa": -1.4918765235650905e-16,
+      "pythagorean_err": 2.2551405187698492e-17,
+      "naive_coarsened_kl_g6": 0.013232209128981749,
+      "naive_coarsened_kl_aa_minus_g6": 1.9081958235744878e-17,
+      "naive_noncommutativity_err_g6": 1.5439038936193583e-16,
+      "naive_noncommutativity_err_aa": 3.895289770928653e-17
+    },
+    "pure_AA_ProPro": {
+      "kl_total": 0.005141172998063871,
+      "kl_g6": 0.001128766045857212,
+      "kl_aa_given_g6": 0.004012406952206649,
+      "kl_syn_given_aa": 3.097973420317025e-17,
+      "pythagorean_err": 2.0816681711721685e-17,
+      "naive_coarsened_kl_g6": 0.001128766045857125,
+      "naive_coarsened_kl_aa_minus_g6": 0.004012406952206741,
+      "naive_noncommutativity_err_g6": 8.695301423333746e-17,
+      "naive_noncommutativity_err_aa": 9.194034422677078e-17
+    },
+    "pure_syn_CGA_CGA": {
+      "kl_total": 0.0010777667478465685,
+      "kl_g6": 8.454031677143265e-06,
+      "kl_aa_given_g6": 2.496760283314435e-05,
+      "kl_syn_given_aa": 0.0010443451133363075,
+      "pythagorean_err": 2.667137344314341e-17,
+      "naive_coarsened_kl_g6": 8.45403167710607e-06,
+      "naive_coarsened_kl_aa_minus_g6": 2.496760283315039e-05,
+      "naive_noncommutativity_err_g6": 3.7194910779830836e-17,
+      "naive_noncommutativity_err_aa": 6.037650848028653e-18
+    },
+    "mixed_skewed_usage": {
+      "kl_total": 0.02298469769827342,
+      "kl_g6": 0.005315610312910772,
+      "kl_aa_given_g6": 0.0040996259269444005,
+      "kl_syn_given_aa": 0.013569461458418268,
+      "pythagorean_err": 2.0816681711721685e-17,
+      "naive_coarsened_kl_g6": 0.005315610312910778,
+      "naive_coarsened_kl_aa_minus_g6": 0.004099625926944603,
+      "naive_noncommutativity_err_g6": 6.071532165918825e-18,
+      "naive_noncommutativity_err_aa": 2.0209528495129803e-16
+    },
+    "paired_2x61x61_dd_noncommutativity": {
+      "true_nested_61_dd_kl": -7.593110989742758e-19,
+      "naive_coarsened_G6_dd_kl_hallucination": 0.003676887429286765,
+      "noncommutativity_gap": 0.003676887429286766
+    }
+  },
+  "null_calibration": {
+    "reps": 25,
+    "mean_top10_gene_read_share": 0.673,
+    "mean_rho_hat": 0.0221,
+    "single_cond_rnase_oracle_fail_fwer": 1.0,
+    "uncapped_site_boot_oracle_fail_fwer": 1.0,
+    "qb_capped_site_boot_fwer": 0.08,
+    "qb_capped_gene_clustered_fwer": 0.0
+  },
+  "power": {
+    "n_reps": 15,
+    "power_nonadj_G6_m2_0": 0.9333333333333333,
+    "power_adj_PA_m1_0": 0.4,
+    "offtarget_fwer": 0.06666666666666667
+  },
+  "heldout_gene_split_dll": {
+    "n_gene_splits": 12,
+    "mean_dLL_o2_all_vs_adj": 17.19,
+    "pos_frac_o2_all_vs_adj": 1.0,
+    "mean_dLL_o3_tri_vs_o2_all": 1.88,
+    "pos_frac_o3_tri_vs_o2_all": 0.5833333333333334,
+    "mean_dLL_full_vs_adj": 19.08,
+    "pos_frac_full_vs_adj": 1.0,
+    "mean_dLL_full_vs_o1": 21.57
+  }
+}

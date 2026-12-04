@@ -150,3 +150,13 @@
 - **Internal Code & Math Integrity Review (`7e3b8822`):**
   - Caught & fixed 1 P1 bug: `fit_cond_binomial_with_gene_fe` checked only `max(|d_beta|)` for convergence (leaving `alpha_g` unconverged under strong DE or `P=0`); fixed to `max(max_beta_step, max_alpha_step) < 1e-5` and re-run cleanly.
 - **Decision:** **PROMOTE (`READY FOR STANDALONE WORKSPACE / v0.2`)!** Overwhelming pass on BOTH Gate A and real yeast RNase I Gate B. Next (`v0.2`): add hierarchical BLOSUM62/group-shrunk Order-3 + batch-stratified replicate-robust SEs + expand to bacterial antibiotics (`GSE86536` Cam/Lzd, `GSE64488` `Δefp`, `GSE61619` Ery/Tel) & yeast disomes.
+
+---
+
+## Entry 005 — 2026-12-04 — Promoted `05_weft_ribo` (Chat 7) & `07_weft_radon` (Chat 8) to Standalone Top-Level Workspaces
+
+- **Authorized by O.J.R.:** Promoted both Wave-2 Tier-2 passers (`388928b`) into standalone top-level exclusive workspaces matching the Wave-1 (`04`/`06`) governance template:
+  - **`workspaces/05_weft_ribo/` (Chat 7):** Standalone `README.md`, `STATUS.md`, `LAB_NOTEBOOK.md`, `scripts/`, `results/`, `splits/SPLIT_PROTOCOL.md`, plus isolated pre-staged `scratch/05_weft_ribo/` (`GSE89704_RAW.tar`, `sacCer3.fna.gz`, `sacCer3.gff.gz`).
+  - **`workspaces/07_weft_radon/` (Chat 8):** Standalone `README.md`, `STATUS.md`, `LAB_NOTEBOOK.md`, `scripts/`, `results/`, `splits/SPLIT_PROTOCOL.md`, plus isolated pre-staged `scratch/07_weft_radon/` (`NC_000913.2.fna`, `GSE67058_terminators.txt.gz`).
+- Verified all promoted script imports and paths resolve strictly within their standalone workspaces with zero `tier2_lab` dependencies; added `PROMOTED.md` pointers in `workspaces/tier2_lab/{05_weft_ribo,07_weft_radon}/`.
+- **Remaining in `tier2_lab`:** Only `08_weft_spacer` (`DEFERRED`, awaiting explicit O.J.R. decision) or any brand-new future track ideas.
