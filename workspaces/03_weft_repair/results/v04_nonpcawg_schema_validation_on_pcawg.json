@@ -1,0 +1,46 @@
+{
+  "purpose": "Pre-unseal validation of nonPCAWG WGS schema (Bayes posterior + hg19 21bp soft-mask + artifact_sig<=5% + min_dist>=10bp) strictly on PCAWG DEV & VAL_DEV.",
+  "runtime_sec": 98.68,
+  "pcawg_discovery_bridge": {
+    "split": "discovery",
+    "posterior_concordance": {
+      "n_artifact_samples_excluded_gt5pct": 15,
+      "n_official_keys": 336,
+      "n_bayes_keys": 348,
+      "precision": 0.9655,
+      "recall": 1.0,
+      "jaccard": 0.9655
+    },
+    "n_snvs_emulated_nonpcawg_pipeline": 96018,
+    "n_donors": 92,
+    "H1a_gamma_hat": 0.9177,
+    "H1a_se_cons": 0.0634,
+    "H1a_K_inf": 14,
+    "H1a_p_signflip": 6.104e-05,
+    "H1b_gamma_hat": -0.0999,
+    "H1b_p_upper_lt_025": 4.467e-05,
+    "H2a_T_cond_RC_odd": 240.22,
+    "H2b_T_cond_off": 397.06
+  },
+  "pcawg_validation_bridge": {
+    "split": "validation",
+    "posterior_concordance": {
+      "n_artifact_samples_excluded_gt5pct": 19,
+      "n_official_keys": 300,
+      "n_bayes_keys": 317,
+      "precision": 0.9464,
+      "recall": 1.0,
+      "jaccard": 0.9464
+    },
+    "n_snvs_emulated_nonpcawg_pipeline": 93649,
+    "n_donors": 86,
+    "H1a_gamma_hat": 0.8014,
+    "H1a_se_cons": 0.0655,
+    "H1a_K_inf": 12,
+    "H1a_p_signflip": 0.0007324,
+    "H1b_gamma_hat": 0.0111,
+    "H1b_p_upper_lt_025": 0.001206,
+    "H2a_T_cond_RC_odd": 292.55,
+    "H2b_T_cond_off": 400.41
+  }
+}

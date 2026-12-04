@@ -184,15 +184,33 @@
 - **Execution (One-Shot, Unedited):** Ran `python3 -u workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py --split val_dev --confirm-audit1-go` (`47.8s`). Committed `results/v03_val_dev_confirmatory.json` and `results/v03_val_dev_confirmatory.log` unedited. Runtime SHA256s match `DEV` bit-for-bit (`MAF 64727fff...`, `PROB_CSV 4c4939f0...`); `1000g_30x_chr18.annotated.vcf.gz` recorded as `a7e90d65b28bb1bed82f757458d032126651fe866212e8712f934fe8b0d0fcfb`. **`VAULT_FINAL` (`nonPCAWG`, `chr20`) remains 100% physically sealed.**
 - **Results (9 / 9 Pre-Registered Primary Tests PASS at Holm-Bonferroni $\alpha = 0.05$ within each family):**
   - **Family 1 — PCAWG `validation` (`81` disjoint donors, `96,336` canonical APOBEC SNVs) — 5 / 5 PASS:**
-    - **H1a (`SBS13 C>G vs SBS13 C>A` `(+2,+3)`):** `K_inf = 12` (`K_eff = 3.40`, `11/12` donors positive), `T9 = 179.79`, `T_cond(RC_odd|even) = 88.23` (`p = 5.254e-19`), $\hat\gamma = +0.8242 \pm 0.0639$ (`t_11 = 12.899`, `p_1s_t = 2.758e-8`, **`p_holm = 8.274e-8`**, exact $2^{12}$ `p_signflip = 4.883e-4`) — **PASS**.
-    - **H1b (`SBS13 C>A vs SBS2 C>T` `(+2,+3)`, one-sided $\gamma < +0.25$):** `K_inf = 12`, `T9 = 9.79`, `T_cond = 2.92`, $\hat\gamma = -0.0055 \pm 0.0638$ (`CI [-0.1460, +0.1350]`, `p_upper_lt_025_t = 1.039e-3`, **`p_holm = 0.002078`**) — **PASS**.
+    - **H1a (`SBS13 C>G vs SBS13 C>A` `(+2,+3)`):** exact $2^{12}$ donor sign-flip **`p_signflip = 4.883e-4`** (`11/12` donors positive, `K_inf = 12`, `K_eff = 3.40`); $\hat\gamma = +0.8242 \pm 0.0639$ (`t_11 = 12.899`, `p_1s_t = 2.758e-8`, **`p_holm = 8.274e-8`**; unclustered `T9 = 179.79`, `T_cond(RC_odd|even) = 88.23`, `p = 5.254e-19`) — **PASS**.
+    - **H1b (`SBS13 C>A vs SBS2 C>T` `(+2,+3)`, one-sided $\gamma < +0.25$):** `K_inf = 12`, `T9 = 9.79`, `T_cond = 2.92`, $\hat\gamma = -0.0055 \pm 0.0638$ (`CI [-0.1460, +0.1350]`, `p_upper_lt_025_t = 1.039e-3`, **`p_holm = 0.002078`**; establishes strictly $\gamma < +0.25$) — **PASS**.
     - **H2a (`T_cond(RC_odd_3df | RC_even_6df)`, unclustered model $\chi^2_3$):** `T = 307.54`, **`p_holm = 9.304e-66`** — **PASS**.
     - **H2b (`T_cond(off_6df | diag_3df)`, unclustered model $\chi^2_6$):** `T = 408.20`, **`p_holm = 2.410e-84`** — **PASS**.
-    - **H3 (`OK-Seq HeLa RFD`, fixed `lag_sign = +1`, TOST $|\Delta\gamma| < 0.30$):** `81` donors, `1.437×` lagging enrichment, $\Delta\gamma = -0.1407 \pm 0.0715$ (`se_jack = 0.0673`, 95% CI `[-0.2808, -0.0006]`), **`p_tost = p_holm = 0.01293`** — **PASS**.
-  - **Family 2 — 1000G 30x `chr18` (`1,097,437` PASS repeat-masked non-CpG SNVs, `1,496` 50-kb blocks) — 4 / 4 PASS:**
+    - **H3 (`OK-Seq HeLa RFD`, fixed `lag_sign = +1`, TOST $|\Delta\gamma| < 0.30$):** `81` donors, `1.437×` lagging enrichment, $\Delta\gamma = -0.1407 \pm 0.0715$ (`se_jack = 0.0673`, 95% CI `[-0.2808, -0.0006]`), lower-margin TOST **`p_tost = p_holm = 0.01293`** — **PASS** *(sign reversed vs `DEV` `+0.1006`, between-split `z ≈ 2.07`, nominal CI excludes 0; claim strictly limited to $|\Delta\gamma| < 0.30$ bounded)*.
+  - **Family 2 — 1000G 30x `chr18` (same individuals, independent chromosome; `1,097,437` PASS repeat-masked non-CpG SNVs, `1,496` 50-kb blocks) — 4 / 4 PASS:**
     - **H4a (`(-5,-4)` biophysical `dG+Roll+Twist`):** `T_3_sand = 44.26` (**`p_holm = 1.329e-9`**), `T_cond(RC_even|odd) = 58.59 > T_cond(RC_odd|even) = 3.95` — **PASS**.
     - **H4b (`(-5,-3)` palindromic):** `T9_sand = 103.27` (**`p_holm = 1.028e-17`**), `T_cond(RC_even|odd) = 100.85 > T_cond(RC_odd|even) = 11.91` — **PASS**.
     - **H5a (`VCN C>G vs C>T` `(+2,+3)`):** `Z_odd|RC_even6_sand = +6.72` (**`p_holm = 3.692e-11`**) — **PASS**.
     - **H5b (`VCN C>A vs C>T` `(+2,+3)`):** `Z_odd|RC_even6_sand = +8.84` (**`p_holm = 3.955e-18`**) — **PASS**.
-    - *(Secondary non-confirmatory `VCN C>G vs C>A`: `Z_sand = -1.47, p = 0.1415` — cleanly null, confirming transition-vs-transversion separation.)*
-- **Decision:** Freeze and submit [`docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_2.md`](../../docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_2.md) to Claude Fable for **`AUDIT 2`**!
+    - *(Secondary non-confirmatory `VCN C>G vs C>A`: `Z_sand = -1.47, p = 0.1415` — not significant, no pre-registered equivalence margin.)*
+- **Decision:** Freeze and submit [`docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_2.md`](../../docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_2.md) to Claude Fable for **`AUDIT 2`** -> **`AUDIT 2` VERDICT: STRAIGHT GO** (`docs/audit/AUDIT_LOG.md` L1505–1610; zero `[BLOCKING]` steers; 3 `[WORDING]` steers `T03-S28`–`S30` resolved above and in `STATUS.md`).
+
+
+---
+
+## Entry 007 — Post-`AUDIT 2` Exploratory LOO-Radon Hairpin Check (`DEV`) & `VAULT_FINAL` Pre-Registration (`v04_vault_final_confirmatory.py`) — 2026-12-04
+
+- **`AUDIT 2` Clearance:** Claude Fable issued a **STRAIGHT GO** (`docs/audit/AUDIT_LOG.md` L1505–1610; zero `[BLOCKING]` steers; 3 `[WORDING]` steers `T03-S28`–`S30` resolved in `STATUS.md` and Entry 006 above).
+- **Exploratory Post-`AUDIT 2` Cross-Feed Check (`07_weft_radon` LOO-Radon Hairpin Operator, `DEV` ONLY):**
+  - Ran `scripts/v03_exp_radon_apobec_hairpins.py` -> `results/v03_exp_radon_apobec_hairpins.json` (`34.04s`, PCAWG `discovery` ONLY; zero `VAL_DEV`/`VAULT_FINAL` I/O).
+  - Under `markov_buf = 1`, confirmed selection-free `A3A (YTCA)` ssDNA hairpin closure (`Z_WC = +3.89`, loop centers `c = 28/29`) vs `A3B (RTCA)` (`Z_WC = -2.35`).
+  - Crucially for `WEFT-Repair`: `SBS2 vs SBS13` differential hairpin (`dd`) across `s = 3..10` is tiny (`|Z| <= 1.52` at `mb = 1`), confirming that upstream ssDNA hairpin geometry is shared between `SBS2` and `SBS13` and does not confound our `+2..+8` `RC-odd` post-lesion repair asymmetry.
+- **Pre-Unseal `nonPCAWG` WGS Schema Bridge Validation (`DEV` & `VAL_DEV` ONLY — Zero `VAULT_FINAL` I/O):**
+  - Inspected parent schema `/home/oliver/code/WEFT/benchmarks/a1_nonpcawg_extract.py` (read-only) and ran `scripts/v04_validate_nonpcawg_schema_on_pcawg.py` -> `results/v04_nonpcawg_schema_validation_on_pcawg.json` (`98.68s`).
+  - Emulated `nonPCAWG` WGS pipeline (Bayes posterior `P >= 0.70` + `Accuracy >= 0.70` + `sum(SBS43..60) <= 5%` + `hg19` 21-bp uppercase soft-mask + `min_dist >= 10 bp`) matches official PCAWG posteriors at **`recall = 1.000`**, **`precision = 0.9655`** (`DEV`) / **`0.9464`** (`VAL_DEV`), and reproduces `H1a` $\hat\gamma = +0.9177$ vs $+0.9259$ (`DEV`) and $+0.8014$ vs $+0.8242$ (`VAL_DEV`), `K_inf = 14 / 12`, `H1b = -0.0999 / +0.0111`, `H2a = 240.22 / 292.55`, `H2b = 397.06 / 400.41`.
+- **Frozen `VAULT_FINAL` Pre-Registration (`v04_vault_final_confirmatory.py`):**
+  - Locked `scripts/v04_vault_final_confirmatory.py` (`SHA256: dd04cabee5ccd609eac7fc8e2d2fd4c1fa8a6ccd320a5457d10d75f4813eaff6`) in `splits/SPLIT_PROTOCOL.md` §3C & §6 (keeping `v03_val_dev_confirmatory.py` `1eec3f69...` byte-identical).
+  - Verified: (1) `--split vault_final` without `--confirm-audit2-preunseal-go` fails immediately with `SEALED`; (2) `--split dev` and `--split val_dev --confirm-audit1-go` reproduce `v03_dev_dryrun_confirmatory.json` and `v03_val_dev_confirmatory.json` with **0 JSON differences** (excluding `runtime_sec`); (3) `verify_audit1_pass2_parity.py` passes **105/105**.
+- **Status:** Ready for Claude Fable pre-unseal check (`docs/audit/HANDOFF_03_WEFT_REPAIR_VAULT_PREUNSEAL.md`) prior to one-shot `VAULT_FINAL` execution (`AUDIT 3`).

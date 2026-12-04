@@ -5,6 +5,7 @@
 > - **2026-12-04 13:35 UTC (`AUDIT 1`, Pass 2 Amendment):** Added §3B (`scratch/` external KO & OK-Seq SHA256s), §4 (voluntary `WEFT v1` burned-claims ledger), and initial §5 `VAL_DEV` plan.
 > - **2026-12-04 15:45 UTC (`AUDIT 1`, Pass 3 Amendment):** Replaced §5 with operational, test-by-test pre-registered `VAL_DEV` specification (Families 1 & 2, 9 primary tests, few-cluster-valid H1 inference, TOST margins, fixed `lag_sign = +1`), added SHA256 locks for `v01_frozen_dev_sbs2_sbs13_template.json` and `v03_val_dev_confirmatory.py`, added direct source URLs for Zou/OK-Seq, corrected germline replication provenance, and logged `VAULT_FINAL` `manifest.json` metadata disclosure.
 > - **2026-12-04 19:05 UTC (`AUDIT 1`, Pass 4 Amendment — `T03-S25`, `T03-S26`):** Upgraded H3 TOST SE to donor-cluster conservative `max(se_model, se_donor_jackknife_cr1)` over all donors in the `dd`; added `T03-S26` hygiene riders (exact $2^K$ sign-flip when $K \le 20$, `K_eff` & per-donor sign count, analytic CR1 docstring, one-sided H1b wording `γ < +0.25`, safe `K_inf < 2` FAIL dict, one-shot no-overwrite guard + runtime SHA256 recording on unseal, unclustered label on H2a/H2b); re-locked `v03_val_dev_confirmatory.py` SHA256 (`1eec3f69...`) and updated `DEV` dry-run row.
+> - **2026-12-04 19:48 UTC (`AUDIT 2` GO -> `VAULT_FINAL` Pre-Registration Amendment):** Following `AUDIT 2` straight GO (`docs/audit/AUDIT_LOG.md` L1505–1610), added §3C SHA256 lock for `v04_vault_final_confirmatory.py` (`dd04cabe...`) and §6 `VAULT_FINAL` Pre-Registration (`nonPCAWG` WGS `hg19` + `1000G chr20`, same 9 primary tests/statistics/margins/Holm families, `K_inf >= 10` hard FAIL rule, pre-unseal schema bridge validation on `DEV`/`VAL_DEV` only, artifact & `min_dist >= 10 bp` guards, and `secondary_2s_p_zero` label). Zero `nonPCAWG` or `chr20` files have been opened.
 >
 > **Governance:** Two-Speed `SANDBOX` (`DEV` only) -> Builder-Submitted `CONFIRMATORY` (`AUDIT 1` -> `VAL_DEV` -> `AUDIT 2` -> `VAULT_FINAL` -> `AUDIT 3`).
 > **Holdout Scope Ruling (O.J.R., 2026-12-04):** Held-out splits are defined **within-track only**; parent `WEFT v1` or sibling-track analyses do not burn Track 03's `VAL_DEV`/`VAULT_FINAL`. Section 4 is retained as voluntary extra conservatism.
@@ -71,10 +72,11 @@ f9e50e8987478ccff83557ab4815b20bb0108cdc159f98eeb6cb8daa2f674f01  scratch/03_wef
 0667f01947619063409a61f34157299a639034aa43772ab6e3994c92edde0ec2  scratch/03_weft_repair/okseq_rfd/GM06990_RFD.bw
 ```
 
-### C. Frozen `DEV` Templates & Pre-Registered `VAL_DEV` Script (Re-Locked 2026-12-04 19:05 UTC; `T03-S20`, `T03-S25`)
+### C. Frozen `DEV` Templates & Pre-Registered Confirmatory Scripts (`T03-S20`, `T03-S25`, `VAULT_FINAL`)
 ```text
 9e0430e2142707ea6eea415b6133047acf1531fe4a064fb074828a731f58befe  workspaces/03_weft_repair/results/v01_frozen_dev_sbs2_sbs13_template.json
 1eec3f695b29b1b6ce0f2e4e7d866b0218afdd2da8464991593bb1ed0a59d7ee  workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py
+dd04cabee5ccd609eac7fc8e2d2fd4c1fa8a6ccd320a5457d10d75f4813eaff6  workspaces/03_weft_repair/scripts/v04_vault_final_confirmatory.py
 ```
 
 ---
@@ -116,3 +118,22 @@ Implemented verbatim in frozen `workspaces/03_weft_repair/scripts/v03_val_dev_co
 | **H5b** | `VCN C>A vs C>T`, `(+2,+3)`, `tri`-stratified | 50-kb sandwich conditional `Z_odd \| RC_even6` (frozen `b_odd`) | 2-sided (with sign $> 0$) | `Z > 0` & `p_2s_holm < 0.05` | `Z_sand=+4.87`, `p_holm=2.28e-6` (**PASS**) |
 
 *(Non-confirmatory / exploratory exclusions: Somatic `v02b` contrasts, `SBS5` 6-class heterogeneity, `VCN C>G vs C>A` secondary arm, and unfactored `SBS2 vs SBS13` `T9` are excluded from confirmatory pass/fail scoring.)*
+
+---
+
+## 6. Operational Pre-Registered `VAULT_FINAL` Analysis Plan (`AUDIT 3`; Post-`AUDIT 2` GO)
+
+Implemented verbatim in frozen `workspaces/03_weft_repair/scripts/v04_vault_final_confirmatory.py` (`SHA256: dd04cabee5ccd609eac7fc8e2d2fd4c1fa8a6ccd320a5457d10d75f4813eaff6`), which imports `v03_val_dev_confirmatory.py` (`1eec3f69...`, untouched) and reproduces **both** `results/v03_dev_dryrun_confirmatory.json` and `results/v03_val_dev_confirmatory.json` with **0 JSON differences** (excluding `runtime_sec`). Upon Claude Fable pre-unseal GO and explicit O.J.R. authorization, it is executed **once** (enforced by `--confirm-audit2-preunseal-go` + one-shot no-overwrite guard; runtime SHA256s of `WGS_Other.20180413.simple.gz`, `nonPCAWG_WGS_sigProfiler_SBS_signatures_in_samples_2018_04_13.csv`, `sigProfiler_SBS_signatures_2019_05_22.csv`, and `1000g_30x_chr20.annotated.vcf.gz` logged in `results/v04_vault_final_confirmatory.json`) via:
+`python3 -u workspaces/03_weft_repair/scripts/v04_vault_final_confirmatory.py --split vault_final --confirm-audit2-preunseal-go`
+
+1. **Identical 9 Primary Tests, Statistics, Margins, & Holm-Bonferroni Families:**
+   - **Family 1 (`nonPCAWG` WGS `hg19`; 5 primary tests, Holm at $\alpha = 0.05$):** `H1a`, `H1b` ($\gamma < +0.25$), `H2a` (unclustered model $\chi^2_3$), `H2b` (unclustered model $\chi^2_6$), `H3` (fixed `lag_sign = +1`, donor-cluster jackknife CR1 SE, TOST $|\Delta\gamma| < 0.30$).
+   - **Family 2 (`1000G 30x chr20`; 4 primary tests, Holm at $\alpha = 0.05$):** `H4a`, `H4b`, `H5a`, `H5b` (exact same 50-kb block sandwich, 2:1 local GC+tri controls, seed `2026120491`, and frozen `b_odd` template).
+   - **Explicit `K_inf >= 10` Hard Rule:** If `K_inf < 10` on `nonPCAWG` WGS for `H1a` or `H1b`, that test is scored **FAIL** in code (`h1a["K_inf_donors"] >= 10` / `h1b["K_inf_donors"] >= 10`); no post-hoc relaxing of `P >= 0.70` or `K_inf`.
+2. **`nonPCAWG` WGS Schema Bridge & Pre-Unseal Validation (`DEV` & `VAL_DEV` Only — Zero `nonPCAWG` I/O):**
+   - Schema read strictly from frozen parent extractor `/home/oliver/code/WEFT/benchmarks/a1_nonpcawg_extract.py`: WGS-only (`WGS_Other.20180413.simple.gz`), native `hg19` builds (`{"GRCh37", "hg19", "hs37d5"}`, matching `HeLa_S3_RFD.bw` with zero liftover), `vtype in {"SNP", "SNV"}`, exact PCAWG zero-overlap exclusion (`pcawg_donor_split_v1.tsv` + `pcawg_sample_sheet.tsv`).
+   - Because `nonPCAWG` provides sample-level signature exposures (`nonPCAWG_WGS_sigProfiler_SBS_signatures_in_samples_2018_04_13.csv`) + COSMIC v3 reference profiles (`sigProfiler_SBS_signatures_2019_05_22.csv`) rather than per-SNV PCAWG MAF flags, `v04` applies: (a) Bayes posterior $P(\text{sig} \mid \text{sample}, c_{96}) \ge 0.70$ with sample `Accuracy >= 0.70`, (b) sequencing-artifact exclusion (`sum(SBS43..SBS60) / total > 0.05`, notably `SBS45` 8-oxoG), (c) `hg19.fa.gz` 21-bp uppercase soft-mask (repeat-masker proxy), and (d) same-sample `min_dist >= 10 bp` (near-indel/MNV guard).
+   - Pre-unseal bridge validation on PCAWG `DEV` & `VAL_DEV` (`results/v04_nonpcawg_schema_validation_on_pcawg.json`): Bayes posterior matches official PCAWG posteriors at **`recall = 1.000`**, **`precision = 0.9655`** (`DEV`) / **`0.9464`** (`VAL_DEV`), and reproduces `H1a` $\hat\gamma = +0.9177$ vs $+0.9259$ (`DEV`) and $+0.8014$ vs $+0.8242$ (`VAL_DEV`), `K_inf = 14 / 12`, `H1b = -0.0999 / +0.0111`, `H2a = 240.22 / 292.55`, `H2b = 397.06 / 400.41`.
+3. **Germline `chr20` Provenance & Secondary Labels:**
+   - `1000g_30x_chr20.annotated.vcf.gz` is explicitly disclosed as a **third same-individual, independent chromosome** replication (`provenance_note = "third_same_individual_independent_chromosome_1000G_chr20"`).
+   - H3's two-sided p-value against $\Delta\gamma = 0$ is explicitly labeled `secondary_2s_p_zero` (non-confirmatory); primary H3 claim remains strictly $|\Delta\gamma| < 0.30$ TOST bounded.
