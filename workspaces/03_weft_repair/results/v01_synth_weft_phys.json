@@ -1,5 +1,5 @@
 {
-  "runtime_sec": 11.12,
+  "runtime_sec": 22.96,
   "algebraic_verification": {
     "err_Q_orthonorm": 0.0,
     "err_QM_orth": 0.0,
@@ -110,18 +110,18 @@
       }
     },
     "kirchhoff_multistep_7steps": {
-      "n_rep": 400,
+      "n_rep": 2000,
       "joint_7df": {
-        "lambda": 0.9734,
-        "fpr_005": 0.065
+        "lambda": 0.9949,
+        "fpr_005": 0.0535
       },
       "pooled_1df": {
-        "lambda": 1.0327,
-        "fpr_005": 0.0725
+        "lambda": 1.0284,
+        "fpr_005": 0.055
       },
       "oracle_fail_naive_no_order1_orth_1df": {
-        "lambda": 1.1041,
-        "fpr_005": 0.0925
+        "lambda": 1.2443,
+        "fpr_005": 0.081
       }
     }
   },
@@ -138,11 +138,20 @@
     "analytical_N80": {
       "N80_9df_378pairs": 8208.9,
       "N80_1df_phys_378pairs": 6229.5,
+      "N80_1df_frozen_378pairs": 6206.2,
       "N80_1df_frozen_21pairs": 4294.8,
+      "N80_1df_frozen_single_2sided": 2239.5,
       "N80_1df_frozen_single_1sided": 1764.1,
       "rescue_ratio_1df_phys_378_vs_9df_378": 1.32,
+      "rescue_ratio_1df_frozen_378_vs_9df_378": 1.32,
       "rescue_ratio_1df_frozen_21_vs_9df_378": 1.91,
-      "rescue_ratio_1df_single_vs_9df_378": 4.65
+      "rescue_ratio_1df_single_vs_9df_378": 4.65,
+      "exact_factorization_single_vs_378": {
+        "pure_df_9_to_1_at_378_cos092": 1.3227,
+        "multiplicity_378_to_1_at_1df_2sided": 2.7712,
+        "onesided_2tail_to_1tail": 1.2695,
+        "product": 4.6534
+      }
     },
     "empirical_power_curve": [
       {

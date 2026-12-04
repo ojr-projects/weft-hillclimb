@@ -879,6 +879,55 @@ def part_c_raw_maf_dev(frozen_templates: dict) -> dict:
     per_donor_z.sort(key=lambda x: x["n_sbs2"] + x["n_sbs13"], reverse=True)
     n_pos_donors = sum(1 for x in per_donor_z if x["Z_1df"] > 0)
 
+    # C2b: Donor-cluster bootstrap (B=300) for the causal triangle arms (T03-S7)
+    def donor_cluster_boot_contrast(m_a: np.ndarray, m_b: np.ndarray, seed: int = 2026120477) -> dict:
+        m_u = m_a | m_b
+        d_sub = donor_arr[m_u]
+        uniq_d, inv_d = np.unique(d_sub, return_inverse=True)
+        K_d = len(uniq_d)
+        if K_d < 3:
+            return {"n_donors": K_d, "Z_cluster": float("nan")}
+        y_sub = m_b[m_u].astype(np.int64)
+        flat = ((inv_d.astype(np.int64) * 16 + tri_arr[m_u].astype(np.int64)) * 2 + y_sub) * 16 + cell23[m_u]
+        tens = np.bincount(flat, minlength=K_d * 512).reshape(K_d, 16, 2, 16)
+        # Precompute per-donor within-donor (donor x tri) U_d and I_d for fast exact donor-stratified cluster SE!
+        U_d = np.zeros((K_d, 9), dtype=np.float64)
+        I_d = np.zeros((K_d, 9, 9), dtype=np.float64)
+        for k in range(K_d):
+            rk = wp.score_and_fisher_2sample([tens[k, s, 0].reshape(4, 4) for s in range(16)],
+                                             [tens[k, s, 1].reshape(4, 4) for s in range(16)])
+            U_d[k] = rk["U"]
+            I_d[k] = rk["I"]
+        # Point estimate (donor x tri stratified)
+        U_tot = U_d.sum(axis=0)
+        I_tot = I_d.sum(axis=0)
+        p_pt = wp.project_subspace_test(U_tot, I_tot, ref_vec_23[:, None])
+        rc_odd_pt = wp.conditional_subspace_test(U_tot, I_tot, wp.build_named_subspaces()["V4_rc_odd_3df"])
+        rng_c = np.random.default_rng(seed)
+        bg = np.empty(300, dtype=np.float64)
+        for bi in range(300):
+            w = rng_c.multinomial(K_d, np.full(K_d, 1.0 / K_d))
+            Ub = np.tensordot(w, U_d, axes=([0], [0]))
+            Ib = np.tensordot(w, I_d, axes=([0], [0]))
+            bg[bi] = wp.project_subspace_test(Ub, Ib, ref_vec_23[:, None])["gamma"]
+        sd_c = float(np.std(bg, ddof=1))
+        return {
+            "n_donors": int(K_d),
+            "gamma_donor_strat": round(float(p_pt["gamma"]), 4),
+            "sd_gamma_cluster": round(sd_c, 4),
+            "Z_cluster_insample_dev_template": round(float(p_pt["gamma"]) / max(sd_c, 1e-12), 2),
+            "ci95_gamma_cluster": [round(float(np.percentile(bg, 2.5)), 4), round(float(np.percentile(bg, 97.5)), 4)],
+            "T_cond_RC_odd_given_even": round(float(rc_odd_pt["T"]), 2),
+            "p_cond_RC_odd_given_even": float(f"{rc_odd_pt['p']:.3e}"),
+        }
+
+    causal_triangle["donor_cluster_bootstrap_2_3"] = {
+        "DONOR_STRAT_SBS13_CG_vs_SBS13_CA": donor_cluster_boot_contrast(m_sbs13_ca, m_sbs13_cg, 2026120471),
+        "DONOR_STRAT_NOTOP2_SBS13_CG_vs_SBS13_CA": donor_cluster_boot_contrast(m_sbs13_ca & m_ca_donors_notop2, m_sbs13_cg & m_ca_donors_notop2, 2026120472),
+        "DONOR_STRAT_SBS13_CG_vs_SBS2_CT": donor_cluster_boot_contrast(m_sbs2_ct, m_sbs13_cg, 2026120473),
+        "DONOR_STRAT_SBS13_CA_vs_SBS2_CT": donor_cluster_boot_contrast(m_sbs2_ct, m_sbs13_ca, 2026120474),
+    }
+
     donor_robustness = {
         "n_dev_donors_total": n_donors,
         "top5_donors_share_pct": round(100.0 * float(donor_counts[top5_donors].sum()) / max(int(m_canon.sum()), 1), 2),

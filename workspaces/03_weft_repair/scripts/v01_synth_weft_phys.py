@@ -266,7 +266,7 @@ def run_adversarial_null_calibration(n_rep: int = 2000) -> dict:
         cal_dd[k] = {"df": df, "lambda": round(lam, 4), "fpr_005": round(fpr05, 4)}
 
     # Kirchhoff multi-step adjacent-window null calibration (7 overlapping steps +1..+8, strong Markov chain!)
-    n_rep_k = 400
+    n_rep_k = 2000
     T_k_joint = np.empty(n_rep_k)
     T_k_pool = np.empty(n_rep_k)
     T_k_oracle_naive_sum = np.empty(n_rep_k)
@@ -451,12 +451,19 @@ def run_small_n_power_rescue(n_rep: int = 800) -> dict:
     ncp80_9_378 = solve_ncp80(9, thr_9_378)
     ncp80_1_378 = solve_ncp80(1, thr_1_378)
     ncp80_1_21 = solve_ncp80(1, thr_1_21)
+    ncp80_1_single_2s = solve_ncp80(1, float(chi2.ppf(0.95, df=1)))
     ncp80_1_single = (1.6448536269514722 + 0.8416212335729143) ** 2  # (z_0.95 + z_0.80)^2
 
     N80_9_378 = ncp80_9_378 / ncp_9_per_N
     N80_1_phys_378 = ncp80_1_378 / ncp_1_phys_per_N
+    N80_1_frozen_378 = ncp80_1_378 / ncp_1_frozen_per_N
     N80_1_frozen_21 = ncp80_1_21 / ncp_1_frozen_per_N
+    N80_1_single_2s = ncp80_1_single_2s / ncp_1_frozen_per_N
     N80_1_single = ncp80_1_single / ncp_1_frozen_per_N
+
+    f_df_9_to_1 = N80_9_378 / N80_1_frozen_378
+    f_mult_378_to_1 = N80_1_frozen_378 / N80_1_single_2s
+    f_onesided = N80_1_single_2s / N80_1_single
 
     return {
         "planted_theta_norm": amp,
@@ -471,11 +478,20 @@ def run_small_n_power_rescue(n_rep: int = 800) -> dict:
         "analytical_N80": {
             "N80_9df_378pairs": round(N80_9_378, 1),
             "N80_1df_phys_378pairs": round(N80_1_phys_378, 1),
+            "N80_1df_frozen_378pairs": round(N80_1_frozen_378, 1),
             "N80_1df_frozen_21pairs": round(N80_1_frozen_21, 1),
+            "N80_1df_frozen_single_2sided": round(N80_1_single_2s, 1),
             "N80_1df_frozen_single_1sided": round(N80_1_single, 1),
             "rescue_ratio_1df_phys_378_vs_9df_378": round(N80_9_378 / N80_1_phys_378, 2),
+            "rescue_ratio_1df_frozen_378_vs_9df_378": round(f_df_9_to_1, 2),
             "rescue_ratio_1df_frozen_21_vs_9df_378": round(N80_9_378 / N80_1_frozen_21, 2),
             "rescue_ratio_1df_single_vs_9df_378": round(N80_9_378 / N80_1_single, 2),
+            "exact_factorization_single_vs_378": {
+                "pure_df_9_to_1_at_378_cos092": round(f_df_9_to_1, 4),
+                "multiplicity_378_to_1_at_1df_2sided": round(f_mult_378_to_1, 4),
+                "onesided_2tail_to_1tail": round(f_onesided, 4),
+                "product": round(f_df_9_to_1 * f_mult_378_to_1 * f_onesided, 4),
+            },
         },
         "empirical_power_curve": curve,
     }

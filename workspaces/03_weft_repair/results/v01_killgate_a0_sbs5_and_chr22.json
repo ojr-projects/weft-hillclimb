@@ -1,6 +1,6 @@
 {
   "split_seal": "PCAWG discovery (DEV) & 1000G chr22 (DEV) ONLY; validation/nonPCAWG/chr18/chr20 untouched.",
-  "runtime_sec": 90.73,
+  "runtime_sec": 159.46,
   "part1_sbs5_killgate_a0": {
     "legacy_discovery_SBS5_C_all": {
       "n_fg": 95750,
@@ -868,6 +868,14 @@
         ]
       }
     },
+    "sharpening_ratios_vs_legacy_all_max_kl2_neff": {
+      "C>T": 0.672,
+      "C>A": 3.586,
+      "C>G": 4.376,
+      "T>C": 1.24,
+      "T>A": 3.124,
+      "T>G": 2.31
+    },
     "sbs5_6class_mechanistic_p2p3_m3m2": {
       "C>T": {
         "plus_2_3": {
@@ -1339,6 +1347,7 @@
       }
     },
     "real_genome_ctrl_vs_ctrl_null": {
+      "note": "calibration_check_paired_within_500bp_not_oracle_fail",
       "C>T": {
         "n_fg": 27690,
         "lambda_9df": 0.8719,
@@ -1383,6 +1392,7 @@
       }
     },
     "real_genome_ctrl_vs_ctrl_null_unpaired": {
+      "note": "calibration_check_unpaired_disjoint_loci_not_oracle_fail",
       "C>T": {
         "n_fg": 13845,
         "lambda_9df": 0.8893,

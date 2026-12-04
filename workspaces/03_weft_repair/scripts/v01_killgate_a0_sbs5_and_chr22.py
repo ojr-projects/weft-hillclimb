@@ -487,19 +487,28 @@ def part1_sbs5_killgate() -> dict:
             "cos_p2p3_vs_SBS13_minus_SBS2": round(cos_sbs13, 4),
         }
 
+    leg_kl = legacy_pooled_all["max_kl2_mnats_per_neff"]
+    sharpening_ratios = {
+        cn: round(class_scans[cn]["max_kl2_mnats_per_neff"] / max(leg_kl, 1e-12), 3)
+        for cn in CLASS_NAMES
+    }
+
     return {
         "legacy_discovery_SBS5_C_all": legacy_pooled_all,
         "legacy_discovery_SBS5_C_noncpg": legacy_pooled_noncpg,
         "fresh_dev_SBS5_C_pooled_noncpg_50bpGC": pooled_c_gc_noncpg,
         "fresh_dev_SBS5_6class_noncpg_50bpGC": class_scans,
+        "sharpening_ratios_vs_legacy_all_max_kl2_neff": sharpening_ratios,
         "sbs5_6class_mechanistic_p2p3_m3m2": sbs5_mech,
         "real_genome_ctrl_vs_ctrl_null": {
-            cn: {k: v[k] for k in ("n_fg", "lambda_9df", "max_T9", "n_fwer_005", "n_fwer_001")}
-            for cn, v in null_ctrl_scans.items()
+            "note": "calibration_check_paired_within_500bp_not_oracle_fail",
+            **{cn: {k: v[k] for k in ("n_fg", "lambda_9df", "max_T9", "n_fwer_005", "n_fwer_001")}
+               for cn, v in null_ctrl_scans.items()},
         },
         "real_genome_ctrl_vs_ctrl_null_unpaired": {
-            cn: {k: v[k] for k in ("n_fg", "lambda_9df", "max_T9", "n_fwer_005", "n_fwer_001")}
-            for cn, v in null_ctrl_unpaired_scans.items()
+            "note": "calibration_check_unpaired_disjoint_loci_not_oracle_fail",
+            **{cn: {k: v[k] for k in ("n_fg", "lambda_9df", "max_T9", "n_fwer_005", "n_fwer_001")}
+               for cn, v in null_ctrl_unpaired_scans.items()},
         },
     }
 

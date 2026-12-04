@@ -1,6 +1,6 @@
 {
   "split_seal": "PCAWG discovery (DEV) ONLY; validation (VAL_DEV) and nonPCAWG (VAULT_FINAL) untouched.",
-  "runtime_sec": 40.44,
+  "runtime_sec": 51.65,
   "part_ab_cohorts": {
     "n_sbs2_fg": 52501,
     "n_sbs13_fg": 39554,
@@ -4347,7 +4347,7 @@
           "theta_norm": 0.0702,
           "subspaces": {
             "V4_diag_3df": {
-              "df": 2,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
@@ -4365,7 +4365,7 @@
               "euclid_share": 0.6328
             },
             "V4_off_sym_3df": {
-              "df": 2,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
@@ -4392,7 +4392,7 @@
               "euclid_share": 0.8763
             },
             "V4_rc_odd_3df": {
-              "df": 2,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
@@ -4428,48 +4428,40 @@
               "euclid_share": 0.1913
             },
             "V4_ss_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.0068,
-              "Z": -0.0,
-              "Z_cond": 0.0
+              "euclid_share": 0.0068
             },
             "V4_kk_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.1691,
-              "Z": 0.0,
-              "Z_cond": 0.0
+              "euclid_share": 0.1691
             },
             "V4_id_orth_wc_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.0779,
-              "Z": 0.0,
-              "Z_cond": 0.0
+              "euclid_share": 0.0779
             },
             "V4_tr_vs_tv_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.0003,
-              "Z": 0.0,
-              "Z_cond": -0.0
+              "euclid_share": 0.0003
             },
             "phys_SantaLucia_dG_1df": {
               "df": 0,
@@ -4490,26 +4482,22 @@
               "euclid_share": 0.0482
             },
             "phys_Olson_Twist_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.0511,
-              "Z": 0.0,
-              "Z_cond": 0.0
+              "euclid_share": 0.0511
             },
             "phys_Olson_Slide_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.0052,
-              "Z": 0.0,
-              "Z_cond": 0.0
+              "euclid_share": 0.0052
             },
             "phys_Olson_Flex_1df": {
               "df": 0,
@@ -4521,18 +4509,16 @@
               "euclid_share": 0.0874
             },
             "phys_dG_Roll_Twist_3df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.6676,
-              "Z": NaN,
-              "Z_cond": NaN
+              "euclid_share": 0.6676
             },
             "phys_dG_Roll_Twist_Slide_4df": {
-              "df": 2,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
@@ -4577,15 +4563,13 @@
               "euclid_share": 0.433
             },
             "V4_off_anti_3df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.4918,
-              "Z": NaN,
-              "Z_cond": NaN
+              "euclid_share": 0.4918
             },
             "V4_rc_even_6df": {
               "df": 3,
@@ -4597,48 +4581,40 @@
               "euclid_share": 0.5796
             },
             "V4_rc_odd_3df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.4204,
-              "Z": NaN,
-              "Z_cond": NaN
+              "euclid_share": 0.4204
             },
             "V4_wc_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.0477,
-              "Z": 0.0,
-              "Z_cond": -0.0
+              "euclid_share": 0.0477
             },
             "V4_id_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.0035,
-              "Z": -0.0,
-              "Z_cond": -0.0
+              "euclid_share": 0.0035
             },
             "V4_rr_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.0171,
-              "Z": -0.0,
-              "Z_cond": 0.0
+              "euclid_share": 0.0171
             },
             "V4_ss_1df": {
               "df": 0,
@@ -4650,26 +4626,22 @@
               "euclid_share": 0.058
             },
             "V4_kk_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.0,
-              "Z": -0.0,
-              "Z_cond": 0.0
+              "euclid_share": 0.0
             },
             "V4_id_orth_wc_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.0197,
-              "Z": -0.0,
-              "Z_cond": -0.0
+              "euclid_share": 0.0197
             },
             "V4_tr_vs_tv_1df": {
               "df": 0,
@@ -4681,15 +4653,13 @@
               "euclid_share": 0.0077
             },
             "phys_SantaLucia_dG_1df": {
-              "df": 1,
+              "df": 0,
               "T": 0.0,
               "p": 1.0,
               "T_cond": 0.0,
               "p_cond": 1.0,
               "fisher_share": 0.0,
-              "euclid_share": 0.3202,
-              "Z": 0.0,
-              "Z_cond": 0.0
+              "euclid_share": 0.3202
             },
             "phys_Olson_Roll_1df": {
               "df": 1,
@@ -5111,7 +5081,7 @@
         "T9_uncond": 487.07,
         "p_uncond": 3.375e-99,
         "T9_cond_on_mediator": 481.23,
-        "p_cond": 5.989e-98,
+        "p_cond": 5.988e-98,
         "retention_ratio": 0.988,
         "cos_theta_uncond_vs_cond": 0.9995
       },
@@ -5121,7 +5091,7 @@
         "T9_cond_on_mediator": 0.0,
         "p_cond": 1.0,
         "retention_ratio": 0.0,
-        "cos_theta_uncond_vs_cond": 0.653
+        "cos_theta_uncond_vs_cond": 0.0
       }
     },
     "dev_5fold_chrom_cv_ll": {
@@ -6072,11 +6042,11 @@
           "n_a": 4528,
           "n_b": 38188,
           "T9": 38.83,
-          "p_9df": 1.235e-05,
-          "Z_1df_on_dev_template": 3.519,
+          "p_9df": 1.234e-05,
+          "Z_1df_on_dev_template": 3.52,
           "gamma_1df": 0.2563,
           "se_1df": 0.0728,
-          "p_1df": 0.0004326,
+          "p_1df": 0.0004323,
           "cos_with_dev_template": 0.5781,
           "T_rc_even_6df": 26.27,
           "T_rc_odd_3df": 11.87,
@@ -6095,7 +6065,7 @@
               -0.0721
             ],
             [
-              0.1696,
+              0.1695,
               -0.0369,
               -0.2126,
               0.08
@@ -6104,9 +6074,59 @@
               -0.1225,
               -0.0415,
               0.0145,
-              0.1494
+              0.1495
             ]
           ]
+        }
+      },
+      "donor_cluster_bootstrap_2_3": {
+        "DONOR_STRAT_SBS13_CG_vs_SBS13_CA": {
+          "n_donors": 68,
+          "gamma_donor_strat": 0.9259,
+          "sd_gamma_cluster": 0.0735,
+          "Z_cluster_insample_dev_template": 12.6,
+          "ci95_gamma_cluster": [
+            0.7795,
+            1.0544
+          ],
+          "T_cond_RC_odd_given_even": 130.36,
+          "p_cond_RC_odd_given_even": 4.514e-28
+        },
+        "DONOR_STRAT_NOTOP2_SBS13_CG_vs_SBS13_CA": {
+          "n_donors": 12,
+          "gamma_donor_strat": 0.8558,
+          "sd_gamma_cluster": 0.0726,
+          "Z_cluster_insample_dev_template": 11.78,
+          "ci95_gamma_cluster": [
+            0.7376,
+            1.0528
+          ],
+          "T_cond_RC_odd_given_even": 42.33,
+          "p_cond_RC_odd_given_even": 3.414e-09
+        },
+        "DONOR_STRAT_SBS13_CG_vs_SBS2_CT": {
+          "n_donors": 91,
+          "gamma_donor_strat": 0.7701,
+          "sd_gamma_cluster": 0.0249,
+          "Z_cluster_insample_dev_template": 30.92,
+          "ci95_gamma_cluster": [
+            0.7177,
+            0.8204
+          ],
+          "T_cond_RC_odd_given_even": 416.89,
+          "p_cond_RC_odd_given_even": 4.857e-90
+        },
+        "DONOR_STRAT_SBS13_CA_vs_SBS2_CT": {
+          "n_donors": 71,
+          "gamma_donor_strat": -0.1027,
+          "sd_gamma_cluster": 0.0751,
+          "Z_cluster_insample_dev_template": -1.37,
+          "ci95_gamma_cluster": [
+            -0.2175,
+            0.0627
+          ],
+          "T_cond_RC_odd_given_even": 4.84,
+          "p_cond_RC_odd_given_even": 0.1835
         }
       }
     },

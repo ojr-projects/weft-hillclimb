@@ -377,6 +377,10 @@ def _profiled_fisher_from_cell_weights(w16: np.ndarray) -> np.ndarray:
     return I_s
 
 
+PINV_RCOND = 1e-3
+MIN_EIG_FLOOR = 1e-12
+
+
 def _g2_term(obs: np.ndarray, exp: np.ndarray) -> float:
     mask = (obs > 0) & (exp > 0)
     return float(2.0 * np.sum(obs[mask] * np.log(obs[mask] / exp[mask])))
@@ -411,11 +415,18 @@ def score_and_fisher_2sample(
         g2_total += _g2_term(n0, mu0) + _g2_term(n1, mu1)
 
     I_tot = 0.5 * (I_tot + I_tot.T)
-    I_pinv = np.linalg.pinv(I_tot, rcond=1e-3)
-    theta_hat = I_pinv @ U
-    T9_score = float(max(0.0, U @ theta_hat))
     eigvals = np.linalg.eigvalsh(I_tot)
-    df_eff = int(np.sum(eigvals > 1e-3 * float(eigvals[-1]))) if eigvals[-1] > 1e-12 else 0
+    if eigvals[-1] <= MIN_EIG_FLOOR:
+        theta_hat = np.zeros(9, dtype=np.float64)
+        T9_score = 0.0
+        df_eff = 0
+        p_T9 = 1.0
+    else:
+        df_eff = int(np.sum(eigvals > PINV_RCOND * float(eigvals[-1])))
+        I_pinv = np.linalg.pinv(I_tot, rcond=PINV_RCOND)
+        theta_hat = I_pinv @ U
+        T9_score = float(max(0.0, U @ theta_hat))
+        p_T9 = float(chi2.sf(T9_score, df=max(df_eff, 1))) if df_eff > 0 else 1.0
 
     return {
         "U": U,
@@ -425,7 +436,7 @@ def score_and_fisher_2sample(
         "G2_strata_sum": g2_total,
         "T9_score": T9_score,
         "df_eff": df_eff,
-        "p_T9": float(chi2.sf(T9_score, df=max(df_eff, 1))) if df_eff > 0 else 1.0,
+        "p_T9": p_T9,
         "n0": n0_tot,
         "n1": n1_tot,
     }
@@ -466,11 +477,18 @@ def score_and_fisher_factorial_dd(
             g2_total += _g2_term(a, m)
 
     I_tot = 0.5 * (I_tot + I_tot.T)
-    I_pinv = np.linalg.pinv(I_tot, rcond=1e-3)
-    theta_hat = I_pinv @ U
-    T9_score = float(max(0.0, U @ theta_hat))
     eigvals = np.linalg.eigvalsh(I_tot)
-    df_eff = int(np.sum(eigvals > 1e-3 * float(eigvals[-1]))) if eigvals[-1] > 1e-12 else 0
+    if eigvals[-1] <= MIN_EIG_FLOOR:
+        theta_hat = np.zeros(9, dtype=np.float64)
+        T9_score = 0.0
+        df_eff = 0
+        p_T9 = 1.0
+    else:
+        df_eff = int(np.sum(eigvals > PINV_RCOND * float(eigvals[-1])))
+        I_pinv = np.linalg.pinv(I_tot, rcond=PINV_RCOND)
+        theta_hat = I_pinv @ U
+        T9_score = float(max(0.0, U @ theta_hat))
+        p_T9 = float(chi2.sf(T9_score, df=max(df_eff, 1))) if df_eff > 0 else 1.0
 
     return {
         "U": U,
@@ -480,7 +498,7 @@ def score_and_fisher_factorial_dd(
         "G2_strata_sum": g2_total,
         "T9_score": T9_score,
         "df_eff": df_eff,
-        "p_T9": float(chi2.sf(T9_score, df=max(df_eff, 1))) if df_eff > 0 else 1.0,
+        "p_T9": p_T9,
         "counts_00_01_10_11": counts.tolist(),
     }
 
@@ -509,10 +527,10 @@ def project_subspace_test(
     I_b = B.T @ I_mat @ B         # (d, d)
     I_b = 0.5 * (I_b + I_b.T)
     ev = np.linalg.eigvalsh(I_b)
-    if ev[-1] <= 1e-14:
+    if ev[-1] <= MIN_EIG_FLOOR:
         return {"T": 0.0, "df": 0, "p": 1.0, "Z": 0.0, "p_one_sided_pos": 0.5, "gamma": 0.0, "se": float("inf")}
-    rank = int(np.sum(ev > 1e-10 * ev[-1]))
-    I_b_pinv = np.linalg.pinv(I_b, rcond=1e-10)
+    rank = int(np.sum(ev > PINV_RCOND * ev[-1]))
+    I_b_pinv = np.linalg.pinv(I_b, rcond=PINV_RCOND)
     gamma = I_b_pinv @ u_b
     T_val = float(max(0.0, u_b @ gamma))
     p_val = float(chi2.sf(T_val, df=rank))
@@ -556,18 +574,18 @@ def conditional_subspace_test(
     d = B.shape[1]
     I_sym = 0.5 * (I_mat + I_mat.T)
     ev_I = np.linalg.eigvalsh(I_sym)
-    if ev_I[-1] <= 1e-14:
+    if ev_I[-1] <= MIN_EIG_FLOOR:
         return {"T": 0.0, "df": 0, "p": 1.0, "Z": 0.0, "p_one_sided_pos": 0.5, "alpha": 0.0, "se": float("inf")}
-    I_pinv = np.linalg.pinv(I_sym, rcond=1e-10)
+    I_pinv = np.linalg.pinv(I_sym, rcond=PINV_RCOND)
     theta_hat = I_pinv @ U
     alpha_hat = B.T @ theta_hat              # (d,)
     cov_alpha = B.T @ I_pinv @ B             # (d, d)
     cov_alpha = 0.5 * (cov_alpha + cov_alpha.T)
     ev = np.linalg.eigvalsh(cov_alpha)
-    if ev[-1] <= 1e-14:
+    if ev[-1] <= MIN_EIG_FLOOR:
         return {"T": 0.0, "df": 0, "p": 1.0, "Z": 0.0, "p_one_sided_pos": 0.5, "alpha": 0.0, "se": float("inf")}
-    rank = int(np.sum(ev > 1e-10 * ev[-1]))
-    cov_pinv = np.linalg.pinv(cov_alpha, rcond=1e-10)
+    rank = int(np.sum(ev > PINV_RCOND * ev[-1]))
+    cov_pinv = np.linalg.pinv(cov_alpha, rcond=PINV_RCOND)
     T_val = float(max(0.0, alpha_hat @ cov_pinv @ alpha_hat))
     p_val = float(chi2.sf(T_val, df=rank))
 

@@ -1,6 +1,10 @@
 {
   "zero_peeking_source": "/home/oliver/code/weft-hillclimb/workspaces/03_weft_repair/results/v01_frozen_dev_sbs2_sbs13_template.json",
-  "runtime_sec": 87.49,
+  "cohort_totals": {
+    "n_unique_clones_loaded": 194,
+    "n_snvs_hg19_matched": 125930
+  },
+  "runtime_sec": 94.26,
   "spectrum_by_genotype_TCN": {
     "WT": {
       "cell_lines": [
@@ -136,6 +140,10 @@
       "cos_with_pcawg_dev": 0.734,
       "T_rc_even_6df": 25.55,
       "T_rc_odd_3df": 21.53,
+      "T_cond_rc_odd_given_even": 23.72,
+      "p_cond_rc_odd_given_even": 2.861e-05,
+      "T_cond_rc_even_given_odd": 27.73,
+      "p_cond_rc_even_given_odd": 0.0001055,
       "theta_4x4": [
         [
           0.0248,
@@ -171,43 +179,47 @@
         2,
         3
       ],
-      "T9": 52.6,
-      "p_9df": 3.48e-08,
+      "T9": 52.58,
+      "p_9df": 3.506e-08,
       "passes_9df_378fwer": true,
-      "Z_1df_frozen": 6.406,
-      "T_1df_frozen": 41.04,
-      "p_1df_1sided_pos": 7.469e-11,
-      "p_1df_2sided": 1.494e-10,
+      "Z_1df_frozen": 6.405,
+      "T_1df_frozen": 41.03,
+      "p_1df_1sided_pos": 7.498e-11,
+      "p_1df_2sided": 1.5e-10,
       "passes_1df_21fwer": true,
-      "gamma_1df": 0.7237,
+      "gamma_1df": 0.7236,
       "se_1df": 0.113,
-      "cos_with_pcawg_dev": 0.8062,
-      "T_rc_even_6df": 29.14,
+      "cos_with_pcawg_dev": 0.8064,
+      "T_rc_even_6df": 29.13,
       "T_rc_odd_3df": 20.19,
+      "T_cond_rc_odd_given_even": 23.45,
+      "p_cond_rc_odd_given_even": 3.247e-05,
+      "T_cond_rc_even_given_odd": 32.4,
+      "p_cond_rc_even_given_odd": 1.369e-05,
       "theta_4x4": [
         [
           0.0428,
           0.0478,
-          0.0935,
-          -0.1841
+          0.0936,
+          -0.1842
         ],
         [
-          -0.1782,
-          -0.0294,
-          0.2323,
-          -0.0247
+          -0.1781,
+          -0.0293,
+          0.2321,
+          -0.0246
         ],
         [
-          0.1971,
-          0.1212,
+          0.197,
+          0.1213,
           0.0175,
-          -0.3358
+          -0.3357
         ],
         [
           -0.0617,
-          -0.1396,
-          -0.3433,
-          0.5446
+          -0.1397,
+          -0.3431,
+          0.5445
         ]
       ]
     },
@@ -220,18 +232,22 @@
         3
       ],
       "T9": 23.13,
-      "p_9df": 0.005916,
+      "p_9df": 0.005919,
       "passes_9df_378fwer": false,
       "Z_1df_frozen": 3.858,
       "T_1df_frozen": 14.89,
-      "p_1df_1sided_pos": 5.71e-05,
+      "p_1df_1sided_pos": 5.711e-05,
       "p_1df_2sided": 0.0001142,
       "passes_1df_21fwer": true,
       "gamma_1df": 0.5317,
       "se_1df": 0.1378,
-      "cos_with_pcawg_dev": 0.6422,
+      "cos_with_pcawg_dev": 0.6423,
       "T_rc_even_6df": 19.53,
       "T_rc_odd_3df": 3.56,
+      "T_cond_rc_odd_given_even": 3.6,
+      "p_cond_rc_odd_given_even": 0.3085,
+      "T_cond_rc_even_given_odd": 19.56,
+      "p_cond_rc_even_given_odd": 0.00331,
       "theta_4x4": [
         [
           0.1162,
@@ -249,7 +265,7 @@
           0.189,
           0.1527,
           -0.1517,
-          -0.19
+          -0.1899
         ],
         [
           -0.0462,
@@ -280,6 +296,10 @@
       "cos_with_pcawg_dev": 0.5513,
       "T_rc_even_6df": 5.17,
       "T_rc_odd_3df": 5.18,
+      "T_cond_rc_odd_given_even": 4.82,
+      "p_cond_rc_odd_given_even": 0.1852,
+      "T_cond_rc_even_given_odd": 4.81,
+      "p_cond_rc_even_given_odd": 0.5678,
       "theta_4x4": [
         [
           0.0938,
@@ -328,6 +348,10 @@
       "cos_with_pcawg_dev": 0.2901,
       "T_rc_even_6df": 8.56,
       "T_rc_odd_3df": 11.85,
+      "T_cond_rc_odd_given_even": 10.18,
+      "p_cond_rc_odd_given_even": 0.0171,
+      "T_cond_rc_even_given_odd": 6.88,
+      "p_cond_rc_even_given_odd": 0.3317,
       "theta_4x4": [
         [
           -0.0608,
@@ -358,8 +382,8 @@
     "WT_clone_bootstrap_CG_vs_CT": {
       "mode": "within_clone",
       "n_clones": 48,
-      "mean_gamma": 0.7229,
-      "sd_clone_cluster": 0.0948,
+      "mean_gamma": 0.7228,
+      "sd_clone_cluster": 0.0949,
       "Z_clone_cluster": 7.62,
       "ci95": [
         0.5407,
@@ -374,19 +398,23 @@
         2,
         3
       ],
-      "T9": 262.37,
-      "p_9df": 2.426e-51,
+      "T9": 262.36,
+      "p_9df": 2.44e-51,
       "passes_9df_378fwer": true,
-      "Z_1df_frozen": 15.785,
-      "T_1df_frozen": 249.15,
-      "p_1df_1sided_pos": 1.987e-56,
-      "p_1df_2sided": 3.973e-56,
+      "Z_1df_frozen": 15.784,
+      "T_1df_frozen": 249.14,
+      "p_1df_1sided_pos": 1.995e-56,
+      "p_1df_2sided": 3.99e-56,
       "passes_1df_21fwer": true,
       "gamma_1df": 0.8463,
       "se_1df": 0.0536,
       "cos_with_pcawg_dev": 0.9649,
       "T_rc_even_6df": 96.44,
-      "T_rc_odd_3df": 161.16,
+      "T_rc_odd_3df": 161.15,
+      "T_cond_rc_odd_given_even": 165.93,
+      "p_cond_rc_odd_given_even": 9.639e-36,
+      "T_cond_rc_even_given_odd": 101.22,
+      "p_cond_rc_even_given_odd": 1.399e-19,
       "theta_4x4": [
         [
           -0.0868,
@@ -397,19 +425,19 @@
         [
           0.0162,
           -0.0678,
-          0.0242,
+          0.0241,
           0.0275
         ],
         [
           0.1197,
-          0.2323,
+          0.2324,
           0.0435,
           -0.3956
         ],
         [
           -0.0491,
           -0.2924,
-          -0.203,
+          -0.2029,
           0.5445
         ]
       ]
@@ -423,42 +451,46 @@
         3
       ],
       "T9": 42.13,
-      "p_9df": 3.111e-06,
+      "p_9df": 3.11e-06,
       "passes_9df_378fwer": true,
-      "Z_1df_frozen": 5.226,
-      "T_1df_frozen": 27.31,
-      "p_1df_1sided_pos": 8.673e-08,
-      "p_1df_2sided": 1.735e-07,
+      "Z_1df_frozen": 5.225,
+      "T_1df_frozen": 27.3,
+      "p_1df_1sided_pos": 8.704e-08,
+      "p_1df_2sided": 1.741e-07,
       "passes_1df_21fwer": true,
       "gamma_1df": 0.4994,
       "se_1df": 0.0956,
       "cos_with_pcawg_dev": 0.7244,
-      "T_rc_even_6df": 27.22,
-      "T_rc_odd_3df": 21.03,
+      "T_rc_even_6df": 27.21,
+      "T_rc_odd_3df": 21.04,
+      "T_cond_rc_odd_given_even": 14.92,
+      "p_cond_rc_odd_given_even": 0.001883,
+      "T_cond_rc_even_given_odd": 21.09,
+      "p_cond_rc_even_given_odd": 0.001767,
       "theta_4x4": [
         [
           -0.0678,
           0.1344,
-          0.1837,
-          -0.2504
+          0.1836,
+          -0.2503
         ],
         [
-          0.0008,
+          0.0006,
           -0.0746,
           -0.3493,
           0.4232
         ],
         [
-          0.0299,
+          0.03,
           0.1742,
-          0.1071,
-          -0.3112
+          0.1072,
+          -0.3113
         ],
         [
-          0.0371,
+          0.0372,
           -0.234,
           0.0585,
-          0.1384
+          0.1383
         ]
       ]
     },
@@ -471,42 +503,98 @@
         3
       ],
       "T9": 43.54,
-      "p_9df": 1.719e-06,
+      "p_9df": 1.714e-06,
       "passes_9df_378fwer": true,
-      "Z_1df_frozen": 3.0,
+      "Z_1df_frozen": 2.999,
       "T_1df_frozen": 9.0,
-      "p_1df_1sided_pos": 0.00135,
-      "p_1df_2sided": 0.002701,
+      "p_1df_1sided_pos": 0.001353,
+      "p_1df_2sided": 0.002705,
       "passes_1df_21fwer": false,
-      "gamma_1df": 0.2566,
+      "gamma_1df": 0.2565,
       "se_1df": 0.0855,
-      "cos_with_pcawg_dev": 0.2918,
+      "cos_with_pcawg_dev": 0.2916,
       "T_rc_even_6df": 24.18,
       "T_rc_odd_3df": 32.12,
+      "T_cond_rc_odd_given_even": 19.36,
+      "p_cond_rc_odd_given_even": 0.0002306,
+      "T_cond_rc_even_given_odd": 11.42,
+      "p_cond_rc_even_given_odd": 0.07618,
       "theta_4x4": [
         [
           -0.0117,
           -0.0387,
-          0.0489,
-          0.0015
+          0.0488,
+          0.0016
         ],
         [
           0.1133,
           0.0196,
           0.2418,
-          -0.3746
+          -0.3747
         ],
         [
           0.0029,
-          0.0859,
+          0.086,
           -0.1184,
           0.0295
         ],
         [
           -0.1045,
-          -0.0668,
+          -0.0669,
           -0.1722,
           0.3436
+        ]
+      ]
+    },
+    "REV1_intact_repeat_masked_CG_vs_CT": {
+      "n_a": 14768,
+      "n_b": 6700,
+      "strat": "clone_x_tri",
+      "pair": [
+        2,
+        3
+      ],
+      "T9": 115.16,
+      "p_9df": 1.307e-20,
+      "passes_9df_378fwer": true,
+      "Z_1df_frozen": 10.615,
+      "T_1df_frozen": 112.68,
+      "p_1df_1sided_pos": 1.265e-26,
+      "p_1df_2sided": 2.531e-26,
+      "passes_1df_21fwer": true,
+      "gamma_1df": 0.8754,
+      "se_1df": 0.0825,
+      "cos_with_pcawg_dev": 0.982,
+      "T_rc_even_6df": 48.98,
+      "T_rc_odd_3df": 67.0,
+      "T_cond_rc_odd_given_even": 66.17,
+      "p_cond_rc_odd_given_even": 2.813e-14,
+      "T_cond_rc_even_given_odd": 48.16,
+      "p_cond_rc_even_given_odd": 1.098e-08,
+      "theta_4x4": [
+        [
+          -0.1195,
+          0.1457,
+          0.2069,
+          -0.2331
+        ],
+        [
+          0.1206,
+          -0.1317,
+          -0.1332,
+          0.1443
+        ],
+        [
+          0.0367,
+          0.284,
+          0.0807,
+          -0.4014
+        ],
+        [
+          -0.0378,
+          -0.298,
+          -0.1543,
+          0.4901
         ]
       ]
     },
@@ -518,18 +606,40 @@
       "Z_clone_cluster": 14.12,
       "ci95": [
         0.719,
-        0.9566
+        0.9565
       ]
     },
     "REV1_intact_clone_bootstrap_CG_vs_CA": {
       "mode": "within_clone",
       "n_clones": 90,
-      "mean_gamma": 0.4998,
+      "mean_gamma": 0.4997,
       "sd_clone_cluster": 0.0961,
       "Z_clone_cluster": 5.2,
       "ci95": [
-        0.3049,
-        0.6851
+        0.3047,
+        0.685
+      ]
+    },
+    "REV1_intact_clone_bootstrap_CA_vs_CT": {
+      "mode": "within_clone",
+      "n_clones": 90,
+      "mean_gamma": 0.2543,
+      "sd_clone_cluster": 0.0816,
+      "Z_clone_cluster": 3.12,
+      "ci95": [
+        0.0905,
+        0.4072
+      ]
+    },
+    "REV1_intact_repeat_masked_clone_bootstrap": {
+      "mode": "within_clone",
+      "n_clones": 90,
+      "mean_gamma": 0.8716,
+      "sd_clone_cluster": 0.1017,
+      "Z_clone_cluster": 8.57,
+      "ci95": [
+        0.6684,
+        1.0617
       ]
     }
   },
@@ -555,6 +665,10 @@
       "cos_with_pcawg_dev": 0.2209,
       "T_rc_even_6df": 9.79,
       "T_rc_odd_3df": 0.46,
+      "T_cond_rc_odd_given_even": 1.83,
+      "p_cond_rc_odd_given_even": 0.6088,
+      "T_cond_rc_even_given_odd": 11.16,
+      "p_cond_rc_even_given_odd": 0.08353,
       "theta_4x4": [
         [
           -0.4342,
@@ -590,42 +704,46 @@
         2,
         3
       ],
-      "T9": 124.18,
-      "p_9df": 1.863e-22,
+      "T9": 124.17,
+      "p_9df": 1.869e-22,
       "passes_9df_378fwer": true,
-      "Z_1df_frozen": 10.366,
-      "T_1df_frozen": 107.45,
-      "p_1df_1sided_pos": 1.778e-25,
-      "p_1df_2sided": 3.555e-25,
+      "Z_1df_frozen": 10.365,
+      "T_1df_frozen": 107.44,
+      "p_1df_1sided_pos": 1.782e-25,
+      "p_1df_2sided": 3.563e-25,
       "passes_1df_21fwer": true,
       "gamma_1df": 1.0694,
       "se_1df": 0.1032,
-      "cos_with_pcawg_dev": 0.9052,
+      "cos_with_pcawg_dev": 0.9051,
       "T_rc_even_6df": 47.37,
       "T_rc_odd_3df": 69.22,
+      "T_cond_rc_odd_given_even": 76.8,
+      "p_cond_rc_odd_given_even": 1.493e-16,
+      "T_cond_rc_even_given_odd": 54.95,
+      "p_cond_rc_even_given_odd": 4.738e-10,
       "theta_4x4": [
         [
           -0.1444,
           0.0702,
-          0.3397,
+          0.3398,
           -0.2656
         ],
         [
           0.0604,
-          0.1156,
-          -0.1929,
-          0.0169
+          0.1157,
+          -0.1932,
+          0.0171
         ],
         [
-          0.0892,
+          0.0891,
           0.3052,
-          0.0593,
+          0.0594,
           -0.4537
         ],
         [
           -0.0051,
           -0.4911,
-          -0.2061,
+          -0.206,
           0.7023
         ]
       ]
@@ -639,18 +757,22 @@
         3
       ],
       "T9": 21.98,
-      "p_9df": 0.008944,
+      "p_9df": 0.008937,
       "passes_9df_378fwer": false,
       "Z_1df_frozen": 3.727,
       "T_1df_frozen": 13.89,
-      "p_1df_1sided_pos": 9.695e-05,
-      "p_1df_2sided": 0.0001939,
+      "p_1df_1sided_pos": 9.675e-05,
+      "p_1df_2sided": 0.0001935,
       "passes_1df_21fwer": true,
-      "gamma_1df": 0.7722,
+      "gamma_1df": 0.7723,
       "se_1df": 0.2072,
-      "cos_with_pcawg_dev": 0.7597,
-      "T_rc_even_6df": 18.54,
+      "cos_with_pcawg_dev": 0.7598,
+      "T_rc_even_6df": 18.55,
       "T_rc_odd_3df": 2.65,
+      "T_cond_rc_odd_given_even": 3.44,
+      "p_cond_rc_odd_given_even": 0.3291,
+      "T_cond_rc_even_given_odd": 19.33,
+      "p_cond_rc_even_given_odd": 0.003639,
       "theta_4x4": [
         [
           0.2661,
@@ -661,19 +783,19 @@
         [
           -0.027,
           -0.0535,
-          0.029,
-          0.0515
+          0.0289,
+          0.0516
         ],
         [
           -0.1138,
           0.0807,
-          0.1744,
+          0.1745,
           -0.1413
         ],
         [
           -0.1253,
-          -0.0703,
-          -0.3588,
+          -0.0704,
+          -0.3587,
           0.5544
         ]
       ]
@@ -686,43 +808,47 @@
         2,
         3
       ],
-      "T9": 22.98,
-      "p_9df": 0.006249,
+      "T9": 22.97,
+      "p_9df": 0.006259,
       "passes_9df_378fwer": false,
-      "Z_1df_frozen": 3.185,
-      "T_1df_frozen": 10.15,
-      "p_1df_1sided_pos": 0.0007229,
-      "p_1df_2sided": 0.001446,
+      "Z_1df_frozen": 3.184,
+      "T_1df_frozen": 10.14,
+      "p_1df_1sided_pos": 0.0007256,
+      "p_1df_2sided": 0.001451,
       "passes_1df_21fwer": true,
-      "gamma_1df": 0.5237,
+      "gamma_1df": 0.5235,
       "se_1df": 0.1644,
-      "cos_with_pcawg_dev": 0.4942,
+      "cos_with_pcawg_dev": 0.494,
       "T_rc_even_6df": 14.95,
-      "T_rc_odd_3df": 6.94,
+      "T_rc_odd_3df": 6.93,
+      "T_cond_rc_odd_given_even": 8.02,
+      "p_cond_rc_odd_given_even": 0.0455,
+      "T_cond_rc_even_given_odd": 16.04,
+      "p_cond_rc_even_given_odd": 0.01355,
       "theta_4x4": [
         [
           -0.0461,
           -0.0749,
           -0.1008,
-          0.2218
+          0.2217
         ],
         [
-          0.0194,
-          -0.1923,
-          0.4169,
+          0.0195,
+          -0.1924,
+          0.417,
           -0.244
         ],
         [
-          0.0915,
-          0.4261,
-          -0.158,
-          -0.3595
+          0.0914,
+          0.4262,
+          -0.1583,
+          -0.3593
         ],
         [
           -0.0648,
           -0.1589,
-          -0.158,
-          0.3818
+          -0.1579,
+          0.3816
         ]
       ]
     },
@@ -735,18 +861,22 @@
         3
       ],
       "T9": 135.86,
-      "p_9df": 7.388e-25,
+      "p_9df": 7.383e-25,
       "passes_9df_378fwer": true,
       "Z_1df_frozen": 11.279,
       "T_1df_frozen": 127.21,
-      "p_1df_1sided_pos": 8.354e-30,
-      "p_1df_2sided": 1.671e-29,
+      "p_1df_1sided_pos": 8.342e-30,
+      "p_1df_2sided": 1.668e-29,
       "passes_1df_21fwer": true,
       "gamma_1df": 0.8141,
       "se_1df": 0.0722,
       "cos_with_pcawg_dev": 0.9534,
       "T_rc_even_6df": 39.66,
-      "T_rc_odd_3df": 98.04,
+      "T_rc_odd_3df": 98.03,
+      "T_cond_rc_odd_given_even": 96.19,
+      "p_cond_rc_odd_given_even": 1.023e-20,
+      "T_cond_rc_even_given_odd": 37.82,
+      "p_cond_rc_even_given_odd": 1.217e-06,
       "theta_4x4": [
         [
           -0.1109,
@@ -758,7 +888,7 @@
           0.0057,
           -0.1418,
           0.0729,
-          0.0633
+          0.0632
         ],
         [
           0.1532,
@@ -785,18 +915,22 @@
         3
       ],
       "T9": 164.94,
-      "p_9df": 6.974e-31,
+      "p_9df": 6.968e-31,
       "passes_9df_378fwer": true,
       "Z_1df_frozen": 12.497,
       "T_1df_frozen": 156.17,
-      "p_1df_1sided_pos": 3.884e-36,
-      "p_1df_2sided": 7.768e-36,
+      "p_1df_1sided_pos": 3.882e-36,
+      "p_1df_2sided": 7.764e-36,
       "passes_1df_21fwer": true,
       "gamma_1df": 0.819,
       "se_1df": 0.0655,
       "cos_with_pcawg_dev": 0.9674,
       "T_rc_even_6df": 54.96,
       "T_rc_odd_3df": 107.49,
+      "T_cond_rc_odd_given_even": 109.98,
+      "p_cond_rc_odd_given_even": 1.108e-23,
+      "T_cond_rc_even_given_odd": 57.46,
+      "p_cond_rc_even_given_odd": 1.477e-10,
       "theta_4x4": [
         [
           -0.0993,
@@ -811,7 +945,7 @@
           0.0452
         ],
         [
-          0.0877,
+          0.0876,
           0.2365,
           0.0605,
           -0.3847
@@ -820,7 +954,7 @@
           -0.0577,
           -0.3258,
           -0.1285,
-          0.512
+          0.5119
         ]
       ]
     },
@@ -833,42 +967,46 @@
         3
       ],
       "T9": 48.02,
-      "p_9df": 2.535e-07,
+      "p_9df": 2.529e-07,
       "passes_9df_378fwer": true,
-      "Z_1df_frozen": 5.518,
+      "Z_1df_frozen": 5.517,
       "T_1df_frozen": 30.44,
-      "p_1df_1sided_pos": 1.719e-08,
-      "p_1df_2sided": 3.438e-08,
+      "p_1df_1sided_pos": 1.722e-08,
+      "p_1df_2sided": 3.444e-08,
       "passes_1df_21fwer": true,
-      "gamma_1df": 0.7093,
+      "gamma_1df": 0.7092,
       "se_1df": 0.1285,
-      "cos_with_pcawg_dev": 0.6525,
+      "cos_with_pcawg_dev": 0.6524,
       "T_rc_even_6df": 25.73,
       "T_rc_odd_3df": 29.34,
+      "T_cond_rc_odd_given_even": 22.29,
+      "p_cond_rc_odd_given_even": 5.676e-05,
+      "T_cond_rc_even_given_odd": 18.68,
+      "p_cond_rc_even_given_odd": 0.004736,
       "theta_4x4": [
         [
-          -0.2532,
-          0.1738,
+          -0.2533,
+          0.1739,
           0.3667,
-          -0.2873
+          -0.2872
         ],
         [
-          0.0464,
-          0.0567,
-          -0.6657,
-          0.5626
+          0.0463,
+          0.0566,
+          -0.6656,
+          0.5627
         ],
         [
-          0.1868,
+          0.1869,
           0.1457,
           0.1658,
-          -0.4984
+          -0.4985
         ],
         [
-          0.02,
+          0.0201,
           -0.3762,
-          0.1332,
-          0.2231
+          0.1331,
+          0.223
         ]
       ]
     },
@@ -881,30 +1019,34 @@
         3
       ],
       "T9": 25.65,
-      "p_9df": 0.002335,
+      "p_9df": 0.002333,
       "passes_9df_378fwer": false,
       "Z_1df_frozen": 0.347,
       "T_1df_frozen": 0.12,
-      "p_1df_1sided_pos": 0.3643,
-      "p_1df_2sided": 0.7285,
+      "p_1df_1sided_pos": 0.3645,
+      "p_1df_2sided": 0.7289,
       "passes_1df_21fwer": false,
-      "gamma_1df": 0.042,
+      "gamma_1df": 0.0419,
       "se_1df": 0.121,
-      "cos_with_pcawg_dev": -0.1023,
-      "T_rc_even_6df": 21.72,
+      "cos_with_pcawg_dev": -0.1024,
+      "T_rc_even_6df": 21.73,
       "T_rc_odd_3df": 9.44,
+      "T_cond_rc_odd_given_even": 3.92,
+      "p_cond_rc_odd_given_even": 0.2702,
+      "T_cond_rc_even_given_odd": 16.2,
+      "p_cond_rc_even_given_odd": 0.0127,
       "theta_4x4": [
         [
-          0.1559,
+          0.1558,
           -0.0345,
-          -0.2338,
-          0.1124
+          -0.2339,
+          0.1125
         ],
         [
           0.1107,
-          0.0087,
+          0.0088,
           0.3779,
-          -0.4973
+          -0.4974
         ],
         [
           -0.1788,
@@ -913,10 +1055,10 @@
           0.1485
         ],
         [
-          -0.0878,
-          -0.0498,
-          -0.0989,
-          0.2365
+          -0.0877,
+          -0.0499,
+          -0.0988,
+          0.2364
         ]
       ]
     },
@@ -928,19 +1070,23 @@
         2,
         3
       ],
-      "T9": 94.71,
-      "p_9df": 1.836e-16,
+      "T9": 94.72,
+      "p_9df": 1.83e-16,
       "passes_9df_378fwer": true,
-      "Z_1df_frozen": 9.376,
-      "T_1df_frozen": 87.91,
-      "p_1df_1sided_pos": 3.418e-21,
-      "p_1df_2sided": 6.835e-21,
+      "Z_1df_frozen": 9.377,
+      "T_1df_frozen": 87.92,
+      "p_1df_1sided_pos": 3.4e-21,
+      "p_1df_2sided": 6.799e-21,
       "passes_1df_21fwer": true,
       "gamma_1df": 0.9489,
       "se_1df": 0.1012,
       "cos_with_pcawg_dev": 0.9195,
-      "T_rc_even_6df": 34.71,
+      "T_rc_even_6df": 34.72,
       "T_rc_odd_3df": 52.92,
+      "T_cond_rc_odd_given_even": 60.0,
+      "p_cond_rc_odd_given_even": 5.87e-13,
+      "T_cond_rc_even_given_odd": 41.81,
+      "p_cond_rc_even_given_odd": 2.009e-07,
       "theta_4x4": [
         [
           -0.0618,
@@ -949,20 +1095,20 @@
           -0.1951
         ],
         [
-          -0.0019,
+          -0.0018,
           -0.2712,
           0.1958,
           0.0773
         ],
         [
           0.1699,
-          0.2344,
-          0.0619,
+          0.2345,
+          0.0618,
           -0.4662
         ],
         [
-          -0.1063,
-          -0.1328,
+          -0.1062,
+          -0.1329,
           -0.3449,
           0.584
         ]
@@ -976,43 +1122,47 @@
         2,
         3
       ],
-      "T9": 63.98,
-      "p_9df": 2.282e-10,
+      "T9": 64.0,
+      "p_9df": 2.253e-10,
       "passes_9df_378fwer": true,
-      "Z_1df_frozen": 7.058,
-      "T_1df_frozen": 49.81,
-      "p_1df_1sided_pos": 8.452e-13,
-      "p_1df_2sided": 1.69e-12,
+      "Z_1df_frozen": 7.06,
+      "T_1df_frozen": 49.84,
+      "p_1df_1sided_pos": 8.339e-13,
+      "p_1df_2sided": 1.668e-12,
       "passes_1df_21fwer": true,
-      "gamma_1df": 1.1848,
+      "gamma_1df": 1.1852,
       "se_1df": 0.1679,
-      "cos_with_pcawg_dev": 0.8648,
+      "cos_with_pcawg_dev": 0.8646,
       "T_rc_even_6df": 31.44,
-      "T_rc_odd_3df": 35.79,
+      "T_rc_odd_3df": 35.8,
+      "T_cond_rc_odd_given_even": 32.56,
+      "p_cond_rc_odd_given_even": 3.986e-07,
+      "T_cond_rc_even_given_odd": 28.2,
+      "p_cond_rc_even_given_odd": 8.612e-05,
       "theta_4x4": [
         [
-          -0.2371,
-          0.259,
-          0.4439,
+          -0.237,
+          0.2594,
+          0.4434,
           -0.4658
         ],
         [
-          -0.0224,
-          -0.3856,
-          0.1269,
-          0.2812
+          -0.0228,
+          -0.3866,
+          0.1285,
+          0.2809
         ],
         [
           0.18,
-          0.2126,
-          0.0289,
-          -0.4215
+          0.213,
+          0.0284,
+          -0.4214
         ],
         [
-          0.0796,
-          -0.0859,
-          -0.5997,
-          0.6061
+          0.0797,
+          -0.0858,
+          -0.6003,
+          0.6064
         ]
       ]
     },
@@ -1024,43 +1174,47 @@
         2,
         3
       ],
-      "T9": 12.57,
-      "p_9df": 0.1829,
+      "T9": 12.56,
+      "p_9df": 0.1838,
       "passes_9df_378fwer": false,
-      "Z_1df_frozen": 1.081,
+      "Z_1df_frozen": 1.082,
       "T_1df_frozen": 1.17,
-      "p_1df_1sided_pos": 0.1398,
-      "p_1df_2sided": 0.2796,
+      "p_1df_1sided_pos": 0.1397,
+      "p_1df_2sided": 0.2794,
       "passes_1df_21fwer": false,
-      "gamma_1df": 0.4211,
+      "gamma_1df": 0.4212,
       "se_1df": 0.3894,
-      "cos_with_pcawg_dev": 0.2825,
+      "cos_with_pcawg_dev": 0.2827,
       "T_rc_even_6df": 5.27,
-      "T_rc_odd_3df": 5.42,
+      "T_rc_odd_3df": 5.41,
+      "T_cond_rc_odd_given_even": 7.29,
+      "p_cond_rc_odd_given_even": 0.06333,
+      "T_cond_rc_even_given_odd": 7.15,
+      "p_cond_rc_even_given_odd": 0.3072,
       "theta_4x4": [
         [
-          -0.2735,
-          0.0208,
-          0.0466,
-          0.2061
+          -0.2727,
+          0.0206,
+          0.0458,
+          0.2063
         ],
         [
-          0.2095,
-          -0.0989,
-          -0.3597,
-          0.2491
+          0.2086,
+          -0.0985,
+          -0.3587,
+          0.2486
         ],
         [
-          0.341,
-          -0.5089,
-          0.8889,
-          -0.7209
+          0.3412,
+          -0.5084,
+          0.8882,
+          -0.721
         ],
         [
-          -0.277,
-          0.5871,
-          -0.5758,
-          0.2657
+          -0.2771,
+          0.5863,
+          -0.5753,
+          0.2661
         ]
       ]
     },
@@ -1075,40 +1229,44 @@
       "T9": 22.07,
       "p_9df": 0.008663,
       "passes_9df_378fwer": false,
-      "Z_1df_frozen": 1.816,
-      "T_1df_frozen": 3.3,
-      "p_1df_1sided_pos": 0.03471,
-      "p_1df_2sided": 0.06942,
+      "Z_1df_frozen": 1.819,
+      "T_1df_frozen": 3.31,
+      "p_1df_1sided_pos": 0.03444,
+      "p_1df_2sided": 0.06889,
       "passes_1df_21fwer": false,
-      "gamma_1df": 2.3023,
+      "gamma_1df": 2.3067,
       "se_1df": 1.268,
-      "cos_with_pcawg_dev": 0.2435,
-      "T_rc_even_6df": 16.74,
+      "cos_with_pcawg_dev": 0.2443,
+      "T_rc_even_6df": 16.73,
       "T_rc_odd_3df": 3.7,
+      "T_cond_rc_odd_given_even": 5.34,
+      "p_cond_rc_odd_given_even": 0.1487,
+      "T_cond_rc_even_given_odd": 18.37,
+      "p_cond_rc_even_given_odd": 0.005375,
       "theta_4x4": [
         [
-          0.032,
-          1.1482,
-          -0.5607,
-          -0.6195
+          0.0338,
+          1.1489,
+          -0.5598,
+          -0.6229
         ],
         [
-          0.3513,
-          -2.9871,
-          6.4219,
-          -3.7861
+          0.3545,
+          -2.983,
+          6.4149,
+          -3.7864
         ],
         [
-          -1.0733,
-          2.9924,
-          -3.0648,
-          1.1457
+          -1.073,
+          2.9917,
+          -3.0609,
+          1.1421
         ],
         [
-          0.6899,
-          -1.1535,
-          -2.7964,
-          3.26
+          0.6846,
+          -1.1576,
+          -2.7942,
+          3.2672
         ]
       ]
     },
@@ -1120,43 +1278,47 @@
         2,
         3
       ],
-      "T9": 22.29,
-      "p_9df": 0.008004,
+      "T9": 22.31,
+      "p_9df": 0.007949,
       "passes_9df_378fwer": false,
       "Z_1df_frozen": 3.054,
-      "T_1df_frozen": 9.32,
-      "p_1df_1sided_pos": 0.00113,
-      "p_1df_2sided": 0.00226,
+      "T_1df_frozen": 9.33,
+      "p_1df_1sided_pos": 0.001129,
+      "p_1df_2sided": 0.002258,
       "passes_1df_21fwer": true,
       "gamma_1df": 0.5268,
       "se_1df": 0.1725,
-      "cos_with_pcawg_dev": 0.6615,
-      "T_rc_even_6df": 21.75,
+      "cos_with_pcawg_dev": 0.6612,
+      "T_rc_even_6df": 21.77,
       "T_rc_odd_3df": 0.41,
+      "T_cond_rc_odd_given_even": 0.54,
+      "p_cond_rc_odd_given_even": 0.91,
+      "T_cond_rc_even_given_odd": 21.9,
+      "p_cond_rc_even_given_odd": 0.001262,
       "theta_4x4": [
         [
-          0.1984,
-          -0.0338,
-          0.2739,
-          -0.4384
+          0.1986,
+          -0.0336,
+          0.274,
+          -0.439
         ],
         [
           -0.1014,
-          -0.0871,
+          -0.0865,
           -0.1223,
-          0.3108
+          0.3102
         ],
         [
           -0.1268,
-          0.3707,
-          -0.1501,
-          -0.0937
+          0.3701,
+          -0.1504,
+          -0.0929
         ],
         [
-          0.0299,
-          -0.2497,
-          -0.0014,
-          0.2213
+          0.0296,
+          -0.25,
+          -0.0013,
+          0.2217
         ]
       ]
     }
@@ -1183,6 +1345,10 @@
       "cos_with_pcawg_dev": 0.7259,
       "T_rc_even_6df": 19.63,
       "T_rc_odd_3df": 3.73,
+      "T_cond_rc_odd_given_even": 4.18,
+      "p_cond_rc_odd_given_even": 0.2426,
+      "T_cond_rc_even_given_odd": 20.08,
+      "p_cond_rc_even_given_odd": 0.002684,
       "theta_4x4": [
         [
           0.1914,
@@ -1210,6 +1376,69 @@
         ]
       ]
     },
+    "REV1_KO_CG_vs_CT_clone_tri": {
+      "n_a": 1431,
+      "n_b": 488,
+      "strat": "clone_x_tri",
+      "pair": [
+        2,
+        3
+      ],
+      "T9": 21.31,
+      "p_9df": 0.01133,
+      "passes_9df_378fwer": false,
+      "Z_1df_frozen": 2.81,
+      "T_1df_frozen": 7.9,
+      "p_1df_1sided_pos": 0.002476,
+      "p_1df_2sided": 0.004952,
+      "passes_1df_21fwer": false,
+      "gamma_1df": 0.7612,
+      "se_1df": 0.2709,
+      "cos_with_pcawg_dev": 0.5131,
+      "T_rc_even_6df": 18.13,
+      "T_rc_odd_3df": 1.38,
+      "T_cond_rc_odd_given_even": 3.18,
+      "p_cond_rc_odd_given_even": 0.365,
+      "T_cond_rc_even_given_odd": 19.93,
+      "p_cond_rc_even_given_odd": 0.002848,
+      "theta_4x4": [
+        [
+          0.1119,
+          0.3063,
+          0.3002,
+          -0.7184
+        ],
+        [
+          0.6818,
+          -0.1167,
+          -0.8535,
+          0.2883
+        ],
+        [
+          -0.1846,
+          0.0594,
+          0.2147,
+          -0.0895
+        ],
+        [
+          -0.6091,
+          -0.249,
+          0.3386,
+          0.5196
+        ]
+      ]
+    },
+    "REV1_KO_CG_vs_CT_clone_bootstrap": {
+      "mode": "within_clone",
+      "n_clones": 13,
+      "mean_gamma": 0.7762,
+      "sd_clone_cluster": 0.1844,
+      "Z_clone_cluster": 4.21,
+      "ci95": [
+        0.3997,
+        1.1402
+      ]
+    },
     "REV1_KO_BT474_CG_vs_CT": {
       "n_a": 1311,
       "n_b": 411,
@@ -1219,29 +1448,33 @@
         3
       ],
       "T9": 15.61,
-      "p_9df": 0.07559,
+      "p_9df": 0.07555,
       "passes_9df_378fwer": false,
       "Z_1df_frozen": 2.397,
-      "T_1df_frozen": 5.74,
-      "p_1df_1sided_pos": 0.00827,
-      "p_1df_2sided": 0.01654,
+      "T_1df_frozen": 5.75,
+      "p_1df_1sided_pos": 0.008267,
+      "p_1df_2sided": 0.01653,
       "passes_1df_21fwer": false,
       "gamma_1df": 0.6647,
       "se_1df": 0.2773,
       "cos_with_pcawg_dev": 0.4912,
       "T_rc_even_6df": 12.68,
       "T_rc_odd_3df": 1.5,
+      "T_cond_rc_odd_given_even": 2.92,
+      "p_cond_rc_odd_given_even": 0.4035,
+      "T_cond_rc_even_given_odd": 14.11,
+      "p_cond_rc_even_given_odd": 0.02848,
       "theta_4x4": [
         [
           0.0828,
           0.3011,
-          0.1484,
-          -0.5323
+          0.1485,
+          -0.5324
         ],
         [
-          0.6838,
+          0.6839,
           -0.093,
-          -0.7356,
+          -0.7357,
           0.1448
         ],
         [
@@ -1251,9 +1484,9 @@
           -0.0914
         ],
         [
-          -0.5368,
+          -0.5369,
           -0.2813,
-          0.3392,
+          0.3393,
           0.4789
         ]
       ]
@@ -1267,42 +1500,46 @@
         3
       ],
       "T9": 17.95,
-      "p_9df": 0.03578,
+      "p_9df": 0.03581,
       "passes_9df_378fwer": false,
-      "Z_1df_frozen": 2.188,
+      "Z_1df_frozen": 2.187,
       "T_1df_frozen": 4.79,
       "p_1df_1sided_pos": 0.01435,
-      "p_1df_2sided": 0.0287,
+      "p_1df_2sided": 0.02871,
       "passes_1df_21fwer": false,
       "gamma_1df": 2.7641,
       "se_1df": 1.2636,
-      "cos_with_pcawg_dev": 0.4941,
+      "cos_with_pcawg_dev": 0.4943,
       "T_rc_even_6df": 17.16,
       "T_rc_odd_3df": 0.95,
+      "T_cond_rc_odd_given_even": 0.79,
+      "p_cond_rc_odd_given_even": 0.8522,
+      "T_cond_rc_even_given_odd": 17.0,
+      "p_cond_rc_even_given_odd": 0.00929,
       "theta_4x4": [
         [
-          0.5466,
-          0.4599,
-          2.296,
-          -3.3024
+          0.5479,
+          0.459,
+          2.2944,
+          -3.3012
         ],
         [
-          0.6552,
-          -1.0203,
-          -2.8366,
-          3.2017
+          0.6577,
+          -1.0219,
+          -2.8319,
+          3.1962
         ],
         [
-          -0.1623,
-          0.3551,
-          0.297,
-          -0.4898
+          -0.1633,
+          0.356,
+          0.2951,
+          -0.4877
         ],
         [
-          -1.0394,
-          0.2053,
-          0.2436,
-          0.5905
+          -1.0422,
+          0.2069,
+          0.2425,
+          0.5928
         ]
       ]
     },
@@ -1327,6 +1564,10 @@
       "cos_with_pcawg_dev": 0.8548,
       "T_rc_even_6df": 15.14,
       "T_rc_odd_3df": 19.25,
+      "T_cond_rc_odd_given_even": 21.7,
+      "p_cond_rc_odd_given_even": 7.547e-05,
+      "T_cond_rc_even_given_odd": 17.59,
+      "p_cond_rc_even_given_odd": 0.007354,
       "theta_4x4": [
         [
           -0.0037,
@@ -1366,6 +1607,10 @@
       "Z_1df_ko_minus_wt": 0.134,
       "gamma_1df_ko_minus_wt": 0.0376,
       "se_1df_dd": 0.2807,
+      "ci95_gamma_dd": [
+        -0.5126,
+        0.5878
+      ],
       "p_1df_2sided_dd": 0.8934,
       "p_1df_1sided_drop": 0.5533
     },
@@ -1381,6 +1626,10 @@
       "Z_1df_ko_minus_wt": -0.387,
       "gamma_1df_ko_minus_wt": -0.0996,
       "se_1df_dd": 0.2577,
+      "ci95_gamma_dd": [
+        -0.6047,
+        0.4055
+      ],
       "p_1df_2sided_dd": 0.699,
       "p_1df_1sided_drop": 0.3495
     },
@@ -1405,6 +1654,10 @@
       "cos_with_pcawg_dev": 0.0821,
       "T_rc_even_6df": 12.65,
       "T_rc_odd_3df": 0.02,
+      "T_cond_rc_odd_given_even": 0.07,
+      "p_cond_rc_odd_given_even": 0.9952,
+      "T_cond_rc_even_given_odd": 12.7,
+      "p_cond_rc_even_given_odd": 0.04804,
       "theta_4x4": [
         [
           0.1361,
@@ -1453,6 +1706,10 @@
       "cos_with_pcawg_dev": -0.4226,
       "T_rc_even_6df": 7.72,
       "T_rc_odd_3df": 2.76,
+      "T_cond_rc_odd_given_even": 2.61,
+      "p_cond_rc_odd_given_even": 0.4555,
+      "T_cond_rc_even_given_odd": 7.57,
+      "p_cond_rc_even_given_odd": 0.2715,
       "theta_4x4": [
         [
           0.0407,
@@ -1489,41 +1746,45 @@
         3
       ],
       "T9": 5.06,
-      "p_9df": 0.8286,
+      "p_9df": 0.8288,
       "passes_9df_378fwer": false,
       "Z_1df_frozen": -1.093,
-      "T_1df_frozen": 1.2,
-      "p_1df_1sided_pos": 0.8629,
-      "p_1df_2sided": 0.2742,
+      "T_1df_frozen": 1.19,
+      "p_1df_1sided_pos": 0.8627,
+      "p_1df_2sided": 0.2746,
       "passes_1df_21fwer": false,
-      "gamma_1df": -0.4729,
+      "gamma_1df": -0.4725,
       "se_1df": 0.4325,
-      "cos_with_pcawg_dev": -0.4378,
+      "cos_with_pcawg_dev": -0.4374,
       "T_rc_even_6df": 3.12,
       "T_rc_odd_3df": 1.43,
+      "T_cond_rc_odd_given_even": 1.95,
+      "p_cond_rc_odd_given_even": 0.5834,
+      "T_cond_rc_even_given_odd": 3.63,
+      "p_cond_rc_even_given_odd": 0.7262,
       "theta_4x4": [
         [
-          0.0284,
-          0.2264,
-          -0.6179,
-          0.363
+          0.0283,
+          0.2263,
+          -0.6178,
+          0.3631
         ],
         [
-          0.3908,
+          0.3907,
           -0.1152,
-          -0.1013,
-          -0.1742
+          -0.1019,
+          -0.1737
         ],
         [
-          -0.4997,
-          -0.1541,
-          0.5002,
-          0.1535
+          -0.4995,
+          -0.154,
+          0.5006,
+          0.1529
         ],
         [
           0.0805,
-          0.0429,
-          0.2189,
+          0.0428,
+          0.219,
           -0.3423
         ]
       ]
@@ -1549,6 +1810,10 @@
       "cos_with_pcawg_dev": 0.3819,
       "T_rc_even_6df": 12.13,
       "T_rc_odd_3df": 5.16,
+      "T_cond_rc_odd_given_even": 4.27,
+      "p_cond_rc_odd_given_even": 0.2341,
+      "T_cond_rc_even_given_odd": 11.24,
+      "p_cond_rc_even_given_odd": 0.08122,
       "theta_4x4": [
         [
           0.015,
@@ -1597,6 +1862,10 @@
       "cos_with_pcawg_dev": -0.2664,
       "T_rc_even_6df": 15.04,
       "T_rc_odd_3df": 2.84,
+      "T_cond_rc_odd_given_even": 2.8,
+      "p_cond_rc_odd_given_even": 0.4227,
+      "T_cond_rc_even_given_odd": 15.0,
+      "p_cond_rc_even_given_odd": 0.02023,
       "theta_4x4": [
         [
           -0.0663,
@@ -1645,6 +1914,10 @@
       "cos_with_pcawg_dev": 0.6211,
       "T_rc_even_6df": 15.48,
       "T_rc_odd_3df": 16.17,
+      "T_cond_rc_odd_given_even": 14.67,
+      "p_cond_rc_odd_given_even": 0.002118,
+      "T_cond_rc_even_given_odd": 13.98,
+      "p_cond_rc_even_given_odd": 0.0298,
       "theta_4x4": [
         [
           -0.0043,
@@ -1693,6 +1966,10 @@
       "cos_with_pcawg_dev": -0.278,
       "T_rc_even_6df": 15.91,
       "T_rc_odd_3df": 1.63,
+      "T_cond_rc_odd_given_even": 1.49,
+      "p_cond_rc_odd_given_even": 0.6854,
+      "T_cond_rc_even_given_odd": 15.76,
+      "p_cond_rc_even_given_odd": 0.01509,
       "theta_4x4": [
         [
           -0.0667,
@@ -1741,6 +2018,10 @@
       "cos_with_pcawg_dev": 0.2273,
       "T_rc_even_6df": 14.15,
       "T_rc_odd_3df": 2.39,
+      "T_cond_rc_odd_given_even": 1.93,
+      "p_cond_rc_odd_given_even": 0.5874,
+      "T_cond_rc_even_given_odd": 13.69,
+      "p_cond_rc_even_given_odd": 0.03329,
       "theta_4x4": [
         [
           0.0174,
@@ -1789,6 +2070,10 @@
       "cos_with_pcawg_dev": -0.1785,
       "T_rc_even_6df": 14.65,
       "T_rc_odd_3df": 2.66,
+      "T_cond_rc_odd_given_even": 2.51,
+      "p_cond_rc_odd_given_even": 0.4742,
+      "T_cond_rc_even_given_odd": 14.5,
+      "p_cond_rc_even_given_odd": 0.02454,
       "theta_4x4": [
         [
           -0.0843,
@@ -1837,6 +2122,10 @@
       "cos_with_pcawg_dev": 0.5526,
       "T_rc_even_6df": 13.93,
       "T_rc_odd_3df": 11.23,
+      "T_cond_rc_odd_given_even": 10.13,
+      "p_cond_rc_odd_given_even": 0.01753,
+      "T_cond_rc_even_given_odd": 12.83,
+      "p_cond_rc_even_given_odd": 0.04589,
       "theta_4x4": [
         [
           0.0063,
@@ -1885,6 +2174,10 @@
       "cos_with_pcawg_dev": 0.4655,
       "T_rc_even_6df": 6.08,
       "T_rc_odd_3df": 3.22,
+      "T_cond_rc_odd_given_even": 2.79,
+      "p_cond_rc_odd_given_even": 0.4246,
+      "T_cond_rc_even_given_odd": 5.65,
+      "p_cond_rc_even_given_odd": 0.4631,
       "theta_4x4": [
         [
           0.0079,
@@ -1933,6 +2226,10 @@
       "cos_with_pcawg_dev": 0.6102,
       "T_rc_even_6df": 5.35,
       "T_rc_odd_3df": 6.75,
+      "T_cond_rc_odd_given_even": 6.42,
+      "p_cond_rc_odd_given_even": 0.09289,
+      "T_cond_rc_even_given_odd": 5.02,
+      "p_cond_rc_even_given_odd": 0.5414,
       "theta_4x4": [
         [
           -0.0228,
@@ -1981,6 +2278,10 @@
       "cos_with_pcawg_dev": 0.7115,
       "T_rc_even_6df": 9.6,
       "T_rc_odd_3df": 18.81,
+      "T_cond_rc_odd_given_even": 18.18,
+      "p_cond_rc_odd_given_even": 0.0004044,
+      "T_cond_rc_even_given_odd": 8.96,
+      "p_cond_rc_even_given_odd": 0.1757,
       "theta_4x4": [
         [
           -0.1042,
@@ -2029,6 +2330,10 @@
       "cos_with_pcawg_dev": 0.1807,
       "T_rc_even_6df": 3.76,
       "T_rc_odd_3df": 6.93,
+      "T_cond_rc_odd_given_even": 7.06,
+      "p_cond_rc_odd_given_even": 0.07004,
+      "T_cond_rc_even_given_odd": 3.89,
+      "p_cond_rc_even_given_odd": 0.6917,
       "theta_4x4": [
         [
           -0.0674,
@@ -2121,6 +2426,10 @@
       "cos_with_pcawg_dev": 0.8814,
       "T_rc_even_6df": 27.45,
       "T_rc_odd_3df": 46.56,
+      "T_cond_rc_odd_given_even": 46.25,
+      "p_cond_rc_odd_given_even": 5.007e-10,
+      "T_cond_rc_even_given_odd": 27.14,
+      "p_cond_rc_even_given_odd": 0.0001363,
       "theta_4x4": [
         [
           -0.3432,
@@ -2157,18 +2466,22 @@
         3
       ],
       "T9": 15.98,
-      "p_9df": 0.06723,
+      "p_9df": 0.06724,
       "passes_9df_378fwer": false,
       "Z_1df_frozen": 2.052,
       "T_1df_frozen": 4.21,
-      "p_1df_1sided_pos": 0.02006,
-      "p_1df_2sided": 0.04012,
+      "p_1df_1sided_pos": 0.02007,
+      "p_1df_2sided": 0.04013,
       "passes_1df_21fwer": false,
       "gamma_1df": 0.5938,
       "se_1df": 0.2893,
       "cos_with_pcawg_dev": 0.4804,
       "T_rc_even_6df": 9.78,
       "T_rc_odd_3df": 5.71,
+      "T_cond_rc_odd_given_even": 6.21,
+      "p_cond_rc_odd_given_even": 0.102,
+      "T_cond_rc_even_given_odd": 10.27,
+      "p_cond_rc_even_given_odd": 0.1136,
       "theta_4x4": [
         [
           0.0125,
@@ -2177,8 +2490,8 @@
           -0.4756
         ],
         [
-          -0.4787,
-          -0.0185,
+          -0.4786,
+          -0.0186,
           -0.4086,
           0.9058
         ],
@@ -2189,9 +2502,9 @@
           -0.3905
         ],
         [
-          0.4859,
-          -0.506,
-          0.0599,
+          0.4858,
+          -0.5059,
+          0.0598,
           -0.0397
         ]
       ]
@@ -2204,43 +2517,47 @@
         2,
         3
       ],
-      "T9": 24.01,
-      "p_9df": 0.004287,
+      "T9": 24.02,
+      "p_9df": 0.004276,
       "passes_9df_378fwer": false,
-      "Z_1df_frozen": 2.37,
+      "Z_1df_frozen": 2.371,
       "T_1df_frozen": 5.62,
-      "p_1df_1sided_pos": 0.008895,
-      "p_1df_2sided": 0.01779,
+      "p_1df_1sided_pos": 0.008878,
+      "p_1df_2sided": 0.01776,
       "passes_1df_21fwer": false,
-      "gamma_1df": 0.8284,
+      "gamma_1df": 0.8286,
       "se_1df": 0.3495,
       "cos_with_pcawg_dev": 0.3633,
-      "T_rc_even_6df": 16.5,
+      "T_rc_even_6df": 16.51,
       "T_rc_odd_3df": 5.27,
+      "T_cond_rc_odd_given_even": 7.51,
+      "p_cond_rc_odd_given_even": 0.05729,
+      "T_cond_rc_even_given_odd": 18.74,
+      "p_cond_rc_even_given_odd": 0.004621,
       "theta_4x4": [
         [
-          0.285,
+          0.2852,
           1.0315,
-          -0.8388,
+          -0.8391,
           -0.4777
         ],
         [
-          0.1467,
-          -1.0027,
-          0.8262,
-          0.0298
+          0.1462,
+          -1.0035,
+          0.8275,
+          0.0297
         ],
         [
-          -0.3788,
-          0.5527,
-          -0.1733,
+          -0.3787,
+          0.553,
+          -0.1737,
           -0.0006
         ],
         [
-          -0.0529,
-          -0.5814,
-          0.1859,
-          0.4484
+          -0.0527,
+          -0.5811,
+          0.1852,
+          0.4486
         ]
       ]
     },
@@ -2257,38 +2574,42 @@
       "passes_9df_378fwer": false,
       "Z_1df_frozen": 2.488,
       "T_1df_frozen": 6.19,
-      "p_1df_1sided_pos": 0.006416,
+      "p_1df_1sided_pos": 0.006415,
       "p_1df_2sided": 0.01283,
       "passes_1df_21fwer": false,
       "gamma_1df": 1.1236,
       "se_1df": 0.4515,
-      "cos_with_pcawg_dev": 0.5276,
+      "cos_with_pcawg_dev": 0.5274,
       "T_rc_even_6df": 6.39,
-      "T_rc_odd_3df": 4.41,
+      "T_rc_odd_3df": 4.4,
+      "T_cond_rc_odd_given_even": 4.08,
+      "p_cond_rc_odd_given_even": 0.2526,
+      "T_cond_rc_even_given_odd": 6.07,
+      "p_cond_rc_even_given_odd": 0.4158,
       "theta_4x4": [
         [
-          0.0153,
-          0.6438,
-          -0.356,
-          -0.303
+          0.0157,
+          0.6436,
+          -0.3564,
+          -0.3029
         ],
         [
-          0.2627,
+          0.2626,
           -1.3762,
-          0.9128,
-          0.2008
+          0.9136,
+          0.2
         ],
         [
-          -0.3826,
-          0.9226,
-          -0.1704,
-          -0.3696
+          -0.3827,
+          0.9227,
+          -0.1707,
+          -0.3692
         ],
         [
-          0.1047,
-          -0.1902,
-          -0.3863,
-          0.4718
+          0.1044,
+          -0.1901,
+          -0.3865,
+          0.4722
         ]
       ]
     },
@@ -2313,6 +2634,10 @@
       "cos_with_pcawg_dev": -0.2765,
       "T_rc_even_6df": 13.13,
       "T_rc_odd_3df": 0.62,
+      "T_cond_rc_odd_given_even": 3.38,
+      "p_cond_rc_odd_given_even": 0.3367,
+      "T_cond_rc_even_given_odd": 15.89,
+      "p_cond_rc_even_given_odd": 0.01436,
       "theta_4x4": [
         [
           -1.0611,
@@ -2361,6 +2686,10 @@
       "cos_with_pcawg_dev": -0.4762,
       "T_rc_even_6df": 8.85,
       "T_rc_odd_3df": 2.75,
+      "T_cond_rc_odd_given_even": 2.22,
+      "p_cond_rc_odd_given_even": 0.5282,
+      "T_cond_rc_even_given_odd": 8.31,
+      "p_cond_rc_even_given_odd": 0.2161,
       "theta_4x4": [
         [
           -0.2079,
@@ -2387,6 +2716,102 @@
           -0.2559
         ]
       ]
+    },
+    "UNG_GFP_vs_WT_BC1_pooled": {
+      "n_a": 11360,
+      "n_b": 1285,
+      "strat": "tri",
+      "pair": [
+        2,
+        3
+      ],
+      "T9": 6.27,
+      "p_9df": 0.7128,
+      "passes_9df_378fwer": false,
+      "Z_1df_frozen": -0.666,
+      "T_1df_frozen": 0.44,
+      "p_1df_1sided_pos": 0.7472,
+      "p_1df_2sided": 0.5055,
+      "passes_1df_21fwer": false,
+      "gamma_1df": -0.0721,
+      "se_1df": 0.1083,
+      "cos_with_pcawg_dev": -0.189,
+      "T_rc_even_6df": 6.15,
+      "T_rc_odd_3df": 0.2,
+      "T_cond_rc_odd_given_even": 0.12,
+      "p_cond_rc_odd_given_even": 0.9896,
+      "T_cond_rc_even_given_odd": 6.06,
+      "p_cond_rc_even_given_odd": 0.4161,
+      "theta_4x4": [
+        [
+          -0.0728,
+          0.0694,
+          0.0459,
+          -0.0425
+        ],
+        [
+          0.0326,
+          0.0503,
+          -0.1046,
+          0.0217
+        ],
+        [
+          -0.1333,
+          -0.0124,
+          0.0351,
+          0.1106
+        ],
+        [
+          0.1735,
+          -0.1072,
+          0.0235,
+          -0.0898
+        ]
+      ]
+    },
+    "UNG_GFP_BC1_CG_vs_CT_clone_bootstrap": {
+      "mode": "within_clone",
+      "n_clones": 9,
+      "mean_gamma": 0.8029,
+      "sd_clone_cluster": 0.3562,
+      "Z_clone_cluster": 2.25,
+      "ci95": [
+        0.1242,
+        1.4127
+      ]
+    },
+    "UNG_GFP_BC1_CG_vs_CA_clone_bootstrap": {
+      "mode": "within_clone",
+      "n_clones": 9,
+      "mean_gamma": 1.0996,
+      "sd_clone_cluster": 0.5733,
+      "Z_clone_cluster": 1.92,
+      "ci95": [
+        -0.0817,
+        2.1334
+      ]
+    },
+    "UNG_GFP_vs_WT_BC1_CT_clone_bootstrap": {
+      "mode": "cross_arm",
+      "n_clones": 14,
+      "mean_gamma": -0.2876,
+      "sd_clone_cluster": 0.0958,
+      "Z_clone_cluster": -3.0,
+      "ci95": [
+        -0.4723,
+        -0.1007
+      ]
+    },
+    "UNG_GFP_vs_WT_BC1_pooled_clone_bootstrap": {
+      "mode": "cross_arm",
+      "n_clones": 14,
+      "mean_gamma": -0.0631,
+      "sd_clone_cluster": 0.0842,
+      "Z_clone_cluster": -0.75,
+      "ci95": [
+        -0.2372,
+        0.0995
+      ]
     }
   },
   "multipair_frozen_transfer_plus2_7": {
@@ -2412,6 +2837,10 @@
         "cos_with_pcawg_dev": 0.734,
         "T_rc_even_6df": 25.55,
         "T_rc_odd_3df": 21.53,
+        "T_cond_rc_odd_given_even": 23.72,
+        "p_cond_rc_odd_given_even": 2.861e-05,
+        "T_cond_rc_even_given_odd": 27.73,
+        "p_cond_rc_even_given_odd": 0.0001055,
         "theta_4x4": [
           [
             0.0248,
@@ -2447,19 +2876,23 @@
           2,
           3
         ],
-        "T9": 262.37,
-        "p_9df": 2.426e-51,
+        "T9": 262.36,
+        "p_9df": 2.44e-51,
         "passes_9df_378fwer": true,
-        "Z_1df_frozen": 15.785,
-        "T_1df_frozen": 249.15,
-        "p_1df_1sided_pos": 1.987e-56,
-        "p_1df_2sided": 3.973e-56,
+        "Z_1df_frozen": 15.784,
+        "T_1df_frozen": 249.14,
+        "p_1df_1sided_pos": 1.995e-56,
+        "p_1df_2sided": 3.99e-56,
         "passes_1df_21fwer": true,
         "gamma_1df": 0.8463,
         "se_1df": 0.0536,
         "cos_with_pcawg_dev": 0.9649,
         "T_rc_even_6df": 96.44,
-        "T_rc_odd_3df": 161.16,
+        "T_rc_odd_3df": 161.15,
+        "T_cond_rc_odd_given_even": 165.93,
+        "p_cond_rc_odd_given_even": 9.639e-36,
+        "T_cond_rc_even_given_odd": 101.22,
+        "p_cond_rc_even_given_odd": 1.399e-19,
         "theta_4x4": [
           [
             -0.0868,
@@ -2470,21 +2903,32 @@
           [
             0.0162,
             -0.0678,
-            0.0242,
+            0.0241,
             0.0275
           ],
           [
             0.1197,
-            0.2323,
+            0.2324,
             0.0435,
             -0.3956
           ],
           [
             -0.0491,
             -0.2924,
-            -0.203,
+            -0.2029,
             0.5445
           ]
+        ]
+      },
+      "REV1_intact_clone_bootstrap": {
+        "mode": "within_clone",
+        "n_clones": 90,
+        "mean_gamma": 0.8444,
+        "sd_clone_cluster": 0.0598,
+        "Z_clone_cluster": 14.12,
+        "ci95": [
+          0.719,
+          0.9565
         ]
       }
     },
@@ -2510,6 +2954,10 @@
         "cos_with_pcawg_dev": 0.774,
         "T_rc_even_6df": 11.04,
         "T_rc_odd_3df": 7.17,
+        "T_cond_rc_odd_given_even": 7.04,
+        "p_cond_rc_odd_given_even": 0.07071,
+        "T_cond_rc_even_given_odd": 10.9,
+        "p_cond_rc_even_given_odd": 0.09146,
         "theta_4x4": [
           [
             -0.0751,
@@ -2546,18 +2994,22 @@
           4
         ],
         "T9": 56.81,
-        "p_9df": 5.484e-09,
+        "p_9df": 5.495e-09,
         "passes_9df_378fwer": true,
-        "Z_1df_frozen": 6.678,
+        "Z_1df_frozen": 6.677,
         "T_1df_frozen": 44.59,
-        "p_1df_1sided_pos": 1.215e-11,
-        "p_1df_2sided": 2.429e-11,
+        "p_1df_1sided_pos": 1.217e-11,
+        "p_1df_2sided": 2.434e-11,
         "passes_1df_21fwer": true,
         "gamma_1df": 0.4069,
         "se_1df": 0.0609,
         "cos_with_pcawg_dev": 0.9151,
         "T_rc_even_6df": 19.47,
         "T_rc_odd_3df": 38.37,
+        "T_cond_rc_odd_given_even": 37.34,
+        "p_cond_rc_odd_given_even": 3.892e-08,
+        "T_cond_rc_even_given_odd": 18.44,
+        "p_cond_rc_even_given_odd": 0.005215,
         "theta_4x4": [
           [
             0.0769,
@@ -2580,9 +3032,20 @@
           [
             -0.0564,
             -0.1659,
-            0.2717,
+            0.2716,
             -0.0493
           ]
+        ]
+      },
+      "REV1_intact_clone_bootstrap": {
+        "mode": "within_clone",
+        "n_clones": 90,
+        "mean_gamma": 0.4044,
+        "sd_clone_cluster": 0.0544,
+        "Z_clone_cluster": 7.44,
+        "ci95": [
+          0.3004,
+          0.5083
         ]
       }
     },
@@ -2608,6 +3071,10 @@
         "cos_with_pcawg_dev": 0.7294,
         "T_rc_even_6df": 10.82,
         "T_rc_odd_3df": 3.78,
+        "T_cond_rc_odd_given_even": 3.54,
+        "p_cond_rc_odd_given_even": 0.3159,
+        "T_cond_rc_even_given_odd": 10.58,
+        "p_cond_rc_even_given_odd": 0.1022,
         "theta_4x4": [
           [
             0.0922,
@@ -2644,18 +3111,22 @@
           4
         ],
         "T9": 28.18,
-        "p_9df": 0.0008907,
+        "p_9df": 0.0008884,
         "passes_9df_378fwer": false,
-        "Z_1df_frozen": 3.335,
-        "T_1df_frozen": 11.12,
-        "p_1df_1sided_pos": 0.0004269,
-        "p_1df_2sided": 0.0008539,
+        "Z_1df_frozen": 3.336,
+        "T_1df_frozen": 11.13,
+        "p_1df_1sided_pos": 0.0004253,
+        "p_1df_2sided": 0.0008506,
         "passes_1df_21fwer": true,
-        "gamma_1df": 0.1968,
+        "gamma_1df": 0.1969,
         "se_1df": 0.059,
-        "cos_with_pcawg_dev": 0.6379,
-        "T_rc_even_6df": 16.0,
+        "cos_with_pcawg_dev": 0.6382,
+        "T_rc_even_6df": 16.01,
         "T_rc_odd_3df": 13.8,
+        "T_cond_rc_odd_given_even": 12.18,
+        "p_cond_rc_odd_given_even": 0.006802,
+        "T_cond_rc_even_given_odd": 14.38,
+        "p_cond_rc_even_given_odd": 0.02563,
         "theta_4x4": [
           [
             -0.0062,
@@ -2665,9 +3136,9 @@
           ],
           [
             0.0278,
-            -0.1329,
-            0.0652,
-            0.04
+            -0.133,
+            0.0653,
+            0.0399
           ],
           [
             0.0212,
@@ -2677,10 +3148,21 @@
           ],
           [
             -0.0428,
-            -0.0612,
+            -0.0611,
             -0.019,
             0.1229
           ]
+        ]
+      },
+      "REV1_intact_clone_bootstrap": {
+        "mode": "within_clone",
+        "n_clones": 90,
+        "mean_gamma": 0.1949,
+        "sd_clone_cluster": 0.0524,
+        "Z_clone_cluster": 3.72,
+        "ci95": [
+          0.0969,
+          0.301
         ]
       }
     },
@@ -2706,6 +3188,10 @@
         "cos_with_pcawg_dev": 0.5917,
         "T_rc_even_6df": 6.97,
         "T_rc_odd_3df": 9.33,
+        "T_cond_rc_odd_given_even": 9.05,
+        "p_cond_rc_odd_given_even": 0.02858,
+        "T_cond_rc_even_given_odd": 6.7,
+        "p_cond_rc_even_given_odd": 0.3499,
         "theta_4x4": [
           [
             -0.1318,
@@ -2741,8 +3227,8 @@
           4,
           5
         ],
-        "T9": 42.34,
-        "p_9df": 2.845e-06,
+        "T9": 42.35,
+        "p_9df": 2.836e-06,
         "passes_9df_378fwer": true,
         "Z_1df_frozen": 3.55,
         "T_1df_frozen": 12.6,
@@ -2751,9 +3237,13 @@
         "passes_1df_21fwer": true,
         "gamma_1df": 0.1989,
         "se_1df": 0.056,
-        "cos_with_pcawg_dev": 0.6029,
+        "cos_with_pcawg_dev": 0.6028,
         "T_rc_even_6df": 25.47,
         "T_rc_odd_3df": 18.22,
+        "T_cond_rc_odd_given_even": 16.88,
+        "p_cond_rc_odd_given_even": 0.0007483,
+        "T_cond_rc_even_given_odd": 24.13,
+        "p_cond_rc_even_given_odd": 0.0004942,
         "theta_4x4": [
           [
             -0.088,
@@ -2764,7 +3254,7 @@
           [
             -0.045,
             -0.0316,
-            0.296,
+            0.2961,
             -0.2194
           ],
           [
@@ -2779,6 +3269,17 @@
             -0.0658,
             0.0457
           ]
+        ]
+      },
+      "REV1_intact_clone_bootstrap": {
+        "mode": "within_clone",
+        "n_clones": 90,
+        "mean_gamma": 0.1964,
+        "sd_clone_cluster": 0.0609,
+        "Z_clone_cluster": 3.23,
+        "ci95": [
+          0.0807,
+          0.3132
         ]
       }
     },
@@ -2804,6 +3305,10 @@
         "cos_with_pcawg_dev": 0.8096,
         "T_rc_even_6df": 11.79,
         "T_rc_odd_3df": 0.89,
+        "T_cond_rc_odd_given_even": 0.47,
+        "p_cond_rc_odd_given_even": 0.9265,
+        "T_cond_rc_even_given_odd": 11.37,
+        "p_cond_rc_even_given_odd": 0.07771,
         "theta_4x4": [
           [
             -0.1629,
@@ -2840,18 +3345,22 @@
           6
         ],
         "T9": 61.23,
-        "p_9df": 7.76e-10,
+        "p_9df": 7.767e-10,
         "passes_9df_378fwer": true,
         "Z_1df_frozen": 3.639,
         "T_1df_frozen": 13.24,
-        "p_1df_1sided_pos": 0.0001367,
-        "p_1df_2sided": 0.0002735,
+        "p_1df_1sided_pos": 0.0001368,
+        "p_1df_2sided": 0.0002736,
         "passes_1df_21fwer": true,
         "gamma_1df": 0.1731,
         "se_1df": 0.0476,
         "cos_with_pcawg_dev": 0.4941,
-        "T_rc_even_6df": 53.69,
+        "T_rc_even_6df": 53.68,
         "T_rc_odd_3df": 13.35,
+        "T_cond_rc_odd_given_even": 7.55,
+        "p_cond_rc_odd_given_even": 0.05639,
+        "T_cond_rc_even_given_odd": 47.87,
+        "p_cond_rc_even_given_odd": 1.252e-08,
         "theta_4x4": [
           [
             -0.1674,
@@ -2861,7 +3370,7 @@
           ],
           [
             0.0541,
-            0.1295,
+            0.1294,
             -0.1219,
             -0.0616
           ],
@@ -2877,6 +3386,17 @@
             0.0974,
             -0.0844
           ]
+        ]
+      },
+      "REV1_intact_clone_bootstrap": {
+        "mode": "within_clone",
+        "n_clones": 90,
+        "mean_gamma": 0.1737,
+        "sd_clone_cluster": 0.0503,
+        "Z_clone_cluster": 3.45,
+        "ci95": [
+          0.0735,
+          0.2673
         ]
       }
     },
@@ -2902,6 +3422,10 @@
         "cos_with_pcawg_dev": 0.3374,
         "T_rc_even_6df": 7.76,
         "T_rc_odd_3df": 5.33,
+        "T_cond_rc_odd_given_even": 6.52,
+        "p_cond_rc_odd_given_even": 0.0888,
+        "T_cond_rc_even_given_odd": 8.95,
+        "p_cond_rc_even_given_odd": 0.1762,
         "theta_4x4": [
           [
             0.0187,
@@ -2937,19 +3461,23 @@
           6,
           7
         ],
-        "T9": 50.89,
-        "p_9df": 7.319e-08,
+        "T9": 50.9,
+        "p_9df": 7.307e-08,
         "passes_9df_378fwer": true,
-        "Z_1df_frozen": 6.616,
+        "Z_1df_frozen": 6.617,
         "T_1df_frozen": 43.78,
-        "p_1df_1sided_pos": 1.839e-11,
-        "p_1df_2sided": 3.679e-11,
+        "p_1df_1sided_pos": 1.834e-11,
+        "p_1df_2sided": 3.667e-11,
         "passes_1df_21fwer": true,
         "gamma_1df": 0.3568,
         "se_1df": 0.0539,
         "cos_with_pcawg_dev": 0.9427,
-        "T_rc_even_6df": 27.6,
+        "T_rc_even_6df": 27.61,
         "T_rc_odd_3df": 23.64,
+        "T_cond_rc_odd_given_even": 23.29,
+        "p_cond_rc_odd_given_even": 3.514e-05,
+        "T_cond_rc_even_given_odd": 27.26,
+        "p_cond_rc_even_given_odd": 0.0001297,
         "theta_4x4": [
           [
             -0.0895,
@@ -2960,21 +3488,32 @@
           [
             0.0614,
             -0.1373,
-            0.0911,
-            -0.0152
+            0.091,
+            -0.0151
           ],
           [
             0.0854,
             0.0386,
-            0.0348,
+            0.0349,
             -0.1589
           ],
           [
             -0.0573,
-            -0.0116,
-            0.0566,
+            -0.0117,
+            0.0567,
             0.0123
           ]
+        ]
+      },
+      "REV1_intact_clone_bootstrap": {
+        "mode": "within_clone",
+        "n_clones": 90,
+        "mean_gamma": 0.354,
+        "sd_clone_cluster": 0.0519,
+        "Z_clone_cluster": 6.82,
+        "ci95": [
+          0.2409,
+          0.4489
         ]
       }
     }

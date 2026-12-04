@@ -60,6 +60,8 @@ GM_BW = RFD_DIR / "GM06990_RFD.bw"
 OUT_JSON = SCRIPT_DIR.parent / "results" / "v02_pcawg_dev_rfd_and_expr.json"
 
 EXPECTED_SPLIT_SHA = "854ecdf287326dc16b7497f35b71e8d12a55a9299a8a95473eb7e37902631e2c"
+EXPECTED_HELA_BW_SHA = "573ea12e703df874840c606b90a766a7b5e4efa5037a28065be41aa2b6fe653c"
+EXPECTED_GM_BW_SHA = "0667f01947619063409a61f34157299a639034aa43772ab6e3994c92edde0ec2"
 FORBIDDEN_TOKENS = ("validation", "nonpcawg", "chr18", "chr20")
 COMP_STR = str.maketrans("ACGTNacgtn", "TGCANtgcan")
 LUT_UPPER = np.full(256, 4, dtype=np.uint8)
@@ -338,6 +340,15 @@ def main() -> None:
         bw.close()
         return vals
 
+    # Verify OK-Seq BigWig SHA256s (T03-S10)
+    for bwp, bws in ((HELA_BW, EXPECTED_HELA_BW_SHA), (GM_BW, EXPECTED_GM_BW_SHA)):
+        h = hashlib.sha256()
+        with open(bwp, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        if h.hexdigest() != bws:
+            raise RuntimeError(f"SHA256 mismatch for {bwp}: got {h.hexdigest()}, expected {bws}")
+
     rfd_hela = annotate_rfd(HELA_BW)
     rfd_gm = annotate_rfd(GM_BW)
     # Empirical strand polarity calibration!
@@ -373,18 +384,22 @@ def main() -> None:
         subs = wp.build_named_subspaces()
         r_rco = wp.project_subspace_test(res["U"], res["I"], subs["V4_rc_odd_3df"])
         r_rce = wp.project_subspace_test(res["U"], res["I"], subs["V4_rc_even_6df"])
+        r_rco_cond = wp.conditional_subspace_test(res["U"], res["I"], subs["V4_rc_odd_3df"])
         th = res["theta_hat"]
         cos_v = float(np.dot(th, b_23) / max(np.linalg.norm(th), 1e-12))
         return {
             "n_a": int(ma.sum()),
             "n_b": int(mb.sum()),
             "T9": round(res["T9_score"], 2),
+            "Z_1df_insample_dev_template": round(p1["Z"], 3),
             "Z_1df": round(p1["Z"], 3),
             "gamma_1df": round(p1["gamma"], 4),
             "se_1df": round(p1["se"], 4),
             "cos_dev": round(cos_v, 4),
             "frac_rc_odd": round(r_rco["T"] / max(res["T9_score"], 1e-9), 3),
             "frac_rc_even": round(r_rce["T"] / max(res["T9_score"], 1e-9), 3),
+            "T_cond_rc_odd_given_even": round(r_rco_cond["T"], 2),
+            "p_cond_rc_odd_given_even": float(f"{r_rco_cond['p']:.3e}"),
         }
 
     def eval_dd_lead_vs_lag(m_lag: np.ndarray, m_lead: np.ndarray, ma: np.ndarray, mb: np.ndarray) -> dict:
@@ -406,6 +421,7 @@ def main() -> None:
             "Z_1df_lag_minus_lead": round(p1["Z"], 3),
             "gamma_lag_minus_lead": round(p1["gamma"], 4),
             "se_dd": round(p1["se"], 4),
+            "ci95_gamma_lag_minus_lead": [round(float(p1["gamma"] - 1.96 * p1["se"]), 4), round(float(p1["gamma"] + 1.96 * p1["se"]), 4)],
             "p_1df_2sided": float(f"{p1['p']:.3e}"),
         }
 
@@ -416,6 +432,10 @@ def main() -> None:
 
     rfd_results = {
         "empirical_lagging_enrichment_HeLa_ge025": {
+            "lag_sign_empirical": int(lag_sign),
+            "n_rfd_ori_ge_pos025": int(n_pos_hela),
+            "n_rfd_ori_le_neg025": int(n_neg_hela),
+            "okseq_convention_note": "In Petryk/CL-CHEN OK-Seq, RFD=(C-W)/(C+W)>0 indicates rightward forks where the + strand is lagging-strand template (Haradhvala 2016: APOBEC C>T/G enriched on lagging template -> lag_sign=+1 matches physical OK-Seq convention).",
             "n_lagging_total": int(m_lag_hela.sum()),
             "n_leading_total": int(m_lead_hela.sum()),
             "lag_to_lead_ratio": round(float(m_lag_hela.sum() / max(m_lead_hela.sum(), 1)), 3),
@@ -440,60 +460,13 @@ def main() -> None:
     }
 
     # =========================================================================
-    # PART 2: PCAWG DEV Tumor TLS/BER/APOBEC Expression Stratification (Xena)
+    # PART 2: PCAWG DEV RNA-seq Omitted From Claims (T03-S10 / T03-S11)
     # =========================================================================
-    expr_by_gene, expr_meta = fetch_pcawg_dev_expression(valid_dev_donors)
-    print(f"[Xena DEV] Fetched expression for {expr_meta.get('n_genes_matched')} genes across {expr_meta.get('n_dev_donors_with_expr')} DEV donors", flush=True)
-
-    # Precompute per-donor counts of C>T, C>G, C>A and per-donor (+2,+3) gamma_1df!
-    uniq_donors = sorted(set(donor_arr.tolist()))
-    donor_stats = {}
-    for d in uniq_donors:
-        md = donor_arr == d
-        n_ct_d = int(np.sum(md & m_ct))
-        n_cg_d = int(np.sum(md & m_cg))
-        n_ca_d = int(np.sum(md & m_ca))
-        if n_ct_d + n_cg_d + n_ca_d < 50:
-            continue
-        rec = {
-            "n_ct": n_ct_d,
-            "n_cg": n_cg_d,
-            "n_ca": n_ca_d,
-            "cg_over_cg_ct": n_cg_d / max(n_cg_d + n_ct_d, 1),
-            "cg_over_cg_ca": n_cg_d / max(n_cg_d + n_ca_d, 1) if (n_cg_d + n_ca_d) >= 30 else float("nan"),
-        }
-        donor_stats[d] = rec
-
+    # Per T03-S11 (n=11 DEV APOBEC donors with RNA-seq is underpowered and excluded from
+    # all claims) and O.J.R. partial waiver on T03-S10, live Xena fetching is skipped to
+    # keep this script 100% offline-reproducible.
+    expr_meta = {"status": "omitted_offline_per_T03_S11_n11_underpowered_and_OJR_waiver_T03_S10"}
     gene_results = {}
-    for sym in TARGET_GENES:
-        gmap = expr_by_gene.get(sym, {})
-        common = [d for d in donor_stats if d in gmap]
-        if len(common) < 10:
-            gene_results[sym] = {"n_donors": len(common), "too_small": True}
-            continue
-        x_vals = np.array([gmap[d] for d in common], dtype=np.float64)
-        y_cg_ct = np.array([donor_stats[d]["cg_over_cg_ct"] for d in common], dtype=np.float64)
-        rho1, p1 = spearmanr(x_vals, y_cg_ct)
-
-        # High vs Low expression split at median across DEV APOBEC donors -> test (+2,+3) gamma_1df!
-        med = float(np.median(x_vals))
-        hi_donors = {d for d in common if gmap[d] >= med}
-        lo_donors = {d for d in common if gmap[d] < med}
-        m_hi = np.isin(donor_arr, list(hi_donors))
-        m_lo = np.isin(donor_arr, list(lo_donors))
-        r_hi = eval_pair23(m_hi & m_ct, m_hi & m_cg)
-        r_lo = eval_pair23(m_lo & m_ct, m_lo & m_cg)
-        dd_hl = eval_dd_lead_vs_lag(m_hi, m_lo, m_ct, m_cg)
-
-        gene_results[sym] = {
-            "n_dev_apobec_donors": len(common),
-            "spearman_expr_vs_CG_frac": {"rho": round(float(rho1), 4), "p": float(f"{p1:.3e}")},
-            "hi_expr_CG_vs_CT": {"n_a": r_hi["n_a"], "n_b": r_hi["n_b"], "gamma": r_hi["gamma_1df"], "se": r_hi["se_1df"], "Z": r_hi["Z_1df"]},
-            "lo_expr_CG_vs_CT": {"n_a": r_lo["n_a"], "n_b": r_lo["n_b"], "gamma": r_lo["gamma_1df"], "se": r_lo["se_1df"], "Z": r_lo["Z_1df"]},
-            "hi_minus_lo_gamma_dd": dd_hl["gamma_lag_minus_lead"],
-            "hi_minus_lo_Z_dd": dd_hl["Z_1df_lag_minus_lead"],
-            "hi_minus_lo_p_dd": dd_hl["p_1df_2sided"],
-        }
 
     out = {
         "split_seal": "PCAWG discovery (DEV) ONLY; validation (VAL_DEV) and nonPCAWG (VAULT_FINAL) untouched.",

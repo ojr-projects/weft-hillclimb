@@ -35,6 +35,7 @@ Outputs: workspaces/03_weft_repair/results/v02_petljak_causal_ko.json
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -65,7 +66,19 @@ HG19_FA_GZ = Path("/home/oliver/code/WEFT/data/pcawg/hg19.fa.gz")
 TEMPLATE_JSON = SCRIPT_DIR.parent / "results" / "v01_frozen_dev_sbs2_sbs13_template.json"
 OUT_JSON = SCRIPT_DIR.parent / "results" / "v02_petljak_causal_ko.json"
 
+EXPECTED_S1_SHA = "f9e50e8987478ccff83557ab4815b20bb0108cdc159f98eeb6cb8daa2f674f01"
+EXPECTED_S8_SHA = "2fb5d95894edb9eb5fc3fdc56d36107fbf88929076e7b7dbf7ad5ee9e0744bca"
 FORBIDDEN_TOKENS = ("validation", "nonpcawg", "chr18", "chr20")
+
+
+def verify_sha256(path: Path, expected: str) -> None:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    got = h.hexdigest()
+    if got != expected:
+        raise RuntimeError(f"SHA256 mismatch for {path}: got {got}, expected {expected}")
 VALID_CHROMS = {f"chr{i}" for i in range(1, 23)} | {"chrX"}
 OFFSETS_30 = list(range(-15, 0)) + list(range(1, 16))
 OFF_IDX_30 = {o: i for i, o in enumerate(OFFSETS_30)}
@@ -316,6 +329,8 @@ def eval_contrast(
     subs = wp.build_named_subspaces()
     r_rco = wp.project_subspace_test(res["U"], res["I"], subs["V4_rc_odd_3df"])
     r_rce = wp.project_subspace_test(res["U"], res["I"], subs["V4_rc_even_6df"])
+    r_rco_cond = wp.conditional_subspace_test(res["U"], res["I"], subs["V4_rc_odd_3df"])
+    r_rce_cond = wp.conditional_subspace_test(res["U"], res["I"], subs["V4_rc_even_6df"])
     th = res["theta_hat"]
     cos_v = float(np.dot(th, b_template) / max(np.linalg.norm(th), 1e-12))
 
@@ -340,6 +355,10 @@ def eval_contrast(
         "cos_with_pcawg_dev": round(cos_v, 4),
         "T_rc_even_6df": round(r_rce["T"], 2),
         "T_rc_odd_3df": round(r_rco["T"], 2),
+        "T_cond_rc_odd_given_even": round(r_rco_cond["T"], 2),
+        "p_cond_rc_odd_given_even": float(f"{r_rco_cond['p']:.3e}"),
+        "T_cond_rc_even_given_odd": round(r_rce_cond["T"], 2),
+        "p_cond_rc_even_given_odd": float(f"{r_rce_cond['p']:.3e}"),
         "theta_4x4": np.round(res["theta_4x4"], 4).tolist(),
     }
 
@@ -383,6 +402,7 @@ def eval_ko_vs_wt_interaction(
         "Z_1df_ko_minus_wt": round(p1["Z"], 3),
         "gamma_1df_ko_minus_wt": round(p1["gamma"], 4),
         "se_1df_dd": round(p1["se"], 4),
+        "ci95_gamma_dd": [round(float(p1["gamma"] - 1.96 * p1["se"]), 4), round(float(p1["gamma"] + 1.96 * p1["se"]), 4)],
         "p_1df_2sided_dd": float(f"{p1['p']:.3e}"),
         "p_1df_1sided_drop": float(f"{norm.cdf(p1['Z']):.3e}"),
     }
@@ -481,6 +501,8 @@ def clone_cluster_bootstrap(
 def main() -> None:
     t0 = time.time()
     guard_path(TEMPLATE_JSON)
+    verify_sha256(TABLE_S1_XLSX, EXPECTED_S1_SHA)
+    verify_sha256(TABLE_S8_TXT, EXPECTED_S8_SHA)
     tmpl = json.loads(TEMPLATE_JSON.read_text())["templates"]
     b_23 = np.array(tmpl["(+2,+3)"]["unit_theta_fg_v4"], dtype=np.float64)
     b_23_dd = np.array(tmpl["(+2,+3)"]["unit_theta_dd_v4"], dtype=np.float64)
@@ -538,8 +560,11 @@ def main() -> None:
         "REV1_intact_pooled_CG_vs_CT": eval_contrast(data, m_rev1_intact & is_ct, m_rev1_intact & is_cg, "clone_x_tri", b_23),
         "REV1_intact_pooled_CG_vs_CA": eval_contrast(data, m_rev1_intact & is_ca, m_rev1_intact & is_cg, "clone_x_tri", b_23),
         "REV1_intact_pooled_CA_vs_CT": eval_contrast(data, m_rev1_intact & is_ct, m_rev1_intact & is_ca, "clone_x_tri", b_23),
+        "REV1_intact_repeat_masked_CG_vs_CT": eval_contrast(data, m_rev1_intact & is_ct & data["upper"], m_rev1_intact & is_cg & data["upper"], "clone_x_tri", b_23),
         "REV1_intact_clone_bootstrap_CG_vs_CT": clone_cluster_bootstrap(data, m_rev1_intact & is_ct, m_rev1_intact & is_cg, b_23),
         "REV1_intact_clone_bootstrap_CG_vs_CA": clone_cluster_bootstrap(data, m_rev1_intact & is_ca, m_rev1_intact & is_cg, b_23),
+        "REV1_intact_clone_bootstrap_CA_vs_CT": clone_cluster_bootstrap(data, m_rev1_intact & is_ct, m_rev1_intact & is_ca, b_23),
+        "REV1_intact_repeat_masked_clone_bootstrap": clone_cluster_bootstrap(data, m_rev1_intact & is_ct & data["upper"], m_rev1_intact & is_cg & data["upper"], b_23),
     }
 
     # Per-cell-line replication inside REV1-intact (WT + A3B_KO + SMUG_KO)
@@ -581,8 +606,10 @@ def main() -> None:
     m_unggfp_bc = iso_bc & (data["exp"] == "UNG-GFP")
 
     test_b3 = {
-        # B3a: REV1_KO (BT-474 + MDA-MB-453, plus per-cell-line breakdown)
+        # B3a: REV1_KO (BT-474 + MDA-MB-453, plus per-cell-line breakdown & clone-cluster bootstrap!)
         "REV1_KO_CG_vs_CT": eval_contrast(data, m_rev1 & is_ct, m_rev1 & is_cg, "cline_x_tri", b_23),
+        "REV1_KO_CG_vs_CT_clone_tri": eval_contrast(data, m_rev1 & is_ct, m_rev1 & is_cg, "clone_x_tri", b_23),
+        "REV1_KO_CG_vs_CT_clone_bootstrap": clone_cluster_bootstrap(data, m_rev1 & is_ct, m_rev1 & is_cg, b_23, mode="within_clone"),
         "REV1_KO_BT474_CG_vs_CT": eval_contrast(data, iso_bt & (data["exp"] == "REV1_KO") & is_ct, iso_bt & (data["exp"] == "REV1_KO") & is_cg, "clone_x_tri", b_23),
         "REV1_KO_MDAMB453_CG_vs_CT": eval_contrast(data, (data["cline"] == "MDA-MB-453") & is_tcn & (data["exp"] == "REV1_KO") & is_ct, (data["cline"] == "MDA-MB-453") & is_tcn & (data["exp"] == "REV1_KO") & is_cg, "clone_x_tri", b_23),
         "isogenic_WT_bm_CG_vs_CT": eval_contrast(data, m_wt_bm & is_ct, m_wt_bm & is_cg, "cline_x_tri", b_23),
@@ -613,11 +640,16 @@ def main() -> None:
         "SMUG_KO_BT474_CG_vs_CT": eval_contrast(data, m_smug_bt & is_ct, m_smug_bt & is_cg, "clone_x_tri", b_23),
         "SMUG_KO_BT474_CG_vs_CA": eval_contrast(data, m_smug_bt & is_ca, m_smug_bt & is_cg, "clone_x_tri", b_23),
 
-        # B3d: UNG-GFP Overexpression (BC-1)
+        # B3d: UNG-GFP Overexpression (BC-1) + clone bootstraps & pooled control
         "UNG_GFP_BC1_CG_vs_CT": eval_contrast(data, m_unggfp_bc & is_ct, m_unggfp_bc & is_cg, "clone_x_tri", b_23),
         "UNG_GFP_BC1_CG_vs_CA": eval_contrast(data, m_unggfp_bc & is_ca, m_unggfp_bc & is_cg, "clone_x_tri", b_23),
         "BC1_WT_CG_vs_CT": eval_contrast(data, m_wt_bc & is_ct, m_wt_bc & is_cg, "clone_x_tri", b_23),
         "UNG_GFP_vs_WT_BC1_CT_only": eval_contrast(data, m_wt_bc & is_ct, m_unggfp_bc & is_ct, "tri", b_23),
+        "UNG_GFP_vs_WT_BC1_pooled": eval_contrast(data, m_wt_bc, m_unggfp_bc, "tri", b_23),
+        "UNG_GFP_BC1_CG_vs_CT_clone_bootstrap": clone_cluster_bootstrap(data, m_unggfp_bc & is_ct, m_unggfp_bc & is_cg, b_23, mode="within_clone"),
+        "UNG_GFP_BC1_CG_vs_CA_clone_bootstrap": clone_cluster_bootstrap(data, m_unggfp_bc & is_ca, m_unggfp_bc & is_cg, b_23, mode="within_clone"),
+        "UNG_GFP_vs_WT_BC1_CT_clone_bootstrap": clone_cluster_bootstrap(data, m_wt_bc & is_ct, m_unggfp_bc & is_ct, b_23, mode="cross_arm"),
+        "UNG_GFP_vs_WT_BC1_pooled_clone_bootstrap": clone_cluster_bootstrap(data, m_wt_bc, m_unggfp_bc, b_23, mode="cross_arm"),
     }
 
     # 5. Multi-pair +2..+8 frozen PCAWG DEV transfer replication across all 6 frozen templates!
@@ -628,10 +660,15 @@ def main() -> None:
         multipair_petljak[pkey] = {
             "WT_CG_vs_CT": eval_contrast(data, m_wt & is_ct, m_wt & is_cg, "cline_x_tri", bv, pair=pair),
             "REV1_intact_CG_vs_CT": eval_contrast(data, m_rev1_intact & is_ct, m_rev1_intact & is_cg, "clone_x_tri", bv, pair=pair),
+            "REV1_intact_clone_bootstrap": clone_cluster_bootstrap(data, m_rev1_intact & is_ct, m_rev1_intact & is_cg, bv, pair=pair, mode="within_clone"),
         }
 
     out = {
         "zero_peeking_source": str(TEMPLATE_JSON),
+        "cohort_totals": {
+            "n_unique_clones_loaded": int(len(np.unique(data["clone_id"]))),
+            "n_snvs_hg19_matched": int(len(data["mut"])),
+        },
         "runtime_sec": round(time.time() - t0, 2),
         "spectrum_by_genotype_TCN": spectrum_by_exp,
         "test_b1_wt_and_rev1_intact": test_b1,
