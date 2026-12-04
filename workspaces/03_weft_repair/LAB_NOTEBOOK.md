@@ -161,7 +161,7 @@
   - **`v02_zou2021_lowdf_rescue.py` (`T03-S12`, `S13`, `S14`, `S15`, `S19`):** Verified `ZOU_SUBS` SHA256; interleaved `unpaired_ctrl_null` across chromosomes & thresholded on `p_T9` (`df_eff > 0`) with explicit `N >= 300` asymptotic-9-df reliability flag; withdrew `"6.0×"` in favor of matched-$\alpha$ rescue (`2.00×–2.67×` 1-sided / `1.50×–2.00×` 2-sided across 35 bio pairs); reported pre-specified `ATP2B4` (`2/11`, `SBS18 (+2,+3) Z = +3.999`, `8/8` subclones) and direct `OGG1 vs ATP2B4` null (`Z = -0.239, p = 0.811`) plus subclone LOSO consistency (`OGG1 (+2,+3) loso_min = +2.78`, `MSH6_T (2,4) +3.51`, `PMS2_T (2,4) +2.22`, `MLH1_T (2,5) +2.28`).
   - **`v02_pcawg_dev_rfd_and_expr.py` (`T03-S10`, `S11`):** Verified BigWig SHA256s; saved `lag_sign = +1` & OK-Seq convention verification; added 95% CIs on `Δγ_lag-lead` (`[-0.0376, +0.2388]` HeLa; `[-0.0922, +0.2777]` Consensus) & `T_cond(RC_odd|even)`; removed live Xena call (`n=11` RNA-seq dropped from claims).
   - **`v02b_dev_cg_generalization.py` (`T03-S2`, `S3`, `S4`, `S5`, `S7`):** Full overhaul with `donor × tri` stratification, donor-cluster bootstrap SEs (`B=200`), `tri × GC-quintile`, exact `Z_odd | RC_even6` AND `Z_odd | all8`, 50-kb block sandwich + `tri × 1-Mb` / `tri × GC-quintile` on `chr22`, complete contrast families (`C>A vs C>T`, `T>A vs T>C`), and 2-sided Holm/BH multiplicity control. Withdrew `"universal Pyr>G / dCMP-insertion"` framing; restated honestly as a transition (`C>T`/`T>C`) vs transversion (`C>G`/`C>A`, `T>G`) `RC-odd` separation outside APOBEC, retaining somatic `v02b` as `DEV`-only exploratory and pre-registering only `chr18` germline `VCN C>G` & `C>A vs C>T` for `VAL_DEV`.
-- **Parity Verification (`T03-S15`):** Committed `scripts/verify_audit1_pass2_parity.py` verifying 100% numeric parity between all 7 frozen JSONs and `STATUS.md` / `HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS2.md`.
+- **Parity Verification (`T03-S15`):** Committed `scripts/verify_audit1_pass2_parity.py` (historical note `T03-S27`: Pass-2 verifier was a JSON regression check against typed literals; upgraded in Pass 3 & `AUDIT 2` to also token-check `STATUS.md`, handoffs, and `v03_val_dev_confirmatory.json`).
 
 
 ---
@@ -174,3 +174,25 @@
   2. **`T03-S26` (all 7 hygiene riders):** Exact $2^K$ donor sign-flip enumeration when $K_{\text{inf}} \le 20$ (`H1a` exact $2^{14}$ `p = 6.104e-5`), co-reported `K_eff` (`4.9` / `4.76`) & `n_pos_donors` (`14/14` / `6/14`), analytic CR1 docstring fix, one-sided H1b wording (`γ < +0.25`), safe `K_inf < 2` pre-registered FAIL dict, one-shot no-overwrite guard + runtime SHA256 logging of `MAF_GZ`/`PROB_CSV`/`vcf_gz` on execution, and explicit `"unclustered_model_chi2"` tag on H2a/H2b.
   3. **`DEV` Dry-Run (`results/v03_dev_dryrun_confirmatory.json`, `124.04s`):** **9/9 pre-registered tests PASS** (`H1a`, `H1b`, `H2a`, `H2b`, `H3`, `H4a`, `H4b`, `H5a`, `H5b`).
 - **Status:** Ready for diff-only `AUDIT 1`, Pass 4 clearance -> one-shot `VAL_DEV` unseal via `v03_val_dev_confirmatory.py --split val_dev --confirm-audit1-go`.
+
+
+---
+
+## Entry 006 — `VAL_DEV` One-Shot Confirmatory Replication (**9 / 9 PASS**) & `AUDIT 2` Submission — 2026-12-04
+
+- **Authorization:** Claude Fable `AUDIT 1`, Pass 4 (`AUDIT_LOG.md` L1322–1382, verdict **GO** at `9c816cb`, `v03_val_dev_confirmatory.py` `SHA256: 1eec3f695b29b1b6ce0f2e4e7d866b0218afdd2da8464991593bb1ed0a59d7ee`) + explicit O.J.R. authorization.
+- **Execution (One-Shot, Unedited):** Ran `python3 -u workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py --split val_dev --confirm-audit1-go` (`47.8s`). Committed `results/v03_val_dev_confirmatory.json` and `results/v03_val_dev_confirmatory.log` unedited. Runtime SHA256s match `DEV` bit-for-bit (`MAF 64727fff...`, `PROB_CSV 4c4939f0...`); `1000g_30x_chr18.annotated.vcf.gz` recorded as `a7e90d65b28bb1bed82f757458d032126651fe866212e8712f934fe8b0d0fcfb`. **`VAULT_FINAL` (`nonPCAWG`, `chr20`) remains 100% physically sealed.**
+- **Results (9 / 9 Pre-Registered Primary Tests PASS at Holm-Bonferroni $\alpha = 0.05$ within each family):**
+  - **Family 1 — PCAWG `validation` (`81` disjoint donors, `96,336` canonical APOBEC SNVs) — 5 / 5 PASS:**
+    - **H1a (`SBS13 C>G vs SBS13 C>A` `(+2,+3)`):** `K_inf = 12` (`K_eff = 3.40`, `11/12` donors positive), `T9 = 179.79`, `T_cond(RC_odd|even) = 88.23` (`p = 5.254e-19`), $\hat\gamma = +0.8242 \pm 0.0639$ (`t_11 = 12.899`, `p_1s_t = 2.758e-8`, **`p_holm = 8.274e-8`**, exact $2^{12}$ `p_signflip = 4.883e-4`) — **PASS**.
+    - **H1b (`SBS13 C>A vs SBS2 C>T` `(+2,+3)`, one-sided $\gamma < +0.25$):** `K_inf = 12`, `T9 = 9.79`, `T_cond = 2.92`, $\hat\gamma = -0.0055 \pm 0.0638$ (`CI [-0.1460, +0.1350]`, `p_upper_lt_025_t = 1.039e-3`, **`p_holm = 0.002078`**) — **PASS**.
+    - **H2a (`T_cond(RC_odd_3df | RC_even_6df)`, unclustered model $\chi^2_3$):** `T = 307.54`, **`p_holm = 9.304e-66`** — **PASS**.
+    - **H2b (`T_cond(off_6df | diag_3df)`, unclustered model $\chi^2_6$):** `T = 408.20`, **`p_holm = 2.410e-84`** — **PASS**.
+    - **H3 (`OK-Seq HeLa RFD`, fixed `lag_sign = +1`, TOST $|\Delta\gamma| < 0.30$):** `81` donors, `1.437×` lagging enrichment, $\Delta\gamma = -0.1407 \pm 0.0715$ (`se_jack = 0.0673`, 95% CI `[-0.2808, -0.0006]`), **`p_tost = p_holm = 0.01293`** — **PASS**.
+  - **Family 2 — 1000G 30x `chr18` (`1,097,437` PASS repeat-masked non-CpG SNVs, `1,496` 50-kb blocks) — 4 / 4 PASS:**
+    - **H4a (`(-5,-4)` biophysical `dG+Roll+Twist`):** `T_3_sand = 44.26` (**`p_holm = 1.329e-9`**), `T_cond(RC_even|odd) = 58.59 > T_cond(RC_odd|even) = 3.95` — **PASS**.
+    - **H4b (`(-5,-3)` palindromic):** `T9_sand = 103.27` (**`p_holm = 1.028e-17`**), `T_cond(RC_even|odd) = 100.85 > T_cond(RC_odd|even) = 11.91` — **PASS**.
+    - **H5a (`VCN C>G vs C>T` `(+2,+3)`):** `Z_odd|RC_even6_sand = +6.72` (**`p_holm = 3.692e-11`**) — **PASS**.
+    - **H5b (`VCN C>A vs C>T` `(+2,+3)`):** `Z_odd|RC_even6_sand = +8.84` (**`p_holm = 3.955e-18`**) — **PASS**.
+    - *(Secondary non-confirmatory `VCN C>G vs C>A`: `Z_sand = -1.47, p = 0.1415` — cleanly null, confirming transition-vs-transversion separation.)*
+- **Decision:** Freeze and submit [`docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_2.md`](../../docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_2.md) to Claude Fable for **`AUDIT 2`**!

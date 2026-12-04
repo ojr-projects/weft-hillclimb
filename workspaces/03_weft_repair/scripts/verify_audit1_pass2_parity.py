@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 RES = ROOT / "workspaces" / "03_weft_repair" / "results"
 HANDOFF = ROOT / "docs" / "audit" / "HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS3.md"
+HANDOFF_A2 = ROOT / "docs" / "audit" / "HANDOFF_03_WEFT_REPAIR_AUDIT_2.md"
 STATUS = ROOT / "workspaces" / "03_weft_repair" / "STATUS.md"
 
 
@@ -145,25 +146,50 @@ def main() -> None:
     checks.append(check("v02b.chr22.tg_tc.sand", c22["germline_chr22_ALL_TG_vs_TC"]["sandwich_50kb"]["Z_odd_cond_rc_even6_sand"], 3.43))
     checks.append(check("v02b.chr22.ta_tc.sand", c22["germline_chr22_ALL_TA_vs_TC"]["sandwich_50kb"]["Z_odd_cond_rc_even6_sand"], 1.29))
 
-    # 8. v03 DEV dry-run confirmatory (T03-S20, T03-S21)
+    # 8. v03 DEV dry-run confirmatory (T03-S20, T03-S21, T03-S25, T03-S26)
     f1 = v03["family1_pcawg_somatic"]
     f2 = v03["family2_1000g_germline"]
     checks.append(check("v03.dev.fam1_all_pass", all(f1["family1_pass_at_005"].values()), True))
     checks.append(check("v03.dev.fam2_all_pass", all(f2["family2_pass_at_005"].values()), True))
     checks.append(check("v03.dev.h1a.K_inf", f1["H1a_causal_triangle_CG_vs_CA"]["K_inf_donors"], 14))
+    checks.append(check("v03.dev.h1a.K_eff", f1["H1a_causal_triangle_CG_vs_CA"]["K_eff_donors"], 4.9))
+    checks.append(check("v03.dev.h1a.sf_mode", f1["H1a_causal_triangle_CG_vs_CA"]["signflip_mode"], "exact_2^14"))
     checks.append(check("v03.dev.h1a.gamma", f1["H1a_causal_triangle_CG_vs_CA"]["gamma_hat"], 0.9259))
     checks.append(check("v03.dev.h1a.se_cons", f1["H1a_causal_triangle_CG_vs_CA"]["se_conservative"], 0.0729))
     checks.append(check("v03.dev.h1b.gamma", f1["H1b_causal_triangle_CA_vs_CT_upper025"]["gamma_hat"], -0.1027))
     checks.append(check("v03.dev.h3.lag_sign", f1["H3_RFD_TOST_equivalence"]["lag_sign_apriori"], 1))
     checks.append(check("v03.dev.h3.gamma", f1["H3_RFD_TOST_equivalence"]["gamma_lag_minus_lead"], 0.1006))
+    checks.append(check("v03.dev.h3.se_jack", f1["H3_RFD_TOST_equivalence"]["se_donor_jackknife_cr1"], 0.0921))
+    checks.append(check("v03.dev.h3.p_tost", f1["H3_RFD_TOST_equivalence"]["p_tost"], 0.01519))
 
-    # 9. Document token parity check (STATUS.md & HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS3.md)
+    # 8b. v03 VAL_DEV confirmatory (AUDIT 2)
+    v03_val = load_j("v03_val_dev_confirmatory.json")
+    vf1 = v03_val["family1_pcawg_somatic"]
+    vf2 = v03_val["family2_1000g_germline"]
+    checks.append(check("v03.val.fam1_all_pass", all(vf1["family1_pass_at_005"].values()), True))
+    checks.append(check("v03.val.fam2_all_pass", all(vf2["family2_pass_at_005"].values()), True))
+    checks.append(check("v03.val.maf_sha_match", v03_val["runtime_input_sha256"]["final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz"], v03["runtime_input_sha256"]["final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz"]))
+    checks.append(check("v03.val.prob_sha_match", v03_val["runtime_input_sha256"]["SigProfilier_PCAWG_WGS_probabilities_SBS.csv"], v03["runtime_input_sha256"]["SigProfilier_PCAWG_WGS_probabilities_SBS.csv"]))
+    checks.append(check("v03.val.h1a.gamma", vf1["H1a_causal_triangle_CG_vs_CA"]["gamma_hat"], 0.8242))
+    checks.append(check("v03.val.h1b.gamma", vf1["H1b_causal_triangle_CA_vs_CT_upper025"]["gamma_hat"], -0.0055))
+    checks.append(check("v03.val.h2a.T", vf1["H2a_cond_RC_odd_given_even"]["T_cond_RC_odd_3df_given_even"], 307.54))
+    checks.append(check("v03.val.h2b.T", vf1["H2b_cond_off_given_diag"]["T_cond_off_6df_given_diag"], 408.2))
+    checks.append(check("v03.val.h3.p_tost", vf1["H3_RFD_TOST_equivalence"]["p_tost"], 0.01293))
+    checks.append(check("v03.val.h4a.T3", vf2["H4a_m5m4_biophys"]["T_dG_Roll_Twist_3df_sand"], 44.26))
+    checks.append(check("v03.val.h4b.T9", vf2["H4b_m5m3_palindromic"]["T9_sand"], 103.27))
+    checks.append(check("v03.val.h5a.Z", vf2["H5a_VCN_CG_vs_CT"]["Z_odd_cond_rc_even6_sand"], 6.72))
+    checks.append(check("v03.val.h5b.Z", vf2["H5b_VCN_CA_vs_CT"]["Z_odd_cond_rc_even6_sand"], 8.84))
+
+    # 9. Document token parity check (STATUS.md, HANDOFF_PASS3, & HANDOFF_AUDIT_2)
     h_txt = HANDOFF.read_text()
+    h2_txt = HANDOFF_A2.read_text()
     st_txt = STATUS.read_text()
     for tok in ("385.42", "241.10", "0.9259", "0.0729", "262.36", "14.12", "20,980", "13,318", "5.55", "4.99"):
         checks.append(check(f"docs.has_{tok}", (tok in h_txt) and (tok in st_txt), True))
+    for tok2 in ("0.8242", "-0.0055", "307.54", "408.20", "0.01293", "44.26", "103.27", "6.72", "8.84"):
+        checks.append(check(f"audit2.has_{tok2}", (tok2 in h2_txt) and (tok2 in st_txt), True))
     for stale in ("23.8%", "128,761", "universal Pyr>G"):
-        checks.append(check(f"docs.no_stale_{stale}", (stale not in h_txt) and (stale not in st_txt), True))
+        checks.append(check(f"docs.no_stale_{stale}", (stale not in h_txt) and (stale not in st_txt) and (stale not in h2_txt), True))
 
     n_pass = sum(1 for c in checks if c)
     print(f"[PARITY VERIFIER] {n_pass}/{len(checks)} checks PASSED.")

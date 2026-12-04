@@ -2,13 +2,15 @@
 
 - **Track Brief:** [`tracks/03_weft_repair.md`](../../tracks/03_weft_repair.md)
 - **Triage Tier:** **TIER 1 — `CLIMB NOW`** (`Climbability 8.0 / Upside 8.5`)
-- **Current Mode:** `CONFIRMATORY — AWAITING AUDIT (AUDIT 1, PASS 4)`
-- **Current Version:** `v0.2b-pass4` *(DIFF-ONLY PROTOCOL LOCK FOR CLAUDE FABLE `AUDIT 1`, PASS 4)*
-- **Held-Out Vaults (`VAL_DEV` / `VAULT_FINAL`):** `SEALED` (`splits/SPLIT_PROTOCOL.md` locked & dated; PCAWG `validation`, `nonPCAWG`, `1000G chr18`, `1000G chr20` strictly untouched)
-- **Audit Log & Steer Status:** `AUDIT 1`, Pass 3 (`e846ccd`) cleared all steers (`S1`–`S24`), confirmed exact reproduction & vault seal, and left **only `T03-S25` (H3 donor-cluster SE)** + optional `T03-S26` riders. Both are resolved in Pass 4.
-  - **O.J.R. Pass-2 Scoped Partial Waivers (confirmed 2026-12-04; pending O.J.R. entry in root `AUDIT_STATE.md`):** `T03-S5` (somatic `v02b` `umap k50`/RT/isochore/`ΔLL`), `T03-S8` (new real-data oracle-fail), `T03-S10` (Xena snapshot; live Xena code removed), `T03-S18` (synthetic oracle-fail `FPR > 0.30`).
-- **Handoff Packet:** [`docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS4.md`](../../docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS4.md)
-- **Frozen Pre-Registered `VAL_DEV` Script:** `scripts/v03_val_dev_confirmatory.py` (`SHA256: 1eec3f695b29b1b6ce0f2e4e7d866b0218afdd2da8464991593bb1ed0a59d7ee`), dry-run on `DEV` (`results/v03_dev_dryrun_confirmatory.json`: **9/9 pre-registered tests PASS**).
+- **Current Mode:** `CONFIRMATORY — AWAITING AUDIT (AUDIT 2)`
+- **Current Version:** `v0.3-valdev` *(`VAL_DEV` ONE-SHOT CONFIRMATORY REPLICATION: **9 / 9 PASS**)*
+- **Held-Out Vaults:** `VAL_DEV` (`PCAWG validation`, `1000G chr18`) UNSEALED ONCE under `AUDIT 1` Pass-4 GO (`9c816cb`); **`VAULT_FINAL` (`nonPCAWG`, `1000G chr20`) REMAINS 100% PHYSICALLY SEALED.**
+- **Audit Log & Steer Status:** `AUDIT 1` **CLEARED (GO)** at `9c816cb`. Minor `T03-S27` wording residues resolved in this commit (`verify_audit1_pass2_parity.py` updated for Pass 4 + `VAL_DEV`; Entry 004 callout added).
+  - **O.J.R. Pass-2 Scoped Partial Waivers (confirmed 2026-12-04; pending O.J.R. entry in root `AUDIT_STATE.md`):** `T03-S5` (somatic `v02b` `umap k50`/RT/isochore/`ΔLL`), `T03-S8` (new real-data oracle-fail), `T03-S10` (Xena snapshot), `T03-S18` (synthetic oracle-fail `FPR > 0.30`).
+- **Handoff Packet:** [`docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_2.md`](../../docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_2.md)
+- **`VAL_DEV` One-Shot Confirmatory Replication (`results/v03_val_dev_confirmatory.json`, `results/v03_val_dev_confirmatory.log`, **9 / 9 PASS**):**
+  - **Family 1 (`PCAWG validation`, `81` donors, `96,336` SNVs — 5/5 PASS):** `H1a` $\hat\gamma = +0.8242 \pm 0.0639$ (`K_inf=12`, `11/12 > 0`, `p_holm = 8.274e-8`, exact $2^{12}$ `p = 4.883e-4`); `H1b` $\hat\gamma = -0.0055 \pm 0.0638$ (`p_holm = 0.002078`); `H2a` `T_cond(RC_odd|even) = 307.54` (`p_holm = 9.304e-66`); `H2b` `T_cond(off|diag) = 408.20` (`p_holm = 2.410e-84`); `H3` TOST $\Delta\gamma = -0.1407 \pm 0.0715$ (`p_holm = 0.01293`).
+  - **Family 2 (`1000G 30x chr18`, `1,097,437` PASS non-CpG SNVs — 4/4 PASS):** `H4a` `(-5,-4)` `T_dG_Roll_Twist_3df_sand = 44.26` (`p_holm = 1.329e-9`, `RC-even 58.59 > RC-odd 3.95`); `H4b` `(-5,-3)` `T9_sand = 103.27` (`p_holm = 1.028e-17`, `RC-even 100.85 > RC-odd 11.91`); `H5a` `VCN C>G vs C>T` `Z_sand = +6.72` (`p_holm = 3.692e-11`); `H5b` `VCN C>A vs C>T` `Z_sand = +8.84` (`p_holm = 3.955e-18`); secondary `VCN C>G vs C>A` null (`Z_sand = -1.47, p = 0.1415`).
 - **Pass-3 Remediated `DEV` Candidate Summary (regression-checked via `scripts/verify_audit1_pass2_parity.py`):**
   1. **Engine & Synthetic Calibration (`T03-S12`, `S18`):** `weft_phys.py` pre-`pinv` rank-0 guard (`MIN_EIG_FLOOR = 1e-12`) + harmonized `PINV_RCOND = 1e-3`; `< 6.9e-16` B-DNA projection on `RC-odd` (RC-symmetric by construction; Olson Shift/Tilt are RC-odd), `2.66e-14` Schur, `2.22e-16` conditional identity, `R = 2,000` Kirchhoff (`joint_7df λ = 0.9949, FPR = 0.0535`; `pooled_1df λ = 1.0284, FPR = 0.0550`), exact `4.6534× = 1.3227× (df) × 2.7712× (mult) × 1.2695× (1s)` factorization.
   2. **PCAWG `DEV` `SBS2 vs SBS13` & OK-Seq RFD (`T03-S1`, `S6`, `S7`, `S10`, `S11`, `S20`, `S21`):**
@@ -21,4 +23,4 @@
   4. **`SBS5` Kill-Gate, `1000G chr22`, & `v02b` (`T03-S2`–`S5`, `S8`, `S22`):**
      - `SBS5` 6-class sharpening `0.672×` (`C>T`, 0 hits) vs `2.310×–4.376×` (transversions); 51-bp GC matching window overlaps tested `±10 bp` flanks (disclosed).
      - `v02b` (`K_inf >= 10` informative-donor guard applied; GC-quintile window includes tested `±2/+3` positions; somatic `v02b` is `DEV`-only exploratory): on **1000G DEV `chr22`** (50-kb sandwich, 2-sided), `VCN C>G vs C>T` `Z_odd|RC_even6_sand = +5.55` and `VCN C>A vs C>T` `+4.99` (`VCN C>G vs C>A` null `+0.67`); `ALL T>G vs T>C` `+3.43`, while `ALL T>A vs T>C` is null (`+1.29, q_BH = 0.268`) and opposite-signed somatically (`Z_cl = -3.42`).
-- **Next Concrete Action:** Submit [`docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS4.md`](../../docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS4.md) to Claude Fable for diff-only **`AUDIT 1`, Pass 4**; upon GO, unseal `VAL_DEV` via `v03_val_dev_confirmatory.py --split val_dev --confirm-audit1-go`.
+- **Next Concrete Action:** Submit [`docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_2.md`](../../docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_2.md) to Claude Fable for **`AUDIT 2`** before unsealing `VAULT_FINAL` (`nonPCAWG`, `1000G chr20`).
