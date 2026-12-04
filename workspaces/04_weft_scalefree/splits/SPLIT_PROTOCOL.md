@@ -19,3 +19,12 @@ Already staged locally read-only at `/home/oliver/code/weft-audit/data/raw/harpe
   - **`DEV` (`bucket in {0, 1}`, ~50%):** Open for `SANDBOX` development and positive-control partitioning.
   - **`VAL_DEV` (`bucket == 2`, ~25%):** **SEALED** — excluded on line 1 of every parser loop (`if bucket >= 2: continue`).
   - **`VAULT_FINAL` (`bucket == 3`, ~25%):** **SEALED** — excluded on line 1 of every parser loop (`if bucket >= 2: continue`).
+
+## 3. Dataset C — `Wong 2018` 5'SS MPSA (`psi_9nt.txt`, Bounded Saturated PSI $\in [0, 1]$)
+Already staged locally read-only at `/home/oliver/data/weft_shared/wong2018_loci/psi_9nt.txt` ($32,768 = 4^7 \times 2$ combinatorial 9-nt 5' splice sites across 3 minigene contexts: `brca2_9nt`, `ikbkap_9nt`, `smn1_9nt`).
+- **Deterministic Sequence-Hash Split (`salt = "weft_scalefree_wong2018_v1"`):**
+  For each 9-nt 5'SS sequence `ss`, compute `bucket = int(sha256(f"{salt}:{ss}".encode("utf-8")).hexdigest()[:8], 16) % 4`:
+  - **`DEV` (`bucket in {0, 1}`, ~50%, ~16,384 sequences):** Open for `SANDBOX` development, Order-2 / Order-3 partitioning, and held-out `DEV` CV $\Delta R^2$.
+  - **`VAL_DEV` (`bucket == 2`, ~25%, ~8,192 sequences):** **SEALED** — excluded on line 1 of every parser loop (`if bucket >= 2: continue`).
+  - **`VAULT_FINAL` (`bucket == 3`, ~25%, ~8,192 sequences):** **SEALED** — excluded on line 1 of every parser loop (`if bucket >= 2: continue`).
+- **First-Line Parser Guard:** Abort or skip immediately if `wong_bucket(ss) >= 2`. Never inspect `VAL_DEV` or `VAULT_FINAL` summary statistics or predictions during `SANDBOX`.
