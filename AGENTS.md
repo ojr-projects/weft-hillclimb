@@ -5,12 +5,21 @@
 
 ---
 
-## 1. Repository Identity & Freedom of Exploration
+## 1. Repository Identity, 4-Chat Concurrent Workspaces & Freedom of Exploration
 - **Mission:** Discover, derive, and hillclimb **fiddly, unsolved sequence problems close to the sequence itself**—favoring small-scale clever-stats primitives, Amari/Möbius/Walsh–Hadamard theory, synthetic toy proofs, protein/RNA/chromatin/mutagenesis math, and crisp `DEV` experiments where we might hit nothing or might hit something genuinely killer.
-- **Total Sandbox Freedom (Inside Clear Guardrails):**
-  - You may start with **tiny synthetic data experiments**, **pure theory / algebraic derivations**, or **fast `DEV` real-data prototypes** in `sandbox/<track_id>/`.
-  - You may **add new tracks**, **combine tracks** (e.g., `WEFT-Skeleton` + `WEFT-Fiber` or `WEFT-ScaleFree` + `WEFT-ProtDD`), or **kill tracks cleanly** in 1 paragraph whenever a 48h toy gate or `DEV` null fails.
-  - **When adding any brand-new track beyond Tracks `01`–`08`:** Spawn an independent evaluation subagent first to audit (a) exact relationship to WEFT, (b) non-audit white space vs. 2024–2026 SOTA, (c) concrete `v0.1 → v0.3` hillclimb path, and (d) brutal fatal flaws, then log it in `TRIAGE.md` and `AUDIT_STATE.md`.
+- **4-Chat Simultaneous Workspace Architecture (READ ALL, WRITE ONLY YOUR OWN!):**
+  This repo is designed for **4 concurrent chats** running simultaneously against `~/code/weft-hillclimb`. Each chat has an **exclusive write directory** (including its own `STATUS.md`, `LAB_NOTEBOOK.md`, `scripts/`, `results/`, and `splits/`) so concurrent sessions NEVER stomp on each other's files or git index:
+
+  | Chat Role | Exclusive Write Workspace | Scratch Dir (Gitignored) | Assigned Track Brief(s) |
+  |---|---|---|---|
+  | **Chat 1 (`WEFT-Skeleton`)** | `workspaces/01_weft_skeleton/` | `scratch/01_weft_skeleton/` | `tracks/01_weft_skeleton.md` |
+  | **Chat 2 (`WEFT-Fiber`)** | `workspaces/02_weft_fiber/` | `scratch/02_weft_fiber/` | `tracks/02_weft_fiber.md` |
+  | **Chat 3 (`WEFT-Repair`)** | `workspaces/03_weft_repair/` | `scratch/03_weft_repair/` | `tracks/03_weft_repair.md` |
+  | **Chat 4 (`Tier-2 Lab`)** | `workspaces/tier2_lab/` (`04`–`08` subdirs) | `scratch/tier2_lab/` | `tracks/04_..08_*.md` |
+
+  - **Cross-Pollination Encouraged (Read-Only):** Every chat SHOULD periodically read sibling `workspaces/*/LAB_NOTEBOOK.md`, `STATUS.md`, and `scripts/` to borrow clean math, data-loader tricks, or negative-control lessons (e.g., `WEFT-Skeleton` 5-regime decomposition applied to `WEFT-Fiber` or `WEFT-Repair`; `WEFT-ScaleFree` applied to `WEFT-ProtDD`). If you want to reuse a sibling helper, import it read-only or copy a snapshot into your own `scripts/`—**NEVER modify another chat's `workspaces/<other>/` folder!**
+  - **Shared Root Files Are Read-Only During Concurrent Runs:** During active parallel chat sessions, do **NOT** edit root `AUDIT_STATE.md`, root `LAB_NOTEBOOK.md`, `TRIAGE.md`, `README.md`, or `AGENTS.md` (log your live status and iterations in your own `workspaces/<owner>/STATUS.md` and `workspaces/<owner>/LAB_NOTEBOOK.md` instead!). The only exception outside your workspace is writing your own uniquely named confirmatory handoff file `docs/audit/HANDOFF_<TRACK>_AUDIT_<N>.md` when self-submitting to Claude Fable.
+  - **Adding Brand-New Tracks:** If Chat 4 (or O.J.R.) spins up a brand-new idea beyond Tracks `01`–`08`, spawn an independent evaluation subagent first to audit (a) exact relationship to WEFT, (b) non-audit white space vs. 2024–2026 SOTA, (c) concrete `v0.1 → v0.3` hillclimb path, and (d) brutal fatal flaws, then house it inside its own subfolder in `workspaces/tier2_lab/` (or a new `workspaces/<id>/` folder).
 
 ---
 
@@ -22,7 +31,7 @@
 5. **Reuse Shared Local Data (Never Re-Download):** Check `/home/oliver/data/weft_shared/` and `/home/oliver/code/WEFT/data/` before downloading any genome or cohort.
 6. **Held-Out Vault Seal (Whenever Real Data Is Touched):**
    - Synthetic / toy theory experiments need no vault splits—iterate freely!
-   - The moment any track touches **real biological data (`v0.2+`)**, define and SHA256-lock a **`DEV` / `VAL_DEV` / `VAULT_FINAL`** split protocol inside `sandbox/<track_id>/SPLIT_PROTOCOL.md` BEFORE measuring real signal. **`VAL_DEV` and `VAULT_FINAL` remain physically sealed throughout `SANDBOX`** (first-line parser exclusion guard in every script).
+   - The moment any track touches **real biological data (`v0.2+`)**, define and SHA256-lock a **`DEV` / `VAL_DEV` / `VAULT_FINAL`** split protocol inside `<your_workspace>/splits/SPLIT_PROTOCOL.md` BEFORE measuring real signal. **`VAL_DEV` and `VAULT_FINAL` remain physically sealed throughout `SANDBOX`** (first-line parser exclusion guard in every script).
 7. **Oracle-Fail + Empirical Anti-Mirage Discipline (`docs/META_PLAN.md` §3.7 Rules 1–9):**
    - Every synthetic or real null panel MUST include an **oracle-fail check** proving naive/broken statistics fail on it (e.g., unstratified ANOVA failing under monotone sigmoids, naive PWM alignment failing under Berkson collider bias, unstratified SMF failing under enzyme-rate heterogeneity).
    - Before claiming real-data order-2 epistasis, ALWAYS compare against: (a) a 1-line trivial complexity baseline (3-mer/dinucleotide/GC), (b) link-transformed additive + window-composition cubic (`GC%`, `G-count`), (c) real spatial-ACF / gene-block / clone-block effective-$N$, and (d) strictly positive held-out `ΔR²`/`ΔLL` above strong incumbents (`RNAfold`, `MoCHI`, `plmDCA`, `ProBound`, etc.).
@@ -56,6 +65,11 @@ You are the **Implementer (Gemini Neon)**. External deep statistical/scientific 
 
 ---
 
-## 4. Compute Ceiling, Shell & Git Hygiene
-- **Local WSL2 Hard Ceiling:** `<= 12` CPU threads × `1 hour`, `< 10 GB` RTX 4070 VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch. Escalate larger jobs to AWS EC2 Spot (prompting O.J.R. after timing 1 small unit; never store `.pem`/IPs inside the repo; never run heavy paid AWS sweeps on a track before its `AUDIT 1` clears).
-- **Shell & Git Hygiene:** Never `git commit -a`; verify no staged blob exceeds `50 MB`; never use `pkill -f` matching your own command line; run `sudo fstrim -v /` after deleting multi-GB scratch.
+## 4. Compute Ceiling, Multi-Chat Concurrency & Git Hygiene
+- **Local WSL2 Hard Ceiling (Total Across All Active Chats):** `<= 12` CPU threads × `1 hour`, `< 10 GB` RTX 4070 VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch.
+  - **4-Chat Courtesy Cap:** When sibling chats are running concurrently on this workstation, cap your own process to **`<= 3` CPU threads** (`OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 MKL_NUM_THREADS=3`), **`< 2.5–3 GB` RAM**, and isolate temporary scratch strictly inside `scratch/<owner>/` (gitignored). Escalate heavier jobs to AWS EC2 Spot (prompting O.J.R. after timing 1 small unit; never store `.pem`/IPs inside the repo; never run heavy paid AWS sweeps on a track before its `AUDIT 1` clears).
+- **Safe Concurrent Git Hygiene (CRITICAL When 4 Chats Share One Working Tree):**
+  1. **NEVER run `git commit -a`, `git add .`, or `git add -A`!** Stage **ONLY** explicit paths inside your own `workspaces/<owner>/` (plus `docs/audit/HANDOFF_<TRACK>_AUDIT_<N>.md` on self-submission), and inspect `git diff --cached --name-only` before committing to verify zero sibling files are staged.
+  2. **Serialize Git Writes with `flock`:** Wrap `git add` + `git commit` (+ optional `git push`) inside `flock -w 60 /tmp/weft-hillclimb-git.lock bash -c '...'` so two concurrent chats never race on `.git/index.lock`. Never blindly `rm -f .git/index.lock` while another chat may be committing!
+  3. **Zero Rebase/Checkout Collisions:** Never run `git checkout`, `git reset --hard`, `git stash`, or `git clean` while sibling chats are active. Stay on `main`, commit only your own explicit paths, and verify no staged blob exceeds `50 MB`.
+  4. **Process Safety:** Never run `pkill -f` / `killall python3` (you would kill sibling chats' jobs!). Only kill a specific PID you launched yourself. Run `sudo fstrim -v /` after deleting multi-GB local scratch.

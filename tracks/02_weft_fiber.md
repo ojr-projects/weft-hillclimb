@@ -34,7 +34,7 @@ Existing `SMF` / `Fiber-seq` / `DAF-seq` pipelines only test pairwise co-occupan
 
 ## 3. Hillclimb Trajectory (`v0.1 → v0.3`)
 
-- **`v0.1` — Boltzmann Chromatin Physics Simulator & Confounder Stress-Test (`sandbox/02_weft_fiber/`):**
+- **`v0.1` — Boltzmann Chromatin Physics Simulator & Confounder Stress-Test (`workspaces/02_weft_fiber/scripts/`):**
   - Simulate $N \in \{1\text{k}, 5\text{k}, 10\text{k}\}$ single-molecule fibers under 4 adversarial nulls:
     1. Independent sites + strong **per-fiber enzyme saturation heterogeneity** $\epsilon_r \sim \text{Beta}(\alpha,\beta)$ (induces global positive pairwise & 3-way correlation!);
     2. Single competing static nucleosome ($w_N = 10$): verify exact Alternating-Sign Theorem ($\theta_{ij} > 0, \theta_{ijk} < 0$) and exact cancellation under `Nuc = 0`;

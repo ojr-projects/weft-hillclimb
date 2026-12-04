@@ -1,7 +1,8 @@
 # Live Multi-Track Sandbox State (`AUDIT_STATE.md`) — `weft-hillclimb`
 
 > **Governance Mode:** Two-Speed `SANDBOX` → Builder-Submitted `CONFIRMATORY` (Per-Track, Zero Mechanical `AUDIT_DEBT` Halts).
-> **Last Updated:** 2026-12-03 (Initial 8-agent triage completed; repo scaffolded and ready for Wave 1 `SANDBOX` starts.)
+> **4-Chat Concurrency Note:** During concurrent runs across Chats 1–4, this root board is a **read-only master rollup**; each chat updates its own live status inside `workspaces/<owner>/STATUS.md` and `workspaces/<owner>/LAB_NOTEBOOK.md` (`01_weft_skeleton/`, `02_weft_fiber/`, `03_weft_repair/`, `tier2_lab/`) so parallel chats never collide!
+> **Last Updated:** 2026-12-04 (4 isolated concurrent workspaces created and ready for parallel launch.)
 
 ---
 
@@ -9,7 +10,7 @@
 
 | Track ID | Track Name | Triage Tier | Current Mode | Current Version | Held-Out Vaults (`VAL_DEV` / `VAULT_FINAL`) | Last Internal Review | Open Fable Steers | Next Concrete Action |
 |---|---|---|---|---|---|---|---|---|
-| **`01_weft_skeleton`** | `WEFT-Skeleton` (Pythagorean CMI + 5-Regime Graph + `WEFT-Secant`) | **TIER 1 (`CLIMB NOW`)** | `SANDBOX — READY` | `v0.0` | `N/A (Toy First)` | — | `NONE` | Build `<150`-line Python `v0.1` 5-regime synthetic exactness + FWER gate in `sandbox/01_weft_skeleton/` |
+| **`01_weft_skeleton`** | `WEFT-Skeleton` (Pythagorean CMI + 5-Regime Graph + `WEFT-Secant`) | **TIER 1 (`CLIMB NOW`)** | `SANDBOX — READY` | `v0.0` | `N/A (Toy First)` | — | `NONE` | Build `<150`-line Python `v0.1` 5-regime synthetic exactness + FWER gate in `workspaces/01_weft_skeleton/scripts/` |
 | **`02_weft_fiber`** | `WEFT-Fiber` ($2^k$ Möbius Single-Molecule Footprinting on `DAF-seq`/`SMF`) | **TIER 1 (`CLIMB NOW`)** | `SANDBOX — READY` | `v0.0` | `N/A (Toy First)` | — | `NONE` | Build `v0.1` Boltzmann sliding-nucleosome + enzyme-rate $\bar m_r$ simulator & verify `DAF-seq`/`GSE155069` access |
 | **`03_weft_repair`** | `WEFT-Repair` (`SBS2 vs SBS13` `+2..+8` Causal + Low-df $V_4$/Shape KO Rescue + 2h `SBS5` Gate) | **TIER 1 (`CLIMB NOW`)** | `SANDBOX — READY` | `v0.0` | `SEALED` *(PCAWG `DEV` only)* | — | `NONE` | Run `v0.1` `weft-phys` projector + cached PCAWG `SBS2 vs SBS13` (`RFD`, `YTCA/RTCA`) + 2h `SBS5_C` Kill Gate A-0 |
 | **`04_weft_scalefree`** | `WEFT-ScaleFree` (Two-Tier `ACM-L2` + `GE-WEFT` + LD-Balancing) | **TIER 2 (`48h TOY GATE`)** | `TOY_GATE — QUEUED` | `v0.0` | `N/A (Toy First)` | — | `NONE` | 48h `v0.1` 10-distortion null + LD + Arm-1B `Dorado WGA` zeroing shootout |

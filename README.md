@@ -11,10 +11,23 @@
    - **ZERO nucleosome phasing overlap** with [`weft-phase`](https://github.com/ojr-projects/weft-phase).
    - **ZERO CRISPR real-data analyses** anywhere.
 2. **Open `SANDBOX` Hillclimbing First, Deep Fable Audits Only When Worth It:**
-   - Start with tiny synthetic toy experiments, algebraic derivations, or fast `DEV` smokes in `sandbox/<track>/`.
+   - Start with tiny synthetic toy experiments, algebraic derivations, or fast `DEV` smokes in your assigned `workspaces/<owner>/scripts/`.
    - **No mechanical `500-LOC` `AUDIT_DEBT` hard-halts** while exploring. Instead, spawn fresh internal **code & data integrity review subagents** spontaneously to catch bugs before climbing the wrong hill, log iterations in [`LAB_NOTEBOOK.md`](LAB_NOTEBOOK.md), and apply the **"Stone's Throw" pause** before freezing.
    - Only when a track is genuinely working (crushing hard nulls + strong incumbents) does the builder **self-submit** that track to external auditor **Claude Fable** (`CLAUDE.md`) for confirmatory verification—or spin it out into its own flagship repo!
    - Dead ends get a crisp 1-paragraph post-mortem in `LAB_NOTEBOOK.md` and `AUDIT_STATE.md` (`DROPPED`) with zero sunk-cost drama.
+
+---
+
+## 4-Chat Concurrent Workspace Map (Read All, Write Only Your Own)
+
+This repo is pre-partitioned for **4 simultaneous chats** (3 primary Tier-1 hills + 1 Tier-2 experimentalist). Every chat can read all sibling workspaces to cross-pollinate ideas, while writing exclusively inside its own workspace (`scripts/`, `results/`, `splits/`, `STATUS.md`, `LAB_NOTEBOOK.md`) with `flock`-serialized explicit-path commits (see [`AGENTS.md`](AGENTS.md) §1 & §4):
+
+| Chat | Exclusive Write Workspace | Scratch (Gitignored) | Focus |
+|---|---|---|---|
+| **Chat 1** | [`workspaces/01_weft_skeleton/`](workspaces/01_weft_skeleton/) | `scratch/01_weft_skeleton/` | Tier 1 #1 — `WEFT-Skeleton` |
+| **Chat 2** | [`workspaces/02_weft_fiber/`](workspaces/02_weft_fiber/) | `scratch/02_weft_fiber/` | Tier 1 #2 — `WEFT-Fiber` |
+| **Chat 3** | [`workspaces/03_weft_repair/`](workspaces/03_weft_repair/) | `scratch/03_weft_repair/` | Tier 1 #3 — `WEFT-Repair` |
+| **Chat 4** | [`workspaces/tier2_lab/`](workspaces/tier2_lab/) (`04`–`08` subdirs) | `scratch/tier2_lab/` | Tier 2 Experimentalist (`04_weft_scalefree`, `05_weft_ribo`, `06_weft_protdd`, `07_weft_radon`, `08_weft_spacer`) |
 
 ---
 

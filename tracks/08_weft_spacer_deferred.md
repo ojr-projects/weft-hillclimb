@@ -26,7 +26,7 @@ Leaving WEFT's fixed-coordinate exponential family triggers **three lethal mathe
 ---
 
 ## 3. Re-Activation Condition (48h `v0.1` Synthetic N2 Kill Gate)
-Only open `sandbox/08_weft_spacer/` **after** Tracks 01–07 have been triaged—and start strictly with the **adversarial N2 null oracle** ($y_n = \sigma(E_A + \log\sum_{d=15}^{21}\exp(\omega(d)+E_B)) + \varepsilon_n$ with zero specific $\Psi_d$):
+Only open `workspaces/tier2_lab/08_weft_spacer/` **after** Tracks 01–07 have been triaged—and start strictly with the **adversarial N2 null oracle** ($y_n = \sigma(E_A + \log\sum_{d=15}^{21}\exp(\omega(d)+E_B)) + \varepsilon_n$ with zero specific $\Psi_d$):
 - Naive PWM-aligned IPF MUST fail on N2 (FWER $> 0.80$);
 - Our primitive MUST hold N2 FWER $\le 0.05$ AND beat rigid WEFT by $\ge 3\times$ power on planted cross-spacer pair (S1), spacer-reshaped specificity (S2), and distal-spacer RNA stem (S3).
 - Otherwise **DROP** permanently and keep only a tiny `--lag-band` utility if ever needed.

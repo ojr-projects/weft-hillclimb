@@ -28,7 +28,7 @@ On paired traits measured on the same combinatorial library (e.g., FACS-sorted H
 
 ## 2. 48-Hour `v0.1` Synthetic 4-Gate + 1-Day Real Smoke
 
-- **Synthetic 4-Gate Harness (`sandbox/06_weft_protdd/`, `< 200` lines Python, CPU):**
+- **Synthetic 4-Gate Harness (`workspaces/tier2_lab/06_weft_protdd/scripts/`, `< 200` lines Python, CPU):**
   Simulate $\{0,1\}^{16}$ and $\Sigma_{20}^{20}$ (sparse $10\%$ coverage + $6^8$) through a **steep folding sigmoid + 30% hard left-censoring floor**, planting 1 salt bridge ($q_i q_j$), 1 hydrophobic contact ($h_i h_j$), 1 idiosyncratic `C-C` disulfide ($\in \mathcal{B}^\perp$), and 1 $k=3$ triad:
   1. *Gate 1 (Sigmoid + 30% Floor Null):* Unstratified WHT fails (FWER $\approx 1.0$); cross-fitted SIM-stratified WEFT holds FWER $\le 0.05$.
   2. *Gate 2 ($k=2 \to 3$ Leakage Null):* $\hat\phi^{(1)}$-only leaks fake $k=3$; sequential $\hat\phi^{(2)}$-stratification restores $k=3$ FWER $\le 0.05$ with $>80\%$ power when $\phi^{(3)} \neq 0$.

@@ -35,7 +35,7 @@ Whenever $D_3(i,j,k) > 0$, test whether it arises from a Simpson's-paradox mixtu
 
 ## 2. Hillclimb Trajectory (`v0.1 → v0.3`)
 
-- **`v0.1` — Synthetic 5-Regime Exactness & Calibration Gate (`sandbox/01_weft_skeleton/`, `< 150` lines Python, `< 5 s`):**
+- **`v0.1` — Synthetic 5-Regime Exactness & Calibration Gate (`workspaces/01_weft_skeleton/scripts/`, `< 150` lines Python, `< 5 s`):**
   - Simulate $N = 5{,}000$, $L = 20$ sequences planting simultaneously: (1) 5-site Markov chain + stacked WC hairpin (indirect diagonal shadows), (2) unshielded OR-gate collider with exact $I(i;j)=0$, (3) pure pairwise Potts triangle, (4) pure 3-body parity/base-triple gadget, (5) 95%-conserved sites with structural zeros.
   - **Hard Gates:** (i) Pythagorean identity residual $< 10^{-12}$ everywhere; (ii) within-$X_k$ permutation FWER $\le 0.05$ on chains/skewed tables where asymptotic $\chi^2$ explodes; (iii) 5-regime confusion matrix F1 $> 0.95$, strictly beating marginal WEFT and `plmDCA`.
 - **`v0.2` — Order-2 Conditioning ($|S|=2$, 16 Strata) + Two-Sample $2\times 4^3$ + `WEFT-Secant` Diagnostic:**
