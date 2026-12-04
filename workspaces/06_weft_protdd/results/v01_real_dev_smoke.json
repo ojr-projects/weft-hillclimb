@@ -1,4 +1,15 @@
 {
+  "metadata": {
+    "script": "run_v01_real_smoke.py",
+    "git_sha": "f4f82ef",
+    "scripts_dirty": false,
+    "python_version": "3.12.16",
+    "numpy_version": "2.5.5",
+    "scipy_version": "1.18.1",
+    "config": {
+      "n_perm_emi": 20
+    }
+  },
   "cr9114_dev": {
     "n_dev": 31334,
     "n_vault_skipped": 32699,
@@ -8,20 +19,20 @@
       "FluB": 0.0032233356737090702
     },
     "replicate_null_H1a_vs_H1b": {
-      "raw_rep_batch_r2_z12": 0.14181257612693476,
+      "raw_rep_batch_r2_z12": 0.14181257612693465,
       "naive_hits": 26,
       "naive_min_p": 0.0024937655860349127,
       "dd_hits": 25,
       "dd_min_p": 0.0024937655860349127,
-      "dd_alpha_hat": 1.1164577440604455,
+      "dd_alpha_hat": 1.1164577440603674,
       "exchangeable_swap_dd_hits": 0,
       "exchangeable_swap_dd_min_p": 0.2344139650872818,
-      "exchangeable_swap_dd_alpha": 1.016973027607995
+      "exchangeable_swap_dd_alpha": 1.0169730276079865
     },
     "biological_H1_vs_H3": {
       "naive_hits": 30,
       "latent_if_dd_hits": 47,
-      "latent_if_alpha_hat": 0.886807280281259,
+      "latent_if_alpha_hat": 0.8868072803073822,
       "top_latent_if_dd": [
         {
           "pair_1based": [
@@ -285,7 +296,7 @@
         }
       ]
     },
-    "elapsed_sec": 12.94530463218689
+    "elapsed_sec": 13.506753921508789
   },
   "emibetuzumab_dev": {
     "n_dev": 2046,
@@ -615,8 +626,26 @@
     },
     "permuted_null_20reps": {
       "harm_fwer": 0.05,
-      "skat_fwer": 0.0
+      "harm_fwer_ci95": {
+        "k": 1,
+        "n": 20,
+        "rate": 0.05,
+        "ci95": [
+          0.0013,
+          0.2487
+        ]
+      },
+      "skat_fwer": 0.0,
+      "skat_fwer_ci95": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1684
+        ]
+      }
     },
-    "elapsed_sec": 1.3371493816375732
+    "elapsed_sec": 1.5314791202545166
   }
 }

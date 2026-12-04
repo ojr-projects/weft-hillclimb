@@ -1,4 +1,16 @@
 {
+  "metadata": {
+    "script": "run_v02_omicron_and_pserm.py",
+    "git_sha": "f4f82ef",
+    "scripts_dirty": false,
+    "python_version": "3.12.16",
+    "numpy_version": "2.5.5",
+    "scipy_version": "1.18.1",
+    "config": {
+      "n_folds": 5,
+      "cv_seed_omicron": 301
+    }
+  },
   "omicron_rbd_dev": {
     "n_dev": 16482,
     "n_vault_skipped": 16286,
@@ -7,10 +19,13 @@
       "ex_swap_latent_if_dd_hits": 0,
       "ex_swap_latent_if_dd_min_p": 0.9825,
       "ex_swap_mochi_aligned_hits": 0,
-      "warped_link_swap_null": {
+      "warped_link_swap_null_single_seed": {
+        "seed": 101,
         "naive_hits": 24,
-        "mochi_unaligned_hits": 32,
-        "mochi_aligned_hits": 25,
+        "mochi_2state_unaligned_hits": 32,
+        "mochi_2state_aligned_hits": 25,
+        "mochi_3state_joint_hits": 28,
+        "mochi_3state_joint_min_p": 0.0025,
         "latent_if_dd_hits": 16,
         "latent_if_dd_min_p": 0.0025
       }
@@ -19,6 +34,15 @@
       "CB6": {
         "n_dev": 8252,
         "above_floor_frac": 0.9998,
+        "mde80": {
+          "n_tests": 105,
+          "z_crit_bonf": 3.494,
+          "mde80_median": 0.01133,
+          "mde80_iqr": [
+            0.01021,
+            0.02563
+          ]
+        },
         "naive_hits": 27,
         "mochi_unaligned_hits": 36,
         "mochi_aligned_hits": 29,
@@ -33,6 +57,25 @@
           0.1725,
           0.0
         ],
+        "epitope_rank_concentration": {
+          "n_pairs_tested": 105,
+          "n_within_epitope_pairs": 6,
+          "n_touching_epitope_pairs": 50,
+          "top4_within_epitope": 1,
+          "top4_hypergeom_p": 0.2125,
+          "top5_within_epitope": 1,
+          "top5_hypergeom_p": 0.2593,
+          "mwu_within_vs_rest_p": 0.2696,
+          "mwu_touching_vs_off_p": 0.8361,
+          "top1_pair": [
+            "S371L",
+            "S373P"
+          ],
+          "top1_pair_additive_ranks": [
+            15,
+            10
+          ]
+        },
         "top8_dd": [
           {
             "pair_1based": [
@@ -143,6 +186,15 @@
       "CoV555": {
         "n_dev": 10014,
         "above_floor_frac": 0.9978,
+        "mde80": {
+          "n_tests": 105,
+          "z_crit_bonf": 3.494,
+          "mde80_median": 0.01044,
+          "mde80_iqr": [
+            0.00786,
+            0.01737
+          ]
+        },
         "naive_hits": 18,
         "mochi_unaligned_hits": 27,
         "mochi_aligned_hits": 28,
@@ -157,6 +209,25 @@
           0.0,
           0.0
         ],
+        "epitope_rank_concentration": {
+          "n_pairs_tested": 105,
+          "n_within_epitope_pairs": 6,
+          "n_touching_epitope_pairs": 50,
+          "top4_within_epitope": 1,
+          "top4_hypergeom_p": 0.2125,
+          "top5_within_epitope": 1,
+          "top5_hypergeom_p": 0.2593,
+          "mwu_within_vs_rest_p": 0.01059,
+          "mwu_touching_vs_off_p": 0.172,
+          "top1_pair": [
+            "E484A",
+            "Q493R"
+          ],
+          "top1_pair_additive_ranks": [
+            2,
+            1
+          ]
+        },
         "top8_dd": [
           {
             "pair_1based": [
@@ -267,6 +338,15 @@
       "REGN10987": {
         "n_dev": 11918,
         "above_floor_frac": 0.9999,
+        "mde80": {
+          "n_tests": 105,
+          "z_crit_bonf": 3.494,
+          "mde80_median": 0.01102,
+          "mde80_iqr": [
+            0.01054,
+            0.01436
+          ]
+        },
         "naive_hits": 28,
         "mochi_unaligned_hits": 29,
         "mochi_aligned_hits": 29,
@@ -281,6 +361,25 @@
           0.0836,
           0.0246
         ],
+        "epitope_rank_concentration": {
+          "n_pairs_tested": 105,
+          "n_within_epitope_pairs": 6,
+          "n_touching_epitope_pairs": 50,
+          "top4_within_epitope": 1,
+          "top4_hypergeom_p": 0.2125,
+          "top5_within_epitope": 2,
+          "top5_hypergeom_p": 0.02539,
+          "mwu_within_vs_rest_p": 0.08257,
+          "mwu_touching_vs_off_p": 0.001242,
+          "top1_pair": [
+            "N440K",
+            "G446S"
+          ],
+          "top1_pair_additive_ranks": [
+            2,
+            1
+          ]
+        },
         "top8_dd": [
           {
             "pair_1based": [
@@ -391,6 +490,15 @@
       "S309": {
         "n_dev": 16482,
         "above_floor_frac": 0.9999,
+        "mde80": {
+          "n_tests": 105,
+          "z_crit_bonf": 3.494,
+          "mde80_median": 0.01004,
+          "mde80_iqr": [
+            0.00979,
+            0.01044
+          ]
+        },
         "naive_hits": 37,
         "mochi_unaligned_hits": 49,
         "mochi_aligned_hits": 43,
@@ -405,6 +513,25 @@
           0.0167,
           0.0054
         ],
+        "epitope_rank_concentration": {
+          "n_pairs_tested": 105,
+          "n_within_epitope_pairs": 6,
+          "n_touching_epitope_pairs": 50,
+          "top4_within_epitope": 4,
+          "top4_hypergeom_p": 3.138e-06,
+          "top5_within_epitope": 4,
+          "top5_hypergeom_p": 1.544e-05,
+          "mwu_within_vs_rest_p": 3.977e-08,
+          "mwu_touching_vs_off_p": 0.1342,
+          "top1_pair": [
+            "S373P",
+            "S375F"
+          ],
+          "top1_pair_additive_ranks": [
+            2,
+            3
+          ]
+        },
         "top8_dd": [
           {
             "pair_1based": [
@@ -518,13 +645,90 @@
         "linear_k1": 0.8673,
         "linear_k2": 0.96262,
         "mochi_2state_k1": 0.8914,
+        "mochi_2state_k1_best_l2": 0.0,
         "mochi_2state_k2": 0.97117,
+        "mochi_2state_k2_best_l2": 0.0,
         "vcregression_full": 0.98702,
         "weft_sim_k1": 0.89175,
         "weft_sim_k2": 0.97272,
-        "weft_sim_screened_k3": 0.98749,
-        "weft_sim_k3_n_triads": 2
+        "weft_sim_adaptive_k3": 0.98749,
+        "weft_sim_k3_n_triads_nuis": 2
       },
+      "per_fold_r2": {
+        "mochi_2state_k2": [
+          0.97119,
+          0.9694,
+          0.97214,
+          0.97234,
+          0.97065
+        ],
+        "vcregression_full": [
+          0.98879,
+          0.98427,
+          0.99022,
+          0.9891,
+          0.98251
+        ],
+        "weft_sim_k2": [
+          0.97285,
+          0.97076,
+          0.97362,
+          0.97394,
+          0.9723
+        ],
+        "weft_sim_adaptive_k3": [
+          0.98729,
+          0.98658,
+          0.98788,
+          0.98802,
+          0.98765
+        ]
+      },
+      "paired_fold_tests": {
+        "sim_k2_vs_mochi2_k2_matched_order": {
+          "pooled_delta_r2": 0.00155,
+          "fold_mean_delta_r2": 0.00155,
+          "paired_se": 6e-05,
+          "paired_t": 27.06,
+          "paired_p_two_sided": 1e-05,
+          "fold_deltas": [
+            0.00166,
+            0.00136,
+            0.00148,
+            0.0016,
+            0.00165
+          ]
+        },
+        "sim_k3_vs_vcreg": {
+          "pooled_delta_r2": 0.00047,
+          "fold_mean_delta_r2": 0.00051,
+          "paired_se": 0.0014,
+          "paired_t": 0.36,
+          "paired_p_two_sided": 0.73659,
+          "fold_deltas": [
+            -0.0015,
+            0.00231,
+            -0.00234,
+            -0.00108,
+            0.00514
+          ]
+        },
+        "sim_k3_vs_sim_k2": {
+          "pooled_delta_r2": 0.01477,
+          "fold_mean_delta_r2": 0.01479,
+          "paired_se": 0.00034,
+          "paired_t": 43.78,
+          "paired_p_two_sided": 0.0,
+          "fold_deltas": [
+            0.01444,
+            0.01582,
+            0.01426,
+            0.01408,
+            0.01535
+          ]
+        }
+      },
+      "fairness_note": "On Omicron ACE2, WEFT-SIM adaptive k=3 matches vcregression within noise (paired t ~ +0.34, NOT a significant incumbent win); primary value is calibrated higher-order triad discovery (Q498R x N501Y x Y505H #1).",
       "vc_lambda_frac_k1_to_k6": [
         0.86,
         0.0893,
@@ -928,7 +1132,7 @@
         ]
       }
     },
-    "elapsed_sec": 56.3936493396759
+    "elapsed_sec": 58.43002009391785
   },
   "pserm_emibetuzumab_dev": {
     "n_vault_skipped_r1_ag1": 32749,
@@ -3036,7 +3240,7 @@
       "ag1_vs_psr_r1_r2_spearman": 0.6322,
       "pooled_ova_vs_psr_spearman": 0.9666
     },
-    "elapsed_sec": 99.86595940589905
+    "elapsed_sec": 106.9495439529419
   },
-  "total_elapsed_sec": 156.28327536582947
+  "total_elapsed_sec": 165.41395330429077
 }
