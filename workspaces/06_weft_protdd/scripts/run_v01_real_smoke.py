@@ -43,6 +43,7 @@ from protdd_v01_gate import (
     run_paired_dd_continuous,
     run_stepdown_binary_order_k_scan,
 )
+from sim_utils import get_run_metadata, rate_with_ci
 from sim_utils import _sandwich_wald_and_boot
 
 REPO_ROOT = SCRIPT_DIR.parents[2]
@@ -496,7 +497,9 @@ def run_emibetuzumab_smoke() -> Dict:
         },
         "permuted_null_20reps": {
             "harm_fwer": null_harm_fp / 20.0,
+            "harm_fwer_ci95": rate_with_ci(null_harm_fp, 20),
             "skat_fwer": null_skat_fp / 20.0,
+            "skat_fwer_ci95": rate_with_ci(null_skat_fp, 20),
         },
         "elapsed_sec": time.time() - t0,
     }
@@ -504,6 +507,7 @@ def run_emibetuzumab_smoke() -> Dict:
 
 def main() -> None:
     res = {
+        "metadata": get_run_metadata("run_v01_real_smoke.py", {"n_perm_emi": 20}),
         "cr9114_dev": run_cr9114_smoke(),
         "emibetuzumab_dev": run_emibetuzumab_smoke(),
     }

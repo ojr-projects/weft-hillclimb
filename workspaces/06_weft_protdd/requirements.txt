@@ -1,0 +1,6 @@
+# Pinned numeric stack for Track 06 (06_weft_protdd / WEFT-ProtDD)
+# Environment: /home/oliver/micromamba/envs/chimera/bin/python3
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+scikit-learn==1.9.1

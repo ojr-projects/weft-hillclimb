@@ -8,10 +8,140 @@ concurrent refactors in Chat 5 (`04_weft_scalefree`).
 
 from __future__ import annotations
 
+import subprocess
+import sys
+from pathlib import Path
 from typing import Dict, Tuple
 
 import numpy as np
+import scipy
+import scipy.linalg
+import scipy.stats
 from scipy.optimize import nnls
+
+
+def clopper_pearson_ci(k: int, n: int, alpha: float = 0.05) -> Tuple[float, float]:
+    """Exact two-sided Clopper-Pearson (1 - alpha) binomial confidence interval."""
+    if n <= 0:
+        return (0.0, 1.0)
+    lo = 0.0 if k <= 0 else float(scipy.stats.beta.ppf(alpha / 2.0, k, n - k + 1))
+    hi = 1.0 if k >= n else float(scipy.stats.beta.ppf(1.0 - alpha / 2.0, k + 1, n - k))
+    return (round(lo, 4), round(hi, 4))
+
+
+def rate_with_ci(k: int, n: int, alpha: float = 0.05) -> Dict:
+    """Return rate k/n alongside exact counts and Clopper-Pearson 95% CI."""
+    lo, hi = clopper_pearson_ci(int(k), int(n), alpha=alpha)
+    return {"k": int(k), "n": int(n), "rate": round(float(k) / max(int(n), 1), 4), "ci95": [lo, hi]}
+
+
+def get_run_metadata(script_name: str, extra_config: Dict | None = None) -> Dict:
+    """Return git commit SHA, Python/library versions, and explicit config for provenance (T06-S3/S28)."""
+    repo_root = Path(__file__).resolve().parents[3]
+    try:
+        sha = subprocess.check_output(
+            ["git", "-C", str(repo_root), "rev-parse", "--short", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        dirty = bool(
+            subprocess.check_output(
+                ["git", "-C", str(repo_root), "status", "--porcelain", "--", "workspaces/06_weft_protdd/scripts/"],
+                stderr=subprocess.DEVNULL,
+                text=True,
+            ).strip()
+        )
+    except Exception:
+        sha, dirty = "unknown", True
+    meta = {
+        "script": script_name,
+        "git_sha": sha,
+        "scripts_dirty": dirty,
+        "python_version": sys.version.split()[0],
+        "numpy_version": np.__version__,
+        "scipy_version": scipy.__version__,
+    }
+    if extra_config is not None:
+        meta["config"] = extra_config
+    return meta
+
+
+def fast_qr_orth(A: np.ndarray, rcond: float = 1e-8) -> np.ndarray:
+    """Rank-revealing QR orthonormal basis without forming A^T A (avoids condition-number squaring)."""
+    if A.ndim != 2 or A.shape[1] == 0:
+        return np.zeros((A.shape[0], 0), dtype=np.float64)
+    Q, R, _ = scipy.linalg.qr(A, mode="economic", pivoting=True)
+    diag = np.abs(np.diag(R))
+    if len(diag) == 0 or float(diag[0]) <= 1e-12:
+        return np.zeros((A.shape[0], 0), dtype=np.float64)
+    rk = int(np.sum(diag > rcond * float(diag[0])))
+    return Q[:, :rk]
+
+
+def make_cv_folds(N: int, n_folds: int = 5, seed: int = 0) -> np.ndarray:
+    """Deterministic shared K-fold partition matching all CV routines."""
+    rng = np.random.default_rng(seed)
+    perm = rng.permutation(N)
+    fold_id = np.empty(N, dtype=np.int32)
+    for k in range(n_folds):
+        fold_id[perm[k::n_folds]] = k
+    return fold_id
+
+
+def per_fold_r2(y: np.ndarray, yhat_oof: np.ndarray, fold_id: np.ndarray, n_folds: int = 5) -> list:
+    """Return per-fold OOF R^2 list on shared fold partition."""
+    out = []
+    for k in range(n_folds):
+        va = fold_id == k
+        yk = y[va]
+        den = float(np.sum((yk - yk.mean()) ** 2))
+        r2k = float(1.0 - np.sum((yk - yhat_oof[va]) ** 2) / max(den, 1e-12))
+        out.append(round(r2k, 5))
+    return out
+
+
+def paired_fold_r2_diff(
+    y: np.ndarray,
+    yhat_a: np.ndarray,
+    yhat_b: np.ndarray,
+    fold_id: np.ndarray,
+    n_folds: int = 5,
+) -> Dict:
+    """Compute paired fold-level Delta-R^2 = R^2(a) - R^2(b), paired SE, and paired t(K-1)."""
+    r2a = np.array(per_fold_r2(y, yhat_a, fold_id, n_folds), dtype=np.float64)
+    r2b = np.array(per_fold_r2(y, yhat_b, fold_id, n_folds), dtype=np.float64)
+    diffs = r2a - r2b
+    mean_d = float(np.mean(diffs))
+    se_d = float(np.std(diffs, ddof=1) / np.sqrt(n_folds)) if n_folds > 1 else 0.0
+    t_stat = float(mean_d / se_d) if se_d > 1e-12 else 0.0
+    p_two = float(2.0 * scipy.stats.t.sf(abs(t_stat), df=max(n_folds - 1, 1))) if se_d > 1e-12 else 1.0
+    pooled_a = float(1.0 - np.sum((y - yhat_a) ** 2) / np.sum((y - y.mean()) ** 2))
+    pooled_b = float(1.0 - np.sum((y - yhat_b) ** 2) / np.sum((y - y.mean()) ** 2))
+    return {
+        "pooled_delta_r2": round(pooled_a - pooled_b, 5),
+        "fold_mean_delta_r2": round(mean_d, 5),
+        "paired_se": round(se_d, 5),
+        "paired_t": round(t_stat, 2),
+        "paired_p_two_sided": round(p_two, 5),
+        "fold_deltas": [round(float(x), 5) for x in diffs],
+    }
+
+
+def compute_wald_mde80(se_vec: np.ndarray, n_tests: int, alpha: float = 0.05) -> Dict:
+    """Compute median & IQR minimum detectable effect at 80% power under FWER Bonferroni alpha/n_tests (T06-S15)."""
+    se = np.asarray(se_vec, dtype=np.float64)
+    se = se[np.isfinite(se) & (se > 0)]
+    if len(se) == 0:
+        return {"n_tests": int(n_tests), "z_crit": 0.0, "mde80_median": float("nan"), "mde80_iqr": [float("nan"), float("nan")]}
+    z_a = float(scipy.stats.norm.ppf(1.0 - alpha / (2.0 * max(int(n_tests), 1))))
+    z_b = float(scipy.stats.norm.ppf(0.80))
+    mde = (z_a + z_b) * se
+    return {
+        "n_tests": int(n_tests),
+        "z_crit_bonf": round(z_a, 3),
+        "mde80_median": round(float(np.median(mde)), 5),
+        "mde80_iqr": [round(float(np.quantile(mde, 0.25)), 5), round(float(np.quantile(mde, 0.75)), 5)],
+    }
 
 
 def eval_ispline_basis(x: np.ndarray, knots: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:

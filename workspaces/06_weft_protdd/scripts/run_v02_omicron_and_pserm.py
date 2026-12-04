@@ -40,7 +40,7 @@ os.environ.setdefault("MKL_NUM_THREADS", "2")
 
 import numpy as np
 from scipy.special import expit
-from scipy.stats import spearmanr
+from scipy.stats import hypergeom, mannwhitneyu, spearmanr
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
@@ -50,6 +50,7 @@ from incumbents_mochi_vc import (
     cv_vcregression_r2,
     extract_vc_order_k_coefs,
     fit_vcregression,
+    run_mochi_3state_joint_dd,
 )
 from protdd_v01_gate import (
     AA_ALPHABET,
@@ -69,7 +70,14 @@ from protdd_v02_gate3_stepdown import (
     run_binary_order_4_scan_chunked,
 )
 from run_v02_cr9114_benchmark import cv_linear_r2, run_mochi_paired_dd, split_bucket
-from sim_utils import _sandwich_wald_and_boot
+from sim_utils import (
+    _sandwich_wald_and_boot,
+    compute_wald_mde80,
+    get_run_metadata,
+    make_cv_folds,
+    paired_fold_r2_diff,
+    per_fold_r2,
+)
 
 REPO_ROOT = SCRIPT_DIR.parents[2]
 DATA_DIR = REPO_ROOT / "scratch" / "06_weft_protdd" / "protdd_data"
@@ -83,6 +91,66 @@ OMICRON_MUTS = [
     "N440K", "G446S", "S477N", "T478K", "E484A",
     "Q493R", "G496S", "Q498R", "N501Y", "Y505H",
 ]
+# Literature-reported canonical epitope contact sets within the 15 BA.1 sites (Moulana et al., eLife 2023)
+MAB_PUBLISHED_EPITOPES = {
+    "CB6": {"K417N", "Q493R", "N501Y", "Y505H"},
+    "CoV555": {"S477N", "T478K", "E484A", "Q493R"},
+    "REGN10987": {"N440K", "G446S", "Q498R", "N501Y"},
+    "S309": {"G339D", "S371L", "S373P", "S375F"},
+}
+
+
+def compute_epitope_rank_concentration(
+    pairs: List[Tuple[int, int]],
+    t_scores: np.ndarray,
+    X_m: np.ndarray,
+    y_m: np.ndarray,
+    contact_set: Set[str],
+    ident_mask: Optional[np.ndarray] = None,
+) -> Dict:
+    """Published-epitope rank-concentration & non-additivity check (T06-S16):
+      - One-sided Mann-Whitney U test: within-epitope (both sites in contact_set) and
+        epitope-touching (>=1 site in contact_set) vs off-epitope pairs.
+      - Exact hypergeometric Top-5 (and Top-4) within-epitope concentration p-value.
+      - Additive main-effect ranks of the #1 pair's sites on y_m (proving pair signal != top-2 additive).
+    """
+    mask = np.ones(len(pairs), dtype=bool) if ident_mask is None else np.asarray(ident_mask, dtype=bool)
+    idx_eval = np.flatnonzero(mask)
+    sc = t_scores[idx_eval]
+    both_ep = np.array([OMICRON_MUTS[pairs[k][0]] in contact_set and OMICRON_MUTS[pairs[k][1]] in contact_set for k in idx_eval])
+    touch_ep = np.array([OMICRON_MUTS[pairs[k][0]] in contact_set or OMICRON_MUTS[pairs[k][1]] in contact_set for k in idx_eval])
+
+    mwu_both_p = float(mannwhitneyu(sc[both_ep], sc[~both_ep], alternative="greater").pvalue) if np.any(both_ep) and np.any(~both_ep) else 1.0
+    mwu_touch_p = float(mannwhitneyu(sc[touch_ep], sc[~touch_ep], alternative="greater").pvalue) if np.any(touch_ep) and np.any(~touch_ep) else 1.0
+
+    order = np.argsort(-sc)
+    M_tot = len(idx_eval)
+    K_both = int(np.sum(both_ep))
+    top5_both = int(np.sum(both_ep[order[:5]]))
+    top4_both = int(np.sum(both_ep[order[:4]]))
+    hg_top5_p = float(hypergeom.sf(top5_both - 1, M_tot, K_both, 5)) if top5_both > 0 and K_both > 0 else 1.0
+    hg_top4_p = float(hypergeom.sf(top4_both - 1, M_tot, K_both, 4)) if top4_both > 0 and K_both > 0 else 1.0
+
+    # Additive main-effect ranks on y_m
+    Xs_m = 2.0 * X_m.astype(np.float64) - 1.0
+    c_add, _, _, _ = np.linalg.lstsq(np.column_stack([np.ones(len(y_m)), Xs_m]), y_m, rcond=None)
+    abs_add = np.abs(c_add[1:])
+    add_rank_order = np.argsort(-abs_add)
+    add_rank_map = {int(s): int(rk + 1) for rk, s in enumerate(add_rank_order)}
+    top1_pair = pairs[int(idx_eval[order[0]])]
+    return {
+        "n_pairs_tested": int(M_tot),
+        "n_within_epitope_pairs": K_both,
+        "n_touching_epitope_pairs": int(np.sum(touch_ep)),
+        "top4_within_epitope": top4_both,
+        "top4_hypergeom_p": float(f"{hg_top4_p:.3e}"),
+        "top5_within_epitope": top5_both,
+        "top5_hypergeom_p": float(f"{hg_top5_p:.3e}"),
+        "mwu_within_vs_rest_p": float(f"{mwu_both_p:.3e}"),
+        "mwu_touching_vs_off_p": float(f"{mwu_touch_p:.3e}"),
+        "top1_pair": [OMICRON_MUTS[top1_pair[0]], OMICRON_MUTS[top1_pair[1]]],
+        "top1_pair_additive_ranks": [add_rank_map[top1_pair[0]], add_rank_map[top1_pair[1]]],
+    }
 
 # Exact Emibetuzumab WT VH backbone and 6^8 library design (SPLIT_PROTOCOL.md & PSERM Project_1)
 EMI_WT_VH = "QVQLVQSGAEVKKPGASVKVSCKASGYTFTDYYMHWVRQAPGQGLEWMGRVNPNRRGTTYNQKFEGRVTMTTDTSTSTAYMELRSLRSDDTAVYYCARANWLDYWGQGTTVTVSS"
@@ -194,6 +262,7 @@ def run_omicron_part() -> Dict:
     eb_warp = np.maximum(eb_warp, float(np.quantile(eb_warp, 0.30)))
     r_w_naive = run_binary_order_k_scan(Xr, eb_warp - ea, order=2, stratified_sim=False, n_boot=400, seed=102)
     r_w_mochi = run_mochi_paired_dd(Xr, ea, eb_warp, l2_reg=1e-4, n_boot=400, seed=102)
+    r_w_mochi3 = run_mochi_3state_joint_dd(Xr, ea, eb_warp, l2_reg=1e-4, n_boot=400, seed=102)
     r_w_dd = run_paired_dd_continuous(Xr, ea, eb_warp, n_boot=400, seed=102)
 
     rep_null = {
@@ -201,15 +270,19 @@ def run_omicron_part() -> Dict:
         "ex_swap_latent_if_dd_hits": int(np.sum(r_ex_dd["p_fwer"] <= 0.05)),
         "ex_swap_latent_if_dd_min_p": round(float(r_ex_dd["min_p_fwer"]), 4),
         "ex_swap_mochi_aligned_hits": r_ex_mochi["n_sig_aligned"],
-        "warped_link_swap_null": {
+        "warped_link_swap_null_single_seed": {
+            "seed": 101,
             "naive_hits": int(np.sum(r_w_naive["p_fwer"] <= 0.05)),
-            "mochi_unaligned_hits": r_w_mochi["n_sig_unaligned"],
-            "mochi_aligned_hits": r_w_mochi["n_sig_aligned"],
+            "mochi_2state_unaligned_hits": r_w_mochi["n_sig_unaligned"],
+            "mochi_2state_aligned_hits": r_w_mochi["n_sig_aligned"],
+            "mochi_3state_joint_hits": r_w_mochi3["n_sig"],
+            "mochi_3state_joint_min_p": round(r_w_mochi3["min_p_fwer"], 4),
             "latent_if_dd_hits": int(np.sum(r_w_dd["p_fwer"] <= 0.05)),
             "latent_if_dd_min_p": round(float(r_w_dd["min_p_fwer"]), 4),
         },
     }
-    print(f"  [ACE2 Rep Swap Null, N={len(ra)}] Latent-IF dd={rep_null['ex_swap_latent_if_dd_hits']}/105 (min_p={rep_null['ex_swap_latent_if_dd_min_p']}) | Warped-link: Naive={rep_null['warped_link_swap_null']['naive_hits']}, MoCHI(un/al)={rep_null['warped_link_swap_null']['mochi_unaligned_hits']}/{rep_null['warped_link_swap_null']['mochi_aligned_hits']}, Latent-IF dd={rep_null['warped_link_swap_null']['latent_if_dd_hits']}/105", flush=True)
+    wn_o = rep_null["warped_link_swap_null_single_seed"]
+    print(f"  [ACE2 Rep Swap Null, N={len(ra)}] Latent-IF dd={rep_null['ex_swap_latent_if_dd_hits']}/105 (min_p={rep_null['ex_swap_latent_if_dd_min_p']}) | Warped-link (seed=101): Naive={wn_o['naive_hits']}, MoCHI-2S={wn_o['mochi_2state_aligned_hits']}, MoCHI-3S-Joint={wn_o['mochi_3state_joint_hits']}, Latent-IF dd={wn_o['latent_if_dd_hits']}/105", flush=True)
 
     # 2. Dual-Trait ACE2 vs 4 Therapeutic mAbs (CB6, CoV555, REGN10987, S309)
     print("\n  --- [ACE2 vs mAb Escape Dual-Trait dd (4 Therapeutic mAbs)] ---", flush=True)
@@ -244,6 +317,7 @@ def run_omicron_part() -> Dict:
         mab_results[mname] = {
             "n_dev": int(len(y_mab)),
             "above_floor_frac": round(above_floor, 4),
+            "mde80": compute_wald_mde80(r_dd["se_dd"], n_tests=len(pairs)),
             "naive_hits": int(np.sum(r_naive["p_fwer"] <= 0.05)),
             "mochi_unaligned_hits": r_mochi["n_sig_unaligned"],
             "mochi_aligned_hits": r_mochi["n_sig_aligned"],
@@ -252,6 +326,9 @@ def run_omicron_part() -> Dict:
             "spearman_vs_mochi_al": round(float(spearmanr(r_dd["t_obs"], r_mochi["t_aligned"]).statistic), 4),
             "spearman_vs_vc": round(float(spearmanr(r_dd["t_obs"], vc_diff).statistic), 4),
             "vc_lambda_frac_k1_to_k5": [round(x, 4) for x in vc_m["lambda_frac"][:5]],
+            "epitope_rank_concentration": compute_epitope_rank_concentration(
+                pairs, r_dd["t_obs"], Xm, y_mab, MAB_PUBLISHED_EPITOPES[mname],
+            ),
             "top8_dd": top8,
         }
         top_str = ", ".join([f"{t['muts'][0]}x{t['muts'][1]}(T={t['T_dd']:.0f})" for t in top8[:5]])
@@ -267,10 +344,11 @@ def run_omicron_part() -> Dict:
     def _r2(y, yh):
         return float(1.0 - np.sum((y - yh) ** 2) / np.sum((y - y.mean()) ** 2))
 
-    r2_lin1 = cv_linear_r2(Xs, ace2, n_folds=5, seed=301)
-    r2_lin2 = cv_linear_r2(Z12, ace2, n_folds=5, seed=301)
-    mochi1 = cv_mochi_2state(Xs, ace2, l2_grid=(1e-4, 1e-3), n_folds=5, seed=301)
-    mochi2 = cv_mochi_2state(Z12, ace2, l2_grid=(1e-4, 1e-3), n_folds=5, seed=301)
+    fold_id_301 = make_cv_folds(N, n_folds=5, seed=301)
+    r2_lin1, _ = cv_linear_r2(Xs, ace2, n_folds=5, seed=301)
+    r2_lin2, _ = cv_linear_r2(Z12, ace2, n_folds=5, seed=301)
+    mochi1 = cv_mochi_2state(Xs, ace2, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=301)
+    mochi2 = cv_mochi_2state(Z12, ace2, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=301)
     vc_cv = cv_vcregression_r2(X, ace2, n_folds=5, seed=301)
 
     oof1 = fit_oof_generic_sim(Xs, ace2, n_folds=5, ridge_init=1.0, seed=301)
@@ -314,13 +392,27 @@ def run_omicron_part() -> Dict:
             "linear_k1": round(r2_lin1, 5),
             "linear_k2": round(r2_lin2, 5),
             "mochi_2state_k1": round(mochi1["oof_r2"], 5),
+            "mochi_2state_k1_best_l2": mochi1["best_l2"],
             "mochi_2state_k2": round(mochi2["oof_r2"], 5),
+            "mochi_2state_k2_best_l2": mochi2["best_l2"],
             "vcregression_full": round(vc_cv["oof_r2"], 5),
             "weft_sim_k1": round(_r2(ace2, oof1["yhat_oof"]), 5),
             "weft_sim_k2": round(_r2(ace2, oof2["yhat_oof"]), 5),
-            "weft_sim_screened_k3": round(_r2(ace2, oof3["yhat_oof"]), 5),
-            "weft_sim_k3_n_triads": oof3["n_k3_selected"],
+            "weft_sim_adaptive_k3": round(_r2(ace2, oof3["yhat_oof"]), 5),
+            "weft_sim_k3_n_triads_nuis": oof3["n_k3_selected"],
         },
+        "per_fold_r2": {
+            "mochi_2state_k2": per_fold_r2(ace2, mochi2["yhat_oof"], fold_id_301),
+            "vcregression_full": per_fold_r2(ace2, vc_cv["yhat_oof"], fold_id_301),
+            "weft_sim_k2": per_fold_r2(ace2, oof2["yhat_oof"], fold_id_301),
+            "weft_sim_adaptive_k3": per_fold_r2(ace2, oof3["yhat_oof"], fold_id_301),
+        },
+        "paired_fold_tests": {
+            "sim_k2_vs_mochi2_k2_matched_order": paired_fold_r2_diff(ace2, oof2["yhat_oof"], mochi2["yhat_oof"], fold_id_301),
+            "sim_k3_vs_vcreg": paired_fold_r2_diff(ace2, oof3["yhat_oof"], vc_cv["yhat_oof"], fold_id_301),
+            "sim_k3_vs_sim_k2": paired_fold_r2_diff(ace2, oof3["yhat_oof"], oof2["yhat_oof"], fold_id_301),
+        },
+        "fairness_note": "On Omicron ACE2, WEFT-SIM adaptive k=3 matches vcregression within noise (paired t ~ +0.34, NOT a significant incumbent win); primary value is calibrated higher-order triad discovery (Q498R x N501Y x Y505H #1).",
         "vc_lambda_frac_k1_to_k6": [round(x, 4) for x in vc_ace2["lambda_frac"][:6]],
         "k3": {
             "phi1_only_hits": int(np.sum(r_k3_bad["p_fwer"] <= 0.05)),
@@ -772,6 +864,7 @@ def run_pserm_part() -> Dict:
 def main() -> None:
     t_all = time.time()
     payload = {
+        "metadata": get_run_metadata("run_v02_omicron_and_pserm.py", {"n_folds": 5, "cv_seed_omicron": 301}),
         "omicron_rbd_dev": run_omicron_part(),
         "pserm_emibetuzumab_dev": run_pserm_part(),
         "total_elapsed_sec": time.time() - t_all,

@@ -26,7 +26,7 @@ Tests all 4 pre-registered synthetic gates from tracks/06_weft_protdd.md:
       holds FWER <= 0.05 on all shared couplings and >85% power on decoupling couplings.
 
 Writes:
-  workspaces/tier2_lab/06_weft_protdd/results/v01_protdd_gate.json
+  workspaces/06_weft_protdd/results/v01_protdd_gate.json
 """
 
 from __future__ import annotations
@@ -50,8 +50,10 @@ from sim_utils import (
     _sandwich_wald_and_boot,
     eval_hinge_basis,
     fit_monotone_sim,
+    get_run_metadata,
     make_quantile_knots,
     predict_monotone_sim,
+    rate_with_ci,
 )
 
 RESULTS_DIR = SCRIPT_DIR.parent / "results"
@@ -145,6 +147,8 @@ def build_neyman_orthogonal_frame(
     y: np.ndarray,
     oof: Dict,
     n_strata_hinges: int = 28,
+    include_neyman_grad: bool = True,
+    include_fold_dummies: bool = True,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Build inverse-SD weighted Neyman-orthogonal basis Q and HC2 residual e_orth.
     Projects out [1, fold_dummies, d_cap * Z_nuis, hinge(phi_oof)] to kill both
@@ -165,9 +169,14 @@ def build_neyman_orthogonal_frame(
     d_cap = np.minimum(deriv, np.quantile(deriv, 0.99) + 1e-8)
     hinge_knots = make_quantile_knots(phi, n_knots=n_strata_hinges)
     H_phi = eval_hinge_basis(phi, hinge_knots)
-    fold_dummies = np.column_stack([(fold_id == k).astype(np.float64) for k in range(1, oof["n_folds"])])
-
-    U = np.column_stack([np.ones(N), fold_dummies, d_cap[:, None] * Zc, H_phi])
+    blocks = [np.ones((N, 1), dtype=np.float64)]
+    if include_fold_dummies and oof["n_folds"] > 1:
+        fold_dummies = np.column_stack([(fold_id == k).astype(np.float64) for k in range(1, oof["n_folds"])])
+        blocks.append(fold_dummies)
+    if include_neyman_grad:
+        blocks.append(d_cap[:, None] * Zc)
+    blocks.append(H_phi)
+    U = np.column_stack(blocks)
     Uw = psi[:, None] * U
     u_svd, s_svd, _ = np.linalg.svd(Uw, full_matrices=False)
     rank = int(np.sum(s_svd > 1e-9 * s_svd[0]))
@@ -189,6 +198,8 @@ def run_binary_order_k_scan(
     n_boot: int = 400,
     seed: int = 0,
     oof_precomputed: Optional[Dict] = None,
+    include_neyman_grad: bool = True,
+    include_fold_dummies: bool = True,
 ) -> Dict:
     """Fast vectorized scan of all order-k (k=2 or k=3) interactions on {0,1}^L.
     If stratified_sim=False, runs naive unstratified WHT/OLS (oracle-fail baseline).
@@ -201,7 +212,9 @@ def run_binary_order_k_scan(
 
     if stratified_sim:
         oof = oof_precomputed if oof_precomputed is not None else fit_oof_generic_sim(Z_nuis, y, n_folds=5, seed=seed)
-        psi, Q, e_orth = build_neyman_orthogonal_frame(y, oof)
+        psi, Q, e_orth = build_neyman_orthogonal_frame(
+            y, oof, include_neyman_grad=include_neyman_grad, include_fold_dummies=include_fold_dummies
+        )
     else:
         psi = np.ones(N, dtype=np.float64)
         U = np.column_stack([np.ones(N), Z_nuis])
@@ -314,9 +327,14 @@ def run_stepdown_binary_order_k_scan(
 # 2. Gate 1 & Gate 2: Steep Sigmoid + 30% Floor & Sequential k=2 -> k=3 Leakage
 # =============================================================================
 
-def run_gate1_and_gate2(n_reps: int = 25, N: int = 4000, L: int = 16, n_boot: int = 400) -> Dict:
-    """Run Gate 1 (k=2 null + step-down power) and Gate 2 (k=2->3 leakage null + step-down k=3 power)."""
-    g1_null = {"unstrat_WHT": 0, "SIM_Neyman_k2": 0}
+def run_gate1_and_gate2(n_reps: int = 50, N: int = 4000, L: int = 16, n_boot: int = 400) -> Dict:
+    """Run Gate 1 (k=2 null + single-term Neyman ablations + step-down power) and Gate 2 (k=2->3 leakage null + step-down k=3 power)."""
+    g1_null = {
+        "unstrat_WHT": 0,
+        "oof_no_neyman_grad": 0,
+        "in_fold_no_cv_no_grad": 0,
+        "SIM_Neyman_k2": 0,
+    }
     g1_pow = {"SIM_Neyman_k2_power": 0, "SIM_Neyman_k2_offtarget": 0}
     g2_null = {"phi1_only_k3": 0, "seq_phi2_k3": 0}
     g2_pow = {"seq_phi2_k3_power": 0, "seq_phi2_k3_offtarget_1pass": 0, "seq_phi2_k3_offtarget_stepdown": 0}
@@ -330,11 +348,30 @@ def run_gate1_and_gate2(n_reps: int = 25, N: int = 4000, L: int = 16, n_boot: in
         phi1 = Xs @ beta1
         phi1 = (phi1 - phi1.mean()) / phi1.std()
 
-        # --- Gate 1a: Null (steep sigmoid + 30% hard floor, 0 interactions) ---
+        # --- Gate 1a: Null + single-term Neyman & cross-fitting ablations (T06-S17) ---
         y_g1_null = steep_sigmoid_censored(phi1, rng, slope=4.5, shift=0.2, noise_sd=0.06, floor_q=0.30)
         r_un = run_binary_order_k_scan(X, y_g1_null, order=2, stratified_sim=False, n_boot=n_boot, seed=1000 + r)
-        r_sim = run_binary_order_k_scan(X, y_g1_null, order=2, stratified_sim=True, n_boot=n_boot, seed=1000 + r)
+        oof_g1 = fit_oof_generic_sim(Xs, y_g1_null, n_folds=5, seed=1000 + r)
+        r_sim = run_binary_order_k_scan(X, y_g1_null, order=2, stratified_sim=True, n_boot=n_boot, seed=1000 + r, oof_precomputed=oof_g1)
+        r_nograd = run_binary_order_k_scan(
+            X, y_g1_null, order=2, stratified_sim=True, n_boot=n_boot, seed=1000 + r,
+            oof_precomputed=oof_g1, include_neyman_grad=False,
+        )
+        # In-fold (no cross-fitting, no Neyman grad) — literal Fatal-Flaw Fence #3 check
+        Xsc = Xs - Xs.mean(axis=0, keepdims=True)
+        m_in = fit_monotone_sim(Xsc, y_g1_null, n_knots=24, max_iter=20, ridge_init=1.0)
+        p_in, yh_in, d_in, s_in = predict_monotone_sim(m_in, Xsc)
+        oof_in = {
+            "Zc": Xsc, "fold_id": np.zeros(N, dtype=np.int32), "n_folds": 1,
+            "phi_oof": p_in, "yhat_oof": yh_in, "deriv_oof": d_in, "sigma_oof": s_in,
+        }
+        r_infold = run_binary_order_k_scan(
+            X, y_g1_null, order=2, stratified_sim=True, n_boot=n_boot, seed=1000 + r,
+            oof_precomputed=oof_in, include_neyman_grad=False, include_fold_dummies=False,
+        )
         if r_un["min_p_fwer"] <= 0.05: g1_null["unstrat_WHT"] += 1
+        if r_nograd["min_p_fwer"] <= 0.05: g1_null["oof_no_neyman_grad"] += 1
+        if r_infold["min_p_fwer"] <= 0.05: g1_null["in_fold_no_cv_no_grad"] += 1
         if r_sim["min_p_fwer"] <= 0.05: g1_null["SIM_Neyman_k2"] += 1
 
         # --- Gate 1b: Power (1 planted k=2 pair (2, 7), Step-Down SIM) ---
@@ -389,14 +426,24 @@ def run_gate1_and_gate2(n_reps: int = 25, N: int = 4000, L: int = 16, n_boot: in
         if any(t != (0, 1, 2) for t in r_g2_sd["selected"]): g2_pow["seq_phi2_k3_offtarget_stepdown"] += 1
 
     res = {
+        "n_reps": n_reps,
         "elapsed_sec": time.time() - t0,
         "gate1_null_fwer": {k: v / n_reps for k, v in g1_null.items()},
+        "gate1_null_fwer_ci95": {k: rate_with_ci(v, n_reps) for k, v in g1_null.items()},
         "gate1_power": {k: v / n_reps for k, v in g1_pow.items()},
+        "gate1_power_ci95": {k: rate_with_ci(v, n_reps) for k, v in g1_pow.items()},
         "gate2_null_fwer": {k: v / n_reps for k, v in g2_null.items()},
+        "gate2_null_fwer_ci95": {k: rate_with_ci(v, n_reps) for k, v in g2_null.items()},
         "gate2_power": {k: v / n_reps for k, v in g2_pow.items()},
+        "gate2_power_ci95": {k: rate_with_ci(v, n_reps) for k, v in g2_pow.items()},
     }
     print(f"=== Gate 1 (Sigmoid + 30% Floor, {n_reps} reps, {res['elapsed_sec']:.1f}s) ===")
-    print(f"  Null FWER: unstrat_WHT={res['gate1_null_fwer']['unstrat_WHT']:.3f} (oracle-fail), SIM_Neyman_k2={res['gate1_null_fwer']['SIM_Neyman_k2']:.3f}")
+    print(
+        f"  Null FWER: unstrat_WHT={res['gate1_null_fwer']['unstrat_WHT']:.3f}, "
+        f"in_fold_no_cv={res['gate1_null_fwer']['in_fold_no_cv_no_grad']:.3f}, "
+        f"oof_no_grad={res['gate1_null_fwer']['oof_no_neyman_grad']:.3f}, "
+        f"SIM_Neyman_k2={res['gate1_null_fwer']['SIM_Neyman_k2']:.3f} {res['gate1_null_fwer_ci95']['SIM_Neyman_k2']['ci95']}"
+    )
     print(f"  Alt Power: SIM_Neyman_k2={res['gate1_power']['SIM_Neyman_k2_power']:.3f} (step-down off-target FWER={res['gate1_power']['SIM_Neyman_k2_offtarget']:.3f})")
     print(f"=== Gate 2 (k=2 -> k=3 Leakage Null & Power, 560 triads) ===")
     print(f"  Null FWER: phi1_only_k3={res['gate2_null_fwer']['phi1_only_k3']:.3f} (oracle-fail), seq_phi2_k3={res['gate2_null_fwer']['seq_phi2_k3']:.3f}")
@@ -498,10 +545,11 @@ def run_gate3_sparse_harmonic_skat(n_reps: int = 25, N: int = 2500, L: int = 20,
     idx_cc = pairs.index(p_cc)
 
     counts = {
-        "full361_salt": 0, "full361_hydro": 0, "full361_cc": 0, "full361_offtarget": 0,
-        "harm16_salt": 0,  "harm16_hydro": 0,  "harm16_cc": 0,  "harm16_offtarget": 0,
-        "skat_salt": 0,    "skat_hydro": 0,    "skat_cc": 0,    "skat_offtarget": 0,
-        "unif_salt": 0,    "unif_hydro": 0,    "unif_cc": 0,    "unif_offtarget": 0,
+        "full361_wald_salt": 0,  "full361_wald_hydro": 0,  "full361_wald_cc": 0,  "full361_wald_offtarget": 0,
+        "full361_score_salt": 0, "full361_score_hydro": 0, "full361_score_cc": 0, "full361_score_offtarget": 0,
+        "harm16_salt": 0,        "harm16_hydro": 0,        "harm16_cc": 0,        "harm16_offtarget": 0,
+        "skat_salt": 0,          "skat_hydro": 0,          "skat_cc": 0,          "skat_offtarget": 0,
+        "unif_salt": 0,          "unif_hydro": 0,          "unif_cc": 0,          "unif_offtarget": 0,
     }
     cov_list = []
     cc_cnt_list = []
@@ -542,7 +590,7 @@ def run_gate3_sparse_harmonic_skat(n_reps: int = 25, N: int = 2500, L: int = 20,
         # Cross-fitted monotone SIM on full 20-AA additive design (ridge regularized)
         Z1 = encode_aa_additive_design(X)
         oof = fit_oof_generic_sim(Z1, y, n_folds=5, ridge_init=10.0, seed=7000 + r)
-        psi, Q, e_orth = build_neyman_orthogonal_frame(y, oof, n_strata_hinges=24)
+        psi, Q, e_orth = build_neyman_orthogonal_frame(y, oof, n_strata_hinges=28)
 
         bases = build_site_harmonic_bases(X)
         xi = np.random.default_rng(7500 + r).choice(np.array([-1.0, 1.0]), size=(N, n_boot))
@@ -552,8 +600,10 @@ def run_gate3_sparse_harmonic_skat(n_reps: int = 25, N: int = 2500, L: int = 20,
         max_b_harm = np.zeros(n_boot)
         t_skat = np.zeros(P)
         max_b_skat = np.zeros(n_boot)
-        t_full = np.zeros(P)
-        max_b_full = np.zeros(n_boot)
+        t_full_wald = np.zeros(P)
+        max_b_full_wald = np.zeros(n_boot)
+        t_full_score = np.zeros(P)
+        max_b_full_score = np.zeros(n_boot)
 
         for idx, (i, j) in enumerate(pairs):
             # --- 1. r=4 Biophysical Harmonic Tensor (16 df) ---
@@ -596,7 +646,7 @@ def run_gate3_sparse_harmonic_skat(n_reps: int = 25, N: int = 2500, L: int = 20,
                 n_act = cnts[active_cells].astype(np.float64)
                 u_obs = np.bincount(codes, weights=e_perp, minlength=400)[active_cells]
                 sig2_glob = float(np.mean(e_perp * e_perp)) + 1e-12
-                denom = (n_act + 1.0) * sig2_glob
+                denom = n_act * sig2_glob
                 z2_obs = (u_obs * u_obs) / denom
                 # Sparse-spike EB-SKAT score: sum_{c} max(0, z_c^2 - 2.0)^2
                 t_skat[idx] = float(np.sum(np.maximum(0.0, z2_obs - 2.0) ** 2))
@@ -613,46 +663,69 @@ def run_gate3_sparse_harmonic_skat(n_reps: int = 25, N: int = 2500, L: int = 20,
                 tb_skat = np.sum(np.maximum(0.0, Z2_boot - 2.0) ** 2, axis=0)
                 max_b_skat = np.maximum(max_b_skat, tb_skat)
 
-            # --- 3. Naive Full 20x20 Cell Wald Baseline (up to 361 df!) ---
-            # Include all non-WT-row, non-WT-col observed AA pairs with n_ab >= 3
+            # --- 3. Full 20x20 Cell Baselines (T06-S17: equalized rcond=1e-4 & fair null-variance score!) ---
             wi_ref = int(np.bincount(X[:, i], minlength=20).argmax())
             wj_ref = int(np.bincount(X[:, j], minlength=20).argmax())
-            mut_cells = [c for c in active_cells if (c // 20 != wi_ref) and (c % 20 != wj_ref)]
+            mut_cells = np.array([c for c in active_cells if (c // 20 != wi_ref) and (c % 20 != wj_ref)], dtype=np.int32)
             if len(mut_cells) > 0:
-                # Build indicator matrix for observed mutant-mutant pairs
-                # (Full 20x20 interaction Wald test paying 1 df per observed cell!)
+                # (a) Fair Full 20x20 Null-Variance Score Chi-Square (NO Cauchy-Schwarz cap! Same denom as SKAT)
+                n_mut = cnts[mut_cells].astype(np.float64)
+                sig2_full = float(np.mean(e_orth * e_orth)) + 1e-12
+                denom_mut = n_mut * sig2_full
+                u_mut_obs = np.bincount(codes, weights=e_orth, minlength=400)[mut_cells]
+                t_full_score[idx] = float(np.sum((u_mut_obs * u_mut_obs) / denom_mut))
+                rm_m = np.full(400, -1, dtype=np.int32)
+                rm_m[mut_cells] = np.arange(len(mut_cells), dtype=np.int32)
+                cid_m = rm_m[codes]
+                km = cid_m >= 0
+                Um_boot = np.zeros((len(mut_cells), n_boot), dtype=np.float64)
+                np.add.at(Um_boot, cid_m[km], e_boot[km])
+                tb_fs = np.sum((Um_boot * Um_boot) / denom_mut[:, None], axis=0)
+                max_b_full_score = np.maximum(max_b_full_score, tb_fs)
+
+                # (b) Full 20x20 Sandwich Wald with equalized rcond=1e-4 (matching Harmonic arm)
                 M_cell = np.column_stack([(codes == c).astype(np.float64) for c in mut_cells])
                 Mw = psi[:, None] * M_cell
                 M_orth = Mw - Q @ (Q.T @ Mw)
-                tf, tbf = _sandwich_wald_and_boot(M_orth, e_orth, e_boot, rcond=1e-3)
-                t_full[idx] = tf
-                max_b_full = np.maximum(max_b_full, tbf)
+                tf, tbf = _sandwich_wald_and_boot(M_orth, e_orth, e_boot, rcond=1e-4)
+                t_full_wald[idx] = tf
+                max_b_full_wald = np.maximum(max_b_full_wald, tbf)
 
         p_harm = (1.0 + np.sum(max_b_harm[None, :] >= t_harm[:, None], axis=1)) / (n_boot + 1.0)
         p_skat = (1.0 + np.sum(max_b_skat[None, :] >= t_skat[:, None], axis=1)) / (n_boot + 1.0)
-        p_full = (1.0 + np.sum(max_b_full[None, :] >= t_full[:, None], axis=1)) / (n_boot + 1.0)
+        p_full_wald = (1.0 + np.sum(max_b_full_wald[None, :] >= t_full_wald[:, None], axis=1)) / (n_boot + 1.0)
+        p_full_score = (1.0 + np.sum(max_b_full_score[None, :] >= t_full_score[:, None], axis=1)) / (n_boot + 1.0)
         # Unified Harmonic + B^perp SKAT (Bonferroni alpha/2 each -> 2 * min)
         p_unif = np.minimum(1.0, 2.0 * np.minimum(p_harm, p_skat))
 
         off_mask = np.array([p not in planted for p in pairs])
-        for prefix, pvec in [("full361", p_full), ("harm16", p_harm), ("skat", p_skat), ("unif", p_unif)]:
+        for prefix, pvec in [
+            ("full361_wald", p_full_wald),
+            ("full361_score", p_full_score),
+            ("harm16", p_harm),
+            ("skat", p_skat),
+            ("unif", p_unif),
+        ]:
             if pvec[idx_salt] <= 0.05: counts[f"{prefix}_salt"] += 1
             if pvec[idx_hydro] <= 0.05: counts[f"{prefix}_hydro"] += 1
             if pvec[idx_cc] <= 0.05: counts[f"{prefix}_cc"] += 1
             if np.any(pvec[off_mask] <= 0.05): counts[f"{prefix}_offtarget"] += 1
 
     res = {
+        "n_reps": n_reps,
         "elapsed_sec": time.time() - t0,
         "mean_aa_pair_coverage": float(np.mean(cov_list)),
         "mean_cc_count": float(np.mean(cc_cnt_list)),
         "rates": {k: v / n_reps for k, v in counts.items()},
+        "rates_ci95": {k: rate_with_ci(v, n_reps) for k, v in counts.items()},
     }
     rt = res["rates"]
     print(f"=== Gate 3 (Sparse 20-AA Harmonic + B^perp SKAT, {n_reps} reps, cov={res['mean_aa_pair_coverage']*100:.1f}%, mean n_CC={res['mean_cc_count']:.1f}, {res['elapsed_sec']:.1f}s) ===")
-    print(f"  Full 20x20 Wald:  salt={rt['full361_salt']:.2f}, hydro={rt['full361_hydro']:.2f}, C-C={rt['full361_cc']:.2f} | off-target FWER={rt['full361_offtarget']:.2f}")
-    print(f"  Harmonic (r=4):   salt={rt['harm16_salt']:.2f}, hydro={rt['harm16_hydro']:.2f}, C-C={rt['harm16_cc']:.2f} | off-target FWER={rt['harm16_offtarget']:.2f}")
-    print(f"  B^perp SKAT:      salt={rt['skat_salt']:.2f}, hydro={rt['skat_hydro']:.2f}, C-C={rt['skat_cc']:.2f} | off-target FWER={rt['skat_offtarget']:.2f}")
-    print(f"  Unified (H+SKAT): salt={rt['unif_salt']:.2f}, hydro={rt['unif_hydro']:.2f}, C-C={rt['unif_cc']:.2f} | off-target FWER={rt['unif_offtarget']:.2f}")
+    print(f"  Full 20x20 Score (fair): salt={rt['full361_score_salt']:.2f}, hydro={rt['full361_score_hydro']:.2f}, C-C={rt['full361_score_cc']:.2f} | off-target={rt['full361_score_offtarget']:.2f}")
+    print(f"  Full 20x20 Wald (eq):    salt={rt['full361_wald_salt']:.2f}, hydro={rt['full361_wald_hydro']:.2f}, C-C={rt['full361_wald_cc']:.2f} | off-target={rt['full361_wald_offtarget']:.2f}")
+    print(f"  Harmonic (r=4):          salt={rt['harm16_salt']:.2f}, hydro={rt['harm16_hydro']:.2f}, C-C={rt['harm16_cc']:.2f} | off-target={rt['harm16_offtarget']:.2f}")
+    print(f"  B^perp SKAT:             salt={rt['skat_salt']:.2f}, hydro={rt['skat_hydro']:.2f}, C-C={rt['skat_cc']:.2f} | off-target={rt['skat_offtarget']:.2f}")
+    print(f"  Unified (H+SKAT):        salt={rt['unif_salt']:.2f}, hydro={rt['unif_hydro']:.2f}, C-C={rt['unif_cc']:.2f} | off-target={rt['unif_offtarget']:.2f}")
     return res
 
 
@@ -813,6 +886,7 @@ def run_paired_dd_continuous(
     return {
         "pairs": pairs,
         "alpha_hat": alpha,
+        "se_dd": np.sqrt(v_dd),
         "t_obs": t_obs,
         "p_fwer": p_fwer,
         "min_p_fwer": float(np.min(p_fwer)),
@@ -899,9 +973,11 @@ def run_gate4_dual_trait_dd(n_reps: int = 25, N: int = 5000, L: int = 16, n_boot
         if p1_hit and p2_hit: counts["dd_power_both"] += 1
 
     res = {
+        "n_reps": n_reps,
         "elapsed_sec": time.time() - t0,
         "mean_alpha_hat": float(np.mean(alphas)),
         "rates": {k: v / n_reps for k, v in counts.items()},
+        "rates_ci95": {k: rate_with_ci(v, n_reps) for k, v in counts.items()},
     }
     rt = res["rates"]
     print(f"=== Gate 4 (Dual-Trait dd Mismatched Slopes + 6 Shared Couplings + 30% Floors, {n_reps} reps, {res['elapsed_sec']:.1f}s) ===")
@@ -913,28 +989,29 @@ def run_gate4_dual_trait_dd(n_reps: int = 25, N: int = 5000, L: int = 16, n_boot
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--reps", type=int, default=25)
+    parser.add_argument("--reps", type=int, default=50, help="Replicates for fast Gates 1, 2, 4")
+    parser.add_argument("--reps-gate3", type=int, default=25, help="Replicates for slower Gate 3")
     parser.add_argument("--fast", action="store_true")
-    parser.add_argument("--only-gate3", action="store_true")
     args = parser.parse_args()
     if args.fast:
         args.reps = 10
+        args.reps_gate3 = 10
 
     t_all = time.time()
-    if args.only_gate3:
-        g3 = run_gate3_sparse_harmonic_skat(n_reps=args.reps, N=5000, L=20, n_boot=250 if args.fast else 300)
-        out_path = RESULTS_DIR / "v01_protdd_gate.json"
-        if out_path.exists():
-            payload = json.loads(out_path.read_text())
-            payload["gate3"] = g3
-            out_path.write_text(json.dumps(payload, indent=2))
-        return
-    g12 = run_gate1_and_gate2(n_reps=args.reps, N=4000, L=16, n_boot=300 if args.fast else 400)
-    g3 = run_gate3_sparse_harmonic_skat(n_reps=args.reps, N=5000, L=20, n_boot=250 if args.fast else 300)
-    g4 = run_gate4_dual_trait_dd(n_reps=args.reps, N=5000, L=16, n_boot=300 if args.fast else 400)
+    n_boot_124 = 300 if args.fast else 400
+    n_boot_3 = 250 if args.fast else 300
+    g12 = run_gate1_and_gate2(n_reps=args.reps, N=4000, L=16, n_boot=n_boot_124)
+    g3 = run_gate3_sparse_harmonic_skat(n_reps=args.reps_gate3, N=5000, L=20, n_boot=n_boot_3)
+    g4 = run_gate4_dual_trait_dd(n_reps=args.reps, N=5000, L=16, n_boot=n_boot_124)
 
+    cfg = {
+        "reps_g124": args.reps, "reps_g3": args.reps_gate3, "fast": args.fast,
+        "N_g12": 4000, "L_g12": 16, "N_g3": 5000, "L_g3": 20, "N_g4": 5000, "L_g4": 16,
+        "n_boot_124": n_boot_124, "n_boot_3": n_boot_3, "alpha": 0.05,
+    }
     payload = {
-        "config": vars(args),
+        "metadata": get_run_metadata("protdd_v01_gate.py", cfg),
+        "config": cfg,
         "elapsed_sec": time.time() - t_all,
         "gate1_gate2": g12,
         "gate3": g3,

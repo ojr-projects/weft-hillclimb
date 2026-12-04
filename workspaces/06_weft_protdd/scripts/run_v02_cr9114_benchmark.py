@@ -55,6 +55,7 @@ from incumbents_mochi_vc import (
     fit_vcregression,
     mochi_2state_sandwich_se,
     predict_mochi_3state_joint,
+    run_mochi_3state_joint_dd,
 )
 from protdd_v01_gate import (
     fit_oof_generic_sim,
@@ -66,7 +67,15 @@ from protdd_v02_gate3_stepdown import (
     fit_oof_adaptive_k3_sim,
     run_binary_order_4_scan_chunked,
 )
-from sim_utils import fit_monotone_sim, predict_monotone_sim
+from sim_utils import (
+    compute_wald_mde80,
+    fit_monotone_sim,
+    get_run_metadata,
+    make_cv_folds,
+    paired_fold_r2_diff,
+    per_fold_r2,
+    predict_monotone_sim,
+)
 
 REPO_ROOT = SCRIPT_DIR.parents[2]
 DATA_DIR = REPO_ROOT / "scratch" / "06_weft_protdd" / "protdd_data"
@@ -287,13 +296,9 @@ def run_mochi_paired_dd(
     }
 
 
-def cv_linear_r2(Z: np.ndarray, y: np.ndarray, n_folds: int = 5, ridge: float = 1e-3, seed: int = 0) -> float:
+def cv_linear_r2(Z: np.ndarray, y: np.ndarray, n_folds: int = 5, ridge: float = 1e-3, seed: int = 0) -> Tuple[float, np.ndarray]:
     N = len(y)
-    rng = np.random.default_rng(seed)
-    perm = rng.permutation(N)
-    fold_id = np.empty(N, dtype=np.int32)
-    for k in range(n_folds):
-        fold_id[perm[k::n_folds]] = k
+    fold_id = make_cv_folds(N, n_folds=n_folds, seed=seed)
     yhat = np.empty(N, dtype=np.float64)
     P = Z.shape[1]
     for k in range(n_folds):
@@ -304,7 +309,8 @@ def cv_linear_r2(Z: np.ndarray, y: np.ndarray, n_folds: int = 5, ridge: float = 
         ym = float(y[tr].mean())
         b = np.linalg.solve(Ztr.T @ Ztr + ridge * np.eye(P), Ztr.T @ (y[tr] - ym))
         yhat[va] = ym + Zva @ b
-    return float(1.0 - np.sum((y - yhat) ** 2) / np.sum((y - y.mean()) ** 2))
+    r2 = float(1.0 - np.sum((y - yhat) ** 2) / np.sum((y - y.mean()) ** 2))
+    return r2, yhat
 
 
 def cv_nested_sim4_r2(
@@ -406,27 +412,49 @@ def cv_nested_sim4_r2(
             yhat_oof[va] = yh_va
 
     r2 = float(1.0 - np.sum((y - yhat_oof) ** 2) / np.sum((y - y.mean()) ** 2))
-    return r2, float(np.mean(n_sel_folds))
+    return r2, float(np.mean(n_sel_folds)), yhat_oof
 
 
-def cv_mochi_3state_r2(Z: np.ndarray, y1: np.ndarray, y2: np.ndarray, l2_reg: float = 1e-3, n_folds: int = 5, seed: int = 0) -> Tuple[float, float, Dict]:
+def cv_mochi_3state_r2(
+    Z: np.ndarray,
+    y1: np.ndarray,
+    y2: np.ndarray,
+    l2_grid: Tuple[float, ...] = (0.0, 1e-4, 1e-3),
+    n_folds: int = 5,
+    seed: int = 0,
+) -> Dict:
+    """5-fold CV-tuned MoCHI 3-state Joint Folding+Binding (T06-S12: fair L2 grid tuning)."""
     N = len(y1)
-    rng = np.random.default_rng(seed)
-    perm = rng.permutation(N)
-    fold_id = np.empty(N, dtype=np.int32)
-    for k in range(n_folds):
-        fold_id[perm[k::n_folds]] = k
-    yh1_oof = np.empty(N, dtype=np.float64)
-    yh2_oof = np.empty(N, dtype=np.float64)
-    for k in range(n_folds):
-        tr, va = fold_id != k, fold_id == k
-        mk = fit_mochi_3state_joint(Z[tr], y1[tr], y2[tr], l2_reg=l2_reg, max_iter=200)
-        p1, p2 = predict_mochi_3state_joint(mk, Z[va])
-        yh1_oof[va], yh2_oof[va] = p1, p2
-    r2_1 = float(1.0 - np.sum((y1 - yh1_oof) ** 2) / np.sum((y1 - y1.mean()) ** 2))
-    r2_2 = float(1.0 - np.sum((y2 - yh2_oof) ** 2) / np.sum((y2 - y2.mean()) ** 2))
-    m_full = fit_mochi_3state_joint(Z, y1, y2, l2_reg=l2_reg, max_iter=250)
-    return r2_1, r2_2, m_full
+    fold_id = make_cv_folds(N, n_folds=n_folds, seed=seed)
+    grid_res = {}
+    best_l2_1, best_r2_1, best_yh1 = l2_grid[0], -1e9, None
+    best_l2_2, best_r2_2, best_yh2 = l2_grid[0], -1e9, None
+    best_l2_sum, best_sum = l2_grid[0], -1e9
+
+    for l2 in l2_grid:
+        yh1_oof = np.empty(N, dtype=np.float64)
+        yh2_oof = np.empty(N, dtype=np.float64)
+        for k in range(n_folds):
+            tr, va = fold_id != k, fold_id == k
+            mk = fit_mochi_3state_joint(Z[tr], y1[tr], y2[tr], l2_reg=l2, max_iter=200)
+            p1, p2 = predict_mochi_3state_joint(mk, Z[va])
+            yh1_oof[va], yh2_oof[va] = p1, p2
+        r2_1 = float(1.0 - np.sum((y1 - yh1_oof) ** 2) / np.sum((y1 - y1.mean()) ** 2))
+        r2_2 = float(1.0 - np.sum((y2 - yh2_oof) ** 2) / np.sum((y2 - y2.mean()) ** 2))
+        grid_res[str(l2)] = {"r2_1": round(r2_1, 5), "r2_2": round(r2_2, 5)}
+        if r2_1 > best_r2_1:
+            best_r2_1, best_l2_1, best_yh1 = r2_1, l2, yh1_oof
+        if r2_2 > best_r2_2:
+            best_r2_2, best_l2_2, best_yh2 = r2_2, l2, yh2_oof
+        if r2_1 + r2_2 > best_sum:
+            best_sum, best_l2_sum = r2_1 + r2_2, l2
+
+    m_full = fit_mochi_3state_joint(Z, y1, y2, l2_reg=best_l2_sum, max_iter=250)
+    return {
+        "r2_1": best_r2_1, "best_l2_1": best_l2_1, "yhat1_oof": best_yh1,
+        "r2_2": best_r2_2, "best_l2_2": best_l2_2, "yhat2_oof": best_yh2,
+        "best_l2_joint": best_l2_sum, "grid": grid_res, "model_full": m_full,
+    }
 
 
 def main() -> None:
@@ -470,6 +498,7 @@ def main() -> None:
     eb_warp = np.maximum(eb_warp, float(np.quantile(eb_warp, 0.30)))
     warp_naive = run_binary_order_k_scan(X_adj, eb_warp - ea, order=2, stratified_sim=False, n_boot=400, seed=13)
     warp_mochi = run_mochi_paired_dd(X_adj, ea, eb_warp, l2_reg=1e-4, n_boot=400, seed=13)
+    warp_mochi3 = run_mochi_3state_joint_dd(X_adj, ea, eb_warp, l2_reg=1e-4, n_boot=400, seed=13)
     warp_dd = run_paired_dd_continuous(X_adj, ea, eb_warp, n_boot=400, seed=13)
 
     rep_summary = {
@@ -481,10 +510,13 @@ def main() -> None:
         "ex_swap_mochi_aligned_hits": rep_ex_mochi["n_sig_aligned"],
         "ex_swap_latent_if_dd_hits": int(np.sum(rep_ex_dd["p_fwer"] <= 0.05)),
         "ex_swap_latent_if_dd_min_p": float(rep_ex_dd["min_p_fwer"]),
-        "warped_link_swap_null": {
+        "warped_link_swap_null_single_seed": {
+            "seed": 2026,
             "naive_hits": int(np.sum(warp_naive["p_fwer"] <= 0.05)),
-            "mochi_unaligned_hits": warp_mochi["n_sig_unaligned"],
-            "mochi_aligned_hits": warp_mochi["n_sig_aligned"],
+            "mochi_2state_unaligned_hits": warp_mochi["n_sig_unaligned"],
+            "mochi_2state_aligned_hits": warp_mochi["n_sig_aligned"],
+            "mochi_3state_joint_hits": warp_mochi3["n_sig"],
+            "mochi_3state_joint_min_p": round(warp_mochi3["min_p_fwer"], 4),
             "latent_if_dd_hits": int(np.sum(warp_dd["p_fwer"] <= 0.05)),
             "latent_if_dd_min_p": float(warp_dd["min_p_fwer"]),
             "latent_if_dd_alpha": float(warp_dd["alpha_hat"]),
@@ -492,24 +524,27 @@ def main() -> None:
     }
     print(f"  Adjusted H1 repa vs repb (N={len(ha_adj)}): raw batch R^2(Z12)={r2_adj_batch:.4f}, raw dd hits={rep_summary['raw_adj_latent_if_dd_hits']}/120", flush=True)
     print(f"  Exchangeable swap null: Naive={rep_summary['ex_swap_naive_hits']}, MoCHI(un/al)={rep_summary['ex_swap_mochi_unaligned_hits']}/{rep_summary['ex_swap_mochi_aligned_hits']}, Latent-IF dd={rep_summary['ex_swap_latent_if_dd_hits']}/120 (min_p={rep_summary['ex_swap_latent_if_dd_min_p']:.3f})", flush=True)
-    print(f"  Warped-link + 30%-floor swap null (true dd == 0!): Naive={rep_summary['warped_link_swap_null']['naive_hits']}/120, MoCHI(un/al)={rep_summary['warped_link_swap_null']['mochi_unaligned_hits']}/{rep_summary['warped_link_swap_null']['mochi_aligned_hits']}, Latent-IF dd={rep_summary['warped_link_swap_null']['latent_if_dd_hits']}/120 (min_p={rep_summary['warped_link_swap_null']['latent_if_dd_min_p']:.3f})", flush=True)
+    wn = rep_summary["warped_link_swap_null_single_seed"]
+    print(f"  Warped-link + 30%-floor swap null (seed=2026): Naive={wn['naive_hits']}/120, MoCHI-2S(un/al)={wn['mochi_2state_unaligned_hits']}/{wn['mochi_2state_aligned_hits']}, MoCHI-3S-Joint={wn['mochi_3state_joint_hits']}/120, Latent-IF dd={wn['latent_if_dd_hits']}/120", flush=True)
 
     # -------------------------------------------------------------------------
     # 2. 5-Fold Cross-Validated Predictive R^2 Benchmark on DEV (H1 & H3)
     # -------------------------------------------------------------------------
     print("\n--- [2] 5-Fold OOF R^2 Benchmark on DEV (H1 & H3): Linear vs MoCHI vs vcregression vs WEFT-SIM ---", flush=True)
-    r2_lin1_h1 = cv_linear_r2(Xs, h1, n_folds=5, seed=21)
-    r2_lin2_h1 = cv_linear_r2(Z12, h1, n_folds=5, seed=21)
-    r2_lin1_h3 = cv_linear_r2(Xs, h3, n_folds=5, seed=21)
-    r2_lin2_h3 = cv_linear_r2(Z12, h3, n_folds=5, seed=21)
+    fold_id_21 = make_cv_folds(N, n_folds=5, seed=21)
+    r2_lin1_h1, yh_lin1_h1 = cv_linear_r2(Xs, h1, n_folds=5, seed=21)
+    r2_lin2_h1, yh_lin2_h1 = cv_linear_r2(Z12, h1, n_folds=5, seed=21)
+    r2_lin1_h3, yh_lin1_h3 = cv_linear_r2(Xs, h3, n_folds=5, seed=21)
+    r2_lin2_h3, yh_lin2_h3 = cv_linear_r2(Z12, h3, n_folds=5, seed=21)
 
-    mochi1_h1 = cv_mochi_2state(Xs, h1, l2_grid=(1e-4, 1e-3), n_folds=5, seed=21)
-    mochi2_h1 = cv_mochi_2state(Z12, h1, l2_grid=(1e-4, 1e-3), n_folds=5, seed=21)
-    mochi1_h3 = cv_mochi_2state(Xs, h3, l2_grid=(1e-4, 1e-3), n_folds=5, seed=21)
-    mochi2_h3 = cv_mochi_2state(Z12, h3, l2_grid=(1e-4, 1e-3), n_folds=5, seed=21)
+    mochi1_h1 = cv_mochi_2state(Xs, h1, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21)
+    mochi2_h1 = cv_mochi_2state(Z12, h1, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21)
+    mochi1_h3 = cv_mochi_2state(Xs, h3, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21)
+    mochi2_h3 = cv_mochi_2state(Z12, h3, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21)
 
-    r2_m3_1_h1, r2_m3_1_h3, _ = cv_mochi_3state_r2(Xs, h1, h3, l2_reg=1e-3, n_folds=5, seed=21)
-    r2_m3_2_h1, r2_m3_2_h3, m3_full_2 = cv_mochi_3state_r2(Z12, h1, h3, l2_reg=1e-3, n_folds=5, seed=21)
+    m3_cv_1 = cv_mochi_3state_r2(Xs, h1, h3, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21)
+    m3_cv_2 = cv_mochi_3state_r2(Z12, h1, h3, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21)
+    m3_full_2 = m3_cv_2["model_full"]
 
     vc_cv_h1 = cv_vcregression_r2(X, h1, n_folds=5, seed=21)
     vc_cv_h3 = cv_vcregression_r2(X, h3, n_folds=5, seed=21)
@@ -524,7 +559,7 @@ def main() -> None:
     def _r2(y, yh):
         return float(1.0 - np.sum((y - yh) ** 2) / np.sum((y - y.mean()) ** 2))
 
-    # Build Z3_all for Adaptive-Ridge k=3 OOF SIM (active_thresh=0.015 captures genuine CR9114 triads)
+    # Build Z3_all for Adaptive-Ridge k=3 OOF SIM (active_thresh=0.015 for k=4 nuisance frame; does not affect yhat_oof!)
     Z3_all = np.column_stack([Xs[:, a] * Xs[:, b] * Xs[:, c] for a, b, c in triads])
     oof_sim3_h1 = fit_oof_adaptive_k3_sim(X, h1, Z12, Z3_all, n_folds=5, active_thresh=0.015, seed=21)
     oof_sim3_h3 = fit_oof_adaptive_k3_sim(X, h3, Z12, Z3_all, n_folds=5, active_thresh=0.015, seed=21)
@@ -534,32 +569,62 @@ def main() -> None:
             "linear_k1": r2_lin1_h1,
             "linear_k2": r2_lin2_h1,
             "mochi_2state_k1": mochi1_h1["oof_r2"],
+            "mochi_2state_k1_best_l2": mochi1_h1["best_l2"],
             "mochi_2state_k2": mochi2_h1["oof_r2"],
-            "mochi_3state_joint_k1": r2_m3_1_h1,
-            "mochi_3state_joint_k2": r2_m3_2_h1,
+            "mochi_2state_k2_best_l2": mochi2_h1["best_l2"],
+            "mochi_3state_joint_k1": m3_cv_1["r2_1"],
+            "mochi_3state_joint_k1_best_l2": m3_cv_1["best_l2_1"],
+            "mochi_3state_joint_k2": m3_cv_2["r2_1"],
+            "mochi_3state_joint_k2_best_l2": m3_cv_2["best_l2_1"],
             "vcregression_full": vc_cv_h1["oof_r2"],
             "weft_sim_k1": _r2(h1, oof_sim1_h1["yhat_oof"]),
             "weft_sim_k2": _r2(h1, oof_sim2_h1["yhat_oof"]),
-            "weft_sim_screened_k3": _r2(h1, oof_sim3_h1["yhat_oof"]),
-            "weft_sim_k3_n_triads": oof_sim3_h1["n_k3_selected"],
+            "weft_sim_adaptive_k3": _r2(h1, oof_sim3_h1["yhat_oof"]),
+            "weft_sim_k3_n_triads_nuis": oof_sim3_h1["n_k3_selected"],
         },
         "H3": {
             "linear_k1": r2_lin1_h3,
             "linear_k2": r2_lin2_h3,
             "mochi_2state_k1": mochi1_h3["oof_r2"],
+            "mochi_2state_k1_best_l2": mochi1_h3["best_l2"],
             "mochi_2state_k2": mochi2_h3["oof_r2"],
-            "mochi_3state_joint_k1": r2_m3_1_h3,
-            "mochi_3state_joint_k2": r2_m3_2_h3,
+            "mochi_2state_k2_best_l2": mochi2_h3["best_l2"],
+            "mochi_3state_joint_k1": m3_cv_1["r2_2"],
+            "mochi_3state_joint_k1_best_l2": m3_cv_1["best_l2_2"],
+            "mochi_3state_joint_k2": m3_cv_2["r2_2"],
+            "mochi_3state_joint_k2_best_l2": m3_cv_2["best_l2_2"],
             "vcregression_full": vc_cv_h3["oof_r2"],
             "weft_sim_k1": _r2(h3, oof_sim1_h3["yhat_oof"]),
             "weft_sim_k2": _r2(h3, oof_sim2_h3["yhat_oof"]),
-            "weft_sim_screened_k3": _r2(h3, oof_sim3_h3["yhat_oof"]),
-            "weft_sim_k3_n_triads": oof_sim3_h3["n_k3_selected"],
+            "weft_sim_adaptive_k3": _r2(h3, oof_sim3_h3["yhat_oof"]),
+            "weft_sim_k3_n_triads_nuis": oof_sim3_h3["n_k3_selected"],
         },
+        "per_fold_r2_H1": {
+            "mochi_3state_joint_k2": per_fold_r2(h1, m3_cv_2["yhat1_oof"], fold_id_21),
+            "vcregression_full": per_fold_r2(h1, vc_cv_h1["yhat_oof"], fold_id_21),
+            "weft_sim_k2": per_fold_r2(h1, oof_sim2_h1["yhat_oof"], fold_id_21),
+            "weft_sim_adaptive_k3": per_fold_r2(h1, oof_sim3_h1["yhat_oof"], fold_id_21),
+        },
+        "per_fold_r2_H3": {
+            "mochi_3state_joint_k2": per_fold_r2(h3, m3_cv_2["yhat2_oof"], fold_id_21),
+            "vcregression_full": per_fold_r2(h3, vc_cv_h3["yhat_oof"], fold_id_21),
+            "weft_sim_k2": per_fold_r2(h3, oof_sim2_h3["yhat_oof"], fold_id_21),
+            "weft_sim_adaptive_k3": per_fold_r2(h3, oof_sim3_h3["yhat_oof"], fold_id_21),
+        },
+        "paired_fold_tests": {
+            "H1_sim_k2_vs_mochi3_k2_matched_order": paired_fold_r2_diff(h1, oof_sim2_h1["yhat_oof"], m3_cv_2["yhat1_oof"], fold_id_21),
+            "H1_sim_k3_vs_mochi3_k2_unmatched_order": paired_fold_r2_diff(h1, oof_sim3_h1["yhat_oof"], m3_cv_2["yhat1_oof"], fold_id_21),
+            "H1_sim_k3_vs_vcreg": paired_fold_r2_diff(h1, oof_sim3_h1["yhat_oof"], vc_cv_h1["yhat_oof"], fold_id_21),
+            "H3_sim_k2_vs_mochi3_k2_matched_order": paired_fold_r2_diff(h3, oof_sim2_h3["yhat_oof"], m3_cv_2["yhat2_oof"], fold_id_21),
+            "H3_sim_k3_vs_mochi3_k2_unmatched_order": paired_fold_r2_diff(h3, oof_sim3_h3["yhat_oof"], m3_cv_2["yhat2_oof"], fold_id_21),
+            "H3_sim_k3_vs_vcreg": paired_fold_r2_diff(h3, oof_sim3_h3["yhat_oof"], vc_cv_h3["yhat_oof"], fold_id_21),
+        },
+        "mochi_3state_k2_l2_grid": m3_cv_2["grid"],
         "vc_lambda_frac_H1_k1_to_k6": [round(x, 4) for x in vc_full_h1["lambda_frac"][:6]],
         "vc_lambda_frac_H3_k1_to_k6": [round(x, 4) for x in vc_full_h3["lambda_frac"][:6]],
         "vc_noise_frac_H1": round(vc_full_h1["noise_frac"], 4),
         "vc_noise_frac_H3": round(vc_full_h3["noise_frac"], 4),
+        "fairness_note": "At matched order k=2, tuned MoCHI-3State beats WEFT-SIM k2 on H1 (negative paired_t), whereas WEFT-SIM k2 decisively beats tuned MoCHI-3State at matched order k=2 on the 89%-floored H3 trait; WEFT-SIM adaptive k=3 adds higher-order terms not present in MoCHI-3State k=2.",
     }
     print("  H1 5-fold OOF R^2:", json.dumps({k: round(v, 4) if isinstance(v, float) else v for k, v in oof_r2_table["H1"].items()}), flush=True)
     print("  H3 5-fold OOF R^2:", json.dumps({k: round(v, 4) if isinstance(v, float) else v for k, v in oof_r2_table["H3"].items()}), flush=True)
@@ -711,19 +776,25 @@ def main() -> None:
     _, vc_k3_h1 = extract_vc_order_k_coefs(vc_full_h1, 3)
     _, vc_k4_h1 = extract_vc_order_k_coefs(vc_full_h1, 4)
 
-    # Strictly nested 5-fold OOF R^2 gain of screening top-15 k=4 quartets inside each training fold!
-    r2_sim4_h1, mean_k4_nested = cv_nested_sim4_r2(
+    # Strictly nested 5-fold OOF R^2 gain of screening up to max_top_k4=15 k=4 quartets inside each training fold!
+    r2_sim4_h1, mean_k4_nested, yh_sim4_h1 = cv_nested_sim4_r2(
         X, h1, Z12, Z3_all, n_folds=5, max_top_k4=15, t_screen_min=20.0, seed=21,
     )
 
-    # Synthetic Cliff-Matched Null Check on CR9114 H1 (true k=3,4 == 0 on REAL CR9114 X & REAL H1 cliff!):
-    # Simulate y_null = yhat_sim2 + resampled_residual_with_matched_local_var -> verify vcregression hallucinates
-    # fake k=3,4 variance components on the cliff while WEFT seq_phi2_k3 holds FWER!
+    # Link-Warped Order-2 Null Check on CR9114 H1 (T06-S5):
+    # Truth yh2_full = g_hat(Z12 beta) has latent k>=3 == 0, while its monotone link induces
+    # genuine non-zero order>=3 Walsh mass on the raw phenotype scale!
     m2_h1_full = fit_monotone_sim(Z12 - Z12.mean(axis=0), h1, n_knots=24, max_iter=25, ridge_init=5.0)
     _, yh2_full, _, sig2_full = predict_monotone_sim(m2_h1_full, Z12 - Z12.mean(axis=0))
+    # Measure exact empirical Walsh order<=2 R^2 of yh2_full on DEV support
+    Z12_int = np.column_stack([np.ones(N), Z12])
+    c_w2, _, _, _ = np.linalg.lstsq(Z12_int, yh2_full, rcond=None)
+    true_k3_plus_walsh_frac = float(np.var(yh2_full - Z12_int @ c_w2) / max(np.var(yh2_full), 1e-12))
+
     rng_null = np.random.default_rng(999)
     y_h1_k2null = yh2_full + rng_null.normal(0.0, 1.0, size=N) * sig2_full
     vc_k2null = fit_vcregression(X, y_h1_k2null)
+    vc_k3_plus = float(sum(vc_k2null["lambda_frac"][2:]))
     r_k3_k2null = run_binary_order_k_scan(X, y_h1_k2null, order=3, Z_nuis=Z12, stratified_sim=True, n_boot=300, seed=43)
 
     top10_k3 = [
@@ -764,30 +835,43 @@ def main() -> None:
             "phi2_only_hits_oracle_fail": int(np.sum(r_k4_bad["p_fwer"] <= 0.05)),
             "seq_phi3_screened_hits": int(np.sum(r_k4_seq["p_fwer"] <= 0.05)),
             "n_k3_absorbed_in_phi3": oof_sim3_h1["n_k3_selected"],
-            "oof_r2_sim3": round(oof_r2_table["H1"]["weft_sim_screened_k3"], 5),
-            "oof_r2_sim4_nested_top15": round(r2_sim4_h1, 5),
-            "oof_r2_sim4_nested_mean_k4": round(mean_k4_nested, 2),
+            "active_thresh_k3_nuis": 0.015,
+            "oof_r2_sim3": round(oof_r2_table["H1"]["weft_sim_adaptive_k3"], 5),
+            "oof_r2_sim4_nested_cap15": round(r2_sim4_h1, 5),
+            "oof_r2_sim4_vs_sim3_paired": paired_fold_r2_diff(h1, yh_sim4_h1, oof_sim3_h1["yhat_oof"], fold_id_21),
+            "oof_r2_sim4_nested_k4_cap_bound": round(mean_k4_nested, 2),
             "spearman_vs_vc_k4": round(float(spearmanr(r_k4_seq["t_obs"], np.abs(vc_k4_h1)).statistic), 4),
             "top10": top10_k4,
         },
-        "cliff_matched_k2_only_null": {
-            "vc_fake_k3_plus_lambda_frac": round(float(sum(vc_k2null["lambda_frac"][2:])), 4),
+        "link_warped_k2_only_null": {
+            "true_link_induced_k3_plus_walsh_frac": round(true_k3_plus_walsh_frac, 4),
+            "vc_k3_plus_lambda_frac": round(vc_k3_plus, 4),
+            "vc_overattribution_ratio": round(vc_k3_plus / max(true_k3_plus_walsh_frac, 1e-6), 3),
             "vc_lambda_frac_k1_to_k6": [round(x, 4) for x in vc_k2null["lambda_frac"][:6]],
             "weft_seq_phi2_k3_hits": int(np.sum(r_k3_k2null["p_fwer"] <= 0.05)),
             "weft_seq_phi2_k3_min_p": round(float(r_k3_k2null["min_p_fwer"]), 4),
+            "scope_note": "y_h1_k2null is generated inside WEFT-SIM's monotone order-2 model class; its monotone link creates genuine order>=3 Walsh variance (~8.8%) on the raw phenotype scale. vcregression (which models raw E[y|x] without a link) attributes ~2x that order>=3 mass, while WEFT-SIM tests latent order>=3 on its own model class.",
         },
     }
     print(f"  H1 k=3: phi1_only={ho_summary['k3']['phi1_only_hits']}, seq_phi2={ho_summary['k3']['seq_phi2_1pass_hits']}/560 | Spearman vs VC={ho_summary['k3']['spearman_vs_vc_k3']}", flush=True)
-    print(f"  H1 k=4: phi2_only={ho_summary['k4']['phi2_only_hits_oracle_fail']}/1820 -> seq_phi3_screened={ho_summary['k4']['seq_phi3_screened_hits']}/1820 (n_k3_abs={ho_summary['k4']['n_k3_absorbed_in_phi3']}) | OOF R^2: SIM3={ho_summary['k4']['oof_r2_sim3']:.5f} -> Nested-SIM4={ho_summary['k4']['oof_r2_sim4_nested_top15']:.5f}", flush=True)
+    print(f"  H1 k=4: phi2_only={ho_summary['k4']['phi2_only_hits_oracle_fail']}/1820 -> seq_phi3_screened={ho_summary['k4']['seq_phi3_screened_hits']}/1820 (n_k3_abs={ho_summary['k4']['n_k3_absorbed_in_phi3']}) | OOF R^2: SIM3={ho_summary['k4']['oof_r2_sim3']:.5f} -> Nested-SIM4={ho_summary['k4']['oof_r2_sim4_nested_cap15']:.5f}", flush=True)
     print("  Top 6 Sequential H1 k=4 quartets:", flush=True)
     for row in top10_k4[:6]:
         print(f"    {row['labels']} | T_k4={row['T_seq_k4']:.1f}, p={row['p_fwer']:.4f} (VC={row['vc_abs_coef']:.4f})", flush=True)
-    print(f"  Cliff-matched k<=2 null (true k>=3 == 0!): vcregression fake k>=3 var_frac={ho_summary['cliff_matched_k2_only_null']['vc_fake_k3_plus_lambda_frac']:.4f} vs WEFT seq_phi2_k3 hits={ho_summary['cliff_matched_k2_only_null']['weft_seq_phi2_k3_hits']}/560 (min_p={ho_summary['cliff_matched_k2_only_null']['weft_seq_phi2_k3_min_p']})", flush=True)
+    lw = ho_summary["link_warped_k2_only_null"]
+    print(f"  Link-warped k<=2 null: true_k3+_walsh={lw['true_link_induced_k3_plus_walsh_frac']:.4f}, vcreg k>=3={lw['vc_k3_plus_lambda_frac']:.4f} ({lw['vc_overattribution_ratio']:.2f}x) vs WEFT seq_phi2_k3 hits={lw['weft_seq_phi2_k3_hits']}/560 (min_p={lw['weft_seq_phi2_k3_min_p']})", flush=True)
+
+    mde_summary = {
+        "full_dev_h1_vs_h3_dd": compute_wald_mde80(dd_h1h3["se_dd"], n_tests=len(pairs)),
+        "active_domain_h3_comp_dd": compute_wald_mde80(dd_comp["se_dd"], n_tests=len(dd_comp["pairs"])),
+    }
 
     payload = {
+        "metadata": get_run_metadata("run_v02_cr9114_benchmark.py", {"n_folds": 5, "cv_seed": 21, "active_thresh_k3": 0.015, "max_top_k4": 15}),
         "n_dev": N,
         "n_vault_skipped": d["n_vault_skipped"],
         "elapsed_sec": time.time() - t0,
+        "mde80_power_certificates": mde_summary,
         "replicate_null_calibration": rep_summary,
         "oof_r2_benchmark": oof_r2_table,
         "h1_vs_h3_dd_benchmark": dd_summary,

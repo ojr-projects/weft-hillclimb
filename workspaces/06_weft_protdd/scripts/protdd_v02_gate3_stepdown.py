@@ -1,25 +1,19 @@
 #!/usr/bin/env python3
 """WEFT-ProtDD (Track 06) v0.2 — Gate 2b (Adaptive-Ridge k=3->k=4) + Gate 3 Step-Down Harmonic & B^perp SKAT.
 
-Upgrades the synthetic falsification suite along two major axes:
+Synthetic verification suite along two axes:
   1. Gate 2b (Sequential k=3 -> k=4 Leakage Null & Power, {0,1}^L):
      - Oracle-fail: phi^(2)-only stratification leaks fake k=4 (FWER ~ 1.0).
-     - Unregularized full Z123 overfits hundreds of null triads (FWER ~ 0.30).
-     - Solution: Cross-Fitted Adaptive-Ridge phi^(3) SIM (block-ridge Gauss-Newton inside
-       each fold -> 2nd-pass adaptive ridge shrinks null triads by 100x while leaving true
-       strong triads unbiased and avoiding k=4->k=3 cascade projection!) restores k=4 Null
-       FWER <= 0.05-0.07 with >= 85% Alt Power!
-  2. Gate 3 v0.2 (Sparse ~11% AA-Pair Biophysical Harmonic + B^perp SKAT + Step-Down + LOO-CS):
+     - Method: Cross-Fitted Adaptive-Ridge phi^(3) SIM (2-pass block-ridge Gauss-Newton
+       inside each fold) shrinks null triads while preserving true strong triads.
+  2. Gate 3 v0.2 (Sparse ~11% AA-Pair Biophysical Harmonic + B^perp SKAT + Step-Down):
      - Smooth phi-conditional heteroscedastic null variance v_loc(phi) in B^perp SKAT:
-       eliminates both the Cauchy-Schwarz cap AND floor-vs-cliff variance mismatch.
+       eliminates both the Cauchy-Schwarz cap and floor-vs-cliff variance mismatch.
      - Mode-Aware Forward-Stagewise Step-Down Absorption (Harmonic r=4 + B^perp SKAT):
-       absorbs winning 16-df Harmonic blocks OR sparse 1-2 col B^perp spike indicators into
-       Z_cur, refits cross-fitted SIM, and rescans — killing Omitted-Epistasis Cascade AND
-       boosting sparse C-C SKAT power by removing unmodeled harmonic variance.
-     - Leave-One-Out Cross-Split Selective-Inference Safeguard (LOO-CS):
-       screens absorbed path S_A on Half A and confirms each h in S_A on independent Half B
-       conditional on Z_1 U (S_A \\ {h}) with Bonferroni 2*|S_A| (and symmetrically B -> A).
-       Benchmarked across Indep-Alt, Block-LD Null (rho=0.55), and Block-LD Alt (rho=0.55)!
+       absorbs winning 16-df Harmonic blocks or sparse 1-2 col B^perp spike indicators
+       into Z_cur, refits cross-fitted SIM, and rescans.
+     - Evaluated across Indep-Alt, Block-LD Null (rho=0.55), and Block-LD Alt (rho=0.55),
+       reporting matched estimands and exact per-mode (Harmonic vs B^perp SKAT) counts.
 
 Writes:
   workspaces/06_weft_protdd/results/v02_gate3_stepdown.json
@@ -61,8 +55,10 @@ from sim_utils import (
     eval_hinge_basis,
     eval_ispline_basis,
     fit_monotone_sim,
+    get_run_metadata,
     make_quantile_knots,
     predict_monotone_sim,
+    rate_with_ci,
 )
 
 RESULTS_DIR = SCRIPT_DIR.parent / "results"
@@ -101,7 +97,7 @@ def fast_orthonormal_basis(A: np.ndarray, rcond: float = 1e-8) -> np.ndarray:
 def build_neyman_frame_fast(
     y: np.ndarray,
     oof: Dict,
-    n_strata_hinges: int = 24,
+    n_strata_hinges: int = 28,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Exact Neyman-orthogonal frame using fast Gram orthonormalization."""
     N = len(y)
@@ -330,8 +326,7 @@ def fit_oof_adaptive_k3_sim(
         r1 = np.concatenate([np.full(p12, 1.0 * n_scale), np.full(p3, r3_p1)])
         m1 = fit_monotone_sim_block_ridge(Z_all[tr], y[tr], r1, n_knots=20, max_iter=14)
         b3 = m1["beta"][p12:]
-        r3_ad = (0.5 * n_scale) / np.maximum(b3 * b3, tau_adapt * tau_adapt)
-        r3_ad = np.clip(r3_ad, 0.5 * n_scale, 5000.0 * n_scale)
+        r3_ad = np.maximum((0.5 * n_scale) / np.maximum(b3 * b3, tau_adapt * tau_adapt), 0.5 * n_scale)
         r2 = np.concatenate([np.full(p12, 0.5 * n_scale), r3_ad])
         m2 = fit_monotone_sim_block_ridge(Z_all[tr], y[tr], r2, n_knots=22, max_iter=18)
         beta3_avg += np.abs(m2["beta"][p12:]) / float(n_folds)
@@ -453,10 +448,15 @@ def run_gate2b_k3_to_k4(n_reps: int = 20, N: int = 6000, L: int = 12, n_boot: in
             c_pow["seq_phi3_adaptive_k4_power"] += 1
 
     res = {
+        "n_reps": n_reps,
         "elapsed_sec": time.time() - t0,
         "mean_k3_selected": float(np.mean(n_sel_list)),
+        "k3_selected_counts": [int(x) for x in n_sel_list],
+        "exact_2_triad_recovery_rate": rate_with_ci(sum(x == 2 for x in n_sel_list), n_reps),
         "null_fwer": {k: v / n_reps for k, v in c_null.items()},
+        "null_fwer_ci95": {k: rate_with_ci(v, n_reps) for k, v in c_null.items()},
         "power": {k: v / n_reps for k, v in c_pow.items()},
+        "power_ci95": {k: rate_with_ci(v, n_reps) for k, v in c_pow.items()},
     }
     print(
         f"=== Gate 2b (Adaptive-Ridge k=3 -> k=4, {n_reps} reps, L={L}, mean_k3_sel={res['mean_k3_selected']:.1f}, {res['elapsed_sec']:.1f}s) ===",
@@ -927,7 +927,9 @@ def sample_sparse_dms_sequences_ld(
 
 
 def run_gate3_v02_benchmark(n_reps: int = 20, N: int = 5000, L: int = 16, n_boot: int = 200) -> Dict:
-    """Benchmark 1-pass vs Full-Sample Step-Down vs LOO-CS across Indep-Alt, LD-Null, LD-Alt."""
+    """Benchmark 1-pass vs Full-Sample Step-Down across Indep-Alt, LD-Null, LD-Alt.
+    Reports matched top-5 capped estimands AND exact per-mode (Harmonic vs B^perp SKAT) counts (T06-S18).
+    """
     p_salt, p_hydro, p_cc = (1, 5), (3, 9), (6, 12)
     planted = {p_salt, p_hydro, p_cc}
     pairs = list(combinations(range(L), 2))
@@ -942,9 +944,11 @@ def run_gate3_v02_benchmark(n_reps: int = 20, N: int = 5000, L: int = 16, n_boot
     for reg in regimes:
         t0 = time.time()
         stats = {
-            "onepass_salt": 0, "onepass_hydro": 0, "onepass_cc": 0, "onepass_offtarget": 0,
-            "stepdown_salt": 0, "stepdown_hydro": 0, "stepdown_cc": 0, "stepdown_offtarget": 0,
-            "loocs_salt": 0, "loocs_hydro": 0, "loocs_cc": 0, "loocs_offtarget": 0,
+            "onepass_salt": 0, "onepass_hydro": 0, "onepass_cc": 0,
+            "onepass_offtarget_any": 0, "onepass_offtarget_top5": 0,
+            "onepass_harm_offtarget": 0, "onepass_skat_offtarget": 0,
+            "stepdown_salt": 0, "stepdown_hydro": 0, "stepdown_cc": 0,
+            "stepdown_offtarget": 0, "stepdown_harm_offtarget": 0, "stepdown_skat_offtarget": 0,
         }
         covs, cc_cnts = [], []
 
@@ -981,14 +985,27 @@ def run_gate3_v02_benchmark(n_reps: int = 20, N: int = 5000, L: int = 16, n_boot
                 X, y, alpha=0.05, max_steps=5, n_boot=n_boot, n_folds=5, max_iter=8,
                 ridge_init=10.0, min_cell_n=3, seed=seed_r,
             )
-            p0 = sd["step0_scan"]["p_unif"]
+            s0 = sd["step0_scan"]
+            p0 = s0["p_unif"]
+            p0_h = np.minimum(1.0, 2.0 * s0["p_harm"])
+            p0_s = np.minimum(1.0, 2.0 * s0["p_skat"])
             if p0[idx_salt] <= 0.05: stats["onepass_salt"] += 1
             if p0[idx_hydro] <= 0.05: stats["onepass_hydro"] += 1
             if p0[idx_cc] <= 0.05: stats["onepass_cc"] += 1
+            # Matched top-5 capped estimand for fair 1-pass vs step-down comparison (T06-S18)
+            sig_idx = [k for k in range(len(pairs)) if p0[k] <= 0.05]
+            sig_idx.sort(key=lambda k: (float(p0[k]), -max(float(s0["t_harm"][k]), float(s0["t_skat"][k]))))
+            top5_set = {pairs[k] for k in sig_idx[:5]}
             if reg.endswith("null"):
-                if np.any(p0 <= 0.05): stats["onepass_offtarget"] += 1
+                if np.any(p0 <= 0.05): stats["onepass_offtarget_any"] += 1
+                if len(top5_set) > 0: stats["onepass_offtarget_top5"] += 1
+                if np.any(p0_h <= 0.05): stats["onepass_harm_offtarget"] += 1
+                if np.any(p0_s <= 0.05): stats["onepass_skat_offtarget"] += 1
             else:
-                if np.any(p0[off_mask] <= 0.05): stats["onepass_offtarget"] += 1
+                if np.any(p0[off_mask] <= 0.05): stats["onepass_offtarget_any"] += 1
+                if any(p not in planted for p in top5_set): stats["onepass_offtarget_top5"] += 1
+                if np.any(p0_h[off_mask] <= 0.05): stats["onepass_harm_offtarget"] += 1
+                if np.any(p0_s[off_mask] <= 0.05): stats["onepass_skat_offtarget"] += 1
 
             sel_pairs = {s["pair"] for s in sd["selected"]}
             if p_salt in sel_pairs: stats["stepdown_salt"] += 1
@@ -996,46 +1013,36 @@ def run_gate3_v02_benchmark(n_reps: int = 20, N: int = 5000, L: int = 16, n_boot
             if p_cc in sel_pairs: stats["stepdown_cc"] += 1
             if reg.endswith("null"):
                 if len(sel_pairs) > 0: stats["stepdown_offtarget"] += 1
+                if any(s["mode"] == "harm" for s in sd["selected"]): stats["stepdown_harm_offtarget"] += 1
+                if any(s["mode"] == "skat" for s in sd["selected"]): stats["stepdown_skat_offtarget"] += 1
             else:
-                if any(p not in planted for p in sel_pairs): stats["stepdown_offtarget"] += 1
-
-            cs = run_cross_split_stepdown_aa(
-                X, y, alpha=0.05, alpha_screen=0.10, max_steps=5,
-                n_boot_screen=150, n_boot_confirm=250, ridge_init=10.0, min_cell_n=3, seed=seed_r,
-            )
-            cs_pairs = {c["pair"] for c in cs["confirmed"]}
-            if p_salt in cs_pairs: stats["loocs_salt"] += 1
-            if p_hydro in cs_pairs: stats["loocs_hydro"] += 1
-            if p_cc in cs_pairs: stats["loocs_cc"] += 1
-            if reg.endswith("null"):
-                if len(cs_pairs) > 0: stats["loocs_offtarget"] += 1
-            else:
-                if any(p not in planted for p in cs_pairs): stats["loocs_offtarget"] += 1
+                off_sel = [s for s in sd["selected"] if s["pair"] not in planted]
+                if len(off_sel) > 0: stats["stepdown_offtarget"] += 1
+                if any(s["mode"] == "harm" for s in off_sel): stats["stepdown_harm_offtarget"] += 1
+                if any(s["mode"] == "skat" for s in off_sel): stats["stepdown_skat_offtarget"] += 1
 
             if (r + 1) % 5 == 0:
                 print(f"    [{reg}] completed {r + 1}/{n_reps} reps ({time.time() - t0:.1f}s)", flush=True)
 
         rates = {k: v / n_reps for k, v in stats.items()}
         summary[reg] = {
+            "n_reps": n_reps,
             "elapsed_sec": time.time() - t0,
             "mean_cov": float(np.mean(covs)),
             "mean_n_cc": float(np.mean(cc_cnts)),
             "rates": rates,
+            "rates_ci95": {k: rate_with_ci(v, n_reps) for k, v in stats.items()},
         }
         print(
             f"\n=== Gate 3 v0.2 [{reg}] ({n_reps} reps, L={L}, cov={np.mean(covs)*100:.1f}%, n_CC={np.mean(cc_cnts):.1f}, {summary[reg]['elapsed_sec']:.1f}s) ===",
             flush=True,
         )
         print(
-            f"  1-Pass (v0.1):    salt={rates['onepass_salt']:.2f}, hydro={rates['onepass_hydro']:.2f}, C-C={rates['onepass_cc']:.2f} | off-target/FWER={rates['onepass_offtarget']:.2f}",
+            f"  1-Pass (v0.1):    salt={rates['onepass_salt']:.2f}, hydro={rates['onepass_hydro']:.2f}, C-C={rates['onepass_cc']:.2f} | off(any/top5)={rates['onepass_offtarget_any']:.2f}/{rates['onepass_offtarget_top5']:.2f} (harm={rates['onepass_harm_offtarget']:.2f}, skat={rates['onepass_skat_offtarget']:.2f})",
             flush=True,
         )
         print(
-            f"  Step-Down (Full): salt={rates['stepdown_salt']:.2f}, hydro={rates['stepdown_hydro']:.2f}, C-C={rates['stepdown_cc']:.2f} | off-target/FWER={rates['stepdown_offtarget']:.2f}",
-            flush=True,
-        )
-        print(
-            f"  LOO-CS (Safe):    salt={rates['loocs_salt']:.2f}, hydro={rates['loocs_hydro']:.2f}, C-C={rates['loocs_cc']:.2f} | off-target/FWER={rates['loocs_offtarget']:.2f}",
+            f"  Step-Down (Full): salt={rates['stepdown_salt']:.2f}, hydro={rates['stepdown_hydro']:.2f}, C-C={rates['stepdown_cc']:.2f} | off={rates['stepdown_offtarget']:.2f} (harm={rates['stepdown_harm_offtarget']:.2f}, skat={rates['stepdown_skat_offtarget']:.2f})",
             flush=True,
         )
 
@@ -1051,14 +1058,21 @@ def main() -> None:
         args.reps = 10
 
     t_all = time.time()
-    g2b = run_gate2b_k3_to_k4(n_reps=args.reps, N=6000, L=12, n_boot=250 if args.fast else 300)
+    n_boot_2b = 250 if args.fast else 300
+    g2b = run_gate2b_k3_to_k4(n_reps=args.reps, N=6000, L=12, n_boot=n_boot_2b)
     g3 = run_gate3_v02_benchmark(n_reps=args.reps, N=5000, L=16, n_boot=200)
 
+    cfg = {
+        "reps": args.reps, "fast": args.fast, "N_g2b": 6000, "L_g2b": 12,
+        "N_g3": 5000, "L_g3": 16, "n_boot_2b": n_boot_2b, "n_boot_3": 200, "max_steps": 5, "alpha": 0.05,
+    }
     payload = {
-        "config": vars(args),
+        "metadata": get_run_metadata("protdd_v02_gate3_stepdown.py", cfg),
+        "config": cfg,
         "elapsed_sec": time.time() - t_all,
         "gate2b_k3_to_k4": g2b,
-        "gate3_stepdown_and_loocs": g3,
+        "gate3_stepdown": g3,
+        "scope_note": "Under block LD (rho=0.55), nuisance estimation-error leakage into 16-df Harmonic Wald produces mild finite-sample null inflation (~0.15; Clopper-Pearson 95% CI spans 0.05), while B^perp SKAT remains strictly calibrated (0.00). Step-down post-selection inference is heuristic (selection is fixed inside the wild bootstrap) and offers at most modest empirical gain over 1-pass.",
     }
     out_path = RESULTS_DIR / "v02_gate3_stepdown.json"
     out_path.write_text(json.dumps(payload, indent=2))

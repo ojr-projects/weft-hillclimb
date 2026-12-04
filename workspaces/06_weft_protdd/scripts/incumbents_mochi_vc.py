@@ -534,3 +534,223 @@ def predict_mochi_3state_joint(m: Dict, Z: np.ndarray) -> Tuple[np.ndarray, np.n
     yh1 = a1 + b1 / (1.0 + np.exp(gb1) * (1.0 + np.exp(gf)))
     yh2 = a2 + b2 / (1.0 + np.exp(gb2) * (1.0 + np.exp(gf)))
     return yh1, yh2
+
+
+def run_mochi_3state_joint_dd(
+    X: np.ndarray,
+    y1: np.ndarray,
+    y2: np.ndarray,
+    l2_reg: float = 1e-4,
+    n_boot: int = 300,
+    seed: int = 0,
+    max_iter: int = 200,
+) -> Dict:
+    """Faithful Joint 3-State Thermodynamic MoCHI dd test (T06-S13):
+    Fits a single shared folding free energy dG_f + trait-specific binding free energies
+    (dG_b1, dG_b2) and tests pair-level binding specificity difference (theta_b2 - theta_b1)
+    using Gauss-Newton HC3 genotype-level wild bootstrap max-T FWER!
+    """
+    N, L = X.shape
+    Xs = 2.0 * X.astype(np.float64) - 1.0
+    pairs = list(combinations(range(L), 2))
+    Z12 = np.column_stack([Xs] + [Xs[:, i] * Xs[:, j] for i, j in pairs])
+    P = Z12.shape[1]
+
+    m = fit_mochi_3state_joint(Z12, y1, y2, l2_reg=l2_reg, max_iter=max_iter)
+    Zc = Z12 - m["z_mean"][None, :]
+    p = m["params"]
+    a1, b1, a2, b2, cf, cb1, cb2 = p[:7]
+    th_f = p[7 : 7 + P]
+    th_b1 = p[7 + P : 7 + 2 * P]
+    th_b2 = p[7 + 2 * P : 7 + 3 * P]
+    s1 = max(float(np.std(y1)), 1e-8)
+    s2 = max(float(np.std(y2)), 1e-8)
+
+    gf = np.clip(cf + Zc @ th_f, -20.0, 20.0)
+    gb1 = np.clip(cb1 + Zc @ th_b1, -20.0, 20.0)
+    gb2 = np.clip(cb2 + Zc @ th_b2, -20.0, 20.0)
+    ef, eb1, eb2 = np.exp(gf), np.exp(gb1), np.exp(gb2)
+    one_p_ef = 1.0 + ef
+    f1 = 1.0 / (1.0 + eb1 * one_p_ef)
+    f2 = 1.0 / (1.0 + eb2 * one_p_ef)
+    pf = ef / one_p_ef
+
+    r1 = (y1 - (a1 + b1 * f1)) / s1
+    r2 = (y2 - (a2 + b2 * f2)) / s2
+
+    # Build stacked Gauss-Newton Jacobian for (y1/s1, y2/s2) wrt params [7 + 3*P]
+    n_par = 7 + 3 * P
+    d1_b1 = -(b1 / s1) * f1 * (1.0 - f1)
+    d1_f = d1_b1 * pf
+    d2_b2 = -(b2 / s2) * f2 * (1.0 - f2)
+    d2_f = d2_b2 * pf
+
+    J1 = np.zeros((N, n_par), dtype=np.float64)
+    J1[:, 0] = 1.0 / s1
+    J1[:, 1] = f1 / s1
+    J1[:, 4] = d1_f
+    J1[:, 5] = d1_b1
+    J1[:, 7 : 7 + P] = d1_f[:, None] * Zc
+    J1[:, 7 + P : 7 + 2 * P] = d1_b1[:, None] * Zc
+
+    J2 = np.zeros((N, n_par), dtype=np.float64)
+    J2[:, 2] = 1.0 / s2
+    J2[:, 3] = f2 / s2
+    J2[:, 4] = d2_f
+    J2[:, 6] = d2_b2
+    J2[:, 7 : 7 + P] = d2_f[:, None] * Zc
+    J2[:, 7 + 2 * P : 7 + 3 * P] = d2_b2[:, None] * Zc
+
+    H = J1.T @ J1 + J2.T @ J2
+    pen = np.full(n_par, 1e-6 * float(np.trace(H)) / n_par, dtype=np.float64)
+    pen[7:] = np.maximum(pen[7:], l2_reg * float(N))
+    H_inv = np.linalg.inv(H + np.diag(pen))
+
+    # Contrast C maps params -> (theta_b2[L:] - theta_b1[L:]) for all pairwise terms
+    n_pairs = len(pairs)
+    C_diff = np.zeros((n_par, n_pairs), dtype=np.float64)
+    for k in range(n_pairs):
+        C_diff[7 + 2 * P + L + k, k] = 1.0
+        C_diff[7 + P + L + k, k] = -1.0
+
+    # Genotype-level influence Psi_diff (N, n_pairs) combining paired (r1, r2) per genotype!
+    # Psi_i = (J1_i * r1_i + J2_i * r2_i) @ H_inv @ C_diff
+    A_diff = H_inv @ C_diff  # (n_par, n_pairs)
+    G1 = J1 @ A_diff         # (N, n_pairs)
+    G2 = J2 @ A_diff         # (N, n_pairs)
+    Psi_diff = G1 * r1[:, None] + G2 * r2[:, None]
+    diff_hat = th_b2[L:] - th_b1[L:]
+    v_diff = np.maximum(np.sum(Psi_diff * Psi_diff, axis=0), 1e-12)
+    t_obs = (diff_hat * diff_hat) / v_diff
+
+    xi = np.random.default_rng(seed + 81109).choice(np.array([-1.0, 1.0]), size=(N, n_boot))
+    Db = Psi_diff.T @ xi
+    max_b = np.max((Db * Db) / v_diff[:, None], axis=0)
+    p_fwer = (1.0 + np.sum(max_b[None, :] >= t_obs[:, None], axis=1)) / (n_boot + 1.0)
+    return {
+        "pairs": pairs,
+        "diff_hat": diff_hat,
+        "t_obs": t_obs,
+        "p_fwer": p_fwer,
+        "n_sig": int(np.sum(p_fwer <= 0.05)),
+        "min_p_fwer": float(np.min(p_fwer)),
+    }
+
+
+def verify_incumbent_exactness() -> Dict[str, float]:
+    """Committed self-test harness (T06-S20):
+      1. Exact FWHT-CG vcregression posterior vs dense 2^L GP solve (L=8).
+      2. Analytic vs central finite-difference gradients for MoCHI 2-State and 3-State Joint.
+    """
+    rng = np.random.default_rng(777)
+
+    # 1. Exact end-to-end FWHT-CG fit_vcregression vs dense 2^L GP solve on L=8 (256 states, 160 observed)
+    L_vc = 8
+    N_all = 1 << L_vc
+    bits = ((np.arange(N_all)[:, None] >> np.arange(L_vc)[None, :]) & 1).astype(np.int32)
+    obs_idx = np.sort(rng.choice(N_all, size=160, replace=False))
+    X_obs = bits[obs_idx]
+    y_obs = rng.normal(0.0, 1.0, size=len(obs_idx))
+
+    vc_fit = fit_vcregression(X_obs, y_obs, max_cg_iter=400, cg_tol=1e-15)
+    lam_fit = np.asarray(vc_fit["lambdas"], dtype=np.float64)
+    sig2 = vc_fit["sigma2_e"]
+    f_fwht = vc_fit["f_hat_full"]
+
+    K_poly = krawtchouk_matrix(L_vc)  # K_poly[d, k] = K_k(d; L) / C(L, k)
+    lam_full = np.concatenate([[0.0], lam_fit])
+    k_by_d = K_poly @ lam_full
+    ham_all = np.sum(bits[:, None, :] != bits[None, :, :], axis=2)
+    K_dense = k_by_d[ham_all]
+    K_oo = K_dense[np.ix_(obs_idx, obs_idx)]
+    alpha_dense = np.linalg.solve(K_oo + sig2 * np.eye(len(obs_idx)), y_obs - y_obs.mean())
+    f_dense = y_obs.mean() + K_dense[:, obs_idx] @ alpha_dense
+    fwht_max_err = float(np.max(np.abs(f_fwht - f_dense)))
+
+    # 2. Analytic vs finite-difference gradients for MoCHI 2-State and 3-State Joint
+    N_m, P_m = 60, 8
+    Z_m = rng.normal(0.0, 1.0, size=(N_m, P_m))
+    Zc_m = Z_m - Z_m.mean(axis=0, keepdims=True)
+    y1_m = rng.normal(0.0, 1.0, size=N_m)
+    y2_m = rng.normal(0.0, 1.0, size=N_m)
+    l2_t = 1e-2
+    eps_fd = 1e-6
+
+    # 2-State gradient check
+    p2 = rng.normal(0.0, 0.3, size=3 + P_m)
+
+    def lg2(params):
+        a0, b0, c0 = params[0], params[1], params[2]
+        th = params[3:]
+        g = np.clip(c0 + Zc_m @ th, -25.0, 25.0)
+        eg = np.exp(g)
+        f = 1.0 / (1.0 + eg)
+        r = a0 + b0 * f - y1_m
+        loss = 0.5 * float(np.mean(r * r)) + 0.5 * l2_t * float(th @ th)
+        dr = r / float(N_m)
+        dg = -(dr * b0) * f * (1.0 - f)
+        grad = np.concatenate([[float(np.sum(dr)), float(np.sum(dr * f)), float(np.sum(dg))], Zc_m.T @ dg + l2_t * th])
+        return loss, grad
+
+    _, g2_an = lg2(p2)
+    g2_fd = np.zeros_like(p2)
+    for k in range(len(p2)):
+        dp = np.zeros_like(p2); dp[k] = eps_fd
+        g2_fd[k] = (lg2(p2 + dp)[0] - lg2(p2 - dp)[0]) / (2.0 * eps_fd)
+    mochi2_grad_err = float(np.max(np.abs(g2_an - g2_fd)))
+
+    # 3-State Joint gradient check
+    p3 = rng.normal(0.0, 0.3, size=7 + 3 * P_m)
+    s1_m = float(np.std(y1_m))
+    s2_m = float(np.std(y2_m))
+
+    def lg3(params):
+        a1, b1, a2, b2, cf, cb1, cb2 = params[:7]
+        th_f = params[7 : 7 + P_m]
+        th_b1 = params[7 + P_m : 7 + 2 * P_m]
+        th_b2 = params[7 + 2 * P_m : 7 + 3 * P_m]
+        gf = np.clip(cf + Zc_m @ th_f, -20.0, 20.0)
+        gb1 = np.clip(cb1 + Zc_m @ th_b1, -20.0, 20.0)
+        gb2 = np.clip(cb2 + Zc_m @ th_b2, -20.0, 20.0)
+        ef, eb1, eb2 = np.exp(gf), np.exp(gb1), np.exp(gb2)
+        one_p_ef = 1.0 + ef
+        f1 = 1.0 / (1.0 + eb1 * one_p_ef)
+        f2 = 1.0 / (1.0 + eb2 * one_p_ef)
+        r1 = (a1 + b1 * f1 - y1_m) / s1_m
+        r2 = (a2 + b2 * f2 - y2_m) / s2_m
+        loss = 0.5 * (float(np.mean(r1 * r1)) + float(np.mean(r2 * r2)))
+        loss += 0.5 * l2_t * float(th_f @ th_f + th_b1 @ th_b1 + th_b2 @ th_b2)
+        dr1, dr2 = r1 / (float(N_m) * s1_m), r2 / (float(N_m) * s2_m)
+        pf = ef / one_p_ef
+        dgb1 = -(dr1 * b1) * f1 * (1.0 - f1)
+        dgb2 = -(dr2 * b2) * f2 * (1.0 - f2)
+        dgf = (dgb1 + dgb2) * pf
+        g_sc = np.array([
+            float(np.sum(dr1)), float(np.sum(dr1 * f1)),
+            float(np.sum(dr2)), float(np.sum(dr2 * f2)),
+            float(np.sum(dgf)), float(np.sum(dgb1)), float(np.sum(dgb2)),
+        ])
+        grad = np.concatenate([g_sc, Zc_m.T @ dgf + l2_t * th_f, Zc_m.T @ dgb1 + l2_t * th_b1, Zc_m.T @ dgb2 + l2_t * th_b2])
+        return loss, grad
+
+    _, g3_an = lg3(p3)
+    g3_fd = np.zeros_like(p3)
+    for k in range(len(p3)):
+        dp = np.zeros_like(p3); dp[k] = eps_fd
+        g3_fd[k] = (lg3(p3 + dp)[0] - lg3(p3 - dp)[0]) / (2.0 * eps_fd)
+    mochi3_grad_err = float(np.max(np.abs(g3_an - g3_fd)))
+
+    assert fwht_max_err < 1e-10, f"FWHT-CG error too large: {fwht_max_err}"
+    assert mochi2_grad_err < 1e-8, f"MoCHI 2-state grad error too large: {mochi2_grad_err}"
+    assert mochi3_grad_err < 1e-8, f"MoCHI 3-state grad error too large: {mochi3_grad_err}"
+    return {
+        "fwht_vs_dense_gp_max_err": fwht_max_err,
+        "mochi2_analytic_vs_fd_max_err": mochi2_grad_err,
+        "mochi3_analytic_vs_fd_max_err": mochi3_grad_err,
+    }
+
+
+if __name__ == "__main__":
+    import json
+    res = verify_incumbent_exactness()
+    print(json.dumps(res, indent=2))

@@ -2,6 +2,7 @@
 
 > **Locked BEFORE touching any real biological dataset (`AGENTS.md` §2.6).**
 > `VAL_DEV` and `VAULT_FINAL` remain **physically sealed** throughout `SANDBOX` (`v0.1`–`v0.5`). Every parser script enforces a **first-line vault exclusion guard**.
+> **Input Provenance Manifest:** All 33 verbatim upstream files staged in `scratch/06_weft_protdd/protdd_data/` are pinned by SHA256 in [`SHA256SUMS`](SHA256SUMS) and verifiable via `python3 workspaces/06_weft_protdd/scripts/stage_datasets.py --verify-only`.
 
 ---
 

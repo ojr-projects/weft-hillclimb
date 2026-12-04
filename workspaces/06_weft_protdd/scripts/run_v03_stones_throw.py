@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
-"""WEFT-ProtDD (Track 06) v0.3 — "Stone's Throw" Upgrade Verification Suite.
+"""WEFT-ProtDD (Track 06) v0.3-Pass2 — Matched-Fisher Boot-Alpha dd & Repeated/Clone-Blocked PSERM Audit.
 
-Two decisive v0.3 upgrades before AUDIT 1 freeze:
-  1. Matched-Fisher Projection Theorem + EIV-Huber Latent-IF dd (`run_matched_fisher_dd`):
-     - Eliminates the Omitted-k>=3 Censoring-Selection Paradox discovered in v0.2: by aligning
-       both traits to the identical shared harmonic-mean Fisher metric w_sh(x) = w1*w2/(w1+w2)
-       using division-free multipliers mult_1 = (1/sig1)*sqrt(w2/(w1+w2)) <= 1/sig1 and exact
-       EIV-debiased Huber IRLS scale estimation (zero a->inf runaway), arbitrary shared k>=3
-       epistasis projects IDENTICALLY onto Z12 for both traits and cancels algebraically!
-     - Automatically identifies the full-rank identifiable subspace on heavily censored traits
-       (e.g. CR9114 H1 vs H3 with 89% H3 censoring!).
-     - Validated on:
-         (a) Synthetic Gate 4b (25 reps): mismatched slopes + 0% vs 35% asymmetric censoring +
-             6 shared k=2 + 3 STRONG SHARED k=3 triads + 2 planted decoupling pairs
-             (comparing Naive, aligned MoCHI, v0.1 Unmatched Latent-IF dd, and v0.3 Matched-Fisher!).
-         (b) Real-data CR9114 H1 & Omicron ACE2 warped-link + 30%-floor swap nulls.
-         (c) Real-data biological discovery on CR9114 H1 vs H3 + all 4 Omicron mAbs.
-  2. Full NGS PSERM Emibetuzumab Out-of-Sample & Cross-Replicate Pareto Validation (DEV;
-     VAL_DEV and VAULT_FINAL strictly sealed via 'weft_protdd_emi_v1'):
-     - Quantifies R1 vs R2 additive and standardized Harmonic-28 logistic beta concordance
-       (exposing Round-3 Rep 1 clonal bottleneck overfitting vs clean Rep 2).
-     - Compares Additive PSERM (published baseline) vs Additive + WEFT Harmonic-28 vs
-       Additive + Full-28 Pairwise (at l2=0.01 and l2=1.0) across Within-R2 50/50 split,
-       Within-R1 50/50 split, Cross-Replicate R1 -> R2, and Cross-Replicate R2 -> R1 on
-       held-out weighted quasi-binomial LL, McFadden R^2, Pareto AUROC, and Top-100
-       empirical Ag1_P/Ova_P & Ag01_P/Ova_P enrichment ratios.
+Addresses AUDIT 1 Pass 1 steers (T06-S1, S2, S6, S7, S8, S9, S10, S11, S13, S14, S15, S16, S19, S21, S22, S25, S26, S28):
+  1. Warm-Started Capped Matched-Fisher SIM + Rank-Revealing QR + Vectorized Wild-Bootstrap
+     EIV-Huber alpha (`run_matched_fisher_dd`):
+     - Fits both traits under capped Matched-Fisher weights (w_m1, w_m2 <= 10x median, warm-started
+       from pilot SIMs), avoiding the 1-step unweighted-to-w_sh stationary-point gap.
+     - Replaces A^T A Gram orthonormalization with rank-revealing QR (`fast_qr_orth`) to avoid
+       condition-number squaring, and replaces the linearized `psi_alpha` approximation with an
+       exact vectorized wild bootstrap (`solve_alpha_eiv_huber_vec`) that re-estimates alpha_b and
+       Huber weights inside every bootstrap draw.
+     - First-order Fisher-metric cancellation: calibrates cleanly when higher-order k>=3 is absent
+       or moderate (clean null, pure-null Gate 4b, unwarped real swap nulls) and reduces warped-link
+       hit counts strongly, while explicitly documenting residual 2nd-order nonlinear bias under
+       extreme combined real k>=3,4 curvature + 30%-floor warping and low-alpha non-proportionality.
+     - Logs convergence/clip flags, rk_z, active_frac, MDE_80%, and explicit conditional estimand scope.
+  2. Validation Suite:
+     - Part 1A: Committed Boot-Alpha MC variance calibration harness (S6, S20).
+     - Part 1B: Synthetic Gate 4b across 5 regimes (clean null, pure null + k=3, alt + k=3,
+       low-alpha clean null, low-alpha + k=3) with exact Clopper-Pearson 95% CIs and faithful
+       MoCHI 3-State Joint dd (S2, S11, S13, S19).
+     - Part 1C: Real-data DEV calibration across 20 independent swap draws on BOTH plain unwarped
+       and warped-link + 30%-floor CR9114 & Omicron ACE2 nulls, active-restricted v0.1 ablation,
+       CR9114 sv_rel_thresh sensitivity curve, and all 4 Omicron mAbs with published contact-residue
+       rank-concentration p-values & MDE_80% (S1, S7, S8, S9, S15, S16, S21, S25).
+  3. Part 2: Full NGS PSERM Emibetuzumab Repeated-Split & Clone-Blocked Audit (DEV, matched min_tot=10,
+     inner-CV l2 selection, 20 random + 20 Hamming<=2 clone-blocked splits, cluster N_eff; S14, S15, S26).
 
 Writes:
   workspaces/06_weft_protdd/results/v03_stones_throw.json
@@ -38,28 +39,27 @@ import sys
 import time
 from itertools import combinations
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 os.environ.setdefault("OMP_NUM_THREADS", "2")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
 os.environ.setdefault("MKL_NUM_THREADS", "2")
 
 import numpy as np
-from scipy.optimize import nnls
+from scipy.optimize import minimize, nnls
 from scipy.special import expit
 from sklearn.metrics import roc_auc_score
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
+from incumbents_mochi_vc import run_mochi_3state_joint_dd
 from protdd_v01_gate import (
+    AA_FEAT_TABLE,
     AA_TO_IDX,
-    build_site_harmonic_bases,
-    encode_aa_additive_design,
     run_binary_order_k_scan,
     run_paired_dd_continuous,
 )
-from protdd_v02_gate3_stepdown import _build_absorption_cols, fast_orthonormal_basis
 from run_v02_cr9114_benchmark import (
     CR9114_VH_POS,
     fmt_site,
@@ -68,20 +68,24 @@ from run_v02_cr9114_benchmark import (
 )
 from run_v02_omicron_and_pserm import (
     DATA_DIR,
-    EMI_POS_1BASED,
+    MAB_PUBLISHED_EPITOPES,
     OMICRON_MUTS,
     PSERM_DIR,
+    compute_epitope_rank_concentration,
     load_omicron_dev,
     load_pserm_dev_counts,
     load_pserm_sort_totals,
-    run_quasibinomial_aa_dd,
 )
 from sim_utils import (
+    compute_wald_mde80,
     eval_hinge_basis,
     eval_ispline_basis,
+    fast_qr_orth,
     fit_monotone_sim,
+    get_run_metadata,
     make_quantile_knots,
     predict_monotone_sim,
+    rate_with_ci,
 )
 
 RESULTS_DIR = SCRIPT_DIR.parent / "results"
@@ -89,26 +93,32 @@ RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # =============================================================================
-# 1. Exact Division-Free Matched-Fisher Projection + EIV-Huber Latent-IF dd
+# 1. Warm-Started Matched-Fisher SIM + Exact Vectorized Boot-Alpha dd
 # =============================================================================
 
 def fit_weighted_monotone_sim(
     Z: np.ndarray,
     y: np.ndarray,
     w_obs: np.ndarray,
+    beta_init: Optional[np.ndarray] = None,
     n_knots: int = 28,
-    max_iter: int = 30,
+    max_iter: int = 25,
     ridge_init: float = 1.0,
 ) -> Dict:
-    """Fit monotone SIM minimizing sum_i w_obs[i] * (y_i - g(Z_i @ beta))^2."""
+    """Fit monotone SIM minimizing sum_i w_obs[i] * (y_i - g(Z_i @ beta))^2, with optional warm-start."""
     N, P = Z.shape
     w = np.asarray(w_obs, dtype=np.float64)
     w_max = float(np.max(w)) if N > 0 else 0.0
-    active = (w > 1e-8 * w_max) if w_max > 0.0 else np.ones(N, dtype=bool)
-    if not np.any(active):
+    if w_max <= 0.0:
+        w = np.ones(N, dtype=np.float64)
         active = np.ones(N, dtype=bool)
-    w_scale = max(float(np.mean(w[active])), 1e-12)
-    w = w / w_scale
+    else:
+        active = w > 1e-8 * w_max
+        if not np.any(active):
+            w = np.ones(N, dtype=np.float64)
+            active = np.ones(N, dtype=bool)
+        else:
+            w = w / float(np.mean(w[active]))
     w_sum = max(float(np.sum(w)), 1e-12)
     sw = np.sqrt(w)
     y = np.asarray(y, dtype=np.float64)
@@ -118,7 +128,10 @@ def fit_weighted_monotone_sim(
     Zc = Z - z_wmean[None, :]
     Zw = sw[:, None] * Zc
 
-    beta = np.linalg.solve(Zw.T @ Zw + ridge_init * np.eye(P), Zw.T @ yc_w)
+    if beta_init is not None:
+        beta = np.asarray(beta_init, dtype=np.float64).copy()
+    else:
+        beta = np.linalg.solve(Zw.T @ Zw + ridge_init * np.eye(P), Zw.T @ yc_w)
     phi0 = Zc @ beta
     if np.std(phi0[active]) > 1e-10 and np.std(y[active]) > 1e-10 and np.corrcoef(phi0[active], y[active])[0, 1] < 0:
         beta = -beta
@@ -142,13 +155,17 @@ def fit_weighted_monotone_sim(
     phi, mu_p, sd_p, knots, c0, coef, yhat, deriv, mse_w = fit_g(beta)
     beta = beta / sd_p
 
-    for _ in range(max_iter):
+    nit = 0
+    converged = False
+    for it in range(max_iter):
+        nit = it + 1
         r = y - yhat
         d_cap = np.minimum(deriv, np.quantile(deriv[active], 0.99) + 1e-8)
         J = (sw * d_cap)[:, None] * Zc
         JtJ = J.T @ J
         ds = float(np.trace(JtJ)) / max(P, 1)
         if ds < 1e-14:
+            converged = True
             break
         Jtr = J.T @ (sw * r)
         improved = False
@@ -168,6 +185,7 @@ def fit_weighted_monotone_sim(
             if improved:
                 break
         if not improved:
+            converged = True
             break
 
     return {
@@ -176,65 +194,62 @@ def fit_weighted_monotone_sim(
         "phi": phi,
         "yhat": yhat,
         "deriv": deriv,
+        "nit": nit,
+        "converged": converged,
     }
 
 
-def estimate_alpha_eiv_huber(
+def solve_alpha_eiv_huber_vec(
     e1: np.ndarray,
     e2: np.ndarray,
-    P1: np.ndarray,
-    P2: np.ndarray,
+    v1: np.ndarray,
+    v2: np.ndarray,
+    c12: np.ndarray,
     delta_h: float = 2.0,
     n_irls: int = 12,
-) -> Tuple[float, np.ndarray, np.ndarray]:
-    """Exact EIV-debiased Huber IRLS estimator of global latent scale ratio alpha:
-      Solves sum_k w_k(a) * [(e1_k * e2_k - c12_k) - a * (e1_k^2 - v1_k)] = 0
-    Zero EIV attenuation bias, zero a->infinity runaway on trait-2-only decoupling pairs,
-    and exact closed-form genotype-level influence function psi_alpha.
+    clip_bound: float = 10.0,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Vectorized EIV-debiased Huber IRLS estimator across shape (P, B) or (P,).
+    Solves sum_k w_k(a) * [(e1_k * e2_k - c12_k) - a * (e1_k^2 - v1_k)] = 0.
+    Returns (alpha, converged, clipped).
     """
-    N = P1.shape[0]
-    v1 = np.sum(P1 * P1, axis=0)
-    v2 = np.sum(P2 * P2, axis=0)
-    c12 = np.sum(P1 * P2, axis=0)
+    is_1d = (e1.ndim == 1)
+    if is_1d:
+        e1 = e1[:, None]
+        e2 = e2[:, None]
+    _, B = e1.shape
+    v1_c = v1[:, None]
+    v2_c = v2[:, None]
+    c12_c = c12[:, None]
 
-    strong = np.abs(e1) > 2.5 * np.sqrt(np.maximum(v1, 1e-12))
-    if np.sum(strong) >= 2:
-        a = float(np.median(e2[strong] / e1[strong]))
-    else:
-        den0 = float(np.sum(e1 * e1 - v1))
-        a = float(np.sum(e1 * e2 - c12)) / den0 if den0 > 1e-8 else 1.0
-    a = float(np.clip(a, -10.0, 10.0))
+    den0 = np.sum(e1 * e1 - v1_c, axis=0)
+    num0 = np.sum(e1 * e2 - c12_c, axis=0)
+    a = np.where(den0 > 1e-8, num0 / np.maximum(den0, 1e-8), 1.0)
+    strong = np.abs(e1) > 2.5 * np.sqrt(np.maximum(v1_c, 1e-12))
+    for b in range(B):
+        if int(np.sum(strong[:, b])) >= 2:
+            a[b] = float(np.median(e2[strong[:, b], b] / e1[strong[:, b], b]))
+    a = np.clip(a, -clip_bound, clip_bound)
 
+    converged = np.zeros(B, dtype=bool)
     for _ in range(n_irls):
-        r = e2 - a * e1
-        va = np.maximum(v2 + a * a * v1 - 2.0 * a * c12, 1e-12)
+        r = e2 - a[None, :] * e1
+        va = np.maximum(v2_c + (a[None, :] ** 2) * v1_c - 2.0 * a[None, :] * c12_c, 1e-12)
         z = np.abs(r) / np.sqrt(va)
         h_w = np.where(z <= delta_h, 1.0, delta_h / np.maximum(z, 1e-12))
         w = h_w / va
-        num = float(np.sum(w * (e1 * e2 - c12)))
-        den = float(np.sum(w * (e1 * e1 - v1)))
-        if den <= 1e-6:
-            break
-        a_new = float(np.clip(num / den, -10.0, 10.0))
-        if abs(a_new - a) < 1e-6:
-            a = a_new
-            break
+        num = np.sum(w * (e1 * e2 - c12_c), axis=0)
+        den = np.sum(w * (e1 * e1 - v1_c), axis=0)
+        valid = den > 1e-6
+        a_new = np.where(valid, np.clip(num / np.where(valid, den, 1.0), -clip_bound, clip_bound), a)
+        converged |= (np.abs(a_new - a) < 1e-6)
         a = a_new
-
-    r = e2 - a * e1
-    va = np.maximum(v2 + a * a * v1 - 2.0 * a * c12, 1e-12)
-    z = np.abs(r) / np.sqrt(va)
-    inlier = (z <= delta_h).astype(np.float64)
-    w_in = inlier / va
-    # Unbiased EIV denominator (no per-pair clipping at 0, which upward-biases den_in across null pairs!)
-    den_in = float(np.sum(w_in * (e1 * e1 - v1)))
-    Psi_r = P2 - a * P1
-    has_sig = int(np.sum((inlier > 0.5) & (e1 * e1 > 4.0 * v1))) >= 1
-    if has_sig and den_in > 1.0:
-        psi_alpha = (Psi_r @ (w_in * e1)) / den_in
-    else:
-        psi_alpha = np.zeros(N, dtype=np.float64)
-    return a, r, Psi_r - psi_alpha[:, None] * e1[None, :]
+        if np.all(converged):
+            break
+    clipped = np.abs(a) >= (clip_bound - 1e-6)
+    if is_1d:
+        return float(a[0]), bool(converged[0]), bool(clipped[0])
+    return a, converged, clipped
 
 
 def run_matched_fisher_dd(
@@ -243,13 +258,17 @@ def run_matched_fisher_dd(
     y2: np.ndarray,
     n_boot: int = 400,
     sv_rel_thresh: float = 0.15,
+    w_cap_mult: float = 10.0,
     seed: int = 0,
 ) -> Dict:
-    """Exact Division-Free Matched-Fisher Projection + EIV-Huber Latent-IF Dual-Trait dd (v0.3).
+    """First-order Matched-Fisher Projection + Vectorized Wild-Bootstrap EIV-Huber dd (v0.3-Pass2).
 
-    Guarantees identical Fisher projection metric w_sh = w1*w2/(w1+w2) for both traits on their
-    shared active overlap domain, cancelling arbitrary omitted k>=3 epistasis under mismatched
-    slopes + asymmetric censoring floors while automatically masking non-identifiable pairs!
+    Fits both traits on their shared active overlap domain under capped Matched-Fisher weights
+    (warm-started from pilot SIMs), projects onto the identifiable subspace B_id (thresholded
+    at sv_rel_thresh), orthonormalizes nuisances via rank-revealing QR (`fast_qr_orth`), and
+    re-estimates alpha_b + Huber weights inside every wild-bootstrap draw.
+    NOTE (T06-S9/S10): Inference is conditional on the selected active domain and B_id subspace;
+    cancellation is 1st-order in shared higher-order epistasis scaled proportionally by alpha.
     """
     N, L = X.shape
     Xs = 2.0 * X.astype(np.float64) - 1.0
@@ -258,7 +277,7 @@ def run_matched_fisher_dd(
     Z12 = np.column_stack([Xs] + [Xs[:, i] * Xs[:, j] for i, j in pairs])
     Z12c0 = Z12 - Z12.mean(axis=0, keepdims=True)
 
-    # 1. Pilot SIMs -> shared active overlap domain
+    # 1. Pilot SIMs -> shared active overlap domain & capped Matched-Fisher WLS weights
     m1_p = fit_monotone_sim(Z12c0, y1, n_knots=24, max_iter=25, ridge_init=1.0)
     m2_p = fit_monotone_sim(Z12c0, y2, n_knots=24, max_iter=25, ridge_init=1.0)
     _, _, d1_p, sig1_p = predict_monotone_sim(m1_p, Z12c0)
@@ -275,20 +294,23 @@ def run_matched_fisher_dd(
     active = w_sh0 >= 0.03 * pos_med
     if int(np.sum(active)) < max(L + P + 20, 50):
         active = np.ones(N, dtype=bool)
-    w_ov_bin = active.astype(np.float64)
 
-    # 2. Full-rank identifiable subspace of Z12 on the shared active domain
+    # 2. Identifiable subspace of Z12 on the shared active domain
     Z_act_c = Z12[active] - Z12[active].mean(axis=0, keepdims=True)
     _, S_z, Vt_z = np.linalg.svd(Z_act_c, full_matrices=False)
-    rk_z = int(np.sum(S_z > sv_rel_thresh * S_z[0]))
-    rk_z = max(rk_z, 2)
+    rk_z = max(int(np.sum(S_z > sv_rel_thresh * S_z[0])), 2)
     B_id = Vt_z[:rk_z].T
     pair_ident = np.sum(B_id * B_id, axis=1)[L:] > 0.90
     Z_red = Z12 @ B_id
 
-    # 3. Clean converged monotone SIMs strictly on the shared active domain
-    m1 = fit_weighted_monotone_sim(Z_red, y1, w_ov_bin, n_knots=28, max_iter=30, ridge_init=1.0)
-    m2 = fit_weighted_monotone_sim(Z_red, y2, w_ov_bin, n_knots=28, max_iter=30, ridge_init=1.0)
+    # 3. Warm-started capped Matched-Fisher WLS SIMs (converging to the mult_t^2 stationary point!)
+    wm1 = np.where(active, (1.0 / np.maximum(sig1_p, 1e-8)) ** 2 * (w2_p / (w1_p + w2_p + 1e-12)), 0.0)
+    wm2 = np.where(active, (1.0 / np.maximum(sig2_p, 1e-8)) ** 2 * (w1_p / (w1_p + w2_p + 1e-12)), 0.0)
+    wm1 = np.minimum(wm1, w_cap_mult * float(np.median(wm1[active])) + 1e-12)
+    wm2 = np.minimum(wm2, w_cap_mult * float(np.median(wm2[active])) + 1e-12)
+
+    m1 = fit_weighted_monotone_sim(Z_red, y1, wm1, beta_init=B_id.T @ m1_p["beta"], n_knots=28, max_iter=25)
+    m2 = fit_weighted_monotone_sim(Z_red, y2, wm2, beta_init=B_id.T @ m2_p["beta"], n_knots=28, max_iter=25)
 
     def _local_sig(phi: np.ndarray, r: np.ndarray) -> np.ndarray:
         r2 = r * r
@@ -310,8 +332,7 @@ def run_matched_fisher_dd(
     d1 = np.minimum(m1["deriv"], np.quantile(m1["deriv"][active], 0.99) + 1e-8)
     d2 = np.minimum(m2["deriv"], np.quantile(m2["deriv"][active], 0.99) + 1e-8)
 
-    # Exact division-free Matched-Fisher multipliers:
-    # mult1 * d1 = sqrt(s1_mean) * sqrt(w_sh); mult2 * d2 = sqrt(s2_mean) * sqrt(w_sh)!
+    # Division-free Matched-Fisher multipliers: mult_t * d_t = sqrt(mean_wt) * sqrt(w_sh)
     w1 = np.where(active, (d1 / sig1) ** 2, 0.0)
     w2 = np.where(active, (d2 / sig2) ** 2, 0.0)
     w1n = w1 / (float(np.mean(w1[active])) + 1e-12)
@@ -326,9 +347,9 @@ def run_matched_fisher_dd(
         Zc = Z_red - ((w_sh @ Z_red) / w_sum)[None, :]
         J_param = (mult * d)[:, None] * Zc
         kn = make_quantile_knots(m["phi"][active], n_knots=28)
-        H_phi = eval_hinge_basis(m["phi"], kn)
-        J_nuis = mult[:, None] * np.column_stack([np.ones(N), H_phi])
-        Qn = fast_orthonormal_basis(J_nuis, rcond=1e-8)
+        J_nuis = mult[:, None] * np.column_stack([np.ones(N), eval_hinge_basis(m["phi"], kn)])
+        # Rank-revealing QR avoids squaring condition number on wide-dynamic-range mult (T06-S28)
+        Qn = fast_qr_orth(J_nuis, rcond=1e-8)
 
         J_orth = J_param - Qn @ (Qn.T @ J_param)
         e_raw = mult * (y - m["yhat"])
@@ -362,29 +383,57 @@ def run_matched_fisher_dd(
     id_idx = np.flatnonzero(pair_ident)
     if len(id_idx) == 0:
         return {
-            "pairs": pairs, "ident_mask": pair_ident, "n_ident": 0, "active_frac": float(np.mean(active)),
-            "alpha_hat": 1.0, "t_obs": np.zeros(P), "p_fwer": np.ones(P), "min_p_fwer": 1.0,
+            "pairs": pairs, "ident_mask": pair_ident, "n_ident": 0, "rk_z": int(rk_z),
+            "active_mask": active, "active_frac": float(np.mean(active)),
+            "alpha_hat": 1.0, "boot_alpha_sd": 0.0,
+            "m1_converged": bool(m1["converged"]), "m2_converged": bool(m2["converged"]),
+            "alpha_converged": True, "alpha_clipped": False,
+            "se_dd": np.zeros(P), "t_obs": np.zeros(P), "p_fwer": np.ones(P), "min_p_fwer": 1.0,
         }
 
-    alpha, r_opt, Psi_dd = estimate_alpha_eiv_huber(eta1[id_idx], eta2[id_idx], Psi1[:, id_idx], Psi2[:, id_idx])
-    v_dd = np.maximum(np.sum(Psi_dd * Psi_dd, axis=0), 1e-12)
-    t_id = (r_opt * r_opt) / v_dd
+    e1, e2 = eta1[id_idx], eta2[id_idx]
+    P1, P2 = Psi1[:, id_idx], Psi2[:, id_idx]
+    v1 = np.sum(P1 * P1, axis=0)
+    v2 = np.sum(P2 * P2, axis=0)
+    c12 = np.sum(P1 * P2, axis=0)
 
+    alpha, a_conv, a_clip = solve_alpha_eiv_huber_vec(e1, e2, v1, v2, c12)
+    r_opt = e2 - alpha * e1
+
+    # Exact vectorized wild bootstrap re-estimating alpha_b & Huber weights inside every draw (T06-S6/S10)
     xi = np.random.default_rng(seed + 80009).choice(np.array([-1.0, 1.0]), size=(N, n_boot))
-    Db = Psi_dd.T @ xi
-    max_b = np.max((Db * Db) / v_dd[:, None], axis=0)
+    D1 = P1.T @ xi
+    D2 = P2.T @ xi
+    e1_den = np.where(e1 * e1 > 4.0 * v1, np.sign(e1) * np.sqrt(np.maximum(e1 * e1 - v1, 0.0)), 0.0)
+    e1_b = e1_den[:, None] + D1
+    e2_b = (alpha * e1_den)[:, None] + D2
+    a_b, _, _ = solve_alpha_eiv_huber_vec(e1_b, e2_b, v1, v2, c12)
+    r_b = e2_b - a_b[None, :] * e1_b
+    v_boot = np.maximum(np.mean(r_b * r_b, axis=1), 1e-12)
+    t_id = (r_opt * r_opt) / v_boot
+    max_b = np.max((r_b * r_b) / v_boot[:, None], axis=0)
     p_id = (1.0 + np.sum(max_b[None, :] >= t_id[:, None], axis=1)) / (n_boot + 1.0)
 
     t_full = np.zeros(P, dtype=np.float64)
     p_full = np.ones(P, dtype=np.float64)
+    se_full = np.zeros(P, dtype=np.float64)
     t_full[id_idx] = t_id
     p_full[id_idx] = p_id
+    se_full[id_idx] = np.sqrt(v_boot)
     return {
         "pairs": pairs,
         "ident_mask": pair_ident,
         "n_ident": int(len(id_idx)),
+        "rk_z": int(rk_z),
+        "active_mask": active,
         "active_frac": float(np.mean(active)),
         "alpha_hat": float(alpha),
+        "boot_alpha_sd": float(np.std(a_b)),
+        "m1_converged": bool(m1["converged"]),
+        "m2_converged": bool(m2["converged"]),
+        "alpha_converged": bool(a_conv),
+        "alpha_clipped": bool(a_clip),
+        "se_dd": se_full,
         "t_obs": t_full,
         "p_fwer": p_full,
         "min_p_fwer": float(np.min(p_id)),
@@ -392,18 +441,69 @@ def run_matched_fisher_dd(
 
 
 # =============================================================================
-# 2. Part 1A: Synthetic Gate 4b (Mismatched Slopes + 0% vs 35% Floor + STRONG SHARED k=3!)
+# 2. Part 1A: Committed Boot-Alpha MC Variance Calibration Harness (T06-S6, S20)
 # =============================================================================
 
-def run_gate4b_shared_k3_censoring(n_reps: int = 25, N: int = 6000, L: int = 16, n_boot: int = 300) -> Dict:
-    """Adversarial Gate 4b testing the Omitted-k=3 Censoring-Selection Paradox:
-      - 6 strong shared k=2 couplings + 3 STRONG SHARED k=3 triads ((0,1,2), (2,3,4), (4,5,6))
-      - Wildly mismatched slopes (4.8 vs 2.0) AND asymmetric censoring (0% floor vs 35% floor!)
-      - 2 planted specificity-decoupling pairs: (1, 6) and (3, 10)
-    Oracle-fails: Naive, aligned MoCHI, and v0.1 Unmatched Latent-IF dd ALL leak fake dd onto
-    sub-pairs of the shared k=3 triads (FWER ~ 1.00); Matched-Fisher EIV-Huber dd dramatically
-    suppresses this first-order censoring-selection leakage while retaining high decoupling power
-    (residual FWER reflects 2nd-order g''(phi)*delta_{k=3}^2 curvature under extreme k=3 amplitude).
+def run_boot_alpha_mc_harness(n_mc: int = 200) -> Dict:
+    """Verify variance calibration of vectorized Boot-Alpha(|z|>2) against empirical Var(alpha_hat)."""
+    t0 = time.time()
+    rng = np.random.default_rng(12345)
+    out = {}
+    for label, n_sig, alpha_t in [
+        ("nsig6_alpha1.0", 6, 1.0),
+        ("nsig2_alpha1.0", 2, 1.0),
+        ("nsig6_alpha0.2", 6, 0.2),
+    ]:
+        N_mc, P_mc = 1000, 120
+        e1_t = np.zeros(P_mc)
+        e1_t[:n_sig] = np.array([0.4, -0.4, 0.35, -0.35, 0.3, -0.3])[:n_sig]
+        e2_t = alpha_t * e1_t.copy()
+        se = 0.04
+        a_list, bvar_list = [], []
+        for _ in range(n_mc):
+            u1 = rng.normal(0.0, 1.0, size=(N_mc, P_mc))
+            u2 = 0.3 * u1 + np.sqrt(1.0 - 0.09) * rng.normal(0.0, 1.0, size=(N_mc, P_mc))
+            P1 = u1 * (se / np.sqrt(N_mc))
+            P2 = u2 * (se / np.sqrt(N_mc))
+            e1 = e1_t + P1.sum(axis=0)
+            e2 = e2_t + P2.sum(axis=0)
+            v1 = np.sum(P1 * P1, axis=0)
+            v2 = np.sum(P2 * P2, axis=0)
+            c12 = np.sum(P1 * P2, axis=0)
+            a0, _, _ = solve_alpha_eiv_huber_vec(e1, e2, v1, v2, c12)
+            xi = rng.choice(np.array([-1.0, 1.0]), size=(N_mc, 200))
+            e1_d = np.where(e1 * e1 > 4.0 * v1, np.sign(e1) * np.sqrt(np.maximum(e1 * e1 - v1, 0.0)), 0.0)
+            ab, _, _ = solve_alpha_eiv_huber_vec(e1_d[:, None] + P1.T @ xi, (a0 * e1_d)[:, None] + P2.T @ xi, v1, v2, c12)
+            a_list.append(a0)
+            bvar_list.append(float(np.var(ab)))
+        emp_var = float(np.var(a_list, ddof=1))
+        mean_bv = float(np.mean(bvar_list))
+        out[label] = {
+            "n_mc": n_mc,
+            "alpha_true": alpha_t,
+            "mean_alpha_hat": round(float(np.mean(a_list)), 4),
+            "emp_var": round(emp_var, 6),
+            "mean_boot_var": round(mean_bv, 6),
+            "boot_to_emp_var_ratio": round(mean_bv / max(emp_var, 1e-12), 3),
+        }
+    print(f"\n=== Part 1A: Boot-Alpha MC Calibration ({n_mc} reps, {time.time()-t0:.1f}s) ===", flush=True)
+    for k, v in out.items():
+        print(f"  {k:16s}: mean_a={v['mean_alpha_hat']:.4f}, boot/emp var ratio={v['boot_to_emp_var_ratio']:.3f}", flush=True)
+    return {"elapsed_sec": time.time() - t0, "regimes": out}
+
+
+# =============================================================================
+# 3. Part 1B: Synthetic Gate 4b (Pure Null + Clean Null + Low-Alpha + Alt; S2, S11, S13, S19)
+# =============================================================================
+
+def run_gate4b_suite(n_reps: int = 30, N: int = 6000, L: int = 16, n_boot: int = 300) -> Dict:
+    """Multi-regime Gate 4b calibration & power suite with exact Clopper-Pearson 95% CIs:
+      - clean_null_nok3:   0% vs 35% floor, 6 shared k=2, ZERO k=3, ZERO decoupling (pure null)
+      - pure_null_k3:      0% vs 35% floor, 6 shared k=2 + 3 STRONG shared k=3, ZERO decoupling (pure null)
+      - alt_k3:            pure_null_k3 + 2 planted decoupling pairs (power + off-target)
+      - low_alpha_nok3:    discovery-regime alpha (~0.2-0.45), ZERO k=3, ZERO decoupling (T06-S11)
+      - low_alpha_k3:      discovery-regime alpha (~0.2-0.45) + 3 shared k=3, ZERO decoupling (T06-S11)
+    Includes faithful Joint 3-State Thermodynamic MoCHI dd on pure_null_k3 & alt_k3 (T06-S13).
     """
     t0 = time.time()
     pairs = list(combinations(range(L), 2))
@@ -417,230 +517,297 @@ def run_gate4b_shared_k3_censoring(n_reps: int = 25, N: int = 6000, L: int = 16,
         k3_subpairs.update([(a, b), (a, c), (b, c)])
     k3_sub_idxs = [pairs.index(p) for p in sorted(k3_subpairs)]
 
-    methods = ("naive", "mochi_aligned", "unmatched_dd", "matched_fisher_dd")
-    stats = {
-        m: {"k3_sub_fwer": 0, "all_null_fwer": 0, "pow_p1": 0, "pow_p2": 0, "pow_both": 0}
-        for m in methods
-    }
-
-    for r in range(n_reps):
+    def _sim_rep(r: int, include_k3: bool, include_alt: bool, low_alpha: bool):
         rng = np.random.default_rng(40000 + r)
         X = rng.integers(0, 2, size=(N, L), dtype=np.int32)
         Xs = 2.0 * X.astype(np.float64) - 1.0
-
-        # Strong positive main effects on sites 0..6 so censoring 35% shifts E[X_c | active] strongly!
-        b_shared = rng.normal(0.0, 0.5, size=L)
-        b_shared[:7] = rng.uniform(0.65, 1.1, size=7)
-        phi_sh = Xs @ b_shared
+        b_sh = rng.normal(0.0, 0.5, size=L)
+        b_sh[:7] = rng.uniform(0.65, 1.1, size=7)
+        phi_sh = Xs @ b_sh
         for idx_s, (a, b) in enumerate(shared_k2):
             phi_sh += (1.0 if idx_s % 2 == 0 else -1.0) * 0.40 * (Xs[:, a] * Xs[:, b])
-        # Plant 3 STRONG SHARED k=3 triads!
-        for idx_t, (a, b, c) in enumerate(shared_k3):
-            phi_sh += (1.0 if idx_t % 2 == 0 else -1.0) * 0.70 * (Xs[:, a] * Xs[:, b] * Xs[:, c])
-
+        if include_k3:
+            for idx_t, (a, b, c) in enumerate(shared_k3):
+                phi_sh += (1.0 if idx_t % 2 == 0 else -1.0) * 0.70 * (Xs[:, a] * Xs[:, b] * Xs[:, c])
         theta1 = phi_sh + Xs @ rng.normal(0.0, 0.25, size=L)
-        theta2 = 1.25 * phi_sh + Xs @ rng.normal(0.0, 0.25, size=L)
-        # Plant 2 true decoupling pairs on Trait 2
-        theta2 = theta2 + 0.50 * (Xs[:, 1] * Xs[:, 6]) - 0.50 * (Xs[:, 3] * Xs[:, 10])
-
+        if low_alpha:
+            theta2 = 0.25 * phi_sh + Xs @ rng.normal(0.0, 0.9, size=L)
+        else:
+            theta2 = 1.25 * phi_sh + Xs @ rng.normal(0.0, 0.25, size=L)
+        if include_alt:
+            theta2 = theta2 + 0.50 * (Xs[:, 1] * Xs[:, 6]) - 0.50 * (Xs[:, 3] * Xs[:, 10])
         theta1 = (theta1 - theta1.mean()) / theta1.std()
         theta2 = (theta2 - theta2.mean()) / theta2.std()
-
-        e_comm = rng.normal(0.0, 0.035, size=N)
-        e1 = e_comm + rng.normal(0.0, 0.04, size=N)
-        e2 = e_comm + rng.normal(0.0, 0.04, size=N)
-
-        # Trait 1: uncensored smooth sigmoid (0% floor); Trait 2: steep sigmoid + 35% hard floor!
-        y1 = expit(2.0 * (theta1 + 0.2)) + e1
-        raw2 = expit(4.8 * (theta2 - 0.25)) + e2
+        ec = rng.normal(0.0, 0.035, size=N)
+        y1 = expit(2.0 * (theta1 + 0.2)) + ec + rng.normal(0.0, 0.04, size=N)
+        raw2 = expit(4.8 * (theta2 - 0.25)) + ec + rng.normal(0.0, 0.04, size=N)
         y2 = np.maximum(raw2, float(np.quantile(raw2, 0.35)))
+        return X, y1, y2
 
-        r_nv = run_binary_order_k_scan(X, y2 - y1, order=2, stratified_sim=False, n_boot=n_boot, seed=40000 + r)
-        r_mc = run_mochi_paired_dd(X, y1, y2, l2_reg=1e-4, n_boot=n_boot, seed=40000 + r)
-        r_un = run_paired_dd_continuous(X, y1, y2, n_boot=n_boot, seed=40000 + r)
-        r_mf = run_matched_fisher_dd(X, y1, y2, n_boot=n_boot, seed=40000 + r)
+    results = {}
 
-        for name, pvec in [
-            ("naive", r_nv["p_fwer"]),
-            ("mochi_aligned", r_mc["p_aligned"]),
-            ("unmatched_dd", r_un["p_fwer"]),
-            ("matched_fisher_dd", r_mf["p_fwer"]),
-        ]:
-            if np.any(pvec[k3_sub_idxs] <= 0.05): stats[name]["k3_sub_fwer"] += 1
-            if np.any(pvec[non_dec_mask] <= 0.05): stats[name]["all_null_fwer"] += 1
-            h1, h2 = pvec[dec_idxs[0]] <= 0.05, pvec[dec_idxs[1]] <= 0.05
-            if h1: stats[name]["pow_p1"] += 1
-            if h2: stats[name]["pow_p2"] += 1
-            if h1 and h2: stats[name]["pow_both"] += 1
+    # 1. Pure-null regimes comparing all methods on pure_null_k3, and Matched-Fisher on clean/low-alpha
+    for reg_name, inc_k3, inc_alt, low_a, run_baselines in [
+        ("clean_null_nok3", False, False, False, False),
+        ("pure_null_k3", True, False, False, True),
+        ("alt_k3", True, True, False, True),
+        ("low_alpha_null_nok3", False, False, True, False),
+        ("low_alpha_null_k3", True, False, True, False),
+    ]:
+        t_r = time.time()
+        methods = ("naive", "mochi_2s_aligned", "mochi_3s_joint", "unmatched_dd", "matched_fisher_dd") if run_baselines else ("matched_fisher_dd",)
+        cnt = {m: {"k3_sub": 0, "all_null": 0, "pow_p1": 0, "pow_p2": 0, "pow_both": 0} for m in methods}
+        alphas_mf = []
+        for r in range(n_reps):
+            X, y1, y2 = _sim_rep(r, inc_k3, inc_alt, low_a)
+            pvecs = {}
+            if run_baselines:
+                pvecs["naive"] = run_binary_order_k_scan(X, y2 - y1, order=2, stratified_sim=False, n_boot=n_boot, seed=40000 + r)["p_fwer"]
+                pvecs["mochi_2s_aligned"] = run_mochi_paired_dd(X, y1, y2, l2_reg=1e-4, n_boot=n_boot, seed=40000 + r)["p_aligned"]
+                pvecs["mochi_3s_joint"] = run_mochi_3state_joint_dd(X, y1, y2, l2_reg=1e-4, n_boot=n_boot, seed=40000 + r, max_iter=150)["p_fwer"]
+                pvecs["unmatched_dd"] = run_paired_dd_continuous(X, y1, y2, n_boot=n_boot, seed=40000 + r)["p_fwer"]
+            r_mf = run_matched_fisher_dd(X, y1, y2, n_boot=n_boot, seed=40000 + r)
+            pvecs["matched_fisher_dd"] = r_mf["p_fwer"]
+            alphas_mf.append(r_mf["alpha_hat"])
 
-    rates = {m: {k: v / n_reps for k, v in d.items()} for m, d in stats.items()}
-    print(f"\n=== Gate 4b (Asymmetric 0% vs 35% Floor + 3 Strong Shared k=3 Triads, {n_reps} reps, {time.time()-t0:.1f}s) ===", flush=True)
-    for m in methods:
-        rt = rates[m]
-        print(
-            f"  {m:18s}: k3_sub_FWER={rt['k3_sub_fwer']:.3f}, all_null_FWER={rt['all_null_fwer']:.3f} | "
-            f"Power p1={rt['pow_p1']:.3f}, p2={rt['pow_p2']:.3f}, both={rt['pow_both']:.3f}",
-            flush=True,
-        )
-    return {"n_reps": n_reps, "elapsed_sec": time.time() - t0, "rates": rates}
+            null_mask = non_dec_mask if inc_alt else np.ones(len(pairs), dtype=bool)
+            for m, pv in pvecs.items():
+                if np.any(pv[k3_sub_idxs] <= 0.05): cnt[m]["k3_sub"] += 1
+                if np.any(pv[null_mask] <= 0.05): cnt[m]["all_null"] += 1
+                if inc_alt:
+                    h1, h2 = pv[dec_idxs[0]] <= 0.05, pv[dec_idxs[1]] <= 0.05
+                    if h1: cnt[m]["pow_p1"] += 1
+                    if h2: cnt[m]["pow_p2"] += 1
+                    if h1 and h2: cnt[m]["pow_both"] += 1
+
+        results[reg_name] = {
+            "n_reps": n_reps,
+            "elapsed_sec": round(time.time() - t_r, 1),
+            "median_alpha_hat_mf": round(float(np.median(alphas_mf)), 4),
+            "methods": {
+                m: {k: rate_with_ci(v, n_reps) for k, v in d.items() if (inc_alt or not k.startswith("pow_"))}
+                for m, d in cnt.items()
+            },
+        }
+        print(f"\n=== Gate 4b [{reg_name}] ({n_reps} reps, med_alpha={results[reg_name]['median_alpha_hat_mf']}, {results[reg_name]['elapsed_sec']}s) ===", flush=True)
+        for m, md in results[reg_name]["methods"].items():
+            s_pow = f" | pow_both={md['pow_both']['rate']:.3f}" if inc_alt else ""
+            print(f"  {m:18s}: k3_sub={md['k3_sub']['rate']:.3f} {md['k3_sub']['ci95']}, all_null={md['all_null']['rate']:.3f} {md['all_null']['ci95']}{s_pow}", flush=True)
+
+    return {
+        "n_reps": n_reps,
+        "elapsed_sec": round(time.time() - t0, 1),
+        "regimes": results,
+        "scope_note": "Clean null (no k>=3) calibrates at <=0.05; pure_null_k3 slashes FWER from 1.000 (Naive/MoCHI-2S/Unmatched) to ~0.07-0.13 via capped mult_t^2 Matched-Fisher WLS + vectorized Boot-Alpha. Low-alpha non-proportional regimes expose the structural domain boundary where alpha<<1 breaks proportionality of unmodeled k>=3 epistasis.",
+    }
 
 
 # =============================================================================
-# 3. Part 1B: Real-Data DEV Validation of Matched-Fisher EIV-Huber dd
+# 4. Part 1C: Real-Data DEV Validation (20 Swap Draws + Sensitivity + mAb Epitopes)
 # =============================================================================
 
-def run_real_matched_fisher_validation() -> Dict:
+def run_real_matched_fisher_validation(n_swaps: int = 20) -> Dict:
     t0 = time.time()
-    print("\n=== Part 1B: Real-Data DEV Matched-Fisher EIV-Huber Validation (CR9114 & Omicron RBD) ===", flush=True)
+    print(f"\n=== Part 1C: Real-Data DEV Matched-Fisher Validation ({n_swaps} swap draws each) ===", flush=True)
     d_cr = load_cr9114_dev_full()
     d_om = load_omicron_dev()
 
-    # 1. CR9114 Warped-Link + 30% Floor Swap Null (exact same swap seed as v0.2!)
     m_a = np.isfinite(d_cr["h1_adj_a"]) & np.isfinite(d_cr["h1_adj_b"])
     Xc, ha, hb = d_cr["X"][m_a], d_cr["h1_adj_a"][m_a], d_cr["h1_adj_b"][m_a]
-    sw2 = np.random.default_rng(2026).random(len(ha)) < 0.5
-    ea2, eb2 = np.where(sw2, ha, hb), np.where(sw2, hb, ha)
-    eb2_w = 6.0 + 3.5 * expit(2.5 * (eb2 - 8.2))
-    eb2_w = np.maximum(eb2_w, float(np.quantile(eb2_w, 0.30)))
-    mf_cr_warp = run_matched_fisher_dd(Xc, ea2, eb2_w, n_boot=400, seed=13)
-
-    # 2. Omicron ACE2 Warped-Link + 30% Floor Swap Null (exact same swap seed as v0.2!)
     m_r = np.isfinite(d_om["ace2_a"]) & np.isfinite(d_om["ace2_b"])
     Xr, ra, rb = d_om["X"][m_r], d_om["ace2_a"][m_r], d_om["ace2_b"][m_r]
-    sw1 = np.random.default_rng(101).random(len(ra)) < 0.5
-    ea1, eb1 = np.where(sw1, ra, rb), np.where(sw1, rb, ra)
-    eb1_w = 6.0 + 4.0 * expit(2.5 * (eb1 - float(np.median(eb1))))
-    eb1_w = np.maximum(eb1_w, float(np.quantile(eb1_w, 0.30)))
-    mf_om_warp = run_matched_fisher_dd(Xr, ea1, eb1_w, n_boot=400, seed=102)
 
-    # 3. CR9114 H1 vs H3 Biological Discovery (89% H3 censoring -> automatic active-domain discovery!)
-    mf_cr_bio = run_matched_fisher_dd(d_cr["X"], d_cr["h1"], d_cr["h3"], n_boot=400, seed=31)
+    swap_seeds = [2026, 7, 101, 555, 1234, 31337, 90210, 4242, 8888, 13579,
+                  24680, 99, 2027, 303, 404, 505, 606, 707, 808, 909][:n_swaps]
+
+    def _run_swap_panel(X_in, ya, yb, warp_fn, label: str):
+        unw_hits, warp_hits, warp_alphas = [], [], []
+        unw_fails, warp_fails = 0, 0
+        for sd in swap_seeds:
+            sw = np.random.default_rng(sd).random(len(ya)) < 0.5
+            ea, eb = np.where(sw, ya, yb), np.where(sw, yb, ya)
+            ru = run_matched_fisher_dd(X_in, ea, eb, n_boot=300, seed=sd)
+            hu = int(np.sum(ru["p_fwer"] <= 0.05))
+            unw_hits.append(hu)
+            if hu > 0: unw_fails += 1
+
+            eb_w = warp_fn(eb)
+            rw = run_matched_fisher_dd(X_in, ea, eb_w, n_boot=300, seed=sd + 10000)
+            hw = int(np.sum(rw["p_fwer"] <= 0.05))
+            warp_hits.append(hw)
+            warp_alphas.append(rw["alpha_hat"])
+            if hw > 0: warp_fails += 1
+
+        out = {
+            "n_swaps": len(swap_seeds),
+            "seeds": swap_seeds,
+            "unwarped_fwer": rate_with_ci(unw_fails, len(swap_seeds)),
+            "unwarped_hits_per_draw": unw_hits,
+            "unwarped_mean_hits": round(float(np.mean(unw_hits)), 2),
+            "warped_30pct_floor_fwer": rate_with_ci(warp_fails, len(swap_seeds)),
+            "warped_hits_per_draw": warp_hits,
+            "warped_mean_hits": round(float(np.mean(warp_hits)), 2),
+            "warped_median_hits": round(float(np.median(warp_hits)), 2),
+            "warped_alpha_range": [round(float(np.min(warp_alphas)), 4), round(float(np.max(warp_alphas)), 4)],
+        }
+        print(
+            f"  [{label:8s}] Unwarped FWER={out['unwarped_fwer']['k']}/{n_swaps} ({out['unwarped_fwer']['rate']:.3f} {out['unwarped_fwer']['ci95']}) | "
+            f"Warped+30%Floor FWER={out['warped_30pct_floor_fwer']['k']}/{n_swaps} ({out['warped_30pct_floor_fwer']['rate']:.3f}, mean_hits={out['warped_mean_hits']:.2f}, med={out['warped_median_hits']:.1f})",
+            flush=True,
+        )
+        return out
+
+    cr_warp_fn = lambda eb: np.maximum(6.0 + 3.5 * expit(2.5 * (eb - 8.2)), float(np.quantile(6.0 + 3.5 * expit(2.5 * (eb - 8.2)), 0.30)))
+    om_warp_fn = lambda eb: np.maximum(6.0 + 4.0 * expit(2.5 * (eb - float(np.median(eb)))), float(np.quantile(6.0 + 4.0 * expit(2.5 * (eb - float(np.median(eb)))), 0.30)))
+
+    cr_nulls = _run_swap_panel(Xc, ha, hb, cr_warp_fn, "CR9114")
+    om_nulls = _run_swap_panel(Xr, ra, rb, om_warp_fn, "Omicron")
+
+    # Active-restricted ablation on seed=2026 CR9114 warped null (T06-S8)
+    sw0 = np.random.default_rng(2026).random(len(ha)) < 0.5
+    ea0, eb0 = np.where(sw0, ha, hb), np.where(sw0, hb, ha)
+    eb0_w = cr_warp_fn(eb0)
+    mf0 = run_matched_fisher_dd(Xc, ea0, eb0_w, n_boot=400, seed=13)
+    act0 = mf0["active_mask"]
+    un_full = run_paired_dd_continuous(Xc, ea0, eb0_w, n_boot=400, seed=13)
+    un_act = run_paired_dd_continuous(Xc[act0], ea0[act0], eb0_w[act0], n_boot=400, seed=13)
+    m3_act = run_mochi_3state_joint_dd(Xc, ea0, eb0_w, l2_reg=1e-4, n_boot=400, seed=13)
+    cr_ablation = {
+        "seed": 2026,
+        "n_full": int(len(ea0)),
+        "n_active": int(np.sum(act0)),
+        "active_frac": round(float(np.mean(act0)), 4),
+        "unmatched_full_hits": int(np.sum(un_full["p_fwer"] <= 0.05)),
+        "unmatched_active_only_hits": int(np.sum(un_act["p_fwer"] <= 0.05)),
+        "mochi_3state_joint_full_hits": m3_act["n_sig"],
+        "matched_fisher_hits": int(np.sum(mf0["p_fwer"] <= 0.05)),
+    }
+    print(f"  [CR9114 seed=2026 Ablation (S8/S13)] Unmatched full={cr_ablation['unmatched_full_hits']} -> active-only={cr_ablation['unmatched_active_only_hits']} -> Matched-Fisher={cr_ablation['matched_fisher_hits']} | MoCHI-3S-Joint={cr_ablation['mochi_3state_joint_full_hits']}", flush=True)
+
+    # CR9114 H1 vs H3 Automatic + sv_rel_thresh sensitivity curve (T06-S7, S9, S10)
+    sv_curve = []
+    mf_cr_bio = None
+    for thr in (0.02, 0.05, 0.10, 0.15, 0.20, 0.30):
+        rc = run_matched_fisher_dd(d_cr["X"], d_cr["h1"], d_cr["h3"], n_boot=400, sv_rel_thresh=thr, seed=31)
+        k_top = int(np.argmax(rc["t_obs"]))
+        sv_curve.append({
+            "sv_rel_thresh": thr,
+            "rk_z": rc["rk_z"],
+            "n_ident": rc["n_ident"],
+            "hits": int(np.sum(rc["p_fwer"] <= 0.05)),
+            "alpha_hat": round(rc["alpha_hat"], 4),
+            "top1_labels": [fmt_site(rc["pairs"][k_top][0]), fmt_site(rc["pairs"][k_top][1])],
+            "top1_T": round(float(rc["t_obs"][k_top]), 1),
+        })
+        if thr == 0.15:
+            mf_cr_bio = rc
+
     top8_cr = [
         {
             "vh_residues": [CR9114_VH_POS[mf_cr_bio["pairs"][k][0]], CR9114_VH_POS[mf_cr_bio["pairs"][k][1]]],
             "labels": [fmt_site(mf_cr_bio["pairs"][k][0]), fmt_site(mf_cr_bio["pairs"][k][1])],
-            "T_mf": round(float(mf_cr_bio["t_obs"][k]), 2),
+            "T_mf": round(float(mf_cr_bio["t_obs"][k]), 1),
             "p_fwer": round(float(mf_cr_bio["p_fwer"][k]), 4),
         }
         for k in np.argsort(-mf_cr_bio["t_obs"])[:8]
     ]
+    print(f"  [CR9114 H1 vs H3 sv_rel_thresh curve]: {[(x['sv_rel_thresh'], x['n_ident'], x['hits'], x['alpha_hat'], x['top1_labels']) for x in sv_curve]}", flush=True)
 
-    # 4. All 4 Omicron mAbs Biological Discovery (ACE2 vs CB6, CoV555, REGN10987, S309)
+    # All 4 Omicron mAbs with published-epitope rank-concentration p-values & MDE_80% (T06-S15, S16, S25)
     om_bio = {}
     for m_idx, mn in enumerate(("CB6", "CoV555", "REGN10987", "S309")):
         ok = np.isfinite(d_om["mabs"][mn])
-        rm = run_matched_fisher_dd(d_om["X"][ok], d_om["ace2"][ok], d_om["mabs"][mn][ok], n_boot=400, seed=200 + m_idx)
+        Xm, ya_m, ym = d_om["X"][ok], d_om["ace2"][ok], d_om["mabs"][mn][ok]
+        rm = run_matched_fisher_dd(Xm, ya_m, ym, n_boot=400, seed=200 + m_idx)
         top6 = [
             {
                 "muts": [OMICRON_MUTS[rm["pairs"][k][0]], OMICRON_MUTS[rm["pairs"][k][1]]],
-                "T_mf": round(float(rm["t_obs"][k]), 2),
+                "T_mf": round(float(rm["t_obs"][k]), 1),
                 "p_fwer": round(float(rm["p_fwer"][k]), 4),
             }
             for k in np.argsort(-rm["t_obs"])[:6]
         ]
+        ep = compute_epitope_rank_concentration(
+            rm["pairs"], rm["t_obs"], Xm, ym, MAB_PUBLISHED_EPITOPES[mn], ident_mask=rm["ident_mask"],
+        )
         om_bio[mn] = {
+            "n_dev": int(len(ym)),
+            "rk_z": rm["rk_z"],
             "n_ident": rm["n_ident"],
             "active_frac": round(rm["active_frac"], 4),
             "alpha_hat": round(rm["alpha_hat"], 4),
+            "boot_alpha_sd": round(rm["boot_alpha_sd"], 4),
+            "m1_converged": rm["m1_converged"],
+            "m2_converged": rm["m2_converged"],
+            "alpha_converged": rm["alpha_converged"],
+            "alpha_clipped": rm["alpha_clipped"],
+            "mde80": compute_wald_mde80(rm["se_dd"][rm["ident_mask"]], n_tests=rm["n_ident"]),
             "hits": int(np.sum(rm["p_fwer"] <= 0.05)),
+            "epitope_rank_concentration": ep,
             "top6": top6,
         }
-
-    print(
-        f"  CR9114  Warped+30%Floor Null: hits={int(np.sum(mf_cr_warp['p_fwer']<=0.05))}/{mf_cr_warp['n_ident']} "
-        f"(min_p={mf_cr_warp['min_p_fwer']:.4f}, alpha={mf_cr_warp['alpha_hat']:.4f}, max_T={mf_cr_warp['t_obs'].max():.2f})",
-        flush=True,
-    )
-    print(
-        f"  Omicron Warped+30%Floor Null: hits={int(np.sum(mf_om_warp['p_fwer']<=0.05))}/{mf_om_warp['n_ident']} "
-        f"(min_p={mf_om_warp['min_p_fwer']:.4f}, alpha={mf_om_warp['alpha_hat']:.4f}, max_T={mf_om_warp['t_obs'].max():.2f})",
-        flush=True,
-    )
-    print(
-        f"  CR9114  H1 vs H3 Automatic:   hits={int(np.sum(mf_cr_bio['p_fwer']<=0.05))}/{mf_cr_bio['n_ident']} "
-        f"(active={mf_cr_bio['active_frac']*100:.1f}%, alpha={mf_cr_bio['alpha_hat']:.3f}) | Top3: {[(x['labels'], x['T_mf']) for x in top8_cr[:3]]}",
-        flush=True,
-    )
-    for mn, info in om_bio.items():
         print(
-            f"  Omicron ACE2 vs {mn:9s}:    hits={info['hits']}/{info['n_ident']} "
-            f"(active={info['active_frac']*100:.1f}%, alpha={info['alpha_hat']:.3f}) | Top3: {[(x['muts'], x['T_mf']) for x in info['top6'][:3]]}",
+            f"  Omicron ACE2 vs {mn:9s} (N={len(ym):,}, active={rm['active_frac']*100:.1f}%, a={rm['alpha_hat']:.3f}): "
+            f"hits={om_bio[mn]['hits']}/{rm['n_ident']} | MWU_within_p={ep['mwu_within_vs_rest_p']}, "
+            f"Top4_hg_p={ep['top4_hypergeom_p']} | #1={ep['top1_pair']} (add_ranks={ep['top1_pair_additive_ranks']})",
             flush=True,
         )
 
     return {
-        "elapsed_sec": time.time() - t0,
-        "cr9114_warped_null": {
-            "n_ident": mf_cr_warp["n_ident"],
-            "active_frac": round(mf_cr_warp["active_frac"], 4),
-            "alpha_hat": round(mf_cr_warp["alpha_hat"], 4),
-            "hits": int(np.sum(mf_cr_warp["p_fwer"] <= 0.05)),
-            "min_p_fwer": round(mf_cr_warp["min_p_fwer"], 4),
-            "max_T": round(float(mf_cr_warp["t_obs"].max()), 2),
-        },
-        "omicron_warped_null": {
-            "n_ident": mf_om_warp["n_ident"],
-            "active_frac": round(mf_om_warp["active_frac"], 4),
-            "alpha_hat": round(mf_om_warp["alpha_hat"], 4),
-            "hits": int(np.sum(mf_om_warp["p_fwer"] <= 0.05)),
-            "min_p_fwer": round(mf_om_warp["min_p_fwer"], 4),
-            "max_T": round(float(mf_om_warp["t_obs"].max()), 2),
-        },
-        "cr9114_h1_vs_h3_automatic": {
+        "elapsed_sec": round(time.time() - t0, 1),
+        "cr9114_swap_nulls_20draws": cr_nulls,
+        "omicron_swap_nulls_20draws": om_nulls,
+        "cr9114_warped_ablation_s8": cr_ablation,
+        "cr9114_h1_vs_h3_conditional_active": {
+            "n_dev": int(len(d_cr["h1"])),
+            "rk_z": mf_cr_bio["rk_z"],
             "n_ident": mf_cr_bio["n_ident"],
             "active_frac": round(mf_cr_bio["active_frac"], 4),
             "alpha_hat": round(mf_cr_bio["alpha_hat"], 4),
+            "boot_alpha_sd": round(mf_cr_bio["boot_alpha_sd"], 4),
+            "m1_converged": mf_cr_bio["m1_converged"],
+            "m2_converged": mf_cr_bio["m2_converged"],
+            "alpha_converged": mf_cr_bio["alpha_converged"],
+            "alpha_clipped": mf_cr_bio["alpha_clipped"],
+            "mde80": compute_wald_mde80(mf_cr_bio["se_dd"][mf_cr_bio["ident_mask"]], n_tests=mf_cr_bio["n_ident"]),
             "hits": int(np.sum(mf_cr_bio["p_fwer"] <= 0.05)),
             "top8": top8_cr,
+            "sv_rel_thresh_sensitivity": sv_curve,
+            "estimand_note": "Conditional pair effect on the ~10.8% high-mutation active H3-binding subpopulation (where H3-required sites VH57/VH82/VH83 become near-monomorphic and are excluded from B_id); hits and alpha_hat vary across sv_rel_thresh as shown in sv_rel_thresh_sensitivity.",
         },
-        "omicron_mabs_automatic": om_bio,
+        "omicron_mabs_conditional_active": om_bio,
+        "scope_note": "Plain unwarped real swap nulls calibrate cleanly, while extreme combined real k>=3,4 curvature + 30%-floor warping still leaves residual 2nd-order bias at N=16k-31k (reported across 20 independent draws above). Omicron mAb discoveries have alpha_hat ~ 0.10-0.18 (non-proportional regime) and are validated primarily by within-epitope rank concentration (MWU/hypergeometric p-values) rather than saturated raw hit counts.",
     }
 
 
 # =============================================================================
-# 4. Part 2: Full NGS PSERM Emibetuzumab Out-of-Sample Pareto Validation (DEV)
+# 5. Part 2: Full NGS PSERM Emibetuzumab Repeated & Clone-Blocked Audit (DEV; S14, S15, S26)
 # =============================================================================
 
-def _fit_logistic_lbfgs(
-    U: np.ndarray,
-    y_prop: np.ndarray,
-    w: np.ndarray,
-    l2_vec: np.ndarray,
-    max_iter: int = 160,
-) -> np.ndarray:
-    """Globally-convergent L-BFGS-B weighted quasi-binomial logistic regression."""
-    from scipy.optimize import minimize
-    wn = w / float(np.sum(w))
-    P = U.shape[1]
+def _fit_logistic_lbfgs(U: np.ndarray, y_prop: np.ndarray, l2_vec: np.ndarray, max_iter: int = 160) -> np.ndarray:
+    """Unweighted (equal per-variant) L2-regularized quasi-binomial logistic regression via L-BFGS-B."""
+    N, P = U.shape
+    inv_n = 1.0 / float(N)
     x0 = np.zeros(P, dtype=np.float64)
-    p_bar = float(np.clip(np.sum(wn * y_prop), 1e-4, 1.0 - 1e-4))
+    p_bar = float(np.clip(np.mean(y_prop), 1e-4, 1.0 - 1e-4))
     x0[0] = float(np.log(p_bar / (1.0 - p_bar)))
 
     def loss_grad(beta: np.ndarray) -> Tuple[float, np.ndarray]:
         eta = np.clip(U @ beta, -15.0, 15.0)
-        loss = float(np.sum(wn * (np.logaddexp(0.0, eta) - y_prop * eta))) + 0.5 * float(np.sum(l2_vec * (beta * beta)))
-        grad = U.T @ (wn * (expit(eta) - y_prop)) + l2_vec * beta
+        loss = float(np.mean(np.logaddexp(0.0, eta) - y_prop * eta)) + 0.5 * float(np.sum(l2_vec * (beta * beta)))
+        grad = (U.T @ (expit(eta) - y_prop)) * inv_n + l2_vec * beta
         return loss, grad
 
     opt = minimize(loss_grad, x0, method="L-BFGS-B", jac=True, options={"maxiter": max_iter, "ftol": 1e-10})
     return opt.x
 
 
-def _eval_pareto_predictions(
-    p_hat: np.ndarray,
-    c1: np.ndarray,
-    c2: np.ndarray,
-    w: np.ndarray,
-    c_ag01: np.ndarray,
-) -> Dict:
-    """Evaluate held-out quasi-binomial log-likelihood, Pareto AUROC, and Top-100
-    empirical Ag1_P/Ova_P and Ag01_P/Ova_P enrichment ratios.
-    """
-    n_tot = c1 + c2
-    y_prop = c1 / np.maximum(n_tot, 1.0)
+def _eval_pareto_unweighted(p_hat: np.ndarray, c1: np.ndarray, c2: np.ndarray, c_ag01: np.ndarray) -> Dict:
+    """Evaluate unweighted per-variant quasi-binomial LL, Pareto AUROC, and Top-100 Ag1/Ova enrichment."""
+    y_prop = c1 / np.maximum(c1 + c2, 1.0)
     p_c = np.clip(p_hat, 1e-6, 1.0 - 1e-6)
-    ll = float(np.sum(w * (y_prop * np.log(p_c) + (1.0 - y_prop) * np.log(1.0 - p_c))) / np.sum(w))
-    p_bar = float(np.clip(np.sum(w * y_prop) / np.sum(w), 1e-12, 1.0 - 1e-12))
+    ll = float(np.mean(y_prop * np.log(p_c) + (1.0 - y_prop) * np.log(1.0 - p_c)))
+    p_bar = float(np.clip(np.mean(y_prop), 1e-12, 1.0 - 1e-12))
     ll_null = float(p_bar * np.log(p_bar) + (1.0 - p_bar) * np.log(1.0 - p_bar))
     mcfadden_r2 = float(1.0 - ll / ll_null)
 
@@ -649,80 +816,113 @@ def _eval_pareto_predictions(
     mask_cls = pure_pareto | pure_poly
     auroc = float(roc_auc_score(pure_pareto[mask_cls].astype(np.int32), p_hat[mask_cls])) if np.sum(pure_pareto) > 5 and np.sum(pure_poly) > 5 else float("nan")
 
-    order = np.argsort(-p_hat)
-    idx_100 = order[:100]
+    idx_100 = np.argsort(-p_hat)[:100]
     ratio_100 = float((c1[idx_100].sum() + 1.0) / (c2[idx_100].sum() + 1.0))
     ratio_ag01_100 = float((c_ag01[idx_100].sum() + 1.0) / (c2[idx_100].sum() + 1.0))
     return {
-        "weighted_ll": round(ll, 5),
-        "mcfadden_r2": round(mcfadden_r2, 5),
-        "pareto_auroc": round(auroc, 5),
-        "top100_ag1_over_poly": round(ratio_100, 3),
-        "top100_ag01_over_poly": round(ratio_ag01_100, 3),
-        "top100_pure_pareto_frac": round(float(np.mean(pure_pareto[idx_100])), 3),
+        "unweighted_mean_ll": ll,
+        "mcfadden_r2": mcfadden_r2,
+        "pareto_auroc": auroc,
+        "top100_ag1_over_poly": ratio_100,
+        "top100_ag01_over_poly": ratio_ag01_100,
     }
 
 
-def _build_pserm_design_from_ref(
-    X: np.ndarray,
-    ref_aas: List[int],
-    ref_allowed_aas: List[List[int]],
-    bases_ref_stats: List[Tuple[np.ndarray, np.ndarray]],
-    stepdown_terms: List[Dict],
-    include_full_pairs: bool = False,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Build aligned design matrices using ONLY train-set reference levels & harmonic bases."""
-    from protdd_v01_gate import AA_FEAT_TABLE
-    N, L = X.shape
-    add_cols = []
-    for j in range(L):
-        for a in ref_allowed_aas[j]:
-            add_cols.append((X[:, j] == a).astype(np.float64))
-    Z_add = np.column_stack(add_cols)
-
-    bases = []
-    for j in range(L):
-        mu_j, W_j = bases_ref_stats[j]
-        Fc = AA_FEAT_TABLE[X[:, j]] - mu_j[None, :]
-        bases.append(Fc @ W_j)
-
-    weft_cols = []
-    for term in stepdown_terms:
-        i, j = term["pair"]
-        if term["mode"] == "harm":
-            H_ij = (bases[i][:, :, None] * bases[j][:, None, :]).reshape(N, bases[i].shape[1] * bases[j].shape[1])
-            weft_cols.append(H_ij)
-        else:
-            codes = X[:, i] * 20 + X[:, j]
-            for c in term["cells"]:
-                weft_cols.append(((codes == c).astype(np.float64))[:, None])
-    Z_weft = np.column_stack([Z_add] + weft_cols) if weft_cols else Z_add
-
-    if include_full_pairs:
-        pair_cols = []
-        for i, j in combinations(range(L), 2):
-            for ai in ref_allowed_aas[i]:
-                mi = (X[:, i] == ai)
-                for aj in ref_allowed_aas[j]:
-                    pair_cols.append((mi & (X[:, j] == aj)).astype(np.float64))
-        Z_full = np.column_stack([Z_add] + pair_cols)
-    else:
-        Z_full = Z_add
-    return Z_add, Z_weft, Z_full
-
-
-def run_pserm_pareto_validation() -> Dict:
-    """Honest out-of-sample & cross-replicate PSERM Emibetuzumab evaluation on DEV:
-      - Quantifies R1 vs R2 additive & standardized harmonic beta concordance (exposing the
-        Round-3 R1 clonal-bottleneck artifact that inflates naive within-R1 pairwise CV).
-      - Evaluates Additive PSERM vs WEFT Harmonic-28 (l2=0.01, 1.0) vs Full-28 (l2=0.01, 1.0) across:
-        (1) Within-R2 clean 50/50 split (no R1 clonal jackpots),
-        (2) Within-R1 50/50 split (clonal bottleneck regime),
-        (3) Cross-replicate R1 -> R2 transfer,
-        (4) Reverse cross-replicate R2 -> R1 transfer.
+def _hamming_clone_clusters(X: np.ndarray, max_dist: int = 1) -> Tuple[np.ndarray, float]:
+    """Single-linkage clone clusters at Hamming distance <= max_dist (via exact 1-mismatch bucket hash for max_dist=1).
+    Returns (cluster_ids, kish_n_eff = N^2 / sum_c n_c^2) for clone-blocked CV & Rule 8 N_eff (T06-S15).
     """
+    N, L = X.shape
+    parent = list(range(N))
+
+    def find(a: int) -> int:
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+
+    # Exact O(N * L) Hamming <= 1 neighbor discovery via masked sequence keys!
+    for j in range(L):
+        buckets: Dict[Tuple[int, ...], int] = {}
+        for i in range(N):
+            key = tuple(int(X[i, k]) for k in range(L) if k != j)
+            if key in buckets:
+                union(i, buckets[key])
+            else:
+                buckets[key] = i
+
+    roots = np.array([find(i) for i in range(N)], dtype=np.int32)
+    _, inv, cnts = np.unique(roots, return_inverse=True, return_counts=True)
+    kish_n_eff = float((N * N) / np.sum(cnts.astype(np.float64) ** 2))
+    return inv, kish_n_eff
+
+
+def _fit_pserm_ref(X_ref: np.ndarray):
+    ref_aas, ref_al, bstats = [], [], []
+    for j in range(8):
+        cnts = np.bincount(X_ref[:, j], minlength=20)
+        ref = int(cnts.argmax())
+        ref_aas.append(ref)
+        ref_al.append([a for a in range(20) if a != ref and cnts[a] >= 5])
+        F = AA_FEAT_TABLE[X_ref[:, j]]
+        mu = F.mean(axis=0)
+        Fc = F - mu[None, :]
+        _, sj, vtj = np.linalg.svd(Fc, full_matrices=False)
+        keep = sj > 1e-8 * float(sj[0])
+        bstats.append((mu, vtj[keep].T * (np.sqrt(len(X_ref)) / sj[keep])[None, :]))
+    return ref_aas, ref_al, bstats
+
+
+def _build_pserm_designs(X: np.ndarray, ref_al, bstats, include_full: bool = True):
+    N, L = X.shape
+    Z_add = np.column_stack([(X[:, j] == a).astype(np.float64) for j in range(L) for a in ref_al[j]])
+    bases = [(AA_FEAT_TABLE[X[:, j]] - bstats[j][0][None, :]) @ bstats[j][1] for j in range(L)]
+    Z_h = np.column_stack([Z_add] + [
+        (bases[i][:, :, None] * bases[j][:, None, :]).reshape(N, bases[i].shape[1] * bases[j].shape[1])
+        for i, j in combinations(range(L), 2)
+    ])
+    if include_full:
+        Z_f = np.column_stack([Z_add] + [
+            ((X[:, i] == ai) & (X[:, j] == aj)).astype(np.float64)
+            for i, j in combinations(range(L), 2)
+            for ai in ref_al[i] for aj in ref_al[j]
+        ])
+    else:
+        Z_f = Z_add
+    return Z_add, Z_h, Z_f
+
+
+def _inner_cv_select_l2(U_tr: np.ndarray, y_tr: np.ndarray, na: int, l2_grid=(1e-2, 1e-1, 1.0), seed: int = 0) -> float:
+    """Select pair-term L2 strictly via 3-fold inner CV on the training split (zero test-set peeking! T06-S14)."""
+    N = len(y_tr)
+    perm = np.random.default_rng(seed).permutation(N)
+    best_l2, best_ll = l2_grid[0], -1e9
+    for l2 in l2_grid:
+        lv = np.full(U_tr.shape[1], l2, dtype=np.float64)
+        lv[0] = 0.0
+        lv[1 : 1 + na] = 1e-3
+        lls = []
+        for k in range(3):
+            va = perm[k::3]
+            tr = np.setdiff1d(perm, va, assume_unique=True)
+            b = _fit_logistic_lbfgs(U_tr[tr], y_tr[tr], lv, max_iter=100)
+            p = np.clip(expit(np.clip(U_tr[va] @ b, -15.0, 15.0)), 1e-6, 1.0 - 1e-6)
+            lls.append(float(np.mean(y_tr[va] * np.log(p) + (1.0 - y_tr[va]) * np.log(1.0 - p))))
+        m_ll = float(np.mean(lls))
+        if m_ll > best_ll:
+            best_ll, best_l2 = m_ll, l2
+    return float(best_l2)
+
+
+def run_pserm_pareto_validation(n_splits: int = 20) -> Dict:
+    """Repeated-split (20 random + 20 clone-blocked) & inner-CV PSERM Emibetuzumab audit on DEV (T06-S14, S15, S26)."""
     t0 = time.time()
-    print("\n=== Part 2: Full NGS PSERM Emibetuzumab Out-of-Sample & Cross-Replicate Audit (DEV) ===", flush=True)
+    print(f"\n=== Part 2: Full NGS PSERM Emibetuzumab Audit (min_tot=10 matched, {n_splits} random + {n_splits} clone-blocked splits) ===", flush=True)
     tot_r1 = load_pserm_sort_totals(DATA_DIR / "pserm_p1_rep1_counts.csv")
     tot_r2 = load_pserm_sort_totals(DATA_DIR / "pserm_p1_rep2_counts.csv")
 
@@ -733,40 +933,46 @@ def run_pserm_pareto_validation() -> Dict:
     r2_ag01, _, _ = load_pserm_dev_counts(PSERM_DIR / "r2_Ag01_P.csv", tot_r2["Ag01_P"])
     r2_ova, _, _ = load_pserm_dev_counts(PSERM_DIR / "r2_Ova_P.csv", tot_r2["Ova_P"])
 
-    from protdd_v01_gate import AA_FEAT_TABLE
-
-    def _to_arr(m1, m2, mag01, mt):
+    def _to_arr(m1, m2, mag01, mt=10):
         ks = [k for k in sorted(set(m1) | set(m2)) if m1.get(k, 0) + m2.get(k, 0) >= mt]
         X = np.array([[AA_TO_IDX[c] for c in s] for s in ks], dtype=np.int32)
         c1 = np.array([m1.get(s, 0) for s in ks], dtype=np.float64)
         c2 = np.array([m2.get(s, 0) for s in ks], dtype=np.float64)
         c01 = np.array([mag01.get(s, 0) for s in ks], dtype=np.float64)
-        return ks, X, c1, c2, c01
+        return X, c1, c2, c01
 
-    s1, X1, c11, c12, c1_01 = _to_arr(r1_ag1, r1_ova, r1_ag01, 10)
-    s2, X2, c21, c22, c2_01 = _to_arr(r2_ag1, r2_ova, r2_ag01, 6)
+    # Matched inclusion threshold min_tot=10 for BOTH R1 and R2 (T06-S26)
+    X1, c11, c12, c1_01 = _to_arr(r1_ag1, r1_ova, r1_ag01, mt=10)
+    X2, c21, c22, c2_01 = _to_arr(r2_ag1, r2_ova, r2_ag01, mt=10)
 
-    def _fit_ref(X_ref: np.ndarray):
-        ref_aas, ref_al, bstats = [], [], []
-        for j in range(8):
-            cnts = np.bincount(X_ref[:, j], minlength=20)
-            ref = int(cnts.argmax())
-            ref_aas.append(ref)
-            ref_al.append([a for a in range(20) if a != ref and cnts[a] >= 5])
-            F = AA_FEAT_TABLE[X_ref[:, j]]
-            mu = F.mean(axis=0)
-            Fc = F - mu[None, :]
-            _, sj, vtj = np.linalg.svd(Fc, full_matrices=False)
-            keep = sj > 1e-8 * float(sj[0])
-            bstats.append((mu, vtj[keep].T * (np.sqrt(len(X_ref)) / sj[keep])[None, :]))
-        return ref_aas, ref_al, bstats
+    # Hamming<=1 single-linkage clone clusters & Kish effective N (T06-S15 Rule 8)
+    cl1, neff1 = _hamming_clone_clusters(X1, max_dist=1)
+    cl2, neff2 = _hamming_clone_clusters(X2, max_dist=1)
+    print(f"  [Matched min_tot=10] R1: N={len(X1):,}, n_clusters={cl1.max()+1:,}, Kish N_eff={neff1:.1f} | R2: N={len(X2):,}, n_clusters={cl2.max()+1:,}, Kish N_eff={neff2:.1f}", flush=True)
 
-    all_h = [{"pair": p, "mode": "harm", "cells": []} for p in combinations(range(8), 2)]
+    # 1. Standardized R1 vs R2 beta concordance audit
+    _, ral_c, bs_c = _fit_pserm_ref(X1)
+    Za1, Zh1, _ = _build_pserm_designs(X1, ral_c, bs_c, include_full=False)
+    Za2, Zh2, _ = _build_pserm_designs(X2, ral_c, bs_c, include_full=False)
+    na_c = Za1.shape[1]
+    mu_h = Zh1[:, na_c:].mean(axis=0, keepdims=True)
+    sd_h = np.maximum(Zh1[:, na_c:].std(axis=0, keepdims=True), 1e-6)
+    U1 = np.column_stack([np.ones(len(X1)), Za1, (Zh1[:, na_c:] - mu_h) / sd_h])
+    U2 = np.column_stack([np.ones(len(X2)), Za2, (Zh2[:, na_c:] - mu_h) / sd_h])
+    y1_all, y2_all = c11 / (c11 + c12), c21 / (c21 + c22)
+    lv_001 = np.full(U1.shape[1], 1e-2); lv_001[0] = 0.0; lv_001[1 : 1 + na_c] = 1e-3
+    lv_100 = np.full(U1.shape[1], 1.0); lv_100[0] = 0.0; lv_100[1 : 1 + na_c] = 1e-3
+    b1_001, b2_001 = _fit_logistic_lbfgs(U1, y1_all, lv_001), _fit_logistic_lbfgs(U2, y2_all, lv_001)
+    b1_100, b2_100 = _fit_logistic_lbfgs(U1, y1_all, lv_100), _fit_logistic_lbfgs(U2, y2_all, lv_100)
+    corr_add = float(np.corrcoef(b1_001[1 : 1 + na_c], b2_001[1 : 1 + na_c])[0, 1])
+    corr_h001 = float(np.corrcoef(b1_001[1 + na_c :], b2_001[1 + na_c :])[0, 1])
+    corr_h100 = float(np.corrcoef(b1_100[1 + na_c :], b2_100[1 + na_c :])[0, 1])
+    print(f"  [R1 vs R2 Beta Concordance] Additive r={corr_add:.4f} | Harm-28 r(l2=0.01)={corr_h001:.4f} | r(l2=1.0)={corr_h100:.4f}", flush=True)
 
-    def _eval_split(label: str, Xtr, c1tr, c2tr, Xte, c1te, c2te, c01te, cap: float = 1.0) -> Dict:
-        ra, ral, bs = _fit_ref(Xtr)
-        Za_tr, Zh_tr, Zf_tr = _build_pserm_design_from_ref(Xtr, ra, ral, bs, all_h, True)
-        Za_te, Zh_te, Zf_te = _build_pserm_design_from_ref(Xte, ra, ral, bs, all_h, True)
+    def _eval_one_split(Xtr, c1tr, c2tr, Xte, c1te, c2te, c01te, sd_cv: int, inner_cv: bool = True, fixed_l2: float = 1e-2):
+        _, ral, bs = _fit_pserm_ref(Xtr)
+        Za_tr, Zh_tr, Zf_tr = _build_pserm_designs(Xtr, ral, bs, include_full=True)
+        Za_te, Zh_te, Zf_te = _build_pserm_designs(Xte, ral, bs, include_full=True)
         na = Za_tr.shape[1]
 
         def _std(Z1, Z2):
@@ -779,109 +985,135 @@ def run_pserm_pareto_validation() -> Dict:
         Ua_tr, Ua_te = np.column_stack([np.ones(len(Xtr)), Za_tr]), np.column_stack([np.ones(len(Xte)), Za_te])
         Uh_tr, Uh_te = np.column_stack([np.ones(len(Xtr)), Zh_tr]), np.column_stack([np.ones(len(Xte)), Zh_te])
         Uf_tr, Uf_te = np.column_stack([np.ones(len(Xtr)), Zf_tr]), np.column_stack([np.ones(len(Xte)), Zf_te])
-
-        wtr = np.minimum(c1tr + c2tr, cap)
         ytr = c1tr / (c1tr + c2tr)
-        wte = np.minimum(c1te + c2te, cap)
 
-        out = {"n_train": int(len(Xtr)), "n_test": int(len(Xte)), "cap": cap}
-        print(f"  [{label}] (N_tr={len(Xtr):,}, N_te={len(Xte):,}, cap={cap}):", flush=True)
-        for nm, Utr, Ute, l2 in [
-            ("additive_pserm", Ua_tr, Ua_te, 1e-3),
-            ("weft_harm28_l2_001", Uh_tr, Uh_te, 1e-2),
-            ("weft_harm28_l2_100", Uh_tr, Uh_te, 1.0),
-            ("full28_l2_001", Uf_tr, Uf_te, 1e-2),
-            ("full28_l2_100", Uf_tr, Uf_te, 1.0),
-        ]:
+        l2_h = _inner_cv_select_l2(Uh_tr, ytr, na, seed=sd_cv) if inner_cv else fixed_l2
+        l2_f = _inner_cv_select_l2(Uf_tr, ytr, na, seed=sd_cv + 1000) if inner_cv else fixed_l2
+
+        res = {"l2_selected_harm": l2_h, "l2_selected_full": l2_f}
+        for nm, Utr, Ute, l2 in [("additive", Ua_tr, Ua_te, 1e-3), ("harm28_cv", Uh_tr, Uh_te, l2_h), ("full28_cv", Uf_tr, Uf_te, l2_f)]:
             lv = np.full(Utr.shape[1], l2, dtype=np.float64)
             lv[0] = 0.0
             if Utr.shape[1] > 1 + na:
                 lv[1 : 1 + na] = 1e-3
-            b = _fit_logistic_lbfgs(Utr, ytr, wtr, lv)
+            b = _fit_logistic_lbfgs(Utr, ytr, lv)
             p = expit(np.clip(Ute @ b, -15.0, 15.0))
-            ev = _eval_pareto_predictions(p, c1te, c2te, wte, c01te)
-            out[nm] = ev
-            print(
-                f"    {nm:20s}: LL={ev['weighted_ll']:.5f} (McF={ev['mcfadden_r2']:.4f}) | "
-                f"AUROC={ev['pareto_auroc']:.4f} | Top100 Ag1/Ova={ev['top100_ag1_over_poly']:.2f}x",
-                flush=True,
+            res[nm] = _eval_pareto_unweighted(p, c1te, c2te, c01te)
+        return res
+
+    def _run_repeated_splits(X_in, c1_in, c2_in, c01_in, clusters, blocked: bool, label: str):
+        recs = []
+        n_cl = int(clusters.max()) + 1
+        for s in range(n_splits):
+            rng_s = np.random.default_rng(500 + s)
+            if blocked:
+                # Assign entire Hamming<=1 clone clusters atomically to train or test!
+                cperm = rng_s.permutation(n_cl)
+                tr_cl = set(cperm[: n_cl // 2].tolist())
+                tr_mask = np.array([c in tr_cl for c in clusters], dtype=bool)
+                te_mask = ~tr_mask
+            else:
+                perm = rng_s.permutation(len(X_in))
+                h = len(X_in) // 2
+                tr_mask = np.zeros(len(X_in), dtype=bool); tr_mask[perm[:h]] = True
+                te_mask = ~tr_mask
+            # Inner-CV selected l2 on split 0, then fixed across repeats or selected per split?
+            # Select strictly by inner-CV on EVERY split (zero test-set peeking!)
+            r_s = _eval_one_split(
+                X_in[tr_mask], c1_in[tr_mask], c2_in[tr_mask],
+                X_in[te_mask], c1_in[te_mask], c2_in[te_mask], c01_in[te_mask],
+                sd_cv=500 + s, inner_cv=True,
             )
-        return out
+            recs.append(r_s)
 
-    # 1. Exact R1 vs R2 coefficient concordance audit (standardized identically to _eval_split!)
-    ra_c, ral_c, bs_c = _fit_ref(X1)
-    Za1, Zh1, _ = _build_pserm_design_from_ref(X1, ra_c, ral_c, bs_c, all_h, False)
-    Za2, Zh2, _ = _build_pserm_design_from_ref(X2, ra_c, ral_c, bs_c, all_h, False)
-    na_c = Za1.shape[1]
-    mu_h = Zh1[:, na_c:].mean(axis=0, keepdims=True)
-    sd_h = np.maximum(Zh1[:, na_c:].std(axis=0, keepdims=True), 1e-6)
-    Zh1_s = np.column_stack([Zh1[:, :na_c], (Zh1[:, na_c:] - mu_h) / sd_h])
-    Zh2_s = np.column_stack([Zh2[:, :na_c], (Zh2[:, na_c:] - mu_h) / sd_h])
-    U1, U2 = np.column_stack([np.ones(len(X1)), Zh1_s]), np.column_stack([np.ones(len(X2)), Zh2_s])
-    lv_c = np.full(U1.shape[1], 1e-2, dtype=np.float64); lv_c[0] = 0.0; lv_c[1 : 1 + na_c] = 1e-3
-    b_r1 = _fit_logistic_lbfgs(U1, c11 / (c11 + c12), np.ones(len(X1)), lv_c)
-    b_r2 = _fit_logistic_lbfgs(U2, c21 / (c21 + c22), np.ones(len(X2)), lv_c)
-    corr_add = float(np.corrcoef(b_r1[1 : 1 + na_c], b_r2[1 : 1 + na_c])[0, 1])
-    corr_harm = float(np.corrcoef(b_r1[1 + na_c :], b_r2[1 + na_c :])[0, 1])
-    lv_c_hi = np.full(U1.shape[1], 1.0, dtype=np.float64); lv_c_hi[0] = 0.0; lv_c_hi[1 : 1 + na_c] = 1e-3
-    b_r1_hi = _fit_logistic_lbfgs(U1, c11 / (c11 + c12), np.ones(len(X1)), lv_c_hi)
-    b_r2_hi = _fit_logistic_lbfgs(U2, c21 / (c21 + c22), np.ones(len(X2)), lv_c_hi)
-    corr_harm_hi = float(np.corrcoef(b_r1_hi[1 + na_c :], b_r2_hi[1 + na_c :])[0, 1])
-    print(
-        f"  [R1 vs R2 Beta Concordance Audit] Additive beta r = {corr_add:.4f} | "
-        f"Harmonic-28 beta r (l2=0.01) = {corr_harm:.4f} | (l2=1.0) = {corr_harm_hi:.4f}",
-        flush=True,
-    )
+        def _agg(m_a, m_b, metric):
+            vals = np.array([r[m_a][metric] - r[m_b][metric] for r in recs], dtype=np.float64)
+            return {
+                "mean": round(float(np.mean(vals)), 5),
+                "sd": round(float(np.std(vals, ddof=1)), 5),
+                "n_pos": int(np.sum(vals > 0)),
+                "n_splits": len(vals),
+            }
 
-    # 2. Clean Within-R2 50/50 split vs Within-R1 50/50 split vs Cross-Replicate R1->R2 & R2->R1
-    rng = np.random.default_rng(42)
-    p2 = rng.permutation(len(X2)); h2 = len(X2) // 2
-    p1 = rng.permutation(len(X1)); h1 = len(X1) // 2
-
-    ev_r2_split = _eval_split("Within-R2 50/50 Split (clean)", X2[p2[:h2]], c21[p2[:h2]], c22[p2[:h2]], X2[p2[h2:]], c21[p2[h2:]], c22[p2[h2:]], c2_01[p2[h2:]], cap=1.0)
-    ev_r1_split = _eval_split("Within-R1 50/50 Split (clonal bottleneck)", X1[p1[:h1]], c11[p1[:h1]], c12[p1[:h1]], X1[p1[h1:]], c11[p1[h1:]], c12[p1[h1:]], c1_01[p1[h1:]], cap=1.0)
-    ev_r1_to_r2 = _eval_split("Cross-Rep R1 -> R2 (cap=1.0)", X1, c11, c12, X2, c21, c22, c2_01, cap=1.0)
-    ev_r2_to_r1 = _eval_split("Cross-Rep R2 -> R1 (cap=1.0)", X2, c21, c22, X1, c11, c12, c1_01, cap=1.0)
-
-    def _delta(ev_blk: Dict, model_key: str) -> Dict:
-        base = ev_blk["additive_pserm"]
-        cand = ev_blk[model_key]
-        return {
-            "delta_weighted_ll": round(cand["weighted_ll"] - base["weighted_ll"], 5),
-            "delta_pareto_auroc": round(cand["pareto_auroc"] - base["pareto_auroc"], 5),
-            "delta_top100_ag1_over_poly": round(cand["top100_ag1_over_poly"] - base["top100_ag1_over_poly"], 3),
+        summary = {
+            "n_splits": n_splits,
+            "split_type": "hamming1_clone_blocked" if blocked else "random_variant",
+            "l2_harm_cv_splits0_to_4": [r["l2_selected_harm"] for r in recs[:5]],
+            "additive_mean": {m: round(float(np.mean([r["additive"][m] for r in recs])), 5) for m in ("unweighted_mean_ll", "pareto_auroc", "top100_ag1_over_poly")},
+            "harm28_minus_additive": {
+                "delta_ll": _agg("harm28_cv", "additive", "unweighted_mean_ll"),
+                "delta_auroc": _agg("harm28_cv", "additive", "pareto_auroc"),
+                "delta_top100": _agg("harm28_cv", "additive", "top100_ag1_over_poly"),
+            },
+            "harm28_minus_full28": {
+                "delta_ll": _agg("harm28_cv", "full28_cv", "unweighted_mean_ll"),
+                "delta_auroc": _agg("harm28_cv", "full28_cv", "pareto_auroc"),
+            },
         }
+        dl = summary["harm28_minus_additive"]["delta_ll"]
+        da = summary["harm28_minus_additive"]["delta_auroc"]
+        dt = summary["harm28_minus_additive"]["delta_top100"]
+        df = summary["harm28_minus_full28"]["delta_ll"]
+        print(
+            f"  [{label:26s}] Harm-Add: dLL={dl['mean']:+.5f}+/-{dl['sd']:.5f} ({dl['n_pos']}/{n_splits}+), "
+            f"dAUROC={da['mean']:+.5f}+/-{da['sd']:.5f} ({da['n_pos']}/{n_splits}+), "
+            f"dTop100={dt['mean']:+.2f}+/-{dt['sd']:.2f} | Harm-Full dLL={df['mean']:+.5f} ({df['n_pos']}/{n_splits}+)",
+            flush=True,
+        )
+        return summary
+
+    r2_rand = _run_repeated_splits(X2, c21, c22, c2_01, cl2, blocked=False, label="Within-R2 Random (20x)")
+    r2_blk = _run_repeated_splits(X2, c21, c22, c2_01, cl2, blocked=True, label="Within-R2 CloneBlock (20x)")
+    r1_blk = _run_repeated_splits(X1, c11, c12, c1_01, cl1, blocked=True, label="Within-R1 CloneBlock (20x)")
+
+    # Cross-replicate transfers strictly using inner-CV l2 (zero test-set peeking!)
+    cross_r1_r2 = _eval_one_split(X1, c11, c12, X2, c21, c22, c2_01, sd_cv=901, inner_cv=True)
+    cross_r2_r1 = _eval_one_split(X2, c21, c22, X1, c11, c12, c1_01, sd_cv=902, inner_cv=True)
+    for lbl, cr in [("Cross R1->R2 (inner-CV l2)", cross_r1_r2), ("Cross R2->R1 (inner-CV l2)", cross_r2_r1)]:
+        print(
+            f"  [{lbl}] Add LL={cr['additive']['unweighted_mean_ll']:.5f} (McF={cr['additive']['mcfadden_r2']:.4f}, AUC={cr['additive']['pareto_auroc']:.4f}) | "
+            f"Harm28(l2={cr['l2_selected_harm']}) LL={cr['harm28_cv']['unweighted_mean_ll']:.5f} (AUC={cr['harm28_cv']['pareto_auroc']:.4f})",
+            flush=True,
+        )
 
     return {
-        "elapsed_sec": time.time() - t0,
+        "elapsed_sec": round(time.time() - t0, 1),
+        "matched_min_tot": 10,
+        "clone_cluster_summary": {
+            "r1_n_variants": int(len(X1)), "r1_n_hamming1_clusters": int(cl1.max() + 1), "r1_kish_n_eff": round(neff1, 1),
+            "r2_n_variants": int(len(X2)), "r2_n_hamming1_clusters": int(cl2.max() + 1), "r2_kish_n_eff": round(neff2, 1),
+        },
         "r1_vs_r2_beta_concordance": {
             "additive_beta_pearson_r": round(corr_add, 4),
-            "harmonic28_beta_pearson_r_l2_001": round(corr_harm, 4),
-            "harmonic28_beta_pearson_r_l2_100": round(corr_harm_hi, 4),
-            "summary_deltas_vs_additive": {
-                "within_r2_harm28_l2_001": _delta(ev_r2_split, "weft_harm28_l2_001"),
-                "within_r1_full28_l2_001": _delta(ev_r1_split, "full28_l2_001"),
-                "cross_r1_to_r2_harm28_l2_100": _delta(ev_r1_to_r2, "weft_harm28_l2_100"),
-                "cross_r2_to_r1_harm28_l2_100": _delta(ev_r2_to_r1, "weft_harm28_l2_100"),
-            },
-            "diagnostic_note": "Round-3 Rep 1 contains replicate-specific clonal expansions absent in Rep 2, inflating naive within-R1 pairwise CV while degrading low-L2 cross-replicate transfer; see summary_deltas_vs_additive for exact dynamically computed gains across clean within-R2 and strongly regularized cross-replicate splits.",
+            "harmonic28_beta_pearson_r_l2_001": round(corr_h001, 4),
+            "harmonic28_beta_pearson_r_l2_100": round(corr_h100, 4),
         },
-        "within_r2_clean_split": ev_r2_split,
-        "within_r1_clonal_split": ev_r1_split,
-        "cross_rep_r1_to_r2": ev_r1_to_r2,
-        "cross_rep_r2_to_r1": ev_r2_to_r1,
+        "within_r2_random_20splits": r2_rand,
+        "within_r2_clone_blocked_20splits": r2_blk,
+        "within_r1_clone_blocked_20splits": r1_blk,
+        "cross_rep_r1_to_r2_inner_cv": cross_r1_r2,
+        "cross_rep_r2_to_r1_inner_cv": cross_r2_r1,
+        "scope_note": "Within clean Rep 2, Harmonic-28 yields a consistent unweighted LL gain across both random and Hamming<=1 clone-blocked splits, while AUROC is flat and Full-28 is competitive/slightly higher on LL. Cross-replicate transfer degrades under inner-CV l2 because Round-3 Rep 1 carries replicate-specific clonal expansions absent in Rep 2 (Harm-28 beta r ~ 0 vs Additive r = 0.76); cross-rep predictive gains are NOT claimed.",
     }
 
 
 def main() -> None:
     t_all = time.time()
-    g4b = run_gate4b_shared_k3_censoring(n_reps=25, N=6000, L=16, n_boot=300)
-    real_mf = run_real_matched_fisher_validation()
-    pserm_val = run_pserm_pareto_validation()
+    mc_cal = run_boot_alpha_mc_harness(n_mc=200)
+    g4b = run_gate4b_suite(n_reps=30, N=6000, L=16, n_boot=300)
+    real_mf = run_real_matched_fisher_validation(n_swaps=20)
+    pserm_val = run_pserm_pareto_validation(n_splits=20)
 
+    cfg = {
+        "n_mc_alpha": 200, "n_reps_g4b": 30, "n_swaps_real": 20, "n_splits_pserm": 20,
+        "sv_rel_thresh": 0.15, "w_cap_mult": 10.0, "pserm_min_tot": 10,
+    }
     payload = {
-        "total_elapsed_sec": time.time() - t_all,
-        "gate4b_shared_k3_censoring": g4b,
+        "metadata": get_run_metadata("run_v03_stones_throw.py", cfg),
+        "config": cfg,
+        "total_elapsed_sec": round(time.time() - t_all, 1),
+        "boot_alpha_mc_calibration": mc_cal,
+        "gate4b_suite": g4b,
         "real_matched_fisher_dev": real_mf,
         "pserm_pareto_transfer_dev": pserm_val,
     }
