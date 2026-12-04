@@ -1,0 +1,6783 @@
+{
+  "dedup_rmse_thresh": 0.14,
+  "dedup_qc": {
+    "ONT_GM12878_NAPA": {
+      "N_raw_fullspan": 2510,
+      "N_unique_molecules": 1388,
+      "unique_frac": 0.553,
+      "mean_pcr_copies_per_mol": 1.81,
+      "max_pcr_clone_size": 9,
+      "p95_pcr_clone_size": 4,
+      "nn_rmse_hist_0_to_040_step_002": [
+        9,
+        273,
+        182,
+        70,
+        18,
+        13,
+        16,
+        45,
+        174,
+        237,
+        118,
+        33,
+        10,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ONT_K562_NAPA": {
+      "N_raw_fullspan": 278,
+      "N_unique_molecules": 242,
+      "unique_frac": 0.8705,
+      "mean_pcr_copies_per_mol": 1.15,
+      "max_pcr_clone_size": 3,
+      "p95_pcr_clone_size": 2,
+      "nn_rmse_hist_0_to_040_step_002": [
+        2,
+        27,
+        26,
+        4,
+        5,
+        0,
+        4,
+        20,
+        63,
+        63,
+        41,
+        11,
+        8,
+        1,
+        1,
+        0,
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    "ONT_GM12878_WASF1": {
+      "N_raw_fullspan": 1206,
+      "N_unique_molecules": 900,
+      "unique_frac": 0.7463,
+      "mean_pcr_copies_per_mol": 1.34,
+      "max_pcr_clone_size": 5,
+      "p95_pcr_clone_size": 3,
+      "nn_rmse_hist_0_to_040_step_002": [
+        0,
+        158,
+        207,
+        70,
+        28,
+        24,
+        5,
+        37,
+        160,
+        247,
+        135,
+        39,
+        12,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ONT_K562_WASF1": {
+      "N_raw_fullspan": 1004,
+      "N_unique_molecules": 779,
+      "unique_frac": 0.7759,
+      "mean_pcr_copies_per_mol": 1.29,
+      "max_pcr_clone_size": 6,
+      "p95_pcr_clone_size": 3,
+      "nn_rmse_hist_0_to_040_step_002": [
+        2,
+        95,
+        129,
+        62,
+        39,
+        15,
+        11,
+        71,
+        199,
+        158,
+        114,
+        35,
+        6,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ONT_GM12878_C1": {
+      "N_raw_fullspan": 909,
+      "N_unique_molecules": 658,
+      "unique_frac": 0.7239,
+      "mean_pcr_copies_per_mol": 1.38,
+      "max_pcr_clone_size": 9,
+      "p95_pcr_clone_size": 3,
+      "nn_rmse_hist_0_to_040_step_002": [
+        4,
+        127,
+        181,
+        54,
+        18,
+        18,
+        40,
+        157,
+        171,
+        97,
+        28,
+        9,
+        3,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ONT_K562_C1": {
+      "N_raw_fullspan": 754,
+      "N_unique_molecules": 567,
+      "unique_frac": 0.752,
+      "mean_pcr_copies_per_mol": 1.33,
+      "max_pcr_clone_size": 5,
+      "p95_pcr_clone_size": 3,
+      "nn_rmse_hist_0_to_040_step_002": [
+        2,
+        63,
+        147,
+        69,
+        31,
+        11,
+        17,
+        58,
+        134,
+        138,
+        49,
+        25,
+        9,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ONT_GM12878_C2": {
+      "N_raw_fullspan": 2319,
+      "N_unique_molecules": 835,
+      "unique_frac": 0.3601,
+      "mean_pcr_copies_per_mol": 2.78,
+      "max_pcr_clone_size": 24,
+      "p95_pcr_clone_size": 7,
+      "nn_rmse_hist_0_to_040_step_002": [
+        9,
+        234,
+        312,
+        164,
+        52,
+        37,
+        81,
+        131,
+        110,
+        48,
+        17,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "ONT_K562_C2": {
+      "N_raw_fullspan": 5027,
+      "N_unique_molecules": 976,
+      "unique_frac": 0.1942,
+      "mean_pcr_copies_per_mol": 5.15,
+      "max_pcr_clone_size": 29,
+      "p95_pcr_clone_size": 15,
+      "nn_rmse_hist_0_to_040_step_002": [
+        0,
+        197,
+        368,
+        200,
+        97,
+        51,
+        25,
+        43,
+        85,
+        70,
+        45,
+        15,
+        3,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "scan_post_dedup_frac025": {
+    "ONT_GM12878_NAPA": {
+      "N": 1388,
+      "n_CT": 665,
+      "n_GA": 723,
+      "core_lo": 500,
+      "core_hi": 4900,
+      "M_informative": 40,
+      "n_triplets_total": 9880,
+      "strat_mode": "fixed_width_lto",
+      "prescreen_scan_ms": 8.08,
+      "regimes": {
+        "local_lt300": {
+          "n_triplets": 2605,
+          "alpha_bonf": 1.9193857965451055e-05,
+          "n_prescreen_checked": 43,
+          "n_prescreen_z_ge_thresh": 43,
+          "n_sig_pos": 0,
+          "n_sig_neg": 1,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 1,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 1.74822289459058e-06,
+          "top_pos_hits": [],
+          "top_neg_hits": [
+            {
+              "bins": [
+                1,
+                2,
+                3
+              ],
+              "centers_bp": [
+                650,
+                750,
+                850
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 200,
+              "marginals": [
+                0.558,
+                0.333,
+                0.604
+              ],
+              "z_prescreen": -5.088,
+              "z_exact_lto": -4.895,
+              "theta_cmle": -1.2164,
+              "p_pos": 0.999999734860217,
+              "p_neg": 9.435366723058439e-07,
+              "p_two": 1.74822289459058e-06,
+              "t_obs_n111": 149,
+              "mu0_n111": 168.58,
+              "sig_pos": false,
+              "sig_neg": true,
+              "CT_only": {
+                "theta": -1.3041,
+                "z": -3.76,
+                "p_two": 0.00023319403036948716
+              },
+              "GA_only": {
+                "theta": -1.124,
+                "z": -3.16,
+                "p_two": 0.002236614804821245
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 7.818,
+                "oof_delta_ll_bits_per_fiber": 0.008127,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "COMPETITION_3BODY",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "CREB1",
+                  "NR2F1",
+                  "USF1"
+                ]
+              ]
+            }
+          ],
+          "top_overall": [
+            {
+              "bins": [
+                1,
+                2,
+                3
+              ],
+              "centers_bp": [
+                650,
+                750,
+                850
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 200,
+              "marginals": [
+                0.558,
+                0.333,
+                0.604
+              ],
+              "z_prescreen": -5.088,
+              "z_exact_lto": -4.895,
+              "theta_cmle": -1.2164,
+              "p_pos": 0.999999734860217,
+              "p_neg": 9.435366723058439e-07,
+              "p_two": 1.74822289459058e-06,
+              "t_obs_n111": 149,
+              "mu0_n111": 168.58,
+              "sig_pos": false,
+              "sig_neg": true,
+              "CT_only": {
+                "theta": -1.3041,
+                "z": -3.76,
+                "p_two": 0.00023319403036948716
+              },
+              "GA_only": {
+                "theta": -1.124,
+                "z": -3.16,
+                "p_two": 0.002236614804821245
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 7.818,
+                "oof_delta_ll_bits_per_fiber": 0.008127,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "COMPETITION_3BODY",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "CREB1",
+                  "NR2F1",
+                  "USF1"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                14,
+                24,
+                25
+              ],
+              "centers_bp": [
+                2350,
+                3350,
+                3450
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 1100,
+              "marginals": [
+                0.622,
+                0.419,
+                0.512
+              ],
+              "z_prescreen": 3.837,
+              "z_exact_lto": 3.876,
+              "theta_cmle": 0.9168,
+              "p_pos": 7.679960911984604e-05,
+              "p_neg": 0.9999710147943196,
+              "p_two": 0.00012302335292191526,
+              "t_obs_n111": 162,
+              "mu0_n111": 145.32,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.2604,
+                "z": 3.73,
+                "p_two": 0.00026809120042352785
+              },
+              "GA_only": {
+                "theta": 0.5825,
+                "z": 1.76,
+                "p_two": 0.10004517232179691
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -8.446,
+                "oof_delta_ll_bits_per_fiber": -0.008779,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "SINGLE_EDGE",
+              "tfs_at_bins": [
+                [],
+                [],
+                []
+              ]
+            },
+            {
+              "bins": [
+                5,
+                26,
+                27
+              ],
+              "centers_bp": [
+                1050,
+                3550,
+                3650
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 2600,
+              "marginals": [
+                0.979,
+                0.517,
+                0.497
+              ],
+              "z_prescreen": -3.948,
+              "z_exact_lto": -3.833,
+              "theta_cmle": -3.828,
+              "p_pos": 0.9999967947964808,
+              "p_neg": 0.00022355419548940173,
+              "p_two": 0.00022355419548940173,
+              "t_obs_n111": 294,
+              "mu0_n111": 298.5,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": "-inf",
+                "z": -2.16,
+                "p_two": 0.05953463354689019
+              },
+              "GA_only": {
+                "theta": -3.6551,
+                "z": -3.24,
+                "p_two": 0.0034824332003099076
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 5.024,
+                "oof_delta_ll_bits_per_fiber": 0.005222,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "COMPETITION_3BODY",
+              "tfs_at_bins": [
+                [
+                  "CREB1",
+                  "EGR1",
+                  "MAX",
+                  "MNT",
+                  "NFYA",
+                  "NR2F1",
+                  "NRF1",
+                  "SP1",
+                  "SP2",
+                  "USF1"
+                ],
+                [
+                  "MAFK"
+                ],
+                [
+                  "MAFF",
+                  "MAFK"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                18,
+                21,
+                22
+              ],
+              "centers_bp": [
+                2750,
+                3050,
+                3150
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 400,
+              "marginals": [
+                0.664,
+                0.472,
+                0.37
+              ],
+              "z_prescreen": 3.496,
+              "z_exact_lto": 3.666,
+              "theta_cmle": 1.049,
+              "p_pos": 0.00015246186754779264,
+              "p_neg": 0.9999501894579285,
+              "p_two": 0.00030294217908515914,
+              "t_obs_n111": 133,
+              "mu0_n111": 119.22,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 0.7991,
+                "z": 1.96,
+                "p_two": 0.054335694739000295
+              },
+              "GA_only": {
+                "theta": 1.2884,
+                "z": 3.19,
+                "p_two": 0.0017077562765971568
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 3.467,
+                "oof_delta_ll_bits_per_fiber": 0.003603,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "CHAIN",
+              "tfs_at_bins": [
+                [],
+                [],
+                []
+              ]
+            },
+            {
+              "bins": [
+                8,
+                11,
+                13
+              ],
+              "centers_bp": [
+                1750,
+                2050,
+                2250
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 500,
+              "marginals": [
+                0.524,
+                0.463,
+                0.351
+              ],
+              "z_prescreen": -3.34,
+              "z_exact_lto": -3.255,
+              "theta_cmle": -0.7844,
+              "p_pos": 0.9996463887034626,
+              "p_neg": 0.0008286627964199788,
+              "p_two": 0.0012352811206479207,
+              "t_obs_n111": 151,
+              "mu0_n111": 164.58,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "medium_300_999": {
+          "n_triplets": 5264,
+          "alpha_bonf": 9.498480243161095e-06,
+          "n_prescreen_checked": 73,
+          "n_prescreen_z_ge_thresh": 73,
+          "n_sig_pos": 1,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 1,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 1,
+          "min_p_two": 7.340232415263252e-06,
+          "top_pos_hits": [
+            {
+              "bins": [
+                10,
+                18,
+                25
+              ],
+              "centers_bp": [
+                1950,
+                2750,
+                3450
+              ],
+              "min_sep_bp": 700,
+              "span_bp": 1500,
+              "marginals": [
+                0.416,
+                0.664,
+                0.512
+              ],
+              "z_prescreen": 4.657,
+              "z_exact_lto": 4.501,
+              "theta_cmle": 1.0742,
+              "p_pos": 5.365468988682192e-06,
+              "p_neg": 0.9999982613810824,
+              "p_two": 7.340232415263252e-06,
+              "t_obs_n111": 226,
+              "mu0_n111": 206.94,
+              "sig_pos": true,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 0.8521,
+                "z": 2.42,
+                "p_two": 0.022591413555843855
+              },
+              "GA_only": {
+                "theta": 1.2631,
+                "z": 3.89,
+                "p_two": 0.00011890228770858354
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 0.69,
+                "oof_delta_ll_bits_per_fiber": 0.000717,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "SYNERGY_3BODY",
+              "tfs_at_bins": [
+                [
+                  "CTCF",
+                  "TBX21"
+                ],
+                [],
+                []
+              ]
+            }
+          ],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                10,
+                18,
+                25
+              ],
+              "centers_bp": [
+                1950,
+                2750,
+                3450
+              ],
+              "min_sep_bp": 700,
+              "span_bp": 1500,
+              "marginals": [
+                0.416,
+                0.664,
+                0.512
+              ],
+              "z_prescreen": 4.657,
+              "z_exact_lto": 4.501,
+              "theta_cmle": 1.0742,
+              "p_pos": 5.365468988682192e-06,
+              "p_neg": 0.9999982613810824,
+              "p_two": 7.340232415263252e-06,
+              "t_obs_n111": 226,
+              "mu0_n111": 206.94,
+              "sig_pos": true,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 0.8521,
+                "z": 2.42,
+                "p_two": 0.022591413555843855
+              },
+              "GA_only": {
+                "theta": 1.2631,
+                "z": 3.89,
+                "p_two": 0.00011890228770858354
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 0.69,
+                "oof_delta_ll_bits_per_fiber": 0.000717,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "SYNERGY_3BODY",
+              "tfs_at_bins": [
+                [
+                  "CTCF",
+                  "TBX21"
+                ],
+                [],
+                []
+              ]
+            },
+            {
+              "bins": [
+                22,
+                33,
+                38
+              ],
+              "centers_bp": [
+                3150,
+                4250,
+                4750
+              ],
+              "min_sep_bp": 500,
+              "span_bp": 1600,
+              "marginals": [
+                0.37,
+                0.818,
+                0.488
+              ],
+              "z_prescreen": -3.904,
+              "z_exact_lto": -3.813,
+              "theta_cmle": -1.2216,
+              "p_pos": 0.9999692069692411,
+              "p_neg": 0.00011324472235228803,
+              "p_two": 0.00016754433057044062,
+              "t_obs_n111": 188,
+              "mu0_n111": 200.22,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -0.6509,
+                "z": -1.3,
+                "p_two": 0.21114496461825896
+              },
+              "GA_only": {
+                "theta": -1.6221,
+                "z": -3.82,
+                "p_two": 0.00015251140302010454
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 2.192,
+                "oof_delta_ll_bits_per_fiber": 0.002278,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "COMPETITION_3BODY",
+              "tfs_at_bins": [
+                [],
+                [
+                  "IRF4",
+                  "PAX5",
+                  "PBX3",
+                  "TBX21",
+                  "TCF12"
+                ],
+                [
+                  "PRDM10"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                11,
+                19,
+                25
+              ],
+              "centers_bp": [
+                2050,
+                2850,
+                3450
+              ],
+              "min_sep_bp": 600,
+              "span_bp": 1400,
+              "marginals": [
+                0.463,
+                0.554,
+                0.512
+              ],
+              "z_prescreen": 3.651,
+              "z_exact_lto": 3.64,
+              "theta_cmle": 0.8222,
+              "p_pos": 0.00020189720514701147,
+              "p_neg": 0.9999162703204237,
+              "p_two": 0.0003186297606174218,
+              "t_obs_n111": 198,
+              "mu0_n111": 181.81,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 0.6741,
+                "z": 2.01,
+                "p_two": 0.04670629084838023
+              },
+              "GA_only": {
+                "theta": 0.944,
+                "z": 3.09,
+                "p_two": 0.0023819070722802906
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -1.571,
+                "oof_delta_ll_bits_per_fiber": -0.001633,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "CTCF",
+                  "TBX21"
+                ],
+                [],
+                []
+              ]
+            },
+            {
+              "bins": [
+                10,
+                18,
+                27
+              ],
+              "centers_bp": [
+                1950,
+                2750,
+                3650
+              ],
+              "min_sep_bp": 800,
+              "span_bp": 1700,
+              "marginals": [
+                0.416,
+                0.664,
+                0.497
+              ],
+              "z_prescreen": 3.525,
+              "z_exact_lto": 3.561,
+              "theta_cmle": 0.8561,
+              "p_pos": 0.0002709284455359502,
+              "p_neg": 0.9998918886008757,
+              "p_two": 0.0003801181228584425,
+              "t_obs_n111": 214,
+              "mu0_n111": 199.01,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                10,
+                19,
+                28
+              ],
+              "centers_bp": [
+                1950,
+                2850,
+                3750
+              ],
+              "min_sep_bp": 900,
+              "span_bp": 1800,
+              "marginals": [
+                0.416,
+                0.554,
+                0.532
+              ],
+              "z_prescreen": -3.401,
+              "z_exact_lto": -3.404,
+              "theta_cmle": -0.7727,
+              "p_pos": 0.9997877722687429,
+              "p_neg": 0.0004886680857894628,
+              "p_two": 0.0009752091790160256,
+              "t_obs_n111": 159,
+              "mu0_n111": 174.01,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "long_ge1000": {
+          "n_triplets": 2011,
+          "alpha_bonf": 2.4863252113376432e-05,
+          "n_prescreen_checked": 23,
+          "n_prescreen_z_ge_thresh": 23,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.000678221792363217,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                10,
+                22,
+                32
+              ],
+              "centers_bp": [
+                1950,
+                3150,
+                4150
+              ],
+              "min_sep_bp": 1000,
+              "span_bp": 2200,
+              "marginals": [
+                0.416,
+                0.37,
+                0.394
+              ],
+              "z_prescreen": 3.583,
+              "z_exact_lto": 3.435,
+              "theta_cmle": 0.8377,
+              "p_pos": 0.00044363337155189626,
+              "p_neg": 0.9998202434986504,
+              "p_two": 0.000678221792363217,
+              "t_obs_n111": 111,
+              "mu0_n111": 96.85,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.2473,
+                "z": 3.4,
+                "p_two": 0.0009615861131324602
+              },
+              "GA_only": {
+                "theta": 0.5114,
+                "z": 1.57,
+                "p_two": 0.14219087364196084
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 3.529,
+                "oof_delta_ll_bits_per_fiber": 0.003668,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "CTCF",
+                  "TBX21"
+                ],
+                [],
+                [
+                  "IRF4",
+                  "TBX21",
+                  "TCF12"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                4,
+                24,
+                34
+              ],
+              "centers_bp": [
+                950,
+                3350,
+                4350
+              ],
+              "min_sep_bp": 1000,
+              "span_bp": 3400,
+              "marginals": [
+                0.478,
+                0.419,
+                0.749
+              ],
+              "z_prescreen": -3.505,
+              "z_exact_lto": -3.46,
+              "theta_cmle": -0.9373,
+              "p_pos": 0.9998445434412468,
+              "p_neg": 0.00042695600242663635,
+              "p_two": 0.0007155169241214008,
+              "t_obs_n111": 209,
+              "mu0_n111": 221.83,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.1618,
+                "z": -2.98,
+                "p_two": 0.0034686895450961506
+              },
+              "GA_only": {
+                "theta": -0.7287,
+                "z": -1.94,
+                "p_two": 0.06268114753516182
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -4.72,
+                "oof_delta_ll_bits_per_fiber": -0.004906,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "CREB1",
+                  "EGR1",
+                  "MNT",
+                  "NFYA",
+                  "NR2F1",
+                  "NRF1",
+                  "SP2",
+                  "USF1"
+                ],
+                [],
+                [
+                  "IRF4",
+                  "PAX5",
+                  "PBX3",
+                  "PRDM10",
+                  "TBX21",
+                  "TCF12"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                2,
+                13,
+                35
+              ],
+              "centers_bp": [
+                750,
+                2250,
+                4450
+              ],
+              "min_sep_bp": 1500,
+              "span_bp": 3700,
+              "marginals": [
+                0.333,
+                0.351,
+                0.852
+              ],
+              "z_prescreen": 2.937,
+              "z_exact_lto": 3.221,
+              "theta_cmle": 1.1918,
+              "p_pos": 0.0009891950939669239,
+              "p_neg": 0.9997291708232089,
+              "p_two": 0.0014956579571011167,
+              "t_obs_n111": 166,
+              "mu0_n111": 156.82,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 0.9189,
+                "z": 1.84,
+                "p_two": 0.09016213364165847
+              },
+              "GA_only": {
+                "theta": 1.5327,
+                "z": 2.75,
+                "p_two": 0.009112873267095499
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -2.561,
+                "oof_delta_ll_bits_per_fiber": -0.002662,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "IRF4",
+                  "PAX5",
+                  "PBX3",
+                  "PRDM10",
+                  "TBX21",
+                  "TCF12"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                2,
+                20,
+                37
+              ],
+              "centers_bp": [
+                750,
+                2950,
+                4650
+              ],
+              "min_sep_bp": 1700,
+              "span_bp": 3900,
+              "marginals": [
+                0.333,
+                0.362,
+                0.595
+              ],
+              "z_prescreen": 3.435,
+              "z_exact_lto": 3.129,
+              "theta_cmle": 0.817,
+              "p_pos": 0.0012781246385703852,
+              "p_neg": 0.9994759873893674,
+              "p_two": 0.001982183818201581,
+              "t_obs_n111": 122,
+              "mu0_n111": 109.85,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 0.7842,
+                "z": 1.95,
+                "p_two": 0.07501669773711128
+              },
+              "GA_only": {
+                "theta": 0.8406,
+                "z": 2.45,
+                "p_two": 0.016948085608825693
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -9.369,
+                "oof_delta_ll_bits_per_fiber": -0.009738,
+                "n_eval": 1388
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "PRDM10"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                2,
+                8,
+                39
+              ],
+              "centers_bp": [
+                750,
+                1750,
+                4850
+              ],
+              "min_sep_bp": 1000,
+              "span_bp": 4100,
+              "marginals": [
+                0.333,
+                0.524,
+                0.46
+              ],
+              "z_prescreen": -2.801,
+              "z_exact_lto": -3.054,
+              "theta_cmle": -0.7309,
+              "p_pos": 0.9992597858240831,
+              "p_neg": 0.0016488394182988034,
+              "p_two": 0.002715885582810385,
+              "t_obs_n111": 113,
+              "mu0_n111": 125.75,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        }
+      }
+    },
+    "ONT_K562_NAPA": {
+      "N": 242,
+      "n_CT": 128,
+      "n_GA": 114,
+      "core_lo": 500,
+      "core_hi": 4900,
+      "M_informative": 43,
+      "n_triplets_total": 12341,
+      "strat_mode": "fixed_width_lto",
+      "prescreen_scan_ms": 4.69,
+      "regimes": {
+        "local_lt300": {
+          "n_triplets": 3130,
+          "alpha_bonf": 1.597444089456869e-05,
+          "n_prescreen_checked": 42,
+          "n_prescreen_z_ge_thresh": 42,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.00022636321594255484,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                32,
+                33,
+                36
+              ],
+              "centers_bp": [
+                3850,
+                3950,
+                4250
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 400,
+              "marginals": [
+                0.347,
+                0.426,
+                0.421
+              ],
+              "z_prescreen": 3.463,
+              "z_exact_lto": 3.944,
+              "theta_cmle": 2.6639,
+              "p_pos": 0.00022636321594255484,
+              "p_neg": 0.9999875752024914,
+              "p_two": 0.00022636321594255484,
+              "t_obs_n111": 13,
+              "mu0_n111": 7.55,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                14,
+                16,
+                21
+              ],
+              "centers_bp": [
+                2050,
+                2250,
+                2750
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 700,
+              "marginals": [
+                0.463,
+                0.264,
+                0.665
+              ],
+              "z_prescreen": 3.552,
+              "z_exact_lto": 3.614,
+              "theta_cmle": 2.4833,
+              "p_pos": 0.0007123655441074441,
+              "p_neg": 0.9999534690790413,
+              "p_two": 0.0007815497374001979,
+              "t_obs_n111": 36,
+              "mu0_n111": 31.12,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 3.2222,
+                "z": 3.55,
+                "p_two": 0.0013709974479253857
+              },
+              "GA_only": {
+                "theta": 1.5292,
+                "z": 1.48,
+                "p_two": 0.25091045986342864
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 2.976,
+                "oof_delta_ll_bits_per_fiber": 0.017741,
+                "n_eval": 242
+              },
+              "skeleton_regime_dom_stratum": "SYNERGY_3BODY",
+              "tfs_at_bins": [
+                [
+                  "CTCF",
+                  "TBX21"
+                ],
+                [],
+                []
+              ]
+            },
+            {
+              "bins": [
+                2,
+                16,
+                17
+              ],
+              "centers_bp": [
+                750,
+                2250,
+                2350
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 1600,
+              "marginals": [
+                0.339,
+                0.264,
+                0.558
+              ],
+              "z_prescreen": -3.637,
+              "z_exact_lto": -3.186,
+              "theta_cmle": -3.2293,
+              "p_pos": 0.9999644107354674,
+              "p_neg": 0.0012846817382747076,
+              "p_two": 0.001526266860700898,
+              "t_obs_n111": 2,
+              "mu0_n111": 6.13,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -2.2604,
+                "z": -1.73,
+                "p_two": 0.13163918420821863
+              },
+              "GA_only": {
+                "theta": "-inf",
+                "z": -2.89,
+                "p_two": 0.007888146911519331
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 3.032,
+                "oof_delta_ll_bits_per_fiber": 0.018075,
+                "n_eval": 242
+              },
+              "skeleton_regime_dom_stratum": "SINGLE_EDGE",
+              "tfs_at_bins": [
+                [],
+                [],
+                []
+              ]
+            },
+            {
+              "bins": [
+                2,
+                37,
+                39
+              ],
+              "centers_bp": [
+                750,
+                4350,
+                4550
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 3800,
+              "marginals": [
+                0.339,
+                0.438,
+                0.459
+              ],
+              "z_prescreen": 3.549,
+              "z_exact_lto": 3.171,
+              "theta_cmle": 2.6437,
+              "p_pos": 0.001555860248334578,
+              "p_neg": 0.9999206093884927,
+              "p_two": 0.0017889223758826502,
+              "t_obs_n111": 28,
+              "mu0_n111": 23.43,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 3.5382,
+                "z": 3.45,
+                "p_two": 0.0007581958250689423
+              },
+              "GA_only": {
+                "theta": 0.7945,
+                "z": 0.63,
+                "p_two": 0.6014169514721658
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -0.205,
+                "oof_delta_ll_bits_per_fiber": -0.001221,
+                "n_eval": 242
+              },
+              "skeleton_regime_dom_stratum": "SINGLE_EDGE",
+              "tfs_at_bins": [
+                [],
+                [
+                  "IRF4",
+                  "PAX5",
+                  "PBX3",
+                  "PRDM10",
+                  "TBX21",
+                  "TCF12"
+                ],
+                [
+                  "IRF4",
+                  "PBX3",
+                  "PRDM10",
+                  "TBX21"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                23,
+                25,
+                38
+              ],
+              "centers_bp": [
+                2950,
+                3150,
+                4450
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 1500,
+              "marginals": [
+                0.38,
+                0.5,
+                0.446
+              ],
+              "z_prescreen": -4.115,
+              "z_exact_lto": -3.144,
+              "theta_cmle": -3.0758,
+              "p_pos": 0.9999395428337939,
+              "p_neg": 0.0018226730314253004,
+              "p_two": 0.0019237911415170771,
+              "t_obs_n111": 42,
+              "mu0_n111": 46.05,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": "-inf",
+                "z": -2.01,
+                "p_two": 0.10066707659675288
+              },
+              "GA_only": {
+                "theta": -2.7066,
+                "z": -2.47,
+                "p_two": 0.028186165985301704
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 3.82,
+                "oof_delta_ll_bits_per_fiber": 0.022774,
+                "n_eval": 242
+              },
+              "skeleton_regime_dom_stratum": "SINGLE_EDGE",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "IRF4",
+                  "PAX5",
+                  "PBX3",
+                  "PRDM10",
+                  "TBX21",
+                  "TCF12"
+                ]
+              ]
+            }
+          ]
+        },
+        "medium_300_999": {
+          "n_triplets": 6782,
+          "alpha_bonf": 7.372456502506636e-06,
+          "n_prescreen_checked": 66,
+          "n_prescreen_z_ge_thresh": 66,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.0023488085196194464,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                25,
+                30,
+                42
+              ],
+              "centers_bp": [
+                3150,
+                3650,
+                4850
+              ],
+              "min_sep_bp": 500,
+              "span_bp": 1700,
+              "marginals": [
+                0.5,
+                0.434,
+                0.504
+              ],
+              "z_prescreen": 3.02,
+              "z_exact_lto": 3.13,
+              "theta_cmle": 1.8199,
+              "p_pos": 0.0017283038084032285,
+              "p_neg": 0.9997699636228355,
+              "p_two": 0.0023488085196194464,
+              "t_obs_n111": 38,
+              "mu0_n111": 32.28,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                4,
+                36,
+                39
+              ],
+              "centers_bp": [
+                950,
+                4250,
+                4550
+              ],
+              "min_sep_bp": 300,
+              "span_bp": 3600,
+              "marginals": [
+                0.475,
+                0.421,
+                0.459
+              ],
+              "z_prescreen": -2.994,
+              "z_exact_lto": -3.141,
+              "theta_cmle": -1.8446,
+              "p_pos": 0.9997136552544539,
+              "p_neg": 0.002225438134665626,
+              "p_two": 0.002706245316623209,
+              "t_obs_n111": 17,
+              "mu0_n111": 22.24,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                11,
+                14,
+                18
+              ],
+              "centers_bp": [
+                1750,
+                2050,
+                2450
+              ],
+              "min_sep_bp": 300,
+              "span_bp": 700,
+              "marginals": [
+                0.43,
+                0.463,
+                0.463
+              ],
+              "z_prescreen": 3.036,
+              "z_exact_lto": 3.085,
+              "theta_cmle": 1.8645,
+              "p_pos": 0.002350767071882053,
+              "p_neg": 0.9997064695331691,
+              "p_two": 0.0030031376907195626,
+              "t_obs_n111": 36,
+              "mu0_n111": 30.78,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                17,
+                31,
+                38
+              ],
+              "centers_bp": [
+                2350,
+                3750,
+                4450
+              ],
+              "min_sep_bp": 700,
+              "span_bp": 2100,
+              "marginals": [
+                0.558,
+                0.393,
+                0.446
+              ],
+              "z_prescreen": -2.608,
+              "z_exact_lto": -3.101,
+              "theta_cmle": -1.8225,
+              "p_pos": 0.9997049220409223,
+              "p_neg": 0.0022578151032374033,
+              "p_two": 0.0030423256478355,
+              "t_obs_n111": 20,
+              "mu0_n111": 25.27,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                18,
+                23,
+                38
+              ],
+              "centers_bp": [
+                2450,
+                2950,
+                4450
+              ],
+              "min_sep_bp": 500,
+              "span_bp": 2000,
+              "marginals": [
+                0.463,
+                0.38,
+                0.446
+              ],
+              "z_prescreen": -2.654,
+              "z_exact_lto": -3.041,
+              "theta_cmle": -2.1999,
+              "p_pos": 0.9998014941061345,
+              "p_neg": 0.0023532676625611943,
+              "p_two": 0.0032813484824385794,
+              "t_obs_n111": 22,
+              "mu0_n111": 26.74,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "long_ge1000": {
+          "n_triplets": 2429,
+          "alpha_bonf": 2.0584602717167558e-05,
+          "n_prescreen_checked": 25,
+          "n_prescreen_z_ge_thresh": 25,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.00016755813619064475,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                1,
+                26,
+                40
+              ],
+              "centers_bp": [
+                650,
+                3250,
+                4650
+              ],
+              "min_sep_bp": 1400,
+              "span_bp": 4000,
+              "marginals": [
+                0.595,
+                0.479,
+                0.558
+              ],
+              "z_prescreen": -3.581,
+              "z_exact_lto": -3.886,
+              "theta_cmle": -2.4639,
+              "p_pos": 0.9999939908033335,
+              "p_neg": 8.675506992229971e-05,
+              "p_two": 0.00016755813619064475,
+              "t_obs_n111": 29,
+              "mu0_n111": 35.95,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -2.9649,
+                "z": -3.13,
+                "p_two": 0.002946009826786515
+              },
+              "GA_only": {
+                "theta": -2.0478,
+                "z": -2.39,
+                "p_two": 0.021937752514667595
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -2.273,
+                "oof_delta_ll_bits_per_fiber": -0.013553,
+                "n_eval": 242
+              },
+              "skeleton_regime_dom_stratum": "COMPETITION_3BODY",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "PRDM10"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                4,
+                18,
+                38
+              ],
+              "centers_bp": [
+                950,
+                2450,
+                4450
+              ],
+              "min_sep_bp": 1500,
+              "span_bp": 3500,
+              "marginals": [
+                0.475,
+                0.463,
+                0.446
+              ],
+              "z_prescreen": 3.993,
+              "z_exact_lto": 3.42,
+              "theta_cmle": 1.9386,
+              "p_pos": 0.0007450507460079357,
+              "p_neg": 0.9999108525762225,
+              "p_two": 0.000876212583503113,
+              "t_obs_n111": 37,
+              "mu0_n111": 30.85,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 2.5433,
+                "z": 3.38,
+                "p_two": 0.001188518385658773
+              },
+              "GA_only": {
+                "theta": 1.1407,
+                "z": 1.34,
+                "p_two": 0.22209259264302633
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 3.056,
+                "oof_delta_ll_bits_per_fiber": 0.018217,
+                "n_eval": 242
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "CREB1",
+                  "EGR1",
+                  "MNT",
+                  "NFYA",
+                  "NR2F1",
+                  "NRF1",
+                  "SP2",
+                  "USF1"
+                ],
+                [],
+                [
+                  "IRF4",
+                  "PAX5",
+                  "PBX3",
+                  "PRDM10",
+                  "TBX21",
+                  "TCF12"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                0,
+                23,
+                38
+              ],
+              "centers_bp": [
+                550,
+                2950,
+                4450
+              ],
+              "min_sep_bp": 1500,
+              "span_bp": 3900,
+              "marginals": [
+                0.335,
+                0.38,
+                0.446
+              ],
+              "z_prescreen": 3.257,
+              "z_exact_lto": 3.211,
+              "theta_cmle": 2.4362,
+              "p_pos": 0.0012846064720882977,
+              "p_neg": 0.9999134367419076,
+              "p_two": 0.0014255464333417021,
+              "t_obs_n111": 23,
+              "mu0_n111": 18.01,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 2.1232,
+                "z": 2.49,
+                "p_two": 0.019012684707813064
+              },
+              "GA_only": {
+                "theta": "inf",
+                "z": 2.05,
+                "p_two": 0.08276594717272698
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 6.463,
+                "oof_delta_ll_bits_per_fiber": 0.03853,
+                "n_eval": 242
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "IRF4",
+                  "PAX5",
+                  "PBX3",
+                  "PRDM10",
+                  "TBX21",
+                  "TCF12"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                3,
+                21,
+                38
+              ],
+              "centers_bp": [
+                850,
+                2750,
+                4450
+              ],
+              "min_sep_bp": 1700,
+              "span_bp": 3600,
+              "marginals": [
+                0.632,
+                0.665,
+                0.446
+              ],
+              "z_prescreen": -2.76,
+              "z_exact_lto": -3.225,
+              "theta_cmle": -2.5745,
+              "p_pos": 0.999928481104337,
+              "p_neg": 0.001275017362207842,
+              "p_two": 0.001736762478128439,
+              "t_obs_n111": 47,
+              "mu0_n111": 51.74,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                0,
+                18,
+                31
+              ],
+              "centers_bp": [
+                550,
+                2450,
+                3750
+              ],
+              "min_sep_bp": 1300,
+              "span_bp": 3200,
+              "marginals": [
+                0.335,
+                0.463,
+                0.393
+              ],
+              "z_prescreen": 3.605,
+              "z_exact_lto": 3.051,
+              "theta_cmle": 2.0924,
+              "p_pos": 0.002547433807063134,
+              "p_neg": 0.9997574548535554,
+              "p_two": 0.0031998755811252087,
+              "t_obs_n111": 21,
+              "mu0_n111": 16.3,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.3951,
+                "z": 1.64,
+                "p_two": 0.20520944641410327
+              },
+              "GA_only": {
+                "theta": 3.363,
+                "z": 2.86,
+                "p_two": 0.00764648899602692
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -0.378,
+                "oof_delta_ll_bits_per_fiber": -0.002254,
+                "n_eval": 242
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "MAFF",
+                  "MAFK"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "ONT_GM12878_WASF1": {
+      "N": 900,
+      "n_CT": 522,
+      "n_GA": 378,
+      "core_lo": 500,
+      "core_hi": 5000,
+      "M_informative": 41,
+      "n_triplets_total": 10660,
+      "strat_mode": "fixed_width_lto",
+      "prescreen_scan_ms": 5.91,
+      "regimes": {
+        "local_lt300": {
+          "n_triplets": 2615,
+          "alpha_bonf": 1.9120458891013384e-05,
+          "n_prescreen_checked": 37,
+          "n_prescreen_z_ge_thresh": 37,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 5.293117274717556e-05,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                18,
+                21,
+                23
+              ],
+              "centers_bp": [
+                2650,
+                2950,
+                3150
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 500,
+              "marginals": [
+                0.554,
+                0.55,
+                0.508
+              ],
+              "z_prescreen": -3.733,
+              "z_exact_lto": -4.141,
+              "theta_cmle": -1.2188,
+              "p_pos": 0.9999925083644516,
+              "p_neg": 2.720307468176335e-05,
+              "p_two": 5.293117274717556e-05,
+              "t_obs_n111": 122,
+              "mu0_n111": 136.43,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -0.9703,
+                "z": -2.47,
+                "p_two": 0.020148056488813106
+              },
+              "GA_only": {
+                "theta": -1.5317,
+                "z": -3.45,
+                "p_two": 0.0006273516093739226
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -1.185,
+                "oof_delta_ll_bits_per_fiber": -0.0019,
+                "n_eval": 900
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "CUX1",
+                  "NRF1",
+                  "PRDM10",
+                  "SP2",
+                  "TBX21",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZNF692"
+                ],
+                [
+                  "MAX",
+                  "PRDM10",
+                  "SP2",
+                  "ZNF189",
+                  "ZNF692"
+                ],
+                [
+                  "MAX",
+                  "PRDM10",
+                  "SP2",
+                  "ZNF189",
+                  "ZNF692"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                18,
+                19,
+                24
+              ],
+              "centers_bp": [
+                2650,
+                2750,
+                3250
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 600,
+              "marginals": [
+                0.554,
+                0.659,
+                0.653
+              ],
+              "z_prescreen": 4.012,
+              "z_exact_lto": 3.689,
+              "theta_cmle": 1.4875,
+              "p_pos": 0.00013042261285356726,
+              "p_neg": 0.9999733268758202,
+              "p_two": 0.00019150582144829932,
+              "t_obs_n111": 181,
+              "mu0_n111": 170.55,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 0.7085,
+                "z": 1.34,
+                "p_two": 0.22004182431675204
+              },
+              "GA_only": {
+                "theta": 2.3591,
+                "z": 3.91,
+                "p_two": 0.00010990643638148085
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 5.004,
+                "oof_delta_ll_bits_per_fiber": 0.008021,
+                "n_eval": 900
+              },
+              "skeleton_regime_dom_stratum": "SINGLE_EDGE",
+              "tfs_at_bins": [
+                [
+                  "CUX1",
+                  "NRF1",
+                  "PRDM10",
+                  "SP2",
+                  "TBX21",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZNF692"
+                ],
+                [
+                  "NRF1",
+                  "PRDM10",
+                  "SP2",
+                  "TBX21",
+                  "ZNF692"
+                ],
+                [
+                  "KLF10",
+                  "MAX",
+                  "PRDM10",
+                  "RFX5",
+                  "SP1",
+                  "SP2",
+                  "TCF7L2",
+                  "ZNF189",
+                  "ZNF692"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                18,
+                20,
+                25
+              ],
+              "centers_bp": [
+                2650,
+                2850,
+                3350
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 700,
+              "marginals": [
+                0.554,
+                0.518,
+                0.368
+              ],
+              "z_prescreen": 3.487,
+              "z_exact_lto": 3.296,
+              "theta_cmle": 0.9784,
+              "p_pos": 0.0007333755565814804,
+              "p_neg": 0.9997462859097382,
+              "p_two": 0.0013611069541032187,
+              "t_obs_n111": 116,
+              "mu0_n111": 104.63,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 0.9303,
+                "z": 2.39,
+                "p_two": 0.022266165725025076
+              },
+              "GA_only": {
+                "theta": 1.0454,
+                "z": 2.28,
+                "p_two": 0.025914235770856293
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -0.981,
+                "oof_delta_ll_bits_per_fiber": -0.001572,
+                "n_eval": 900
+              },
+              "skeleton_regime_dom_stratum": "SYNERGY_3BODY",
+              "tfs_at_bins": [
+                [
+                  "CUX1",
+                  "NRF1",
+                  "PRDM10",
+                  "SP2",
+                  "TBX21",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZNF692"
+                ],
+                [
+                  "NRF1",
+                  "PRDM10",
+                  "SP2",
+                  "TBX21"
+                ],
+                [
+                  "KLF10",
+                  "MAX",
+                  "PRDM10",
+                  "RFX5",
+                  "SP1",
+                  "SP2",
+                  "TCF7L2",
+                  "USF1",
+                  "ZNF189",
+                  "ZNF692"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                21,
+                22,
+                24
+              ],
+              "centers_bp": [
+                2950,
+                3050,
+                3250
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 300,
+              "marginals": [
+                0.55,
+                0.559,
+                0.653
+              ],
+              "z_prescreen": -3.022,
+              "z_exact_lto": -3.202,
+              "theta_cmle": -1.1224,
+              "p_pos": 0.9996059669701669,
+              "p_neg": 0.001346802530391326,
+              "p_two": 0.001978422178092383,
+              "t_obs_n111": 146,
+              "mu0_n111": 154.85,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                17,
+                19,
+                23
+              ],
+              "centers_bp": [
+                2550,
+                2750,
+                3150
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 600,
+              "marginals": [
+                0.757,
+                0.659,
+                0.508
+              ],
+              "z_prescreen": 3.173,
+              "z_exact_lto": 3.165,
+              "theta_cmle": 1.0584,
+              "p_pos": 0.001345425161799238,
+              "p_neg": 0.9995775216181794,
+              "p_two": 0.002333441618972067,
+              "t_obs_n111": 262,
+              "mu0_n111": 252.59,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 0.7721,
+                "z": 1.75,
+                "p_two": 0.11702924672597974
+              },
+              "GA_only": {
+                "theta": 1.4488,
+                "z": 2.82,
+                "p_two": 0.009087293053333362
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 0.206,
+                "oof_delta_ll_bits_per_fiber": 0.000331,
+                "n_eval": 900
+              },
+              "skeleton_regime_dom_stratum": "SYNERGY_3BODY",
+              "tfs_at_bins": [
+                [
+                  "CUX1",
+                  "NFIL3",
+                  "NRF1",
+                  "PRDM10",
+                  "SP2",
+                  "TBX21",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZNF189",
+                  "ZNF692"
+                ],
+                [
+                  "NRF1",
+                  "PRDM10",
+                  "SP2",
+                  "TBX21",
+                  "ZNF692"
+                ],
+                [
+                  "MAX",
+                  "PRDM10",
+                  "SP2",
+                  "ZNF189",
+                  "ZNF692"
+                ]
+              ]
+            }
+          ]
+        },
+        "medium_300_999": {
+          "n_triplets": 5838,
+          "alpha_bonf": 8.564576909900651e-06,
+          "n_prescreen_checked": 73,
+          "n_prescreen_z_ge_thresh": 73,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 4.784612555759043e-05,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                2,
+                27,
+                29
+              ],
+              "centers_bp": [
+                750,
+                3550,
+                3850
+              ],
+              "min_sep_bp": 300,
+              "span_bp": 3100,
+              "marginals": [
+                0.581,
+                0.473,
+                0.756
+              ],
+              "z_prescreen": -4.299,
+              "z_exact_lto": -4.158,
+              "theta_cmle": -1.7119,
+              "p_pos": 0.9999947172186332,
+              "p_neg": 3.2598139714183116e-05,
+              "p_two": 4.784612555759043e-05,
+              "t_obs_n111": 182,
+              "mu0_n111": 192.35,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.3085,
+                "z": -1.68,
+                "p_two": 0.12932113299447554
+              },
+              "GA_only": {
+                "theta": -1.8594,
+                "z": -3.85,
+                "p_two": 0.00015335828892813503
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 0.994,
+                "oof_delta_ll_bits_per_fiber": 0.001594,
+                "n_eval": 900
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [
+                  "CEBPB",
+                  "EGR1",
+                  "ELF1",
+                  "ELK1",
+                  "ELK4",
+                  "GABPA",
+                  "KLF10",
+                  "MAX",
+                  "PRDM1",
+                  "PRDM10",
+                  "RFX5",
+                  "SP1",
+                  "SP2",
+                  "USF1",
+                  "ZBTB33",
+                  "ZNF143",
+                  "ZNF189",
+                  "ZNF692"
+                ],
+                [
+                  "EGR1",
+                  "ELF1",
+                  "ELK1",
+                  "ELK4",
+                  "GABPA",
+                  "KLF10",
+                  "MNT",
+                  "PRDM1",
+                  "PRDM10",
+                  "SP1",
+                  "SP2",
+                  "TBX21",
+                  "TEAD1",
+                  "USF1",
+                  "ZBTB33",
+                  "ZNF143"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                5,
+                13,
+                34
+              ],
+              "centers_bp": [
+                1250,
+                2150,
+                4350
+              ],
+              "min_sep_bp": 900,
+              "span_bp": 3100,
+              "marginals": [
+                0.402,
+                0.699,
+                0.473
+              ],
+              "z_prescreen": 3.609,
+              "z_exact_lto": 3.913,
+              "theta_cmle": 1.3048,
+              "p_pos": 7.696982786899843e-05,
+              "p_neg": 0.9999808223467006,
+              "p_two": 9.83085176761605e-05,
+              "t_obs_n111": 144,
+              "mu0_n111": 131.97,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.3437,
+                "z": 2.75,
+                "p_two": 0.009410778894812833
+              },
+              "GA_only": {
+                "theta": 1.2713,
+                "z": 2.78,
+                "p_two": 0.006660708700432776
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 1.97,
+                "oof_delta_ll_bits_per_fiber": 0.003158,
+                "n_eval": 900
+              },
+              "skeleton_regime_dom_stratum": "SYNERGY_3BODY",
+              "tfs_at_bins": [
+                [],
+                [
+                  "CTCF",
+                  "CUX1",
+                  "NFIL3",
+                  "PRDM10",
+                  "TBX21",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZNF692"
+                ],
+                [
+                  "JUN"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                11,
+                18,
+                32
+              ],
+              "centers_bp": [
+                1950,
+                2650,
+                4150
+              ],
+              "min_sep_bp": 700,
+              "span_bp": 2200,
+              "marginals": [
+                0.676,
+                0.554,
+                0.222
+              ],
+              "z_prescreen": 3.143,
+              "z_exact_lto": 3.386,
+              "theta_cmle": 1.2597,
+              "p_pos": 0.0006102752920281264,
+              "p_neg": 0.99984411703282,
+              "p_two": 0.0009941805556272212,
+              "t_obs_n111": 80,
+              "mu0_n111": 70.66,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                11,
+                14,
+                34
+              ],
+              "centers_bp": [
+                1950,
+                2250,
+                4350
+              ],
+              "min_sep_bp": 300,
+              "span_bp": 2400,
+              "marginals": [
+                0.676,
+                0.699,
+                0.473
+              ],
+              "z_prescreen": 3.221,
+              "z_exact_lto": 3.258,
+              "theta_cmle": 1.1342,
+              "p_pos": 0.0009563239503507999,
+              "p_neg": 0.9997220665424847,
+              "p_two": 0.0017718659264988736,
+              "t_obs_n111": 211,
+              "mu0_n111": 201.55,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                4,
+                9,
+                37
+              ],
+              "centers_bp": [
+                1050,
+                1650,
+                4650
+              ],
+              "min_sep_bp": 600,
+              "span_bp": 3600,
+              "marginals": [
+                0.474,
+                0.551,
+                0.512
+              ],
+              "z_prescreen": 3.148,
+              "z_exact_lto": 3.13,
+              "theta_cmle": 0.8878,
+              "p_pos": 0.0013503485830671763,
+              "p_neg": 0.9994885436091789,
+              "p_two": 0.001942669211567734,
+              "t_obs_n111": 139,
+              "mu0_n111": 127.92,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "long_ge1000": {
+          "n_triplets": 2207,
+          "alpha_bonf": 2.2655188038060717e-05,
+          "n_prescreen_checked": 22,
+          "n_prescreen_z_ge_thresh": 22,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.0004790761089324119,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                7,
+                17,
+                32
+              ],
+              "centers_bp": [
+                1450,
+                2550,
+                4150
+              ],
+              "min_sep_bp": 1100,
+              "span_bp": 2700,
+              "marginals": [
+                0.461,
+                0.757,
+                0.222
+              ],
+              "z_prescreen": 3.209,
+              "z_exact_lto": 3.511,
+              "theta_cmle": 1.5646,
+              "p_pos": 0.000351729500648785,
+              "p_neg": 0.9999346132385933,
+              "p_two": 0.0004790761089324119,
+              "t_obs_n111": 83,
+              "mu0_n111": 74.38,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 0.9669,
+                "z": 1.7,
+                "p_two": 0.1093891730857233
+              },
+              "GA_only": {
+                "theta": 2.4911,
+                "z": 3.41,
+                "p_two": 0.001137957018911715
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 0.478,
+                "oof_delta_ll_bits_per_fiber": 0.000766,
+                "n_eval": 900
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [
+                  "CUX1",
+                  "NFIL3",
+                  "NRF1",
+                  "PRDM10",
+                  "SP2",
+                  "TBX21",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZNF189",
+                  "ZNF692"
+                ],
+                [
+                  "ELF1",
+                  "JUN",
+                  "TEAD1"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                10,
+                25,
+                37
+              ],
+              "centers_bp": [
+                1750,
+                3350,
+                4650
+              ],
+              "min_sep_bp": 1300,
+              "span_bp": 2900,
+              "marginals": [
+                0.618,
+                0.368,
+                0.512
+              ],
+              "z_prescreen": -2.877,
+              "z_exact_lto": -3.271,
+              "theta_cmle": -0.954,
+              "p_pos": 0.999703782283695,
+              "p_neg": 0.0008352239936954979,
+              "p_two": 0.0014326807568620114,
+              "t_obs_n111": 94,
+              "mu0_n111": 105.33,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                1,
+                20,
+                34
+              ],
+              "centers_bp": [
+                650,
+                2850,
+                4350
+              ],
+              "min_sep_bp": 1500,
+              "span_bp": 3700,
+              "marginals": [
+                0.459,
+                0.518,
+                0.473
+              ],
+              "z_prescreen": 2.936,
+              "z_exact_lto": 3.165,
+              "theta_cmle": 0.909,
+              "p_pos": 0.0011852908592802655,
+              "p_neg": 0.9995604472157614,
+              "p_two": 0.0017764630826129597,
+              "t_obs_n111": 121,
+              "mu0_n111": 109.86,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                3,
+                18,
+                39
+              ],
+              "centers_bp": [
+                950,
+                2650,
+                4850
+              ],
+              "min_sep_bp": 1700,
+              "span_bp": 3900,
+              "marginals": [
+                0.513,
+                0.554,
+                0.571
+              ],
+              "z_prescreen": 3.162,
+              "z_exact_lto": 3.068,
+              "theta_cmle": 0.8863,
+              "p_pos": 0.0016739875223474598,
+              "p_neg": 0.9993666336974024,
+              "p_two": 0.00251772386537076,
+              "t_obs_n111": 159,
+              "mu0_n111": 148.34,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.3734,
+                "z": 3.58,
+                "p_two": 0.0006111701111876431
+              },
+              "GA_only": {
+                "theta": 0.2335,
+                "z": 0.53,
+                "p_two": 0.6571490444676643
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 1.039,
+                "oof_delta_ll_bits_per_fiber": 0.001665,
+                "n_eval": 900
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [
+                  "CUX1",
+                  "NRF1",
+                  "PRDM10",
+                  "SP2",
+                  "TBX21",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZNF692"
+                ],
+                []
+              ]
+            },
+            {
+              "bins": [
+                6,
+                23,
+                34
+              ],
+              "centers_bp": [
+                1350,
+                3150,
+                4350
+              ],
+              "min_sep_bp": 1200,
+              "span_bp": 3000,
+              "marginals": [
+                0.483,
+                0.508,
+                0.473
+              ],
+              "z_prescreen": -2.653,
+              "z_exact_lto": -3.029,
+              "theta_cmle": -0.8443,
+              "p_pos": 0.9992722334197951,
+              "p_neg": 0.0018395069894400157,
+              "p_two": 0.003548553338463822,
+              "t_obs_n111": 88,
+              "mu0_n111": 98.95,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        }
+      }
+    },
+    "ONT_K562_WASF1": {
+      "N": 779,
+      "n_CT": 530,
+      "n_GA": 249,
+      "core_lo": 500,
+      "core_hi": 5000,
+      "M_informative": 41,
+      "n_triplets_total": 10660,
+      "strat_mode": "fixed_width_lto",
+      "prescreen_scan_ms": 5.05,
+      "regimes": {
+        "local_lt300": {
+          "n_triplets": 2615,
+          "alpha_bonf": 1.9120458891013384e-05,
+          "n_prescreen_checked": 50,
+          "n_prescreen_z_ge_thresh": 50,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 2.34796960465357e-05,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                24,
+                25,
+                26
+              ],
+              "centers_bp": [
+                3250,
+                3350,
+                3450
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 200,
+              "marginals": [
+                0.786,
+                0.628,
+                0.485
+              ],
+              "z_prescreen": -4.913,
+              "z_exact_lto": -4.545,
+              "theta_cmle": -1.9611,
+              "p_pos": 0.9999970875948798,
+              "p_neg": 2.34796960465357e-05,
+              "p_two": 2.34796960465357e-05,
+              "t_obs_n111": 103,
+              "mu0_n111": 111.91,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.8998,
+                "z": -3.41,
+                "p_two": 0.0017477866748096635
+              },
+              "GA_only": {
+                "theta": -2.0513,
+                "z": -3.01,
+                "p_two": 0.005335597950841427
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -2.035,
+                "oof_delta_ll_bits_per_fiber": -0.003768,
+                "n_eval": 779
+              },
+              "skeleton_regime_dom_stratum": "COMPETITION_3BODY",
+              "tfs_at_bins": [
+                [
+                  "KLF10",
+                  "MAX",
+                  "PRDM10",
+                  "RFX5",
+                  "SP1",
+                  "SP2",
+                  "TCF7L2",
+                  "ZNF189",
+                  "ZNF692"
+                ],
+                [
+                  "KLF10",
+                  "MAX",
+                  "PRDM10",
+                  "RFX5",
+                  "SP1",
+                  "SP2",
+                  "TCF7L2",
+                  "USF1",
+                  "ZNF189",
+                  "ZNF692"
+                ],
+                [
+                  "CEBPB",
+                  "ELF1",
+                  "ELK1",
+                  "ELK4",
+                  "KLF10",
+                  "MAX",
+                  "PRDM1",
+                  "PRDM10",
+                  "RFX5",
+                  "SP1",
+                  "SP2",
+                  "TCF7L2",
+                  "USF1",
+                  "ZNF143",
+                  "ZNF189",
+                  "ZNF692"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                2,
+                25,
+                27
+              ],
+              "centers_bp": [
+                750,
+                3350,
+                3550
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 2800,
+              "marginals": [
+                0.574,
+                0.628,
+                0.711
+              ],
+              "z_prescreen": 3.527,
+              "z_exact_lto": 3.669,
+              "theta_cmle": 1.3214,
+              "p_pos": 0.00024007701438129165,
+              "p_neg": 0.99994202428074,
+              "p_two": 0.00030414671056117054,
+              "t_obs_n111": 247,
+              "mu0_n111": 236.87,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.0928,
+                "z": 2.56,
+                "p_two": 0.017266775270412146
+              },
+              "GA_only": {
+                "theta": 1.9111,
+                "z": 2.81,
+                "p_two": 0.007149517423248538
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 3.741,
+                "oof_delta_ll_bits_per_fiber": 0.006928,
+                "n_eval": 779
+              },
+              "skeleton_regime_dom_stratum": "SINGLE_EDGE",
+              "tfs_at_bins": [
+                [],
+                [
+                  "KLF10",
+                  "MAX",
+                  "PRDM10",
+                  "RFX5",
+                  "SP1",
+                  "SP2",
+                  "TCF7L2",
+                  "USF1",
+                  "ZNF189",
+                  "ZNF692"
+                ],
+                [
+                  "CEBPB",
+                  "EGR1",
+                  "ELF1",
+                  "ELK1",
+                  "ELK4",
+                  "GABPA",
+                  "KLF10",
+                  "MAX",
+                  "PRDM1",
+                  "PRDM10",
+                  "RFX5",
+                  "SP1",
+                  "SP2",
+                  "USF1",
+                  "ZBTB33",
+                  "ZNF143",
+                  "ZNF189",
+                  "ZNF692"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                18,
+                35,
+                37
+              ],
+              "centers_bp": [
+                2650,
+                4450,
+                4650
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 2000,
+              "marginals": [
+                0.463,
+                0.798,
+                0.598
+              ],
+              "z_prescreen": -2.913,
+              "z_exact_lto": -3.448,
+              "theta_cmle": -1.4034,
+              "p_pos": 0.9998889216498537,
+              "p_neg": 0.0005075815064312416,
+              "p_two": 0.0007288906920418903,
+              "t_obs_n111": 185,
+              "mu0_n111": 193.74,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                22,
+                24,
+                25
+              ],
+              "centers_bp": [
+                3050,
+                3250,
+                3350
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 300,
+              "marginals": [
+                0.635,
+                0.786,
+                0.628
+              ],
+              "z_prescreen": -3.083,
+              "z_exact_lto": -3.5,
+              "theta_cmle": -1.6368,
+              "p_pos": 0.999900738590315,
+              "p_neg": 0.0005880543778599842,
+              "p_two": 0.0007423444890036818,
+              "t_obs_n111": 231,
+              "mu0_n111": 238.3,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                37,
+                39,
+                40
+              ],
+              "centers_bp": [
+                4650,
+                4850,
+                4950
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 300,
+              "marginals": [
+                0.598,
+                0.591,
+                0.431
+              ],
+              "z_prescreen": -3.662,
+              "z_exact_lto": -3.359,
+              "theta_cmle": -1.1044,
+              "p_pos": 0.9997941011972891,
+              "p_neg": 0.0006827215014112565,
+              "p_two": 0.000980480848529477,
+              "t_obs_n111": 90,
+              "mu0_n111": 100.2,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.1428,
+                "z": -2.82,
+                "p_two": 0.007742177711962688
+              },
+              "GA_only": {
+                "theta": -1.0305,
+                "z": -1.83,
+                "p_two": 0.09015725188899967
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -2.221,
+                "oof_delta_ll_bits_per_fiber": -0.004113,
+                "n_eval": 779
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "JUN"
+                ],
+                [],
+                [
+                  "PRDM10"
+                ]
+              ]
+            }
+          ]
+        },
+        "medium_300_999": {
+          "n_triplets": 5838,
+          "alpha_bonf": 8.564576909900651e-06,
+          "n_prescreen_checked": 75,
+          "n_prescreen_z_ge_thresh": 75,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 9.356936626126006e-05,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                6,
+                11,
+                26
+              ],
+              "centers_bp": [
+                1350,
+                1950,
+                3450
+              ],
+              "min_sep_bp": 600,
+              "span_bp": 2100,
+              "marginals": [
+                0.529,
+                0.666,
+                0.485
+              ],
+              "z_prescreen": 3.939,
+              "z_exact_lto": 3.941,
+              "theta_cmle": 1.2965,
+              "p_pos": 7.406240936163303e-05,
+              "p_neg": 0.9999813939678525,
+              "p_two": 9.356936626126006e-05,
+              "t_obs_n111": 149,
+              "mu0_n111": 136.95,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.0377,
+                "z": 2.82,
+                "p_two": 0.006034864308175898
+              },
+              "GA_only": {
+                "theta": 2.414,
+                "z": 3.17,
+                "p_two": 0.00283949457886767
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 4.863,
+                "oof_delta_ll_bits_per_fiber": 0.009006,
+                "n_eval": 779
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "CEBPB",
+                  "ELF1",
+                  "ELK1",
+                  "ELK4",
+                  "KLF10",
+                  "MAX",
+                  "PRDM1",
+                  "PRDM10",
+                  "RFX5",
+                  "SP1",
+                  "SP2",
+                  "TCF7L2",
+                  "USF1",
+                  "ZNF143",
+                  "ZNF189",
+                  "ZNF692"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                9,
+                15,
+                29
+              ],
+              "centers_bp": [
+                1650,
+                2350,
+                3850
+              ],
+              "min_sep_bp": 700,
+              "span_bp": 2200,
+              "marginals": [
+                0.49,
+                0.886,
+                0.783
+              ],
+              "z_prescreen": 3.21,
+              "z_exact_lto": 3.404,
+              "theta_cmle": 3.0231,
+              "p_pos": 0.0005608337472576595,
+              "p_neg": 0.9999790977815761,
+              "p_two": 0.0007094523761476715,
+              "t_obs_n111": 263,
+              "mu0_n111": 257.73,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                15,
+                22,
+                40
+              ],
+              "centers_bp": [
+                2350,
+                3050,
+                4950
+              ],
+              "min_sep_bp": 700,
+              "span_bp": 2600,
+              "marginals": [
+                0.886,
+                0.635,
+                0.431
+              ],
+              "z_prescreen": 3.443,
+              "z_exact_lto": 3.384,
+              "theta_cmle": 1.9247,
+              "p_pos": 0.0008091283603125155,
+              "p_neg": 0.9999006563492111,
+              "p_two": 0.0009832167010868312,
+              "t_obs_n111": 174,
+              "mu0_n111": 167.7,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 2.0656,
+                "z": 2.94,
+                "p_two": 0.005421744435804078
+              },
+              "GA_only": {
+                "theta": 1.6675,
+                "z": 1.73,
+                "p_two": 0.17066680260364397
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 1.815,
+                "oof_delta_ll_bits_per_fiber": 0.003362,
+                "n_eval": 779
+              },
+              "skeleton_regime_dom_stratum": "SYNERGY_3BODY",
+              "tfs_at_bins": [
+                [
+                  "CTCF",
+                  "CUX1",
+                  "NFIL3",
+                  "NRF1",
+                  "PRDM10",
+                  "TBX21",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZNF189",
+                  "ZNF692"
+                ],
+                [
+                  "MAX",
+                  "PRDM10",
+                  "SP2",
+                  "ZNF189",
+                  "ZNF692"
+                ],
+                [
+                  "PRDM10"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                17,
+                26,
+                34
+              ],
+              "centers_bp": [
+                2550,
+                3450,
+                4350
+              ],
+              "min_sep_bp": 900,
+              "span_bp": 1800,
+              "marginals": [
+                0.813,
+                0.485,
+                0.488
+              ],
+              "z_prescreen": 3.268,
+              "z_exact_lto": 3.236,
+              "theta_cmle": 1.2175,
+              "p_pos": 0.0011095359835585094,
+              "p_neg": 0.9997066688784463,
+              "p_two": 0.0014525334505840941,
+              "t_obs_n111": 170,
+              "mu0_n111": 161.4,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                16,
+                21,
+                34
+              ],
+              "centers_bp": [
+                2450,
+                2950,
+                4350
+              ],
+              "min_sep_bp": 500,
+              "span_bp": 1900,
+              "marginals": [
+                0.244,
+                0.61,
+                0.488
+              ],
+              "z_prescreen": 2.805,
+              "z_exact_lto": 3.21,
+              "theta_cmle": 1.2142,
+              "p_pos": 0.0011131154928370147,
+              "p_neg": 0.9997044830691897,
+              "p_two": 0.0016555664257877144,
+              "t_obs_n111": 65,
+              "mu0_n111": 56.3,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "long_ge1000": {
+          "n_triplets": 2207,
+          "alpha_bonf": 2.2655188038060717e-05,
+          "n_prescreen_checked": 27,
+          "n_prescreen_z_ge_thresh": 27,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.0005857872307324958,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                0,
+                12,
+                35
+              ],
+              "centers_bp": [
+                550,
+                2050,
+                4450
+              ],
+              "min_sep_bp": 1500,
+              "span_bp": 3900,
+              "marginals": [
+                0.263,
+                0.481,
+                0.798
+              ],
+              "z_prescreen": -3.442,
+              "z_exact_lto": -3.495,
+              "theta_cmle": -1.6003,
+              "p_pos": 0.9999285498973786,
+              "p_neg": 0.00040149815410237715,
+              "p_two": 0.0005857872307324958,
+              "t_obs_n111": 79,
+              "mu0_n111": 87.22,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -2.3608,
+                "z": -3.27,
+                "p_two": 0.0011248056354848373
+              },
+              "GA_only": {
+                "theta": -1.0295,
+                "z": -1.64,
+                "p_two": 0.125908998205792
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -0.891,
+                "oof_delta_ll_bits_per_fiber": -0.001651,
+                "n_eval": 779
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "PRDM1"
+                ],
+                [
+                  "CUX1",
+                  "TBX21"
+                ],
+                [
+                  "JUN"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                13,
+                25,
+                38
+              ],
+              "centers_bp": [
+                2150,
+                3350,
+                4750
+              ],
+              "min_sep_bp": 1200,
+              "span_bp": 2600,
+              "marginals": [
+                0.723,
+                0.628,
+                0.454
+              ],
+              "z_prescreen": 3.216,
+              "z_exact_lto": 3.463,
+              "theta_cmle": 1.3319,
+              "p_pos": 0.0005288288243918938,
+              "p_neg": 0.9998751125223203,
+              "p_two": 0.0009083338362559,
+              "t_obs_n111": 153,
+              "mu0_n111": 144.04,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.4118,
+                "z": 2.72,
+                "p_two": 0.008774643409331711
+              },
+              "GA_only": {
+                "theta": 1.2352,
+                "z": 2.15,
+                "p_two": 0.044093932471002094
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 0.754,
+                "oof_delta_ll_bits_per_fiber": 0.001396,
+                "n_eval": 779
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "CTCF",
+                  "CUX1",
+                  "NFIL3",
+                  "PRDM10",
+                  "TBX21",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZNF692"
+                ],
+                [
+                  "KLF10",
+                  "MAX",
+                  "PRDM10",
+                  "RFX5",
+                  "SP1",
+                  "SP2",
+                  "TCF7L2",
+                  "USF1",
+                  "ZNF189",
+                  "ZNF692"
+                ],
+                []
+              ]
+            },
+            {
+              "bins": [
+                2,
+                10,
+                30
+              ],
+              "centers_bp": [
+                750,
+                1750,
+                3950
+              ],
+              "min_sep_bp": 1000,
+              "span_bp": 3200,
+              "marginals": [
+                0.574,
+                0.689,
+                0.887
+              ],
+              "z_prescreen": -3.402,
+              "z_exact_lto": -3.274,
+              "theta_cmle": -2.0047,
+              "p_pos": 0.9998887248745251,
+              "p_neg": 0.0010024056360449,
+              "p_two": 0.0019158299837860233,
+              "t_obs_n111": 272,
+              "mu0_n111": 277.98,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -2.196,
+                "z": -2.17,
+                "p_two": 0.04350187443401906
+              },
+              "GA_only": {
+                "theta": -1.9035,
+                "z": -2.45,
+                "p_two": 0.02230177983707164
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -4.127,
+                "oof_delta_ll_bits_per_fiber": -0.007643,
+                "n_eval": 779
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "ELF1",
+                  "ELK4",
+                  "GABPA",
+                  "KLF10",
+                  "SP1",
+                  "SP2",
+                  "TBX21",
+                  "TEAD1",
+                  "ZBTB33",
+                  "ZNF143"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                2,
+                18,
+                37
+              ],
+              "centers_bp": [
+                750,
+                2650,
+                4650
+              ],
+              "min_sep_bp": 1900,
+              "span_bp": 3900,
+              "marginals": [
+                0.574,
+                0.463,
+                0.598
+              ],
+              "z_prescreen": -2.839,
+              "z_exact_lto": -2.927,
+              "theta_cmle": -0.9489,
+              "p_pos": 0.9990343075349429,
+              "p_neg": 0.0027582837848087348,
+              "p_two": 0.0037805137269437804,
+              "t_obs_n111": 109,
+              "mu0_n111": 118.04,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                0,
+                21,
+                31
+              ],
+              "centers_bp": [
+                550,
+                2950,
+                4050
+              ],
+              "min_sep_bp": 1100,
+              "span_bp": 3500,
+              "marginals": [
+                0.263,
+                0.61,
+                0.924
+              ],
+              "z_prescreen": 2.685,
+              "z_exact_lto": 2.913,
+              "theta_cmle": 2.1538,
+              "p_pos": 0.004883164247534863,
+              "p_neg": 0.999561408807716,
+              "p_two": 0.005228462561601097,
+              "t_obs_n111": 118,
+              "mu0_n111": 113.83,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        }
+      }
+    },
+    "ONT_GM12878_C1": {
+      "N": 658,
+      "n_CT": 318,
+      "n_GA": 340,
+      "core_lo": 500,
+      "core_hi": 4800,
+      "M_informative": 42,
+      "n_triplets_total": 11480,
+      "strat_mode": "fixed_width_lto",
+      "prescreen_scan_ms": 7.47,
+      "regimes": {
+        "local_lt300": {
+          "n_triplets": 2974,
+          "alpha_bonf": 1.6812373907195696e-05,
+          "n_prescreen_checked": 45,
+          "n_prescreen_z_ge_thresh": 45,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 2.1051267059083404e-05,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                11,
+                20,
+                21
+              ],
+              "centers_bp": [
+                1650,
+                2650,
+                2750
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 1100,
+              "marginals": [
+                0.429,
+                0.357,
+                0.46
+              ],
+              "z_prescreen": -4.736,
+              "z_exact_lto": -4.259,
+              "theta_cmle": -1.6508,
+              "p_pos": 0.9999969220041943,
+              "p_neg": 1.7669712721975032e-05,
+              "p_two": 2.1051267059083404e-05,
+              "t_obs_n111": 35,
+              "mu0_n111": 46.49,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.4271,
+                "z": -2.84,
+                "p_two": 0.006097273145002688
+              },
+              "GA_only": {
+                "theta": -1.9864,
+                "z": -3.22,
+                "p_two": 0.0018885298497031537
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -0.843,
+                "oof_delta_ll_bits_per_fiber": -0.001848,
+                "n_eval": 658
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "BACH1",
+                  "CUX1",
+                  "ETV4",
+                  "MAFF"
+                ],
+                [
+                  "FOXA1",
+                  "ZNF652"
+                ],
+                [
+                  "FOXA1",
+                  "ZNF652"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                2,
+                3,
+                7
+              ],
+              "centers_bp": [
+                750,
+                850,
+                1250
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 500,
+              "marginals": [
+                0.789,
+                0.608,
+                0.6
+              ],
+              "z_prescreen": -3.643,
+              "z_exact_lto": -4.167,
+              "theta_cmle": -1.8749,
+              "p_pos": 0.9999951890683867,
+              "p_neg": 3.540020956714368e-05,
+              "p_two": 5.458794376151076e-05,
+              "t_obs_n111": 186,
+              "mu0_n111": 195.44,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.6827,
+                "z": -2.47,
+                "p_two": 0.025434856458222445
+              },
+              "GA_only": {
+                "theta": -2.0259,
+                "z": -3.36,
+                "p_two": 0.0009163604515770533
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 2.151,
+                "oof_delta_ll_bits_per_fiber": 0.004716,
+                "n_eval": 658
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "CEBPB",
+                  "CTCF",
+                  "CTCFL",
+                  "FOXA1",
+                  "HNF4A",
+                  "IRF4",
+                  "JUND",
+                  "NFE2",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZKSCAN1",
+                  "ZNF652"
+                ],
+                [
+                  "CTCF",
+                  "FOXA1",
+                  "HNF4A",
+                  "IRF4",
+                  "JUND",
+                  "NFE2",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZKSCAN1",
+                  "ZNF652"
+                ],
+                [
+                  "BACH1",
+                  "MAFF",
+                  "NFE2"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                29,
+                30,
+                32
+              ],
+              "centers_bp": [
+                3550,
+                3650,
+                3850
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 300,
+              "marginals": [
+                0.448,
+                0.427,
+                0.413
+              ],
+              "z_prescreen": -3.595,
+              "z_exact_lto": -4.02,
+              "theta_cmle": -1.4594,
+              "p_pos": 0.9999896950178948,
+              "p_neg": 4.8594005761438726e-05,
+              "p_two": 6.152668645195637e-05,
+              "t_obs_n111": 39,
+              "mu0_n111": 50.54,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -2.0612,
+                "z": -3.79,
+                "p_two": 0.00020295580064989415
+              },
+              "GA_only": {
+                "theta": -0.9362,
+                "z": -1.87,
+                "p_two": 0.07957645981632143
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 7.19,
+                "oof_delta_ll_bits_per_fiber": 0.015764,
+                "n_eval": 658
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [],
+                []
+              ]
+            },
+            {
+              "bins": [
+                12,
+                13,
+                38
+              ],
+              "centers_bp": [
+                1750,
+                1850,
+                4450
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 2700,
+              "marginals": [
+                0.369,
+                0.649,
+                0.429
+              ],
+              "z_prescreen": -4.108,
+              "z_exact_lto": -3.872,
+              "theta_cmle": -1.5213,
+              "p_pos": 0.99998250449074,
+              "p_neg": 8.894479109110768e-05,
+              "p_two": 0.00015348992932830692,
+              "t_obs_n111": 58,
+              "mu0_n111": 68.32,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -2.0839,
+                "z": -3.56,
+                "p_two": 0.0004241357437219991
+              },
+              "GA_only": {
+                "theta": -1.0462,
+                "z": -1.96,
+                "p_two": 0.06861695055372147
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 7.26,
+                "oof_delta_ll_bits_per_fiber": 0.015918,
+                "n_eval": 658
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "BHLHE40",
+                  "CEBPB",
+                  "CUX1",
+                  "ETV4",
+                  "FOXA1",
+                  "FOXA2",
+                  "FOXM1",
+                  "HNF4A",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZKSCAN1",
+                  "ZNF652"
+                ],
+                [
+                  "BACH1",
+                  "BHLHE40",
+                  "CEBPB",
+                  "CUX1",
+                  "ETV4",
+                  "FOXA1",
+                  "FOXA2",
+                  "FOXM1",
+                  "HNF1A",
+                  "HNF4A",
+                  "MAFF",
+                  "MAFK",
+                  "NFE2",
+                  "NFE2L2",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB",
+                  "ZKSCAN1",
+                  "ZNF652"
+                ],
+                [
+                  "FOXA1",
+                  "NFIL3"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                8,
+                26,
+                27
+              ],
+              "centers_bp": [
+                1350,
+                3250,
+                3350
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 2000,
+              "marginals": [
+                0.359,
+                0.322,
+                0.433
+              ],
+              "z_prescreen": 3.176,
+              "z_exact_lto": 3.64,
+              "theta_cmle": 1.527,
+              "p_pos": 0.0002929732768345179,
+              "p_neg": 0.9999434962859097,
+              "p_two": 0.0003630055105146347,
+              "t_obs_n111": 37,
+              "mu0_n111": 28.3,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "medium_300_999": {
+          "n_triplets": 6356,
+          "alpha_bonf": 7.866582756450598e-06,
+          "n_prescreen_checked": 86,
+          "n_prescreen_z_ge_thresh": 86,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 2.4215046944658316e-05,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                16,
+                21,
+                37
+              ],
+              "centers_bp": [
+                2150,
+                2750,
+                4350
+              ],
+              "min_sep_bp": 600,
+              "span_bp": 2200,
+              "marginals": [
+                0.432,
+                0.46,
+                0.565
+              ],
+              "z_prescreen": -4.538,
+              "z_exact_lto": -4.307,
+              "theta_cmle": -1.5232,
+              "p_pos": 0.9999967960389197,
+              "p_neg": 1.6046661031194496e-05,
+              "p_two": 2.4215046944658316e-05,
+              "t_obs_n111": 75,
+              "mu0_n111": 87.33,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.4029,
+                "z": -2.92,
+                "p_two": 0.004499254782326239
+              },
+              "GA_only": {
+                "theta": -1.6687,
+                "z": -3.19,
+                "p_two": 0.00194056515327933
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 15.82,
+                "oof_delta_ll_bits_per_fiber": 0.034686,
+                "n_eval": 658
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "BACH1",
+                  "CUX1",
+                  "ETV4",
+                  "FOXA1",
+                  "FOXA2",
+                  "FOXM1",
+                  "HNF1A",
+                  "HNF4A",
+                  "MAFF",
+                  "MAFK",
+                  "NFE2",
+                  "NFE2L2",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB",
+                  "ZKSCAN1",
+                  "ZNF652"
+                ],
+                [
+                  "FOXA1",
+                  "ZNF652"
+                ],
+                [
+                  "FOXA1",
+                  "NFIL3"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                7,
+                10,
+                19
+              ],
+              "centers_bp": [
+                1250,
+                1550,
+                2550
+              ],
+              "min_sep_bp": 300,
+              "span_bp": 1300,
+              "marginals": [
+                0.6,
+                0.424,
+                0.517
+              ],
+              "z_prescreen": -4.094,
+              "z_exact_lto": -3.9,
+              "theta_cmle": -1.3787,
+              "p_pos": 0.999979044102991,
+              "p_neg": 9.133971637843407e-05,
+              "p_two": 0.00011569373089942539,
+              "t_obs_n111": 64,
+              "mu0_n111": 75.09,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.3806,
+                "z": -2.73,
+                "p_two": 0.01081224176318005
+              },
+              "GA_only": {
+                "theta": -1.3768,
+                "z": -2.78,
+                "p_two": 0.0070459427329396095
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 0.662,
+                "oof_delta_ll_bits_per_fiber": 0.001452,
+                "n_eval": 658
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "BACH1",
+                  "MAFF",
+                  "NFE2"
+                ],
+                [
+                  "BACH1",
+                  "CUX1",
+                  "MAFF",
+                  "NFE2"
+                ],
+                [
+                  "FOXA1",
+                  "ZNF652"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                16,
+                21,
+                40
+              ],
+              "centers_bp": [
+                2150,
+                2750,
+                4650
+              ],
+              "min_sep_bp": 600,
+              "span_bp": 2500,
+              "marginals": [
+                0.432,
+                0.46,
+                0.36
+              ],
+              "z_prescreen": 3.66,
+              "z_exact_lto": 3.638,
+              "theta_cmle": 1.2783,
+              "p_pos": 0.0002307597539748967,
+              "p_neg": 0.9999415777203816,
+              "p_two": 0.00031679908528023013,
+              "t_obs_n111": 65,
+              "mu0_n111": 54.39,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                5,
+                11,
+                17
+              ],
+              "centers_bp": [
+                1050,
+                1650,
+                2250
+              ],
+              "min_sep_bp": 600,
+              "span_bp": 1200,
+              "marginals": [
+                0.518,
+                0.429,
+                0.602
+              ],
+              "z_prescreen": -3.709,
+              "z_exact_lto": -3.535,
+              "theta_cmle": -1.4243,
+              "p_pos": 0.9999265786830717,
+              "p_neg": 0.00034168956848200604,
+              "p_two": 0.0004871689327958689,
+              "t_obs_n111": 112,
+              "mu0_n111": 121.16,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.1935,
+                "z": -2.13,
+                "p_two": 0.05373278900625479
+              },
+              "GA_only": {
+                "theta": -1.6731,
+                "z": -2.87,
+                "p_two": 0.005726504000318428
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -6.455,
+                "oof_delta_ll_bits_per_fiber": -0.014154,
+                "n_eval": 658
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [
+                  "BACH1",
+                  "CUX1",
+                  "ETV4",
+                  "MAFF"
+                ],
+                [
+                  "BACH1",
+                  "CUX1",
+                  "ETV4",
+                  "FOXA1",
+                  "FOXA2",
+                  "FOXM1",
+                  "MAFF",
+                  "MAFK",
+                  "NFE2",
+                  "NFE2L2",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZNF652"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                17,
+                19,
+                35
+              ],
+              "centers_bp": [
+                2250,
+                2550,
+                4150
+              ],
+              "min_sep_bp": 300,
+              "span_bp": 1900,
+              "marginals": [
+                0.602,
+                0.517,
+                0.62
+              ],
+              "z_prescreen": 2.709,
+              "z_exact_lto": 3.473,
+              "theta_cmle": 1.2396,
+              "p_pos": 0.0004434119520085501,
+              "p_neg": 0.9998839270311476,
+              "p_two": 0.0007792176349722285,
+              "t_obs_n111": 143,
+              "mu0_n111": 133.11,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "long_ge1000": {
+          "n_triplets": 2150,
+          "alpha_bonf": 2.3255813953488374e-05,
+          "n_prescreen_checked": 24,
+          "n_prescreen_z_ge_thresh": 24,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.001281882896722137,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                5,
+                19,
+                40
+              ],
+              "centers_bp": [
+                1050,
+                2550,
+                4650
+              ],
+              "min_sep_bp": 1500,
+              "span_bp": 3600,
+              "marginals": [
+                0.518,
+                0.517,
+                0.36
+              ],
+              "z_prescreen": -3.463,
+              "z_exact_lto": -3.355,
+              "theta_cmle": -1.2112,
+              "p_pos": 0.9998172754077974,
+              "p_neg": 0.0006804748136845402,
+              "p_two": 0.001281882896722137,
+              "t_obs_n111": 59,
+              "mu0_n111": 68.44,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.7258,
+                "z": -3.36,
+                "p_two": 0.001058387068073498
+              },
+              "GA_only": {
+                "theta": -0.7033,
+                "z": -1.39,
+                "p_two": 0.20908281162776152
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 3.993,
+                "oof_delta_ll_bits_per_fiber": 0.008755,
+                "n_eval": 658
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [
+                  "FOXA1",
+                  "ZNF652"
+                ],
+                [
+                  "FOXA1",
+                  "NFIL3"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                9,
+                19,
+                37
+              ],
+              "centers_bp": [
+                1450,
+                2550,
+                4350
+              ],
+              "min_sep_bp": 1100,
+              "span_bp": 2900,
+              "marginals": [
+                0.521,
+                0.517,
+                0.565
+              ],
+              "z_prescreen": 2.853,
+              "z_exact_lto": 3.196,
+              "theta_cmle": 1.1073,
+              "p_pos": 0.0011487559162340277,
+              "p_neg": 0.9996572335678636,
+              "p_two": 0.0020030838274991878,
+              "t_obs_n111": 112,
+              "mu0_n111": 102.64,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                0,
+                11,
+                38
+              ],
+              "centers_bp": [
+                550,
+                1650,
+                4450
+              ],
+              "min_sep_bp": 1100,
+              "span_bp": 3900,
+              "marginals": [
+                0.734,
+                0.429,
+                0.429
+              ],
+              "z_prescreen": -3.062,
+              "z_exact_lto": -3.058,
+              "theta_cmle": -1.2586,
+              "p_pos": 0.9995049381115194,
+              "p_neg": 0.001979026447098212,
+              "p_two": 0.002577245098566835,
+              "t_obs_n111": 83,
+              "mu0_n111": 90.58,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.4876,
+                "z": -2.31,
+                "p_two": 0.03236328403072045
+              },
+              "GA_only": {
+                "theta": -1.0984,
+                "z": -2.03,
+                "p_two": 0.05665584609992294
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -3.66,
+                "oof_delta_ll_bits_per_fiber": -0.008025,
+                "n_eval": 658
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "CEBPB",
+                  "CTCF",
+                  "CTCFL",
+                  "FOXA1",
+                  "HNF4A",
+                  "IRF4",
+                  "JUND",
+                  "NFE2",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZKSCAN1",
+                  "ZNF652"
+                ],
+                [
+                  "BACH1",
+                  "CUX1",
+                  "ETV4",
+                  "MAFF"
+                ],
+                [
+                  "FOXA1",
+                  "NFIL3"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                3,
+                16,
+                35
+              ],
+              "centers_bp": [
+                850,
+                2150,
+                4150
+              ],
+              "min_sep_bp": 1300,
+              "span_bp": 3300,
+              "marginals": [
+                0.608,
+                0.432,
+                0.62
+              ],
+              "z_prescreen": -2.612,
+              "z_exact_lto": -3.014,
+              "theta_cmle": -1.1474,
+              "p_pos": 0.9993849657109672,
+              "p_neg": 0.002179437912797859,
+              "p_two": 0.002894412905449097,
+              "t_obs_n111": 98,
+              "mu0_n111": 106.05,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                2,
+                30,
+                41
+              ],
+              "centers_bp": [
+                750,
+                3650,
+                4750
+              ],
+              "min_sep_bp": 1100,
+              "span_bp": 4000,
+              "marginals": [
+                0.789,
+                0.427,
+                0.409
+              ],
+              "z_prescreen": 2.824,
+              "z_exact_lto": 3.033,
+              "theta_cmle": 1.4968,
+              "p_pos": 0.0023546848389018956,
+              "p_neg": 0.99954985783923,
+              "p_two": 0.003598660532148424,
+              "t_obs_n111": 96,
+              "mu0_n111": 89.66,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        }
+      }
+    },
+    "ONT_K562_C1": {
+      "N": 567,
+      "n_CT": 335,
+      "n_GA": 232,
+      "core_lo": 500,
+      "core_hi": 4800,
+      "M_informative": 42,
+      "n_triplets_total": 11480,
+      "strat_mode": "fixed_width_lto",
+      "prescreen_scan_ms": 6.25,
+      "regimes": {
+        "local_lt300": {
+          "n_triplets": 2974,
+          "alpha_bonf": 1.6812373907195696e-05,
+          "n_prescreen_checked": 37,
+          "n_prescreen_z_ge_thresh": 37,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.0020443582583491607,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                19,
+                20,
+                21
+              ],
+              "centers_bp": [
+                2550,
+                2650,
+                2750
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 200,
+              "marginals": [
+                0.545,
+                0.563,
+                0.48
+              ],
+              "z_prescreen": -3.424,
+              "z_exact_lto": -3.123,
+              "theta_cmle": -1.2343,
+              "p_pos": 0.999603147581519,
+              "p_neg": 0.0015393381236236169,
+              "p_two": 0.0020443582583491607,
+              "t_obs_n111": 76,
+              "mu0_n111": 84.06,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.7556,
+                "z": -3.27,
+                "p_two": 0.0015911925416704073
+              },
+              "GA_only": {
+                "theta": -0.606,
+                "z": -1.04,
+                "p_two": 0.38368686568846894
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -1.749,
+                "oof_delta_ll_bits_per_fiber": -0.004451,
+                "n_eval": 567
+              },
+              "skeleton_regime_dom_stratum": "SINGLE_EDGE",
+              "tfs_at_bins": [
+                [
+                  "FOXA1",
+                  "ZNF652"
+                ],
+                [
+                  "FOXA1",
+                  "ZNF652"
+                ],
+                [
+                  "FOXA1",
+                  "ZNF652"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                6,
+                8,
+                22
+              ],
+              "centers_bp": [
+                1150,
+                1350,
+                2850
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 1700,
+              "marginals": [
+                0.524,
+                0.346,
+                0.541
+              ],
+              "z_prescreen": -2.96,
+              "z_exact_lto": -3.185,
+              "theta_cmle": -1.3361,
+              "p_pos": 0.9997095497238351,
+              "p_neg": 0.0012527307161176704,
+              "p_two": 0.0021741419937629227,
+              "t_obs_n111": 65,
+              "mu0_n111": 72.86,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                0,
+                14,
+                16
+              ],
+              "centers_bp": [
+                550,
+                1950,
+                2150
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 1600,
+              "marginals": [
+                0.831,
+                0.323,
+                0.504
+              ],
+              "z_prescreen": -2.773,
+              "z_exact_lto": -3.029,
+              "theta_cmle": -2.0283,
+              "p_pos": 0.9997895979280024,
+              "p_neg": 0.0019572147072249957,
+              "p_two": 0.0023217779485362644,
+              "t_obs_n111": 82,
+              "mu0_n111": 87.43,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                25,
+                40,
+                41
+              ],
+              "centers_bp": [
+                3150,
+                4650,
+                4750
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 1600,
+              "marginals": [
+                0.489,
+                0.376,
+                0.471
+              ],
+              "z_prescreen": -2.817,
+              "z_exact_lto": -3.038,
+              "theta_cmle": -1.2659,
+              "p_pos": 0.9995240535517228,
+              "p_neg": 0.00191533204171921,
+              "p_two": 0.0028937158241055046,
+              "t_obs_n111": 37,
+              "mu0_n111": 44.68,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                26,
+                28,
+                37
+              ],
+              "centers_bp": [
+                3250,
+                3450,
+                4350
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 1100,
+              "marginals": [
+                0.504,
+                0.427,
+                0.578
+              ],
+              "z_prescreen": -2.843,
+              "z_exact_lto": -2.92,
+              "theta_cmle": -1.3264,
+              "p_pos": 0.9993226004450646,
+              "p_neg": 0.0029370238651405018,
+              "p_two": 0.004873206442042786,
+              "t_obs_n111": 92,
+              "mu0_n111": 98.8,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "medium_300_999": {
+          "n_triplets": 6356,
+          "alpha_bonf": 7.866582756450598e-06,
+          "n_prescreen_checked": 85,
+          "n_prescreen_z_ge_thresh": 85,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.00041539015531557254,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                2,
+                21,
+                27
+              ],
+              "centers_bp": [
+                750,
+                2750,
+                3350
+              ],
+              "min_sep_bp": 600,
+              "span_bp": 2600,
+              "marginals": [
+                0.788,
+                0.48,
+                0.451
+              ],
+              "z_prescreen": -3.595,
+              "z_exact_lto": -3.546,
+              "theta_cmle": -1.6884,
+              "p_pos": 0.9999476023293099,
+              "p_neg": 0.00032476730385094934,
+              "p_two": 0.00041539015531557254,
+              "t_obs_n111": 113,
+              "mu0_n111": 121.06,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -2.0366,
+                "z": -3.44,
+                "p_two": 0.0007407301910981976
+              },
+              "GA_only": {
+                "theta": -1.0503,
+                "z": -1.38,
+                "p_two": 0.2859870895632385
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -0.706,
+                "oof_delta_ll_bits_per_fiber": -0.001797,
+                "n_eval": 567
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "CEBPB",
+                  "CTCF",
+                  "CTCFL",
+                  "FOXA1",
+                  "HNF4A",
+                  "IRF4",
+                  "JUND",
+                  "NFE2",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZKSCAN1",
+                  "ZNF652"
+                ],
+                [
+                  "FOXA1",
+                  "ZNF652"
+                ],
+                []
+              ]
+            },
+            {
+              "bins": [
+                8,
+                14,
+                38
+              ],
+              "centers_bp": [
+                1350,
+                1950,
+                4450
+              ],
+              "min_sep_bp": 600,
+              "span_bp": 3100,
+              "marginals": [
+                0.346,
+                0.323,
+                0.407
+              ],
+              "z_prescreen": 3.735,
+              "z_exact_lto": 3.414,
+              "theta_cmle": 1.484,
+              "p_pos": 0.0006001877999178139,
+              "p_neg": 0.9998803560110495,
+              "p_two": 0.0007401653324121984,
+              "t_obs_n111": 43,
+              "mu0_n111": 34.94,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 2.2716,
+                "z": 3.32,
+                "p_two": 0.0012913544408820383
+              },
+              "GA_only": {
+                "theta": 0.9201,
+                "z": 1.6,
+                "p_two": 0.15154878822630924
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 1.894,
+                "oof_delta_ll_bits_per_fiber": 0.004819,
+                "n_eval": 567
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "BACH1",
+                  "MAFF",
+                  "NFE2"
+                ],
+                [
+                  "BACH1",
+                  "BHLHE40",
+                  "CEBPB",
+                  "CUX1",
+                  "ETV4",
+                  "FOXA1",
+                  "FOXA2",
+                  "FOXM1",
+                  "HNF1A",
+                  "HNF4A",
+                  "MAFF",
+                  "MAFK",
+                  "NFE2",
+                  "NFE2L2",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB",
+                  "ZKSCAN1",
+                  "ZNF652"
+                ],
+                [
+                  "FOXA1",
+                  "NFIL3"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                14,
+                19,
+                40
+              ],
+              "centers_bp": [
+                1950,
+                2550,
+                4650
+              ],
+              "min_sep_bp": 600,
+              "span_bp": 2700,
+              "marginals": [
+                0.323,
+                0.545,
+                0.376
+              ],
+              "z_prescreen": 3.378,
+              "z_exact_lto": 3.431,
+              "theta_cmle": 1.4449,
+              "p_pos": 0.0005769175578995866,
+              "p_neg": 0.9998797516159749,
+              "p_two": 0.0008456455015942206,
+              "t_obs_n111": 46,
+              "mu0_n111": 37.73,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                12,
+                32,
+                35
+              ],
+              "centers_bp": [
+                1750,
+                3850,
+                4150
+              ],
+              "min_sep_bp": 300,
+              "span_bp": 2400,
+              "marginals": [
+                0.226,
+                0.409,
+                0.67
+              ],
+              "z_prescreen": 3.494,
+              "z_exact_lto": 3.414,
+              "theta_cmle": 1.8022,
+              "p_pos": 0.0006977167941388712,
+              "p_neg": 0.9999018753390637,
+              "p_two": 0.0008696280644950576,
+              "t_obs_n111": 34,
+              "mu0_n111": 27.27,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 0.8397,
+                "z": 1.08,
+                "p_two": 0.42916797883175173
+              },
+              "GA_only": {
+                "theta": 2.6289,
+                "z": 3.57,
+                "p_two": 0.0005750304599379414
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -1.143,
+                "oof_delta_ll_bits_per_fiber": -0.002908,
+                "n_eval": 567
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "BHLHE40",
+                  "CEBPB",
+                  "CUX1",
+                  "ETV4",
+                  "FOXA1",
+                  "FOXA2",
+                  "FOXM1",
+                  "HNF4A",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "ZKSCAN1",
+                  "ZNF652"
+                ],
+                [],
+                []
+              ]
+            },
+            {
+              "bins": [
+                19,
+                36,
+                39
+              ],
+              "centers_bp": [
+                2550,
+                4250,
+                4550
+              ],
+              "min_sep_bp": 300,
+              "span_bp": 2000,
+              "marginals": [
+                0.545,
+                0.506,
+                0.635
+              ],
+              "z_prescreen": -2.992,
+              "z_exact_lto": -3.334,
+              "theta_cmle": -1.3312,
+              "p_pos": 0.9998353977458753,
+              "p_neg": 0.0006990411702425518,
+              "p_two": 0.0011010336008499433,
+              "t_obs_n111": 93,
+              "mu0_n111": 101.74,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "long_ge1000": {
+          "n_triplets": 2150,
+          "alpha_bonf": 2.3255813953488374e-05,
+          "n_prescreen_checked": 23,
+          "n_prescreen_z_ge_thresh": 23,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.00016809140131475003,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                4,
+                16,
+                29
+              ],
+              "centers_bp": [
+                950,
+                2150,
+                3550
+              ],
+              "min_sep_bp": 1200,
+              "span_bp": 2600,
+              "marginals": [
+                0.497,
+                0.504,
+                0.489
+              ],
+              "z_prescreen": 3.44,
+              "z_exact_lto": 3.783,
+              "theta_cmle": 1.5818,
+              "p_pos": 0.00012960714254075682,
+              "p_neg": 0.9999761937722501,
+              "p_two": 0.00016809140131475003,
+              "t_obs_n111": 82,
+              "mu0_n111": 72.43,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.663,
+                "z": 3.28,
+                "p_two": 0.0014170720429491823
+              },
+              "GA_only": {
+                "theta": 1.4075,
+                "z": 1.92,
+                "p_two": 0.08732783446878943
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 0.026,
+                "oof_delta_ll_bits_per_fiber": 6.5e-05,
+                "n_eval": 567
+              },
+              "skeleton_regime_dom_stratum": "SYNERGY_3BODY",
+              "tfs_at_bins": [
+                [
+                  "IRF4",
+                  "JUND",
+                  "NFIL3",
+                  "TEAD3"
+                ],
+                [
+                  "BACH1",
+                  "CUX1",
+                  "ETV4",
+                  "FOXA1",
+                  "FOXA2",
+                  "FOXM1",
+                  "HNF1A",
+                  "HNF4A",
+                  "MAFF",
+                  "MAFK",
+                  "NFE2",
+                  "NFE2L2",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB",
+                  "ZKSCAN1",
+                  "ZNF652"
+                ],
+                []
+              ]
+            },
+            {
+              "bins": [
+                5,
+                15,
+                26
+              ],
+              "centers_bp": [
+                1050,
+                2050,
+                3250
+              ],
+              "min_sep_bp": 1000,
+              "span_bp": 2200,
+              "marginals": [
+                0.624,
+                0.787,
+                0.504
+              ],
+              "z_prescreen": 3.829,
+              "z_exact_lto": 3.518,
+              "theta_cmle": 1.7349,
+              "p_pos": 0.0004643291955608594,
+              "p_neg": 0.9999292121528233,
+              "p_two": 0.0006560710594061552,
+              "t_obs_n111": 158,
+              "mu0_n111": 150.66,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 2.0375,
+                "z": 3.18,
+                "p_two": 0.0021793334871442905
+              },
+              "GA_only": {
+                "theta": 1.2753,
+                "z": 1.63,
+                "p_two": 0.12485814559762352
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 1.947,
+                "oof_delta_ll_bits_per_fiber": 0.004955,
+                "n_eval": 567
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [
+                  "BACH1",
+                  "BHLHE40",
+                  "CEBPB",
+                  "CUX1",
+                  "ETV4",
+                  "FOXA1",
+                  "FOXA2",
+                  "FOXM1",
+                  "HNF1A",
+                  "HNF4A",
+                  "MAFF",
+                  "MAFK",
+                  "NFE2",
+                  "NFE2L2",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB",
+                  "ZKSCAN1",
+                  "ZNF652"
+                ],
+                []
+              ]
+            },
+            {
+              "bins": [
+                2,
+                14,
+                38
+              ],
+              "centers_bp": [
+                750,
+                1950,
+                4450
+              ],
+              "min_sep_bp": 1200,
+              "span_bp": 3700,
+              "marginals": [
+                0.788,
+                0.323,
+                0.407
+              ],
+              "z_prescreen": -3.198,
+              "z_exact_lto": -3.469,
+              "theta_cmle": -1.8133,
+              "p_pos": 0.9999133227631438,
+              "p_neg": 0.0006266273684314987,
+              "p_two": 0.0007276751924143974,
+              "t_obs_n111": 51,
+              "mu0_n111": 57.67,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                8,
+                25,
+                35
+              ],
+              "centers_bp": [
+                1350,
+                3150,
+                4150
+              ],
+              "min_sep_bp": 1000,
+              "span_bp": 2800,
+              "marginals": [
+                0.346,
+                0.489,
+                0.67
+              ],
+              "z_prescreen": 3.433,
+              "z_exact_lto": 3.408,
+              "theta_cmle": 1.429,
+              "p_pos": 0.0006130962067190949,
+              "p_neg": 0.9998702565827833,
+              "p_two": 0.000917799560202233,
+              "t_obs_n111": 90,
+              "mu0_n111": 81.72,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.6301,
+                "z": 2.84,
+                "p_two": 0.005736732355030359
+              },
+              "GA_only": {
+                "theta": 1.1996,
+                "z": 1.94,
+                "p_two": 0.06711995789943383
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 0.726,
+                "oof_delta_ll_bits_per_fiber": 0.001848,
+                "n_eval": 567
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "BACH1",
+                  "MAFF",
+                  "NFE2"
+                ],
+                [],
+                []
+              ]
+            },
+            {
+              "bins": [
+                2,
+                16,
+                28
+              ],
+              "centers_bp": [
+                750,
+                2150,
+                3450
+              ],
+              "min_sep_bp": 1300,
+              "span_bp": 2700,
+              "marginals": [
+                0.788,
+                0.504,
+                0.427
+              ],
+              "z_prescreen": 2.767,
+              "z_exact_lto": 3.217,
+              "theta_cmle": 1.536,
+              "p_pos": 0.00107610961946241,
+              "p_neg": 0.9997988574345669,
+              "p_two": 0.001729506764671844,
+              "t_obs_n111": 100,
+              "mu0_n111": 92.74,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        }
+      }
+    },
+    "ONT_GM12878_C2": {
+      "N": 835,
+      "n_CT": 349,
+      "n_GA": 486,
+      "core_lo": 500,
+      "core_hi": 4500,
+      "M_informative": 40,
+      "n_triplets_total": 9880,
+      "strat_mode": "fixed_width_lto",
+      "prescreen_scan_ms": 6.69,
+      "regimes": {
+        "local_lt300": {
+          "n_triplets": 2740,
+          "alpha_bonf": 1.8248175182481753e-05,
+          "n_prescreen_checked": 57,
+          "n_prescreen_z_ge_thresh": 57,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.0007202334195857755,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                13,
+                15,
+                29
+              ],
+              "centers_bp": [
+                1850,
+                2050,
+                3450
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 1600,
+              "marginals": [
+                0.384,
+                0.481,
+                0.41
+              ],
+              "z_prescreen": 3.475,
+              "z_exact_lto": 3.393,
+              "theta_cmle": 1.2054,
+              "p_pos": 0.0005297903554098928,
+              "p_neg": 0.9998560257135506,
+              "p_two": 0.0007202334195857755,
+              "t_obs_n111": 117,
+              "mu0_n111": 106.98,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.5954,
+                "z": 2.63,
+                "p_two": 0.014735102980104015
+              },
+              "GA_only": {
+                "theta": 0.9932,
+                "z": 2.23,
+                "p_two": 0.029490594782538553
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 1.047,
+                "oof_delta_ll_bits_per_fiber": 0.001809,
+                "n_eval": 835
+              },
+              "skeleton_regime_dom_stratum": "SINGLE_EDGE",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "CEBPB"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                1,
+                5,
+                7
+              ],
+              "centers_bp": [
+                650,
+                1050,
+                1250
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 600,
+              "marginals": [
+                0.453,
+                0.592,
+                0.59
+              ],
+              "z_prescreen": 4.062,
+              "z_exact_lto": 3.509,
+              "theta_cmle": 1.5915,
+              "p_pos": 0.0004337974514980529,
+              "p_neg": 0.999922462133819,
+              "p_two": 0.0008591606304329864,
+              "t_obs_n111": 245,
+              "mu0_n111": 236.97,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 2.0395,
+                "z": 1.92,
+                "p_two": 0.0882104259767446
+              },
+              "GA_only": {
+                "theta": 1.4918,
+                "z": 2.94,
+                "p_two": 0.004718915973870346
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -1.65,
+                "oof_delta_ll_bits_per_fiber": -0.00285,
+                "n_eval": 835
+              },
+              "skeleton_regime_dom_stratum": "SINGLE_EDGE",
+              "tfs_at_bins": [
+                [],
+                [
+                  "SP2"
+                ],
+                [
+                  "SP2"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                27,
+                28,
+                32
+              ],
+              "centers_bp": [
+                3250,
+                3350,
+                3750
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 500,
+              "marginals": [
+                0.551,
+                0.532,
+                0.366
+              ],
+              "z_prescreen": -3.285,
+              "z_exact_lto": -3.376,
+              "theta_cmle": -1.1562,
+              "p_pos": 0.9998319957540698,
+              "p_neg": 0.0005876597813744729,
+              "p_two": 0.0008599868819920744,
+              "t_obs_n111": 80,
+              "mu0_n111": 90.15,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                28,
+                29,
+                32
+              ],
+              "centers_bp": [
+                3350,
+                3450,
+                3750
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 400,
+              "marginals": [
+                0.532,
+                0.41,
+                0.366
+              ],
+              "z_prescreen": -2.931,
+              "z_exact_lto": -3.427,
+              "theta_cmle": -1.1852,
+              "p_pos": 0.999846754612086,
+              "p_neg": 0.000553058851740603,
+              "p_two": 0.0009308562462037816,
+              "t_obs_n111": 54,
+              "mu0_n111": 63.91,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                24,
+                25,
+                29
+              ],
+              "centers_bp": [
+                2950,
+                3050,
+                3450
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 500,
+              "marginals": [
+                0.531,
+                0.613,
+                0.41
+              ],
+              "z_prescreen": -3.463,
+              "z_exact_lto": -3.323,
+              "theta_cmle": -1.3918,
+              "p_pos": 0.9998573469094936,
+              "p_neg": 0.0006446726663963473,
+              "p_two": 0.0010288658051376444,
+              "t_obs_n111": 83,
+              "mu0_n111": 91.67,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "medium_300_999": {
+          "n_triplets": 5600,
+          "alpha_bonf": 8.92857142857143e-06,
+          "n_prescreen_checked": 97,
+          "n_prescreen_z_ge_thresh": 97,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.00020500140529666744,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                3,
+                22,
+                26
+              ],
+              "centers_bp": [
+                850,
+                2750,
+                3150
+              ],
+              "min_sep_bp": 400,
+              "span_bp": 2300,
+              "marginals": [
+                0.486,
+                0.566,
+                0.55
+              ],
+              "z_prescreen": -4.148,
+              "z_exact_lto": -3.838,
+              "theta_cmle": -1.2014,
+              "p_pos": 0.9999714975376681,
+              "p_neg": 0.00010267948910137032,
+              "p_two": 0.00020500140529666744,
+              "t_obs_n111": 155,
+              "mu0_n111": 167.5,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.2217,
+                "z": -2.48,
+                "p_two": 0.015607053560474229
+              },
+              "GA_only": {
+                "theta": -1.1877,
+                "z": -2.93,
+                "p_two": 0.005236410980410631
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -1.395,
+                "oof_delta_ll_bits_per_fiber": -0.00241,
+                "n_eval": 835
+              },
+              "skeleton_regime_dom_stratum": "SINGLE_EDGE",
+              "tfs_at_bins": [
+                [
+                  "SP2"
+                ],
+                [
+                  "HNF1A",
+                  "HNF4A",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB"
+                ],
+                [
+                  "CEBPB",
+                  "FOXA1",
+                  "HNF1A",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                9,
+                17,
+                24
+              ],
+              "centers_bp": [
+                1450,
+                2250,
+                2950
+              ],
+              "min_sep_bp": 700,
+              "span_bp": 1500,
+              "marginals": [
+                0.434,
+                0.516,
+                0.531
+              ],
+              "z_prescreen": -3.364,
+              "z_exact_lto": -3.692,
+              "theta_cmle": -1.1564,
+              "p_pos": 0.9999483800021297,
+              "p_neg": 0.00017816434923614185,
+              "p_two": 0.00024196882925447548,
+              "t_obs_n111": 77,
+              "mu0_n111": 89.04,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                9,
+                16,
+                24
+              ],
+              "centers_bp": [
+                1450,
+                2150,
+                2950
+              ],
+              "min_sep_bp": 700,
+              "span_bp": 1500,
+              "marginals": [
+                0.434,
+                0.508,
+                0.531
+              ],
+              "z_prescreen": 3.042,
+              "z_exact_lto": 3.46,
+              "theta_cmle": 1.0717,
+              "p_pos": 0.000433701448507303,
+              "p_neg": 0.9998635576819149,
+              "p_two": 0.0007502103977394058,
+              "t_obs_n111": 129,
+              "mu0_n111": 117.65,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                1,
+                8,
+                14
+              ],
+              "centers_bp": [
+                650,
+                1350,
+                1950
+              ],
+              "min_sep_bp": 600,
+              "span_bp": 1300,
+              "marginals": [
+                0.453,
+                0.479,
+                0.418
+              ],
+              "z_prescreen": 3.255,
+              "z_exact_lto": 3.425,
+              "theta_cmle": 1.0966,
+              "p_pos": 0.0005045280144093166,
+              "p_neg": 0.9998458660334267,
+              "p_two": 0.0008512379232808986,
+              "t_obs_n111": 91,
+              "mu0_n111": 80.17,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                1,
+                13,
+                20
+              ],
+              "centers_bp": [
+                650,
+                1850,
+                2550
+              ],
+              "min_sep_bp": 700,
+              "span_bp": 1900,
+              "marginals": [
+                0.453,
+                0.384,
+                0.473
+              ],
+              "z_prescreen": 3.493,
+              "z_exact_lto": 3.361,
+              "theta_cmle": 1.0934,
+              "p_pos": 0.0006171783090076637,
+              "p_neg": 0.9998112171839155,
+              "p_two": 0.0008535935167997732,
+              "t_obs_n111": 87,
+              "mu0_n111": 76.44,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "long_ge1000": {
+          "n_triplets": 1540,
+          "alpha_bonf": 3.246753246753247e-05,
+          "n_prescreen_checked": 20,
+          "n_prescreen_z_ge_thresh": 20,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.0003081443286148037,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                5,
+                26,
+                37
+              ],
+              "centers_bp": [
+                1050,
+                3150,
+                4250
+              ],
+              "min_sep_bp": 1100,
+              "span_bp": 3200,
+              "marginals": [
+                0.592,
+                0.55,
+                0.681
+              ],
+              "z_prescreen": -3.721,
+              "z_exact_lto": -3.712,
+              "theta_cmle": -1.2295,
+              "p_pos": 0.9999528541477817,
+              "p_neg": 0.00017594085807558113,
+              "p_two": 0.0003081443286148037,
+              "t_obs_n111": 184,
+              "mu0_n111": 195.4,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.708,
+                "z": -3.44,
+                "p_two": 0.0007461825275056218
+              },
+              "GA_only": {
+                "theta": -0.8343,
+                "z": -1.87,
+                "p_two": 0.07607357131082623
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -1.943,
+                "oof_delta_ll_bits_per_fiber": -0.003358,
+                "n_eval": 835
+              },
+              "skeleton_regime_dom_stratum": "SINGLE_EDGE",
+              "tfs_at_bins": [
+                [
+                  "SP2"
+                ],
+                [
+                  "CEBPB",
+                  "FOXA1",
+                  "HNF1A",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB"
+                ],
+                [
+                  "ETV4",
+                  "HNF1A",
+                  "HSF1",
+                  "MAZ",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB",
+                  "ZKSCAN1"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                1,
+                22,
+                36
+              ],
+              "centers_bp": [
+                650,
+                2750,
+                4150
+              ],
+              "min_sep_bp": 1400,
+              "span_bp": 3500,
+              "marginals": [
+                0.453,
+                0.566,
+                0.378
+              ],
+              "z_prescreen": -3.189,
+              "z_exact_lto": -3.32,
+              "theta_cmle": -1.1263,
+              "p_pos": 0.9997783155169371,
+              "p_neg": 0.0007534664703108532,
+              "p_two": 0.0013630904148471104,
+              "t_obs_n111": 89,
+              "mu0_n111": 98.91,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -1.6149,
+                "z": -2.87,
+                "p_two": 0.006357594520975123
+              },
+              "GA_only": {
+                "theta": -0.841,
+                "z": -1.97,
+                "p_two": 0.05612904075489948
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 3.814,
+                "oof_delta_ll_bits_per_fiber": 0.00659,
+                "n_eval": 835
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [
+                  "HNF1A",
+                  "HNF4A",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB"
+                ],
+                [
+                  "CEBPB",
+                  "ETV4",
+                  "FOXA1",
+                  "FOXA2",
+                  "FOXM1",
+                  "HNF1A",
+                  "HSF1",
+                  "MAFF",
+                  "MAZ",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB",
+                  "ZKSCAN1"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                1,
+                16,
+                27
+              ],
+              "centers_bp": [
+                650,
+                2150,
+                3250
+              ],
+              "min_sep_bp": 1100,
+              "span_bp": 2600,
+              "marginals": [
+                0.453,
+                0.508,
+                0.551
+              ],
+              "z_prescreen": 2.696,
+              "z_exact_lto": 3.127,
+              "theta_cmle": 1.0232,
+              "p_pos": 0.0013992520370944659,
+              "p_neg": 0.9995431448914066,
+              "p_two": 0.0021934581975324554,
+              "t_obs_n111": 102,
+              "mu0_n111": 92.27,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                5,
+                17,
+                33
+              ],
+              "centers_bp": [
+                1050,
+                2250,
+                3850
+              ],
+              "min_sep_bp": 1200,
+              "span_bp": 2800,
+              "marginals": [
+                0.592,
+                0.516,
+                0.475
+              ],
+              "z_prescreen": 2.642,
+              "z_exact_lto": 3.098,
+              "theta_cmle": 1.0032,
+              "p_pos": 0.0015691138570271314,
+              "p_neg": 0.9994775315714547,
+              "p_two": 0.0023068385839030013,
+              "t_obs_n111": 148,
+              "mu0_n111": 138.35,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                1,
+                13,
+                27
+              ],
+              "centers_bp": [
+                650,
+                1850,
+                3250
+              ],
+              "min_sep_bp": 1200,
+              "span_bp": 2600,
+              "marginals": [
+                0.453,
+                0.384,
+                0.551
+              ],
+              "z_prescreen": -3.132,
+              "z_exact_lto": -3.006,
+              "theta_cmle": -1.0129,
+              "p_pos": 0.999309105318489,
+              "p_neg": 0.0021066632207373125,
+              "p_two": 0.002946779706986224,
+              "t_obs_n111": 80,
+              "mu0_n111": 89.07,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -0.4867,
+                "z": -0.94,
+                "p_two": 0.43454502450741567
+              },
+              "GA_only": {
+                "theta": -1.4057,
+                "z": -3.13,
+                "p_two": 0.0023857956636102297
+              },
+              "strand_replicated": false,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -3.653,
+                "oof_delta_ll_bits_per_fiber": -0.006312,
+                "n_eval": 835
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "CEBPB",
+                  "TEAD1",
+                  "THRB"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "ONT_K562_C2": {
+      "N": 976,
+      "n_CT": 434,
+      "n_GA": 542,
+      "core_lo": 500,
+      "core_hi": 4500,
+      "M_informative": 40,
+      "n_triplets_total": 9880,
+      "strat_mode": "fixed_width_lto",
+      "prescreen_scan_ms": 6.57,
+      "regimes": {
+        "local_lt300": {
+          "n_triplets": 2740,
+          "alpha_bonf": 1.8248175182481753e-05,
+          "n_prescreen_checked": 50,
+          "n_prescreen_z_ge_thresh": 50,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 8.642528674850757e-05,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                23,
+                24,
+                25
+              ],
+              "centers_bp": [
+                2850,
+                2950,
+                3050
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 200,
+              "marginals": [
+                0.436,
+                0.652,
+                0.505
+              ],
+              "z_prescreen": -3.147,
+              "z_exact_lto": -3.979,
+              "theta_cmle": -1.2759,
+              "p_pos": 0.9999852979318733,
+              "p_neg": 5.7053404004339136e-05,
+              "p_two": 8.642528674850757e-05,
+              "t_obs_n111": 116,
+              "mu0_n111": 128.73,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                3,
+                13,
+                14
+              ],
+              "centers_bp": [
+                850,
+                1850,
+                1950
+              ],
+              "min_sep_bp": 100,
+              "span_bp": 1100,
+              "marginals": [
+                0.518,
+                0.403,
+                0.478
+              ],
+              "z_prescreen": -2.886,
+              "z_exact_lto": -4.002,
+              "theta_cmle": -1.1527,
+              "p_pos": 0.9999842528855104,
+              "p_neg": 5.357308869229983e-05,
+              "p_two": 0.0001011491239465855,
+              "t_obs_n111": 63,
+              "mu0_n111": 76.98,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                7,
+                13,
+                15
+              ],
+              "centers_bp": [
+                1250,
+                1850,
+                2050
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 800,
+              "marginals": [
+                0.613,
+                0.403,
+                0.426
+              ],
+              "z_prescreen": 3.39,
+              "z_exact_lto": 3.682,
+              "theta_cmle": 1.0941,
+              "p_pos": 0.0001998137525549739,
+              "p_neg": 0.9999381830084363,
+              "p_two": 0.00033432728046962597,
+              "t_obs_n111": 175,
+              "mu0_n111": 162.63,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.0331,
+                "z": 2.44,
+                "p_two": 0.020137659195793845
+              },
+              "GA_only": {
+                "theta": 1.1527,
+                "z": 2.77,
+                "p_two": 0.006642398557681042
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -4.783,
+                "oof_delta_ll_bits_per_fiber": -0.00707,
+                "n_eval": 976
+              },
+              "skeleton_regime_dom_stratum": "SYNERGY_3BODY",
+              "tfs_at_bins": [
+                [
+                  "SP2"
+                ],
+                [],
+                []
+              ]
+            },
+            {
+              "bins": [
+                31,
+                33,
+                38
+              ],
+              "centers_bp": [
+                3650,
+                3850,
+                4350
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 700,
+              "marginals": [
+                0.367,
+                0.43,
+                0.495
+              ],
+              "z_prescreen": -2.807,
+              "z_exact_lto": -3.464,
+              "theta_cmle": -1.0313,
+              "p_pos": 0.999862657395963,
+              "p_neg": 0.00041769824499544677,
+              "p_two": 0.0007183775984422502,
+              "t_obs_n111": 103,
+              "mu0_n111": 114.83,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                4,
+                29,
+                31
+              ],
+              "centers_bp": [
+                950,
+                3450,
+                3650
+              ],
+              "min_sep_bp": 200,
+              "span_bp": 2700,
+              "marginals": [
+                0.385,
+                0.33,
+                0.367
+              ],
+              "z_prescreen": 3.222,
+              "z_exact_lto": 3.394,
+              "theta_cmle": 1.0511,
+              "p_pos": 0.0005376985032027502,
+              "p_neg": 0.9998274698279538,
+              "p_two": 0.0008273879610186801,
+              "t_obs_n111": 73,
+              "mu0_n111": 61.81,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "medium_300_999": {
+          "n_triplets": 5600,
+          "alpha_bonf": 8.92857142857143e-06,
+          "n_prescreen_checked": 88,
+          "n_prescreen_z_ge_thresh": 88,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 7.433764804038697e-05,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                12,
+                27,
+                30
+              ],
+              "centers_bp": [
+                1750,
+                3250,
+                3550
+              ],
+              "min_sep_bp": 300,
+              "span_bp": 1800,
+              "marginals": [
+                0.466,
+                0.394,
+                0.513
+              ],
+              "z_prescreen": 5.063,
+              "z_exact_lto": 3.994,
+              "theta_cmle": 1.138,
+              "p_pos": 5.519832804154472e-05,
+              "p_neg": 0.9999835227024158,
+              "p_two": 7.433764804038697e-05,
+              "t_obs_n111": 119,
+              "mu0_n111": 104.9,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.3204,
+                "z": 3.03,
+                "p_two": 0.004485979726136518
+              },
+              "GA_only": {
+                "theta": 1.0023,
+                "z": 2.66,
+                "p_two": 0.008952045832964299
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -2.51,
+                "oof_delta_ll_bits_per_fiber": -0.00371,
+                "n_eval": 976
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [
+                  "CEBPB",
+                  "TEAD1",
+                  "THRB"
+                ],
+                []
+              ]
+            },
+            {
+              "bins": [
+                5,
+                19,
+                24
+              ],
+              "centers_bp": [
+                1050,
+                2450,
+                2950
+              ],
+              "min_sep_bp": 500,
+              "span_bp": 1900,
+              "marginals": [
+                0.623,
+                0.558,
+                0.652
+              ],
+              "z_prescreen": 3.609,
+              "z_exact_lto": 3.604,
+              "theta_cmle": 1.1251,
+              "p_pos": 0.00023726113888428014,
+              "p_neg": 0.9999290512170744,
+              "p_two": 0.0004763256686709593,
+              "t_obs_n111": 229,
+              "mu0_n111": 217.06,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.3709,
+                "z": 2.64,
+                "p_two": 0.008996679762480739
+              },
+              "GA_only": {
+                "theta": 0.982,
+                "z": 2.49,
+                "p_two": 0.01864667685309317
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -4.357,
+                "oof_delta_ll_bits_per_fiber": -0.006441,
+                "n_eval": 976
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "SP2"
+                ],
+                [],
+                [
+                  "FOXA1",
+                  "HNF1A",
+                  "HNF4A",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                15,
+                20,
+                39
+              ],
+              "centers_bp": [
+                2050,
+                2550,
+                4450
+              ],
+              "min_sep_bp": 500,
+              "span_bp": 2400,
+              "marginals": [
+                0.426,
+                0.582,
+                0.58
+              ],
+              "z_prescreen": 3.278,
+              "z_exact_lto": 3.514,
+              "theta_cmle": 1.0205,
+              "p_pos": 0.0003461796071297441,
+              "p_neg": 0.9998846071160845,
+              "p_two": 0.0005687432945236247,
+              "t_obs_n111": 162,
+              "mu0_n111": 149.72,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                4,
+                31,
+                37
+              ],
+              "centers_bp": [
+                950,
+                3650,
+                4250
+              ],
+              "min_sep_bp": 600,
+              "span_bp": 3300,
+              "marginals": [
+                0.385,
+                0.367,
+                0.534
+              ],
+              "z_prescreen": -3.613,
+              "z_exact_lto": -3.402,
+              "theta_cmle": -0.9809,
+              "p_pos": 0.9998015796314397,
+              "p_neg": 0.0005738099063923185,
+              "p_two": 0.0008016546457230722,
+              "t_obs_n111": 75,
+              "mu0_n111": 86.65,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -0.9665,
+                "z": -2.29,
+                "p_two": 0.03201387826667616
+              },
+              "GA_only": {
+                "theta": -0.9933,
+                "z": -2.52,
+                "p_two": 0.01577098543491848
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 0.355,
+                "oof_delta_ll_bits_per_fiber": 0.000525,
+                "n_eval": 976
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "SP2"
+                ],
+                [
+                  "HNF1A"
+                ],
+                [
+                  "ETV4",
+                  "HNF1A",
+                  "HSF1",
+                  "MAZ",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB",
+                  "ZKSCAN1"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                19,
+                23,
+                26
+              ],
+              "centers_bp": [
+                2450,
+                2850,
+                3150
+              ],
+              "min_sep_bp": 300,
+              "span_bp": 700,
+              "marginals": [
+                0.558,
+                0.436,
+                0.702
+              ],
+              "z_prescreen": -3.286,
+              "z_exact_lto": -3.384,
+              "theta_cmle": -1.04,
+              "p_pos": 0.9998227934663062,
+              "p_neg": 0.000545553219019602,
+              "p_two": 0.0009333251383970927,
+              "t_obs_n111": 173,
+              "mu0_n111": 184.3,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        },
+        "long_ge1000": {
+          "n_triplets": 1540,
+          "alpha_bonf": 3.246753246753247e-05,
+          "n_prescreen_checked": 19,
+          "n_prescreen_z_ge_thresh": 19,
+          "n_sig_pos": 0,
+          "n_sig_neg": 0,
+          "n_sig_pos_strand_replicated": 0,
+          "n_sig_neg_strand_replicated": 0,
+          "n_sig_pos_oof_dll_positive": 0,
+          "min_p_two": 0.0005408407054944851,
+          "top_pos_hits": [],
+          "top_neg_hits": [],
+          "top_overall": [
+            {
+              "bins": [
+                4,
+                19,
+                38
+              ],
+              "centers_bp": [
+                950,
+                2450,
+                4350
+              ],
+              "min_sep_bp": 1500,
+              "span_bp": 3400,
+              "marginals": [
+                0.385,
+                0.558,
+                0.495
+              ],
+              "z_prescreen": -3.524,
+              "z_exact_lto": -3.489,
+              "theta_cmle": -0.9714,
+              "p_pos": 0.9998637125889864,
+              "p_neg": 0.00038831211319007995,
+              "p_two": 0.0005408407054944851,
+              "t_obs_n111": 96,
+              "mu0_n111": 108.57,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": -0.8719,
+                "z": -2.1,
+                "p_two": 0.03989016650670428
+              },
+              "GA_only": {
+                "theta": -1.0526,
+                "z": -2.81,
+                "p_two": 0.0055181718385938
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": -4.049,
+                "oof_delta_ll_bits_per_fiber": -0.005984,
+                "n_eval": 976
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [
+                  "SP2"
+                ],
+                [],
+                [
+                  "ETV4",
+                  "HNF1A",
+                  "HSF1",
+                  "TEAD1",
+                  "THRB",
+                  "ZKSCAN1"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                1,
+                12,
+                36
+              ],
+              "centers_bp": [
+                650,
+                1750,
+                4150
+              ],
+              "min_sep_bp": 1100,
+              "span_bp": 3500,
+              "marginals": [
+                0.446,
+                0.466,
+                0.315
+              ],
+              "z_prescreen": 3.402,
+              "z_exact_lto": 3.413,
+              "theta_cmle": 1.049,
+              "p_pos": 0.0005137457186725916,
+              "p_neg": 0.9998346090076385,
+              "p_two": 0.0008336118100355333,
+              "t_obs_n111": 77,
+              "mu0_n111": 65.72,
+              "sig_pos": false,
+              "sig_neg": false,
+              "CT_only": {
+                "theta": 1.0631,
+                "z": 2.22,
+                "p_two": 0.03371447893235549
+              },
+              "GA_only": {
+                "theta": 1.0391,
+                "z": 2.59,
+                "p_two": 0.010825969071264497
+              },
+              "strand_replicated": true,
+              "cv_delta_ll3": {
+                "oof_delta_ll_nats": 2.875,
+                "oof_delta_ll_bits_per_fiber": 0.004249,
+                "n_eval": 976
+              },
+              "skeleton_regime_dom_stratum": "INDEPENDENT",
+              "tfs_at_bins": [
+                [],
+                [],
+                [
+                  "CEBPB",
+                  "ETV4",
+                  "FOXA1",
+                  "FOXA2",
+                  "FOXM1",
+                  "HNF1A",
+                  "HSF1",
+                  "MAFF",
+                  "MAZ",
+                  "NFIL3",
+                  "TEAD1",
+                  "TEAD3",
+                  "THRB",
+                  "ZKSCAN1"
+                ]
+              ]
+            },
+            {
+              "bins": [
+                1,
+                14,
+                28
+              ],
+              "centers_bp": [
+                650,
+                1950,
+                3350
+              ],
+              "min_sep_bp": 1300,
+              "span_bp": 2700,
+              "marginals": [
+                0.446,
+                0.478,
+                0.576
+              ],
+              "z_prescreen": -2.671,
+              "z_exact_lto": -3.388,
+              "theta_cmle": -1.0226,
+              "p_pos": 0.9998172530796613,
+              "p_neg": 0.000552389782564782,
+              "p_two": 0.0010208678708448688,
+              "t_obs_n111": 139,
+              "mu0_n111": 150.4,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                0,
+                20,
+                38
+              ],
+              "centers_bp": [
+                550,
+                2550,
+                4350
+              ],
+              "min_sep_bp": 1800,
+              "span_bp": 3800,
+              "marginals": [
+                0.401,
+                0.582,
+                0.495
+              ],
+              "z_prescreen": 2.839,
+              "z_exact_lto": 3.169,
+              "theta_cmle": 0.9199,
+              "p_pos": 0.0011719471674632724,
+              "p_neg": 0.9995704077108319,
+              "p_two": 0.0016557115054028318,
+              "t_obs_n111": 129,
+              "mu0_n111": 117.95,
+              "sig_pos": false,
+              "sig_neg": false
+            },
+            {
+              "bins": [
+                7,
+                21,
+                33
+              ],
+              "centers_bp": [
+                1250,
+                2650,
+                3850
+              ],
+              "min_sep_bp": 1200,
+              "span_bp": 2600,
+              "marginals": [
+                0.613,
+                0.363,
+                0.43
+              ],
+              "z_prescreen": -3.034,
+              "z_exact_lto": -3.123,
+              "theta_cmle": -0.9348,
+              "p_pos": 0.9994998676688341,
+              "p_neg": 0.0013902968661623158,
+              "p_two": 0.0019432179473816043,
+              "t_obs_n111": 88,
+              "mu0_n111": 98.54,
+              "sig_pos": false,
+              "sig_neg": false
+            }
+          ]
+        }
+      }
+    }
+  },
+  "c2_before_after_dedup": {
+    "K562_C2_frac0.1": {
+      "N_raw": 5027,
+      "N_unique": 976,
+      "local_pos": 1,
+      "local_neg": 0,
+      "med_pos": 1,
+      "med_neg": 0,
+      "long_pos": 0,
+      "long_neg": 0,
+      "long_srep": 0,
+      "top_long_pos": []
+    },
+    "K562_C2_frac0.25": {
+      "N_raw": 5027,
+      "N_unique": 976,
+      "local_pos": 0,
+      "local_neg": 0,
+      "med_pos": 0,
+      "med_neg": 0,
+      "long_pos": 0,
+      "long_neg": 0,
+      "long_srep": 0,
+      "top_long_pos": []
+    },
+    "GM12878_C2_frac0.1": {
+      "N_raw": 2319,
+      "N_unique": 835,
+      "local_pos": 0,
+      "local_neg": 0,
+      "med_pos": 0,
+      "med_neg": 0,
+      "long_pos": 0,
+      "long_neg": 0,
+      "long_srep": 0,
+      "top_long_pos": []
+    },
+    "GM12878_C2_frac0.25": {
+      "N_raw": 2319,
+      "N_unique": 835,
+      "local_pos": 0,
+      "local_neg": 0,
+      "med_pos": 0,
+      "med_neg": 0,
+      "long_pos": 0,
+      "long_neg": 0,
+      "long_srep": 0,
+      "top_long_pos": []
+    }
+  },
+  "dd_post_dedup_frac025": {
+    "NAPA": {
+      "N_uniq_GM": 1388,
+      "N_uniq_K562": 242,
+      "dd2_sig": 1,
+      "dd2_srep": 1,
+      "dd2_top": [
+        {
+          "centers_bp": [
+            3750,
+            4150
+          ],
+          "sep_bp": 400,
+          "occ_GM": [
+            0.532,
+            0.394
+          ],
+          "occ_K562": [
+            0.393,
+            0.446
+          ],
+          "dtheta_12": 1.402,
+          "p_two": 8.34452111823011e-06,
+          "strand_replicated": true
+        }
+      ],
+      "dd3_sig": 0,
+      "dd3_srep": 0,
+      "dd3_top": []
+    },
+    "WASF1": {
+      "N_uniq_GM": 900,
+      "N_uniq_K562": 779,
+      "dd2_sig": 2,
+      "dd2_srep": 2,
+      "dd2_top": [
+        {
+          "centers_bp": [
+            3150,
+            3450
+          ],
+          "sep_bp": 300,
+          "occ_GM": [
+            0.508,
+            0.744
+          ],
+          "occ_K562": [
+            0.533,
+            0.485
+          ],
+          "dtheta_12": 1.47,
+          "p_two": 3.3371006367044746e-11,
+          "strand_replicated": true
+        },
+        {
+          "centers_bp": [
+            1450,
+            4750
+          ],
+          "sep_bp": 3300,
+          "occ_GM": [
+            0.461,
+            0.509
+          ],
+          "occ_K562": [
+            0.43,
+            0.454
+          ],
+          "dtheta_12": -0.963,
+          "p_two": 1.5655975530077127e-05,
+          "strand_replicated": true
+        }
+      ],
+      "dd3_sig": 0,
+      "dd3_srep": 0,
+      "dd3_top": []
+    },
+    "C1": {
+      "N_uniq_GM": 658,
+      "N_uniq_K562": 567,
+      "dd2_sig": 0,
+      "dd2_srep": 0,
+      "dd2_top": [],
+      "dd3_sig": 0,
+      "dd3_srep": 0,
+      "dd3_top": []
+    },
+    "C2": {
+      "N_uniq_GM": 835,
+      "N_uniq_K562": 976,
+      "dd2_sig": 10,
+      "dd2_srep": 9,
+      "dd2_top": [
+        {
+          "centers_bp": [
+            3150,
+            3750
+          ],
+          "sep_bp": 600,
+          "occ_GM": [
+            0.55,
+            0.366
+          ],
+          "occ_K562": [
+            0.702,
+            0.42
+          ],
+          "dtheta_12": -1.118,
+          "p_two": 3.320746924018681e-07,
+          "strand_replicated": true
+        },
+        {
+          "centers_bp": [
+            2750,
+            3050
+          ],
+          "sep_bp": 300,
+          "occ_GM": [
+            0.566,
+            0.613
+          ],
+          "occ_K562": [
+            0.674,
+            0.505
+          ],
+          "dtheta_12": 1.003,
+          "p_two": 6.939227119226236e-06,
+          "strand_replicated": false
+        },
+        {
+          "centers_bp": [
+            2550,
+            2850
+          ],
+          "sep_bp": 300,
+          "occ_GM": [
+            0.473,
+            0.549
+          ],
+          "occ_K562": [
+            0.582,
+            0.436
+          ],
+          "dtheta_12": 0.922,
+          "p_two": 8.274823770132822e-06,
+          "strand_replicated": true
+        },
+        {
+          "centers_bp": [
+            2450,
+            3150
+          ],
+          "sep_bp": 700,
+          "occ_GM": [
+            0.412,
+            0.55
+          ],
+          "occ_K562": [
+            0.558,
+            0.702
+          ],
+          "dtheta_12": 0.888,
+          "p_two": 3.0602534862529764e-05,
+          "strand_replicated": true
+        },
+        {
+          "centers_bp": [
+            2450,
+            3850
+          ],
+          "sep_bp": 1400,
+          "occ_GM": [
+            0.412,
+            0.475
+          ],
+          "occ_K562": [
+            0.558,
+            0.43
+          ],
+          "dtheta_12": -0.845,
+          "p_two": 3.501279648455492e-05,
+          "strand_replicated": true
+        }
+      ],
+      "dd3_sig": 0,
+      "dd3_srep": 0,
+      "dd3_top": []
+    }
+  },
+  "wall_seconds": 15.78
+}

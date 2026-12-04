@@ -79,3 +79,63 @@
 - **`ONT-SMF` (`E-MTAB-14663`, Boulanger & Krebs *Mol Cell* 2026):** `SMF-ONT in S2 and OSC Drosophila cell lines` — LIVE!
 
 - **Decision:** **`v0.1` CLEARED!** Proceed directly to `v0.2` (first lock `splits/SPLIT_PROTOCOL.md` before touching any real locus data!).
+
+---
+
+## Entry 002 — 2026-12-04 — `v0.2` Real-Data `DEV` Pilot (`PRJNA1203351` Targeted `DAF-seq`): Vault Seal, PCR-Duplicate Mirage Catch, Nucleosome Phase Waves & Verified Rewiring Signals
+
+- **Locked Split Protocol (Before Any Download):**
+  - [`splits/SPLIT_PROTOCOL.md`](splits/SPLIT_PROTOCOL.md) & [`splits/split_manifest.json`](splits/split_manifest.json) (SHA256 `318867305996542d950bb61d4f29b4036ffa0c39e6508a8f41d1d0562bc83b4a`), enforced first-line via [`scripts/vault_guard.py`](scripts/vault_guard.py).
+  - Disjoint loci: **`DEV`** (`NAPA`, `WASF1`, `C1`, `C2`), **`VAL_DEV`** (`C3`, `C4`, `TCL1A` — physically sealed), **`VAULT_FINAL`** (`C5`, `NDP`, `UBA1`, `SLC39A4` — physically sealed).
+- **Scripts & Artifacts:**
+  - `scripts/v02_catalog_runs.py` $\to$ `results/v02_run_catalog.json`
+  - `scripts/v02_download_and_locate_dev.py` $\to$ `results/v02_dev_loci_coords.json` (`NAPA` `chr19:47,513,991-47,519,477`, `WASF1` `chr6:110,176,394-110,181,935`, `C1` `chr6:52,723,952-52,729,272`, `C2` `chr22:37,029,079-37,034,130`)
+  - `scripts/v02_extract_fibers_dev.py` $\to$ `results/v02_extraction_qc.json` (3-letter 4-contig strand-aware alignment + opposite-strand endogenous germline SNP masking; >200:1 `CT`/`GA` strand purity across all 9 `DEV` runs!)
+  - `scripts/v02_analyze_dev.py` $\to$ `results/v02_dev_results.json`
+  - `scripts/v02_diagnose_c2.py`, `scripts/v02_forensic_c2.py`
+  - `scripts/v02_dedup_and_retest.py` $\to$ `results/v02_dedup_dev_results.json`
+  - `scripts/v02_inspect_survivors.py` $\to$ `results/v02_survivors_and_mde.json`
+
+### 1. Real-Data Negative Controls & Oracle-Fail Proofs (`results/v02_dev_results.json`)
+- **Exp 1 (`SRR33130903`, `GM12878 NAPA Untreated`, `N = 7,864` full-span fibers):** `CT`/`GA` background conversion `0.2–0.3%`, false open-bin rate `0.00096`, **0 false hits**.
+- **Exp 2A (Real 50/50 Bimodal Enzyme-Failure Mixture: Real `NAPA` Untreated + Real `NAPA` Treated):**
+  - **Oracle-Fail Unstratified:** `250/250` checked top triplets exploded with fake $\theta_{123} < 0$ (matching the `v0.1` Alternating-Sign Theorem for `(0,0,0)` dropout!).
+  - **WEFT-Fiber Fixed-Width `(strand × B=20)` Leave-Triplet-Out:** crushed `250 -> 0` positive and `250 -> 1` negative.
+- **Exp 2C (Real Split-Rate `dd` Null — identical `GM12878` chromatin split into low vs high external $\bar m_r$ halves):**
+  - Oracle-Fail naive $\Delta P(1,1,1)$ Bonferroni FPR = `0.332` (`NAPA`), `0.060` (`WASF1`), `0.520` (`C1`), `0.988` (`C2`) $\to$ **WEFT-Fiber Exact `dd` Bonferroni FPR = `0.000`, `0.000`, `0.000`, `0.008`**!
+
+### 2. Major Anti-Mirage Catch (#4) & Chromatin-Physics Finding (#5)
+- **Trap 4 — Massive Un-Deduplicated PCR Duplicates in Targeted `DAF-seq` (`results/v02_dedup_dev_results.json`):**
+  - Un-deduplicated `ONT_K562_C2` (`N_raw = 5,027`) initially produced **64 long-range positive 3-way hits (`p = 3.81e-11`, `+44 nats` fake 5-fold CV $\Delta\text{LL}_3$, `20–40` "strand-replicated"!) and 38 fake 3-way `dd` hits**.
+  - Forensic `NN-RMSE` clustering across 40 bins revealed a **razor-sharp bimodal valley at `RMSE = 0.10–0.14`** separating PCR copies of the exact same original deaminated molecule (`RMSE 0.02–0.08`) from independent DNA molecules (`RMSE 0.16–0.30`):
+    - `ONT_K562_C2`: `5,027` raw $\to$ **`976` unique molecules (`19.4%` unique, mean `5.15` PCR copies, max clone `29`)**
+    - `ONT_GM12878_C2`: `2,319` raw $\to$ **`835` unique (`36.0%` unique, max clone `24`)**
+    - `ONT_GM12878_NAPA`: `2,510` raw $\to$ **`1,388` unique (`55.3%` unique)**
+    - `WASF1` / `C1`: `72%–78%` unique (`567–900` unique molecules).
+  - **Result of Molecular-Deamination PCR Deduplication (`RMSE < 0.14`):** ALL **`64`** fake `K562_C2` long-range 3-way hits and ALL **`38`** fake 3-way `dd` hits collapsed straight to **`0`**!
+- **Trap 5 — Long-Range 200 bp Nucleosome-Array Translational Phase Waves:**
+  - Residual correlation eigenvectors (after regressing out global $\bar m_r$) revealed crystalline 200 bp alternating nucleosome arrays spanning `> 1.4 kb` across all 4 `DEV` loci (`K562_C2` PC1 ACF lags 100..700 bp: `[-0.97, +0.96, -0.94, +0.92, -0.89, +0.86, -0.84]`; `GM12878_C2`: `[-0.96, +0.98, -0.94, +0.94, -0.91, +0.91, -0.88]`; `C1`: `[-0.92, +0.95, -0.91]`; `WASF1`: `[-0.88, +0.88, -0.81]`).
+  - Lesson: dense 1D Tonks-gas nucleosome arrays propagate steric phase correlations far beyond `147 bp`; future 3-way discovery should anchor on open CREs/TFBS rather than blind closed-array 100 bp grids.
+
+### 3. Verified Post-Dedup, Strictly External LPO/LTO, Strand-Replicated Real Signals (`results/v02_survivors_and_mde.json`)
+- **3-Way `SYNERGY_3BODY` Hub (`ONT_GM12878_NAPA` `[1950, 2750, 3450 bp]`, `min_sep = 700 bp`, `span = 1.5 kb`, anchored on `CTCF/TBX21`):**
+  - `RMSE < 0.14` (`N_uniq = 1,388`): $\hat\theta_{123}^{\text{CMLE}} = +1.074\,k_B T$, $z = +4.50$, $p_{\text{two}} = 7.34\times 10^{-6} \le \alpha_{\text{bonf}} = 9.50\times 10^{-6}$ (`CT: +0.852, p=0.023`; `GA: +1.263, p=1.19e-4`; 5-fold CV `oof_delta_ll = +0.69 nats`; `SYNERGY_3BODY`).
+  - **Strengthens under stricter `RMSE < 0.18`** (`N_uniq = 1,100`): $\hat\theta_{123} = +1.304\,k_B T$, $z = +4.78$, $p_+ = 1.39\times 10^{-6}$, `cv_dLL = +5.77 nats`! (Still $p_+ = 1.67\times 10^{-4}$ even at over-aggressive `RMSE < 0.20`!)
+- **3 Rock-Solid `GM12878 vs K562` 2-Way Margin-Invariant `dd` Rewiring Hits (Strictly External LPO `excl_bp=300`, Both Strands, Surviving `RMSE < 0.14, 0.18, 0.20`):**
+  1. **`WASF1 [3150, 3450 bp]`** (`sep = 300 bp`, `MAX/PRDM10/SP2 × CEBPB/ELF1/ELK1/ELK4`): `dtheta = +1.470`, **`p = 3.34e-11`** (`CT +1.44 p=1.7e-7`, `GA +1.54 p=8.7e-5`; `RMSE < 0.18`: `dtheta = +1.633, p = 2.21e-11`; `RMSE < 0.20`: `dtheta = +1.348, p = 4.72e-6`).
+  2. **`WASF1 [1450, 4750 bp]`** (**`sep = 3,300 bp` long-range**, uncovered after removing global-rate collider leakage!): `dtheta = -0.963`, **`p = 1.57e-5`** (`CT -0.65 p=0.022`, `GA -1.55 p=3.6e-5`; `RMSE < 0.18`: `dtheta = -1.030, p = 2.23e-5`, `srep=True`).
+  3. **`NAPA [3750, 4150 bp]`** (`sep = 400 bp`, `MAFF/MAFK × IRF4/TBX21/TCF12`): `dtheta = +1.402`, **`p = 8.34e-6`** (`CT +1.23 p=4.7e-3`, `GA +1.63 p=8.6e-4`; `RMSE < 0.18`: `p = 3.30e-5`; `RMSE < 0.20`: `dtheta = +1.942, p = 1.12e-5`).
+  - *(Note: `C2 [3150, 3750]` had `p = 3.32e-7` at `RMSE < 0.14` but weakened to `p = 6.06e-3` at `RMSE < 0.18` and `p = 0.177` at `0.20` — flagged honestly as dedup-sensitive.)*
+- **Post-Dedup Two-Sided `MDE_80%(theta_123)` Certificates (`Rule 1`):**
+  - At `N_uniq = 567–1,388`, blind 4,000-triplet grid scans have `MDE_80% = 1.14–1.78 k_B T` (underpowered for moderate `< 1 k_B T` 3-way hubs!), whereas targeted 20-triplet CRE panels (`0.84–1.28 k_B T`) and 2-way `dd` are well-powered.
+
+### 4. Fresh Internal Code & Data Integrity Review (Subagent `e773d542`)
+- **Vault Seal:** Verified PASS (`split_manifest.json` SHA256 intact; zero `VAL_DEV`/`VAULT_FINAL` files in `scratch/`).
+- **Bugs Caught & Fixed:**
+  1. **P1:** Eliminated global-rate self-leakage/collider bias in `exact_dd_2x2` and `exact_dd_2x2x2` by switching to strictly external **LPO/LTO (`excl_bp = 300`)** — immediately uncovering the genuine 3.3 kb `WASF1 [1450, 4750]` `dd` hit!
+  2. **P1:** Tightened `scan_locus_triplets` and `mde_80_theta123` to strict combined two-sided Bonferroni FWER `<= 0.05` (`p_two <= alpha_bonf`).
+  3. **P1:** Added full stricter-dedup (`0.14/0.18/0.20`) + LPO verification for `WASF1` and `NAPA` `dd` hits.
+  4. **P2:** Added `L > 65535` guard, CIGAR `H` handling, and exact `mapped_reads` accounting in `v02_extract_fibers_dev.py`.
+- **Re-Run Confirmation:** Re-ran `v02_dedup_and_retest.py`, `v02_inspect_survivors.py`, and `v02_analyze_dev.py` cleanly (exit 0), regenerating all result JSONs.
+
+- **Decision / Next Step (`v0.3`):** `v0.2` proved that `WEFT-Fiber`'s statistical & anti-mirage machinery works sharply on real human single-molecule fibers AND revealed the decisive bottleneck of PCR-amplified `DAF-seq` (`N_uniq <= 1,388` per ONT targeted run). For `v0.3`, test **unamplified** multi-kb single-molecule data (`Boulanger & Krebs ONT-SMF E-MTAB-14663`, zero PCR duplicates!) and/or targeted open-CRE peak anchoring + deeper `N_uniq >= 5k` loci before freezing for `AUDIT 1`.

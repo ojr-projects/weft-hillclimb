@@ -1,0 +1,54 @@
+{
+  "NAPA": {
+    "chrom": "chr19",
+    "core_start": 47514491,
+    "core_end": 47518977,
+    "ref_start": 47513991,
+    "ref_end": 47519477,
+    "ref_len_bp": 5486,
+    "probe_hits_total": 126,
+    "probe_hits_modal_cluster": 102,
+    "median_read_len": 4488,
+    "ref_fasta": "/home/oliver/code/weft-hillclimb/scratch/02_weft_fiber/refs/NAPA.fa",
+    "gc_frac": 0.5202
+  },
+  "WASF1": {
+    "chrom": "chr6",
+    "core_start": 110176894,
+    "core_end": 110181435,
+    "ref_start": 110176394,
+    "ref_end": 110181935,
+    "ref_len_bp": 5541,
+    "probe_hits_total": 102,
+    "probe_hits_modal_cluster": 36,
+    "median_read_len": 4532,
+    "ref_fasta": "/home/oliver/code/weft-hillclimb/scratch/02_weft_fiber/refs/WASF1.fa",
+    "gc_frac": 0.4335
+  },
+  "C1": {
+    "chrom": "chr6",
+    "core_start": 52724452,
+    "core_end": 52728772,
+    "ref_start": 52723952,
+    "ref_end": 52729272,
+    "ref_len_bp": 5320,
+    "probe_hits_total": 104,
+    "probe_hits_modal_cluster": 60,
+    "median_read_len": 4313,
+    "ref_fasta": "/home/oliver/code/weft-hillclimb/scratch/02_weft_fiber/refs/C1.fa",
+    "gc_frac": 0.4286
+  },
+  "C2": {
+    "chrom": "chr22",
+    "core_start": 37029579,
+    "core_end": 37033630,
+    "ref_start": 37029079,
+    "ref_end": 37034130,
+    "ref_len_bp": 5051,
+    "probe_hits_total": 107,
+    "probe_hits_modal_cluster": 96,
+    "median_read_len": 4045,
+    "ref_fasta": "/home/oliver/code/weft-hillclimb/scratch/02_weft_fiber/refs/C2.fa",
+    "gc_frac": 0.5351
+  }
+}

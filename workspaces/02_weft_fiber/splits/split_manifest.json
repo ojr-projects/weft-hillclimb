@@ -1,0 +1,67 @@
+{
+  "protocol_version": "1.0",
+  "track": "02_weft_fiber",
+  "locked_date": "2026-12-04",
+  "bioproject": "PRJNA1203351",
+  "split_axis": "disjoint_genomic_loci",
+  "splits": {
+    "DEV": {
+      "status": "OPEN_SANDBOX",
+      "loci": ["NAPA", "WASF1", "C1", "C2"],
+      "runs": [
+        "SRR31836999",
+        "SRR31837000",
+        "SRR31837001",
+        "SRR31837002",
+        "SRR31837003",
+        "SRR31837004",
+        "SRR33130903",
+        "SRR34300034",
+        "SRR34300035",
+        "SRR34300039",
+        "SRR34300040",
+        "SRR34300548",
+        "SRR34300549",
+        "SRR34300553",
+        "SRR34300554"
+      ]
+    },
+    "VAL_DEV": {
+      "status": "SEALED_UNTIL_AUDIT_1_CLEARS",
+      "loci": ["C3", "C4", "TCL1A"],
+      "runs": [
+        "SRR34300031",
+        "SRR34300037",
+        "SRR34300038",
+        "SRR34300545",
+        "SRR34300551",
+        "SRR34300552"
+      ]
+    },
+    "VAULT_FINAL": {
+      "status": "SEALED_UNTIL_AUDIT_2_CLEARS",
+      "loci": ["C5", "NDP", "UBA1", "SLC39A4"],
+      "runs": [
+        "SRR34300032",
+        "SRR34300033",
+        "SRR34300036",
+        "SRR34300546",
+        "SRR34300547",
+        "SRR34300550",
+        "SRR33130343",
+        "SRR33130345",
+        "SRR33130346",
+        "SRR33130347",
+        "SRR33130348",
+        "SRR33130349",
+        "SRR33130351",
+        "SRR33130898",
+        "SRR33130899",
+        "SRR33130900",
+        "SRR33130901",
+        "SRR33130902",
+        "SRR33130904"
+      ]
+    }
+  }
+}
