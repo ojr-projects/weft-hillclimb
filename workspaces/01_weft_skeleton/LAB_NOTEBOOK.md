@@ -188,7 +188,7 @@
     - *Wong SMN1:* In-fold `WEFT_pair5` (`+0.04327` mono, 5 triplets) **beats all-35 triplets (`+0.02919` mono) by `+0.01408`** and 20 random-5 draws (`-0.00217`) while both nulls are negative (`-0.00423`, `-0.00609`).
     - *Wong BRCA2:* `WEFT_pair5` (`+0.03169` mono) crushes random-5 (`-0.00401`) and nulls (`+0.00254`, `-0.00413`); `all35` gets `+0.04160` (10 Bonf-sig triplets).
     - *Wong IKBKAP:* 98.3% zero-inflated (`1/35` sig); forcing 5 triplets overfits linear-tuned Ridge (`-0.09011`, matching `-0.08381`/`-0.13066` on nulls).
-- **`T01-S5` (GENCODE 5'SS):** Adopted Option (b) — withdrew T2A from confirmatory set (descriptive `DEV` illustration only) + added additive-PWM Berkson selection null (`OR=0.1596`, `D3=1728.0` reproducing observed `0.1392` and `1133.9`) and gene-clustered bootstrap (`10,029` genes).
+- **`T01-S5` (GENCODE 5'SS):** Adopted Option (b) — withdrew T2A from confirmatory set (descriptive `DEV` illustration only) + added additive-PWM Berkson selection null (approximately reproducing OR `0.1596` vs obs `0.1392` [outside gene CI `0.1294–0.1475`] and exceeding observed `D_3` `1728.0` vs `1133.9`, corrected per `T01-S18`/`T01-S20`) and gene-clustered bootstrap (`10,029` GT genes; `kish_gene_effective_n = 5263.2` over all `10,044` genes).
 - **`T01-S1` & `T01-S7`–`T01-S13`:** Renamed all `irreducible_3body*` verdicts $\to$ `d3_not_K2_mixture*`; added Clopper–Pearson 95% CIs & tRNA $K=3,4$ Secant sweep (`13-22-46` rejects $K=3,4$ at `p=0.0099, 0.0297`); hard-coded `RF00005` `SS_cons`/`RF` assertions & restated Rfam domain boundary as collider non-moralization + 3-body ($D_3$) only; ran PCAWG control-vs-control pseudo-label calibration (`0/91` pairs, `0/7` triplets in both `SBS2`/`SBS13`), added fixed-`best_k` retention bootstrap CIs, two-sample Secant gating, and formal `SBS2 vs SBS13` heterogeneity (`p=0.1493` NS); added `v01` composite pure-synergy $\Delta^{(2)}$ null row (`0.095` perm, CP CI `[0.058, 0.144]` / `0.090` $\chi^2_9$, CP CI `[0.054, 0.139]` at `n_reps=200` — noting anti-conservatism when $D_3$ is large; see Entry 007); updated `SPLIT_PROTOCOL.md` §4 disclosures and committed `VAL_DEV_PREREGISTRATION.md` (`T01-S6`).
 - **`T01-S4` & Fresh Internal Review (Subagent `b4d57b5d`):** Regenerated `v01`–`v04` JSONs at frozen commit **`6fe0f1a`** (`v05` independently reproduced identically by Claude Fable in Pass 2), passed fresh internal review (**0 P0, 0 P1**), and submitted [`docs/audit/HANDOFF_01_WEFT_SKELETON_AUDIT_1_PASS2.md`](../../docs/audit/HANDOFF_01_WEFT_SKELETON_AUDIT_1_PASS2.md). *(Note: Entry 006's earlier uncommitted `n_reps=1000 / 0.047 / 9.000` reviewer check, `Kish N_eff = 5,500`, IKBKAP Ridge-overfit wording, and "real-genome null panel" wording are SUPERSEDED / CORRECTED in Entry 007 per `T01-S15`–`T01-S18`.)*
 
@@ -207,5 +207,24 @@
   - Corrected GENCODE Kish $N_{\text{eff}}$ to exact JSON `5263.2` (`10,044` total / `10,029` GT genes) and T2A Berkson wording ("approximately reproduces OR `0.1596` vs obs `0.1392` [outside gene CI `0.1294–0.1475`] / exceeds `D_3` `1728.0` vs `1133.9`"; single null draw, selected-pool marginals unmatched).
   - Tightened `S2`/`S3` claim wording: "$D_3^Y$ exceeds a single-index monotone-link pairwise null" (disclosing `Y_res_add` gave `0/969` HARPE / `<= 1/35` Wong; single-index calibration nulls, multi-latent links untested; E2.2 linear-vs-monotone scale dependence on SMN1; IKBKAP monotone collapse as an isotonic-transfer artifact on a 98.3% zero-inflated step target; HARPE $\alpha = 0.1$ floor & `17c+nc10` shrinkage confounding; BRCA2 scope vs random/nulls).
   - Renamed T3 `cohorts/null/` to **control-vs-control pseudo-label calibration**; disclosed `VAL_DEV` `chrX` inclusion, fixed-`best_k` retention CIs, and unadjusted multiplicity of SBS2 `[-4,-5,+2]` (`p = 0.04356 / 0.0498` among 7 candidates).
-  - Upgraded [`scripts/verify_handoff_parity.py`](scripts/verify_handoff_parity.py) to check contextual key-value patterns (no trivial `1.0` substrings), run-start freshness against scripts + imports (noting auditor-reproduced `v05`), and absence of retracted uncommitted literals across Pass-3 handoff and `LAB_NOTEBOOK.md`.
+  - Upgraded [`scripts/verify_handoff_parity.py`](scripts/verify_handoff_parity.py) to check contextual key-value patterns (no trivial `1.0` substrings), run-start freshness against scripts + imports (noting auditor-reproduced `v05`), and absence of retracted uncommitted literals across the Pass-3 handoff and `VAL_DEV_PREREGISTRATION.md` (corrected per `T01-S20(i)`).
+
+---
+
+## Entry 008 — 2026-12-04 — `[01_weft_skeleton]` `AUDIT 1` Pass-3 **GO** Cleared — `VAL_DEV` Held Sealed for `~/code/weft-scalefree` Unification
+- **Audit Pass-3 Verdict (`docs/audit/AUDIT_LOG.md:1216–1317`):** Claude Fable logged **`GO`** for Track 01 (`01_weft_skeleton`) at commit `4ee71fc` (all 5 Pass-1 blockers + `T01-S14` resolved; `v01`–`v05` byte-identical to `6fe0f1a`; `verify_handoff_parity.py` `26/26 PASS`).
+- **O.J.R. Post-`AUDIT 1` Unification Hold (`VAL_DEV` & `VAULT_FINAL` Kept Sealed):**
+  - Because Tracks `01_weft_skeleton`, `04_weft_scalefree`, and `06_weft_protdd` are unifying into `~/code/weft-scalefree` after `AUDIT 1` clears (and Tracks 01 & 04 used different hash salts on HARPE and Wong 2018), O.J.R. directed **NOT** to run standalone `v06_val_dev_confirmatory.py` so all three tracks can lock a clean **intersection split** and run one unified `VAL_DEV -> VAULT_FINAL` confirmation in `~/code/weft-scalefree`.
+- **Transparent Aborted-Launch Disclosure (`T01-S19` item 2):**
+  - Immediately upon seeing Claude Fable's `GO` verdict (19:11 UTC), `v06_val_dev_confirmatory.py --confirm-audit1-go` was launched (`task-644`, after clean-tree check + `verify_handoff_parity.py 26/26 PASS`) and **canceled by O.J.R. at 19:12:45 UTC** before completing.
+  - Exact stdout prior to cancellation:
+    ```text
+    === Track 01 (WEFT-Skeleton) ONE-SHOT VAL_DEV CONFIRMATORY EXECUTION ===
+      [T2B Wong BRCA2 VAL_DEV done (22.8s)]
+      [T2B Wong IKBKAP VAL_DEV done (48.6s)]
+      [T2B Wong SMN1 VAL_DEV done (75.5s)]
+    ```
+  - **Epistemic impact: ZERO.** Zero metrics, p-values, or endpoint outcomes were printed to stdout or written to disk (`results/v06_val_dev_confirmatory.json` does NOT exist; `NO_V06_PROCESS` verified). T3 PCAWG `VAL_DEV` and T1 HARPE `val_dev` were never reached or opened; `psi_9nt.txt` was read in memory by the canceled process with zero information exposed.
+- **`T01-S20` Wording Cleanup:** Fixed Entry 006 Berkson wording, Entry 007 / `verify_handoff_parity.py` docstring scope (Pass-3 handoff + `VAL_DEV_PREREGISTRATION.md`), and noted that `v03_t3_apobec3a_dev.json` retains key name `real_genome_null_dev` for `6fe0f1a` byte-identity (renamed to `ctrl_pseudolabel_calibration` in `v06` and all downstream unification docs).
+
 

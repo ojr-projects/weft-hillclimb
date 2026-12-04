@@ -4,8 +4,9 @@ Verifies programmatically that:
   1. All key quantitative claims in Pass-3 docs (`HANDOFF_01_WEFT_SKELETON_AUDIT_1_PASS3.md`,
      `VAL_DEV_PREREGISTRATION.md`, `SPLIT_PROTOCOL.md`) match the exact committed `results/*.json`
      values using **contextual regex patterns** (never bare short tokens like `"1.0"`).
-  2. Zero retracted uncommitted literals (`5,500`, `mean 2NΔ = 9.000`, `n_reps=1000` unverified check)
-     appear in the Pass-3 handoff or `VAL_DEV_PREREGISTRATION.md`.
+  2. Zero retracted uncommitted literals (`5,500`, `9.000`, `Real-Genome Null Calibration`)
+     appear in the Pass-3 handoff (`HANDOFF_01_WEFT_SKELETON_AUDIT_1_PASS3.md`) or
+     `VAL_DEV_PREREGISTRATION.md` (note: `LAB_NOTEBOOK.md` is not scanned by this script, per `T01-S20(i)`).
   3. Zero deprecated `irreducible_3body` verdict strings remain in any `results/*.json` or `scripts/*.py`.
   4. All locked runner & imported-module SHA256s in `VAL_DEV_PREREGISTRATION.md` match disk byte-for-byte,
      and both PCAWG calibration-file SHA256s appear verbatim in `SPLIT_PROTOCOL.md`.
