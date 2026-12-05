@@ -1,0 +1,36 @@
+{
+  "elapsed_sec": 310.2,
+  "n_reps": 20,
+  "pure_null": {
+    "oracle_harm": 1.0,
+    "oracle_skat": 0.0,
+    "qb_harm": 0.1,
+    "qb_skat": 0.0,
+    "qb_omni": 0.0
+  },
+  "pure_null_o3": {
+    "qb_harm64": 0.25,
+    "qb_skat1": 0.0,
+    "qb_omni": 0.1
+  },
+  "o2_to_o3_leakage_null": {
+    "qb_harm64": 0.0,
+    "qb_skat1": 0.0,
+    "qb_omni": 0.0
+  },
+  "o2_disentangle_power": {
+    "smooth_harm": 1.0,
+    "smooth_skat": 0.0,
+    "spike_harm": 0.0,
+    "spike_skat": 0.95,
+    "offtarget_harm": 0.0,
+    "offtarget_skat": 0.0
+  },
+  "o3_disentangle_power": {
+    "smooth_harm64": 1.0,
+    "smooth_skat1": 0.1,
+    "spike_harm64": 0.15,
+    "spike_skat1": 0.35,
+    "spike_top1_dap": 0.45
+  }
+}

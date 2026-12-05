@@ -22,3 +22,40 @@
   1. Add batch-stratified (`B1`/`B2`) replicate-robust sandwich SEs so biological replicate batch drift is explicitly controlled in formal hypothesis testing (not just cross-batch CV).
   2. Upgrade Adaptive Sparse EB to **hierarchical group/BLOSUM62-informed shrinkage** (`G6 → AA → syn` and `G6^3 → AA^3` Order-3 tripeptides) and benchmark against an explicit `iXnos`-style Order-1 + dense-adjacent-pair comparator on `DEV`.
   3. Expand `DEV` validation to bacterial antibiotics (`GSE86536` `Cam`/`Lzd`, `GSE64488` `Δefp`, `GSE61619` `Ery`/`Tel` — verifying MNase `±1–2 nt` frame-uncertainty sensitivity) and yeast disomes (`GSE145723`), keeping `VAL_DEV` & `VAULT_FINAL` strictly sealed until `AUDIT 1`.
+
+
+---
+
+## Entry 002 — 2026-12-05 — `v0.2` — Exit-Tunnel Biophysical Harmonic (`r=4`) $\oplus$ 1-df $\mathcal{B}^\perp$ SKAT, Batch-Stratified Yeast `eIF5A` & 4-Drug *E. coli* `DEV` Expansion
+
+- **Cross-Feed Math Upgrade (`docs/CROSS_FEED_NOTES.md` §2, `06_weft_protdd` → `05_weft_ribo`):**
+  - Replaced fixed `G6` classes (`25 df` O2 / `216 df` O3) and unguided `8,000`-cell tripeptides with an exact $L^2(w_{\text{tr}})$-orthonormal **$r = 4$ Exit-Tunnel Biophysical Harmonic Basis** (`Charge`, `Steric Bulk/Volume`, `Pro/Gly Backbone Kink`, `Hydrophobicity`) $\oplus$ **1-df Gene-Clustered $\mathcal{B}^\perp$ SKAT** (`scripts/ribo_v02_harmonic_skat_gate.py`):
+    - **Order-2 AA pairs (`21` pairs in `-6..0`):** `16-df` Harmonic Wald + `1-df` $\mathcal{B}^\perp$ SKAT (`400` cells) with exact Schur-complement `NuisanceProjector` and exact analytical post-harmonic wild-bootstrap re-projection (`U_corr = U_raw - M_cell @ cho_solve(cho_h, A_boot)`).
+    - **Order-3 tripeptides (`(-2,-1,0)` E–P–A):** compresses `8,000 df` → **`64-df` Harmonic + `1-df` $\mathcal{B}^\perp$ SKAT**, conditioning on Order-1 codons + all 3 pairwise O2 harmonics + screened `B^perp` face spikes.
+    - **Key Math Fix Caught on Synthetic Gate:** Replaced uncentered empirical $\sum_g s_{c,g}^2$ SKAT denominator (which self-studentized sharp spikes to $\le m_{\text{eff}}$) with the null QB Fisher variance scaled by median gene-cluster dispersion ratio (preserving exact gene-clustered wild-bootstrap calibration while restoring spike power from `0.35 → 0.95`).
+- **Synthetic `v0.2` Gate (`results/v02_ribo_harmonic_skat_gate.json`, `n_reps = 20`, Zipf + nonlinear RNase bias + BB OD + AR(1) ACF):**
+  - **Pure Null:** Oracle-fail Uncapped+Site `Harm = 1.00`; QB+GeneCluster `O2_Harm = 0.10`, `O2_SKAT = 0.00`, `O2_Omni = 0.00`, `O3_SKAT1 = 0.00` (note: `O3_Harm64 = 0.25` on small `G=240` Zipf genes — flagged for `n_reps=50` check in `v0.3`).
+  - **Order-2 $\to$ Order-3 Leakage Null (strong smooth + sharp O2 planted, 0 O3):** `O3_Harm64 = 0.00`, `O3_SKAT1 = 0.00`, `O3_Omni = 0.00`.
+  - **Order-2 Disentanglement:** Smooth `charge(-4) × charge(-1)` → `Harm = 1.00 (SKAT = 0.00)`; sharp spike `C(-3)-C(0)` → `SKAT = 0.95 (Harm = 0.00)`; off-target FWER `0.00 / 0.00`.
+  - **Order-3 Smooth Power:** `Harm64 = 1.00 (SKAT1 = 0.10)`.
+- **Real Yeast RNase I `DEV` `v0.2` Benchmark (`scripts/ribo_v02_yeast_dev.py`, `results/v02_ribo_yeast_dev.json`, `GSE89704` `eIF5A`, `N = 173,239` `DEV` sites / `1,983` genes; `2,983` sealed ORFs skipped):**
+  - **Batch-Stratified Conditional-Binomial `dd` (`B1` + `B2` stacked, `N_obs = 309,792`, separate `gene × batch` FEs, shared gene-level wild bootstrap):**
+    - Order-2: `17/21` `Harm16`, `13/21` `SKAT1`, led by non-adjacent `(-2, 0)` (`Harm16 = 526.3, SKAT1 = 177,032`) and `(-1, 0)` (`Harm16 = 446.2, SKAT1 = 387,413`).
+    - Order-3 `E-P-A (-2,-1,0)`: **`Harm64 = 408.1 (p = 0.0025)`**, **`SKAT1 = 85,018.1 (p = 0.0025)`** (vs `WT1 vs WT2` replicate null `Harm64 = 88.1, SKAT1 = 2,016.5` — `42×` SKAT / `4.6×` Harmonic separation).
+    - **Independent `B1` vs `B2` Replicate Concordance:** **8 / 8 (`100%`)** top `E-P-A` `B^perp` tripeptide spikes (`G-G-S`, `G-D-L`, `V-P-S`, `S-Q-G`, `D-S-K`, `G-S-T`, `D-G-L`, `V-P-T`) replicate with identical sign and `|Z| >= 2.2` in BOTH independent batches!
+  - **5-Fold Unseen-Gene CV `ΔLL` Ablation (Inside `DEV` ORFs, `5/5` folds positive on every tier):**
+    - `O1 + iXnos-Adj` (dense ridge adj AA + adj syn): **`+8,676.25`**
+    - `v0.1` Adaptive Sparse EB (`G6 + AA + G6^3 + AA^3`): **`+13,013.35`** (`+4,337.11` vs `iXnos-Adj`)
+    - **`v0.2` Biophysical Harmonic + `B^perp` Sparse Spike EB:** **`+15,376.94`** (**`+2,363.58` over `v0.1`**, **`+6,700.68` over `iXnos-Adj`**, **`5/5` folds**):
+      - `Adj (Harm+B^perp) = +6,388.03` → `+NonAdj-Harm (304 df) = +4,367.03` → `+NonAdj-B^perp = +3,069.85` → **`+O3-Harm64 = +565.61` (`5/5`)** → **`+O3-B^perp = +986.40` (`5/5`)** (`+1,552.01` total Order-3 gain above full Order-2!).
+- **4-Drug *E. coli* Antibiotic `DEV` Expansion (`scripts/ribo_v02_ecoli_antibiotics_dev.py`, `results/v02_ribo_ecoli_antibiotics_dev.json`, `U00096.2`, `2,098` sealed ORFs skipped by first-line vault guard):**
+  - **Reference & Internal Review Integrity Catches (Fixed & Re-Run):**
+    1. Metagene check caught `U00096.2` (`4,639,675 bp`) vs `U00096.3` (`4,641,652 bp`) coordinate mismatch; switching to exact `U00096.2` snapped STOP cliffs into place (`delta = -2` on `GSE86536`, `delta = 0` on `GSE61619`).
+    2. Fresh internal review subagent caught & fixed **[P1]** 21× read-count inflation on center-weighted `GSE61619` WIGs (`v2/v1 = 1.0500` → exact `q_1read = (v1*v2)/(v2-v1) ≈ 0.090` RPM) and **[P2]** 1-nt off-by-one on `-`-strand periodicity slice (`36.7% → 46.0%`), then re-ran `ribo_v02_ecoli_antibiotics_dev.py` cleanly.
+  - **Post-Fix Unseen-Gene 5-Fold CV & Blind Motifs (`25/25` folds `v0.2 > iXnos-Adj` across all 5 yeast + *E. coli* datasets!):**
+    - **`GSE86536_CHL` (`N = 40,447`, `738` genes):** `v0.2 = +2,125.1` vs `iXnosAdj = +802.7` (**`+1,322.4`**, `5/5` folds; Non-Adj Harm `+1,237.5`; `O3 = +20.3`, `2/5`). MNase `±2 nt` sensitivity confirms `3-nt` codon summing (`Harm16 = 202.4`) cleanly rescues MNase fuzziness.
+    - **`GSE86536_LZD` (`N = 37,379`, `732` genes):** `v0.2 = +1,549.7` vs `iXnosAdj = +935.9` (**`+613.8`**, `5/5` folds; `O3 = -52.8`, `0/5` — honest PTC Order-2-only negative control!).
+    - **`GSE61619_ERY` (`N = 70,670`, `859` genes):** `v0.2 = +897.7` vs `iXnosAdj = +599.6` (**`+298.2`**, `5/5` folds; Non-Adj Harm `+607.0`); blindly recovers `(-2,0)` `R-R (+5.1)`, `(-1,0)` `D-K (+8.2)`, and `O3` `Harm64 = 104.3 (p = 0.0033)`, `SKAT1 = 1,932.4 (p = 0.0066)` (`I-D-K +4.66`, `K-D-K +3.73`).
+    - **`GSE61619_TEL` (`N = 68,787`, `817` genes):** `v0.2 = +1,457.2` vs `iXnosAdj = +286.2` (**`+1,171.0`**, `5/5` folds; Non-Adj Harm `+1,121.4` + Non-Adj `B^perp` `+192.6`); blindly recovers the `i, i+2` `+x+` exit-tunnel arrest ruler (`(-2,0)` `R-R +8.2`, `(-3,-1)` `R-R +5.7`, `(-4,-2)` `R-R +5.0`) and `O3` `Harm64 = 86.8 (p = 0.0199)` (`K-D-K +3.90`, `P-D-K +3.38`).
+- **Next Concrete Step (Stone's Throw Pause before `AUDIT 1` Freeze):**
+  - Check `d=64` finite-sample `pure_null_o3` at `n_reps=50` + adaptive O3 harmonic shrinkage (so smaller MNase cohorts don't lose `-30` ΔLL on unshrunk 64-df O3) and optionally add `GSE64488` (`Δefp`, bacterial ortholog of yeast `eIF5A`) before freezing `DEV` for Claude Fable `AUDIT 1`.
