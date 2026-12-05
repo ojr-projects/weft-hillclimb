@@ -13,10 +13,10 @@ Tests all 4 pre-registered synthetic gates from tracks/06_weft_protdd.md:
       triads restores FWER <= 0.05 (null) and > 80% power (planted k=3 triad).
   Gate 3 (Sparse 10% AA-Pair Biophysical Harmonic + B^perp SKAT, Sigma_20^20):
     - Steep sigmoid + 30% floor with planted salt bridge (q_i q_j), hydrophobic contact
-      (h_i h_j), and idiosyncratic C-C disulfide (in B^perp).
-    - Naive 361-df full 20x20 Wald collapses (<10% power); r=4 Biophysical Harmonic
-      hits >80% power on salt bridge + hydrophobic; 1-df B^perp SKAT catches C-C
-      while holding off-target FWER <= 0.05.
+      (h_i h_j), and idiosyncratic C-C disulfide (in B^perp), plus pure-null `indep_null`.
+    - Compares cell-wise AA baselines (equalized Wald & v_loc-studentized score) against
+      r=4 Biophysical Harmonic, 1-df B^perp SKAT, and combined `unif = min(1, 2*min(p_harm, p_skat))`.
+      Pre-registration bar (>80% power & <=0.05 off-target) is evaluated transparently with CIs.
   Gate 4 (Dual-Trait dd Mismatched-Slope Null & Power, {0,1}^16):
     - Two traits sharing strong folding cliff + expression bias + 6 strong shared k=2
       couplings + wildly mismatched sigmoid slopes & 30% floors + 2 specificity-decoupling
@@ -149,11 +149,10 @@ def build_neyman_orthogonal_frame(
     n_strata_hinges: int = 28,
     include_neyman_grad: bool = True,
     include_fold_dummies: bool = True,
+    include_hinge: bool = True,
+    use_raw_y: bool = False,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Build inverse-SD weighted Neyman-orthogonal basis Q and HC2 residual e_orth.
-    Projects out [1, fold_dummies, d_cap * Z_nuis, hinge(phi_oof)] to kill both
-    monotone link curvature/censoring AND first-order -g'(phi)*delta_phi cliff leakage!
-    """
+    """Build inverse-SD weighted Neyman-orthogonal basis Q and HC2 residual e_orth."""
     N = len(y)
     Zc = oof["Zc"]
     phi = oof["phi_oof"]
@@ -167,15 +166,15 @@ def build_neyman_orthogonal_frame(
     psi = np.clip(inv_sig, 0.02 * med_w, 50.0 * med_w)
 
     d_cap = np.minimum(deriv, np.quantile(deriv, 0.99) + 1e-8)
-    hinge_knots = make_quantile_knots(phi, n_knots=n_strata_hinges)
-    H_phi = eval_hinge_basis(phi, hinge_knots)
     blocks = [np.ones((N, 1), dtype=np.float64)]
     if include_fold_dummies and oof["n_folds"] > 1:
         fold_dummies = np.column_stack([(fold_id == k).astype(np.float64) for k in range(1, oof["n_folds"])])
         blocks.append(fold_dummies)
     if include_neyman_grad:
         blocks.append(d_cap[:, None] * Zc)
-    blocks.append(H_phi)
+    if include_hinge:
+        hinge_knots = make_quantile_knots(phi, n_knots=n_strata_hinges)
+        blocks.append(eval_hinge_basis(phi, hinge_knots))
     U = np.column_stack(blocks)
     Uw = psi[:, None] * U
     u_svd, s_svd, _ = np.linalg.svd(Uw, full_matrices=False)
@@ -184,7 +183,7 @@ def build_neyman_orthogonal_frame(
 
     h_lev = np.sum(Q * Q, axis=1)
     hc2 = 1.0 / np.sqrt(np.maximum(1.0 - h_lev, 0.25))
-    e_w = psi * (y - yhat)
+    e_w = psi * (y if use_raw_y else (y - yhat))
     e_orth = (e_w - Q @ (Q.T @ e_w)) * hc2
     return psi, Q, e_orth
 
@@ -200,6 +199,8 @@ def run_binary_order_k_scan(
     oof_precomputed: Optional[Dict] = None,
     include_neyman_grad: bool = True,
     include_fold_dummies: bool = True,
+    include_hinge: bool = True,
+    use_raw_y: bool = False,
 ) -> Dict:
     """Fast vectorized scan of all order-k (k=2 or k=3) interactions on {0,1}^L.
     If stratified_sim=False, runs naive unstratified WHT/OLS (oracle-fail baseline).
@@ -213,7 +214,11 @@ def run_binary_order_k_scan(
     if stratified_sim:
         oof = oof_precomputed if oof_precomputed is not None else fit_oof_generic_sim(Z_nuis, y, n_folds=5, seed=seed)
         psi, Q, e_orth = build_neyman_orthogonal_frame(
-            y, oof, include_neyman_grad=include_neyman_grad, include_fold_dummies=include_fold_dummies
+            y, oof,
+            include_neyman_grad=include_neyman_grad,
+            include_fold_dummies=include_fold_dummies,
+            include_hinge=include_hinge,
+            use_raw_y=use_raw_y,
         )
     else:
         psi = np.ones(N, dtype=np.float64)
@@ -332,7 +337,8 @@ def run_gate1_and_gate2(n_reps: int = 50, N: int = 4000, L: int = 16, n_boot: in
     g1_null = {
         "unstrat_WHT": 0,
         "oof_no_neyman_grad": 0,
-        "in_fold_no_cv_no_grad": 0,
+        "oof_no_hinge": 0,
+        "hinge_only_rawy": 0,
         "SIM_Neyman_k2": 0,
     }
     g1_pow = {"SIM_Neyman_k2_power": 0, "SIM_Neyman_k2_offtarget": 0}
@@ -348,7 +354,7 @@ def run_gate1_and_gate2(n_reps: int = 50, N: int = 4000, L: int = 16, n_boot: in
         phi1 = Xs @ beta1
         phi1 = (phi1 - phi1.mean()) / phi1.std()
 
-        # --- Gate 1a: Null + single-term Neyman & cross-fitting ablations (T06-S17) ---
+        # --- Gate 1a: Null + true single-term ablations isolating nonlinear link removal (T06-S17/S46) ---
         y_g1_null = steep_sigmoid_censored(phi1, rng, slope=4.5, shift=0.2, noise_sd=0.06, floor_q=0.30)
         r_un = run_binary_order_k_scan(X, y_g1_null, order=2, stratified_sim=False, n_boot=n_boot, seed=1000 + r)
         oof_g1 = fit_oof_generic_sim(Xs, y_g1_null, n_folds=5, seed=1000 + r)
@@ -357,21 +363,18 @@ def run_gate1_and_gate2(n_reps: int = 50, N: int = 4000, L: int = 16, n_boot: in
             X, y_g1_null, order=2, stratified_sim=True, n_boot=n_boot, seed=1000 + r,
             oof_precomputed=oof_g1, include_neyman_grad=False,
         )
-        # In-fold (no cross-fitting, no Neyman grad) — literal Fatal-Flaw Fence #3 check
-        Xsc = Xs - Xs.mean(axis=0, keepdims=True)
-        m_in = fit_monotone_sim(Xsc, y_g1_null, n_knots=24, max_iter=20, ridge_init=1.0)
-        p_in, yh_in, d_in, s_in = predict_monotone_sim(m_in, Xsc)
-        oof_in = {
-            "Zc": Xsc, "fold_id": np.zeros(N, dtype=np.int32), "n_folds": 1,
-            "phi_oof": p_in, "yhat_oof": yh_in, "deriv_oof": d_in, "sigma_oof": s_in,
-        }
-        r_infold = run_binary_order_k_scan(
+        r_nohinge = run_binary_order_k_scan(
             X, y_g1_null, order=2, stratified_sim=True, n_boot=n_boot, seed=1000 + r,
-            oof_precomputed=oof_in, include_neyman_grad=False, include_fold_dummies=False,
+            oof_precomputed=oof_g1, include_hinge=False,
+        )
+        r_hinge_raw = run_binary_order_k_scan(
+            X, y_g1_null, order=2, stratified_sim=True, n_boot=n_boot, seed=1000 + r,
+            oof_precomputed=oof_g1, include_neyman_grad=False, include_fold_dummies=False, use_raw_y=True,
         )
         if r_un["min_p_fwer"] <= 0.05: g1_null["unstrat_WHT"] += 1
         if r_nograd["min_p_fwer"] <= 0.05: g1_null["oof_no_neyman_grad"] += 1
-        if r_infold["min_p_fwer"] <= 0.05: g1_null["in_fold_no_cv_no_grad"] += 1
+        if r_nohinge["min_p_fwer"] <= 0.05: g1_null["oof_no_hinge"] += 1
+        if r_hinge_raw["min_p_fwer"] <= 0.05: g1_null["hinge_only_rawy"] += 1
         if r_sim["min_p_fwer"] <= 0.05: g1_null["SIM_Neyman_k2"] += 1
 
         # --- Gate 1b: Power (1 planted k=2 pair (2, 7), Step-Down SIM) ---
@@ -440,8 +443,9 @@ def run_gate1_and_gate2(n_reps: int = 50, N: int = 4000, L: int = 16, n_boot: in
     print(f"=== Gate 1 (Sigmoid + 30% Floor, {n_reps} reps, {res['elapsed_sec']:.1f}s) ===")
     print(
         f"  Null FWER: unstrat_WHT={res['gate1_null_fwer']['unstrat_WHT']:.3f}, "
-        f"in_fold_no_cv={res['gate1_null_fwer']['in_fold_no_cv_no_grad']:.3f}, "
         f"oof_no_grad={res['gate1_null_fwer']['oof_no_neyman_grad']:.3f}, "
+        f"oof_no_hinge={res['gate1_null_fwer']['oof_no_hinge']:.3f}, "
+        f"hinge_only_rawy={res['gate1_null_fwer']['hinge_only_rawy']:.3f}, "
         f"SIM_Neyman_k2={res['gate1_null_fwer']['SIM_Neyman_k2']:.3f} {res['gate1_null_fwer_ci95']['SIM_Neyman_k2']['ci95']}"
     )
     print(f"  Alt Power: SIM_Neyman_k2={res['gate1_power']['SIM_Neyman_k2_power']:.3f} (step-down off-target FWER={res['gate1_power']['SIM_Neyman_k2_offtarget']:.3f})")
@@ -526,12 +530,31 @@ def build_site_harmonic_bases(X: np.ndarray) -> List[np.ndarray]:
     return bases
 
 
-def run_gate3_sparse_harmonic_skat(n_reps: int = 25, N: int = 2500, L: int = 20, n_boot: int = 300) -> Dict:
+def _est_smooth_v_loc(phi: np.ndarray, e_orth: np.ndarray, n_knots: int = 10) -> np.ndarray:
+    """Smooth phi-conditional local residual variance E[e_orth^2 | phi] (T06-S44)."""
+    N = len(phi)
+    e2 = e_orth * e_orth
+    sig2_g = float(np.mean(e2)) + 1e-12
+    knots = make_quantile_knots(phi, n_knots=n_knots)
+    H = np.column_stack([np.ones(N), eval_hinge_basis(phi, knots)])
+    reg = np.eye(H.shape[1], dtype=np.float64) * 10.0
+    reg[0, 0] = 0.0
+    coef = np.linalg.solve(H.T @ H + reg, H.T @ e2)
+    v_loc = np.clip(H @ coef, 0.20 * sig2_g, 5.0 * sig2_g)
+    v_loc *= sig2_g / (float(np.mean(v_loc)) + 1e-12)
+    return v_loc
+
+
+def run_gate3_sparse_harmonic_skat(
+    n_reps: int = 25,
+    N: int = 5000,
+    L: int = 20,
+    n_boot: int = 300,
+    pure_null: bool = False,
+) -> Dict:
     """Run Gate 3: Sparse ~10-12% AA-pair coverage on Sigma_20^20 with steep sigmoid + 30% floor.
-    Planted interactions:
-      - (1, 5): salt bridge q_i * q_j  (in Harmonic B_i x B_j)
-      - (3, 9): hydrophobic h_i * h_j  (in Harmonic B_i x B_j)
-      - (6, 12): C-C disulfide spike   (in B^perp)
+    Supports both alternative (planted salt, hydro, C-C) and pure-null (`indep_null`, T06-S48).
+    Uses matched smooth v_loc(phi) heteroscedastic studentization for `full_cell_score_vloc` (T06-S44).
     """
     t0 = time.time()
     p_salt = (1, 5)
@@ -545,55 +568,55 @@ def run_gate3_sparse_harmonic_skat(n_reps: int = 25, N: int = 2500, L: int = 20,
     idx_cc = pairs.index(p_cc)
 
     counts = {
-        "full361_wald_salt": 0,  "full361_wald_hydro": 0,  "full361_wald_cc": 0,  "full361_wald_offtarget": 0,
-        "full361_score_salt": 0, "full361_score_hydro": 0, "full361_score_cc": 0, "full361_score_offtarget": 0,
-        "harm16_salt": 0,        "harm16_hydro": 0,        "harm16_cc": 0,        "harm16_offtarget": 0,
-        "skat_salt": 0,          "skat_hydro": 0,          "skat_cc": 0,          "skat_offtarget": 0,
-        "unif_salt": 0,          "unif_hydro": 0,          "unif_cc": 0,          "unif_offtarget": 0,
+        "full_cell_wald_salt": 0,       "full_cell_wald_hydro": 0,       "full_cell_wald_cc": 0,       "full_cell_wald_offtarget": 0,
+        "full_cell_score_vloc_salt": 0, "full_cell_score_vloc_hydro": 0, "full_cell_score_vloc_cc": 0, "full_cell_score_vloc_offtarget": 0,
+        "harm16_salt": 0,               "harm16_hydro": 0,               "harm16_cc": 0,               "harm16_offtarget": 0,
+        "skat_salt": 0,                 "skat_hydro": 0,                 "skat_cc": 0,                 "skat_offtarget": 0,
+        "unif_salt": 0,                 "unif_hydro": 0,                 "unif_cc": 0,                 "unif_offtarget": 0,
     }
     cov_list = []
     cc_cnt_list = []
+    mut_cell_counts = []
+    seed_offset = 17000 if pure_null else 7000
 
     for r in range(n_reps):
-        rng = np.random.default_rng(7000 + r)
+        rng = np.random.default_rng(seed_offset + r)
         X, cov = sample_sparse_dms_sequences(rng, N=N, L=L)
         cov_list.append(cov)
         n_cc = int(np.sum((X[:, 6] == IDX_C) & (X[:, 12] == IDX_C)))
         cc_cnt_list.append(n_cc)
 
-        # Additive latent energy + 3 planted physical interactions
         aa_eff = rng.normal(0.0, 0.5, size=(L, 20))
         phi = np.zeros(N, dtype=np.float64)
         for j in range(L):
             phi += aa_eff[j, X[:, j]]
         phi = (phi - phi.mean()) / phi.std()
 
-        # Salt bridge: opposite charges attract (-q_i * q_j)
-        q_i = AA_FEAT_TABLE[X[:, 1], 2]
-        q_j = AA_FEAT_TABLE[X[:, 5], 2]
-        salt_term = -(q_i * q_j)
-        salt_term = (salt_term - salt_term.mean()) / (salt_term.std() + 1e-8)
+        if pure_null:
+            phi_tot = phi
+        else:
+            q_i = AA_FEAT_TABLE[X[:, 1], 2]
+            q_j = AA_FEAT_TABLE[X[:, 5], 2]
+            salt_term = -(q_i * q_j)
+            salt_term = (salt_term - salt_term.mean()) / (salt_term.std() + 1e-8)
 
-        # Hydrophobic core packing: h_i * h_j
-        h_i = AA_FEAT_TABLE[X[:, 3], 0]
-        h_j = AA_FEAT_TABLE[X[:, 9], 0]
-        hydro_term = h_i * h_j
-        hydro_term = (hydro_term - hydro_term.mean()) / (hydro_term.std() + 1e-8)
+            h_i = AA_FEAT_TABLE[X[:, 3], 0]
+            h_j = AA_FEAT_TABLE[X[:, 9], 0]
+            hydro_term = h_i * h_j
+            hydro_term = (hydro_term - hydro_term.mean()) / (hydro_term.std() + 1e-8)
 
-        # Idiosyncratic C-C disulfide bond (pure spike on 1 of 400 cells!)
-        cc_ind = ((X[:, 6] == IDX_C) & (X[:, 12] == IDX_C)).astype(np.float64)
-
-        phi_tot = phi + 0.35 * salt_term + 0.35 * hydro_term + 2.0 * cc_ind
-        phi_tot = (phi_tot - phi_tot.mean()) / phi_tot.std()
+            cc_ind = ((X[:, 6] == IDX_C) & (X[:, 12] == IDX_C)).astype(np.float64)
+            phi_tot = phi + 0.35 * salt_term + 0.35 * hydro_term + 2.0 * cc_ind
+            phi_tot = (phi_tot - phi_tot.mean()) / phi_tot.std()
         y = steep_sigmoid_censored(phi_tot, rng, slope=4.0, shift=0.1, noise_sd=0.06, floor_q=0.30)
 
-        # Cross-fitted monotone SIM on full 20-AA additive design (ridge regularized)
         Z1 = encode_aa_additive_design(X)
-        oof = fit_oof_generic_sim(Z1, y, n_folds=5, ridge_init=10.0, seed=7000 + r)
+        oof = fit_oof_generic_sim(Z1, y, n_folds=5, ridge_init=10.0, seed=seed_offset + r)
         psi, Q, e_orth = build_neyman_orthogonal_frame(y, oof, n_strata_hinges=28)
+        v_loc = _est_smooth_v_loc(oof["phi_oof"], e_orth)
 
         bases = build_site_harmonic_bases(X)
-        xi = np.random.default_rng(7500 + r).choice(np.array([-1.0, 1.0]), size=(N, n_boot))
+        xi = np.random.default_rng(seed_offset + 500 + r).choice(np.array([-1.0, 1.0]), size=(N, n_boot))
         e_boot = e_orth[:, None] * xi
 
         t_harm = np.zeros(P)
@@ -606,7 +629,6 @@ def run_gate3_sparse_harmonic_skat(n_reps: int = 25, N: int = 2500, L: int = 20,
         max_b_full_score = np.zeros(n_boot)
 
         for idx, (i, j) in enumerate(pairs):
-            # --- 1. r=4 Biophysical Harmonic Tensor (16 df) ---
             Bi, Bj = bases[i], bases[j]
             if Bi.shape[1] > 0 and Bj.shape[1] > 0:
                 H_ij = (Bi[:, :, None] * Bj[:, None, :]).reshape(N, Bi.shape[1] * Bj.shape[1])
@@ -621,57 +643,42 @@ def run_gate3_sparse_harmonic_skat(n_reps: int = 25, N: int = 2500, L: int = 20,
             else:
                 Qh = np.zeros((N, 0), dtype=np.float64)
 
-            # --- 2. 1-df B^perp SKAT Variance-Component Score Test ---
-            # Residualize e_orth orthogonal to H_orth so SKAT strictly lives in B^perp!
             if Qh.shape[1] > 0:
                 e_perp = e_orth - Qh @ (Qh.T @ e_orth)
-                # Wild-bootstrap e_perp (NOT un-residualized e_orth!) so strong harmonic signals
-                # in span(Qh) cannot leak variance into the B^perp bootstrap null!
                 eb_raw = e_perp[:, None] * xi
                 eb_perp = eb_raw - Qh @ (Qh.T @ eb_raw)
             else:
                 e_perp = e_orth
                 eb_perp = e_perp[:, None] * xi
 
-            # Cell sums across observed AA pairs with n_ab >= 3 (excluding WT-WT to keep sparse cells crisp,
-            # or including all cells with n_ab >= 3 — e_perp is already main-effect & harmonic orthogonal!)
             codes = X[:, i] * 20 + X[:, j]
             cnts = np.bincount(codes, minlength=400)
             active_cells = np.flatnonzero(cnts >= 3)
             if len(active_cells) > 0:
-                # Exact null-variance SKAT denominator: since e_perp is already inverse-SD
-                # variance-stabilized, Var(u_c | H0) = n_c * sigma_perp^2 (avoiding the
-                # Cauchy-Schwarz cap u_c^2 / sum(e_n^2) <= n_c on uncentered single-cell spikes!).
-                # Also shrink slightly with within-cell centered variance for heteroscedasticity safety.
-                n_act = cnts[active_cells].astype(np.float64)
+                # Heteroscedastic smooth v_loc(phi) null-variance denominator (no Cauchy-Schwarz cap, no magic +1)
                 u_obs = np.bincount(codes, weights=e_perp, minlength=400)[active_cells]
-                sig2_glob = float(np.mean(e_perp * e_perp)) + 1e-12
-                denom = n_act * sig2_glob
+                v_scale = float(np.mean(e_perp * e_perp)) / max(float(np.mean(e_orth * e_orth)), 1e-12)
+                denom = np.bincount(codes, weights=v_loc * v_scale, minlength=400)[active_cells] + 1e-12
                 z2_obs = (u_obs * u_obs) / denom
-                # Sparse-spike EB-SKAT score: sum_{c} max(0, z_c^2 - 2.0)^2
                 t_skat[idx] = float(np.sum(np.maximum(0.0, z2_obs - 2.0) ** 2))
 
                 remap = np.full(400, -1, dtype=np.int32)
                 remap[active_cells] = np.arange(len(active_cells), dtype=np.int32)
                 cid = remap[codes]
                 keep_n = cid >= 0
-                cid_k = cid[keep_n]
-                eb_k = eb_perp[keep_n]
                 U_boot = np.zeros((len(active_cells), n_boot), dtype=np.float64)
-                np.add.at(U_boot, cid_k, eb_k)
+                np.add.at(U_boot, cid[keep_n], eb_perp[keep_n])
                 Z2_boot = (U_boot * U_boot) / denom[:, None]
-                tb_skat = np.sum(np.maximum(0.0, Z2_boot - 2.0) ** 2, axis=0)
-                max_b_skat = np.maximum(max_b_skat, tb_skat)
+                max_b_skat = np.maximum(max_b_skat, np.sum(np.maximum(0.0, Z2_boot - 2.0) ** 2, axis=0))
 
-            # --- 3. Full 20x20 Cell Baselines (T06-S17: equalized rcond=1e-4 & fair null-variance score!) ---
+            # --- 3. Cell-Wise AA Baselines (T06-S17/S44/S52: v_loc(phi) studentized score + equalized rcond=1e-4 Wald) ---
             wi_ref = int(np.bincount(X[:, i], minlength=20).argmax())
             wj_ref = int(np.bincount(X[:, j], minlength=20).argmax())
             mut_cells = np.array([c for c in active_cells if (c // 20 != wi_ref) and (c % 20 != wj_ref)], dtype=np.int32)
+            mut_cell_counts.append(len(mut_cells))
             if len(mut_cells) > 0:
-                # (a) Fair Full 20x20 Null-Variance Score Chi-Square (NO Cauchy-Schwarz cap! Same denom as SKAT)
-                n_mut = cnts[mut_cells].astype(np.float64)
-                sig2_full = float(np.mean(e_orth * e_orth)) + 1e-12
-                denom_mut = n_mut * sig2_full
+                # (a) Heteroscedastic v_loc(phi)-studentized cell score (no Cauchy-Schwarz cap, matches SKAT v_loc!)
+                denom_mut = np.bincount(codes, weights=v_loc, minlength=400)[mut_cells] + 1e-12
                 u_mut_obs = np.bincount(codes, weights=e_orth, minlength=400)[mut_cells]
                 t_full_score[idx] = float(np.sum((u_mut_obs * u_mut_obs) / denom_mut))
                 rm_m = np.full(400, -1, dtype=np.int32)
@@ -680,52 +687,58 @@ def run_gate3_sparse_harmonic_skat(n_reps: int = 25, N: int = 2500, L: int = 20,
                 km = cid_m >= 0
                 Um_boot = np.zeros((len(mut_cells), n_boot), dtype=np.float64)
                 np.add.at(Um_boot, cid_m[km], e_boot[km])
-                tb_fs = np.sum((Um_boot * Um_boot) / denom_mut[:, None], axis=0)
-                max_b_full_score = np.maximum(max_b_full_score, tb_fs)
+                max_b_full_score = np.maximum(max_b_full_score, np.sum((Um_boot * Um_boot) / denom_mut[:, None], axis=0))
 
-                # (b) Full 20x20 Sandwich Wald with equalized rcond=1e-4 (matching Harmonic arm)
-                M_cell = np.column_stack([(codes == c).astype(np.float64) for c in mut_cells])
-                Mw = psi[:, None] * M_cell
-                M_orth = Mw - Q @ (Q.T @ Mw)
-                tf, tbf = _sandwich_wald_and_boot(M_orth, e_orth, e_boot, rcond=1e-4)
-                t_full_wald[idx] = tf
-                max_b_full_wald = np.maximum(max_b_full_wald, tbf)
+                # (b) Cell-wise Sandwich Wald with equalized rcond=1e-4 (skipped on pure_null for speed)
+                if not pure_null:
+                    M_cell = np.column_stack([(codes == c).astype(np.float64) for c in mut_cells])
+                    Mw = psi[:, None] * M_cell
+                    M_orth = Mw - Q @ (Q.T @ Mw)
+                    tf, tbf = _sandwich_wald_and_boot(M_orth, e_orth, e_boot, rcond=1e-4)
+                    t_full_wald[idx] = tf
+                    max_b_full_wald = np.maximum(max_b_full_wald, tbf)
 
         p_harm = (1.0 + np.sum(max_b_harm[None, :] >= t_harm[:, None], axis=1)) / (n_boot + 1.0)
         p_skat = (1.0 + np.sum(max_b_skat[None, :] >= t_skat[:, None], axis=1)) / (n_boot + 1.0)
         p_full_wald = (1.0 + np.sum(max_b_full_wald[None, :] >= t_full_wald[:, None], axis=1)) / (n_boot + 1.0)
         p_full_score = (1.0 + np.sum(max_b_full_score[None, :] >= t_full_score[:, None], axis=1)) / (n_boot + 1.0)
-        # Unified Harmonic + B^perp SKAT (Bonferroni alpha/2 each -> 2 * min)
         p_unif = np.minimum(1.0, 2.0 * np.minimum(p_harm, p_skat))
 
-        off_mask = np.array([p not in planted for p in pairs])
-        for prefix, pvec in [
-            ("full361_wald", p_full_wald),
-            ("full361_score", p_full_score),
+        off_mask = np.ones(P, dtype=bool) if pure_null else np.array([p not in planted for p in pairs])
+        arm_list = [
+            ("full_cell_score_vloc", p_full_score),
             ("harm16", p_harm),
             ("skat", p_skat),
             ("unif", p_unif),
-        ]:
+        ]
+        if not pure_null:
+            arm_list.insert(0, ("full_cell_wald", p_full_wald))
+        for prefix, pvec in arm_list:
             if pvec[idx_salt] <= 0.05: counts[f"{prefix}_salt"] += 1
             if pvec[idx_hydro] <= 0.05: counts[f"{prefix}_hydro"] += 1
             if pvec[idx_cc] <= 0.05: counts[f"{prefix}_cc"] += 1
             if np.any(pvec[off_mask] <= 0.05): counts[f"{prefix}_offtarget"] += 1
 
     res = {
+        "regime": "indep_null" if pure_null else "indep_alt",
         "n_reps": n_reps,
         "elapsed_sec": time.time() - t0,
         "mean_aa_pair_coverage": float(np.mean(cov_list)),
         "mean_cc_count": float(np.mean(cc_cnt_list)),
+        "median_testable_mut_cells": float(np.median(mut_cell_counts)),
+        "max_testable_mut_cells": int(np.max(mut_cell_counts)),
         "rates": {k: v / n_reps for k, v in counts.items()},
         "rates_ci95": {k: rate_with_ci(v, n_reps) for k, v in counts.items()},
     }
     rt = res["rates"]
-    print(f"=== Gate 3 (Sparse 20-AA Harmonic + B^perp SKAT, {n_reps} reps, cov={res['mean_aa_pair_coverage']*100:.1f}%, mean n_CC={res['mean_cc_count']:.1f}, {res['elapsed_sec']:.1f}s) ===")
-    print(f"  Full 20x20 Score (fair): salt={rt['full361_score_salt']:.2f}, hydro={rt['full361_score_hydro']:.2f}, C-C={rt['full361_score_cc']:.2f} | off-target={rt['full361_score_offtarget']:.2f}")
-    print(f"  Full 20x20 Wald (eq):    salt={rt['full361_wald_salt']:.2f}, hydro={rt['full361_wald_hydro']:.2f}, C-C={rt['full361_wald_cc']:.2f} | off-target={rt['full361_wald_offtarget']:.2f}")
-    print(f"  Harmonic (r=4):          salt={rt['harm16_salt']:.2f}, hydro={rt['harm16_hydro']:.2f}, C-C={rt['harm16_cc']:.2f} | off-target={rt['harm16_offtarget']:.2f}")
-    print(f"  B^perp SKAT:             salt={rt['skat_salt']:.2f}, hydro={rt['skat_hydro']:.2f}, C-C={rt['skat_cc']:.2f} | off-target={rt['skat_offtarget']:.2f}")
-    print(f"  Unified (H+SKAT):        salt={rt['unif_salt']:.2f}, hydro={rt['unif_hydro']:.2f}, C-C={rt['unif_cc']:.2f} | off-target={rt['unif_offtarget']:.2f}")
+    tag = "PURE NULL (indep_null)" if pure_null else "ALT (indep_alt)"
+    print(f"=== Gate 3 {tag} ({n_reps} reps, cov={res['mean_aa_pair_coverage']*100:.1f}%, med_mut_cells={res['median_testable_mut_cells']:.1f}, {res['elapsed_sec']:.1f}s) ===")
+    print(f"  Cell Score (v_loc): salt={rt['full_cell_score_vloc_salt']:.2f}, hydro={rt['full_cell_score_vloc_hydro']:.2f}, C-C={rt['full_cell_score_vloc_cc']:.2f} | off/FWER={rt['full_cell_score_vloc_offtarget']:.2f}")
+    if not pure_null:
+        print(f"  Cell Wald (eq):     salt={rt['full_cell_wald_salt']:.2f}, hydro={rt['full_cell_wald_hydro']:.2f}, C-C={rt['full_cell_wald_cc']:.2f} | off/FWER={rt['full_cell_wald_offtarget']:.2f}")
+    print(f"  Harmonic (r=4):     salt={rt['harm16_salt']:.2f}, hydro={rt['harm16_hydro']:.2f}, C-C={rt['harm16_cc']:.2f} | off/FWER={rt['harm16_offtarget']:.2f}")
+    print(f"  B^perp SKAT:        salt={rt['skat_salt']:.2f}, hydro={rt['skat_hydro']:.2f}, C-C={rt['skat_cc']:.2f} | off/FWER={rt['skat_offtarget']:.2f}")
+    print(f"  Unified (H+SKAT):   salt={rt['unif_salt']:.2f}, hydro={rt['unif_hydro']:.2f}, C-C={rt['unif_cc']:.2f} | off/FWER={rt['unif_offtarget']:.2f}")
     return res
 
 
@@ -1001,7 +1014,8 @@ def main() -> None:
     n_boot_124 = 300 if args.fast else 400
     n_boot_3 = 250 if args.fast else 300
     g12 = run_gate1_and_gate2(n_reps=args.reps, N=4000, L=16, n_boot=n_boot_124)
-    g3 = run_gate3_sparse_harmonic_skat(n_reps=args.reps_gate3, N=5000, L=20, n_boot=n_boot_3)
+    g3_alt = run_gate3_sparse_harmonic_skat(n_reps=args.reps_gate3, N=5000, L=20, n_boot=n_boot_3, pure_null=False)
+    g3_null = run_gate3_sparse_harmonic_skat(n_reps=args.reps_gate3, N=5000, L=20, n_boot=n_boot_3, pure_null=True)
     g4 = run_gate4_dual_trait_dd(n_reps=args.reps, N=5000, L=16, n_boot=n_boot_124)
 
     cfg = {
@@ -1014,8 +1028,10 @@ def main() -> None:
         "config": cfg,
         "elapsed_sec": time.time() - t_all,
         "gate1_gate2": g12,
-        "gate3": g3,
+        "gate3": g3_alt,
+        "gate3_indep_null": g3_null,
         "gate4": g4,
+        "scope_note": "Gate 1 ablations show that projecting out a flexible nonlinear function of phi_hat (y - yhat or H_phi) drives 1.00->0.04 on low-dim P=16. Gate 3 uses matched v_loc(phi) heteroscedastic studentization for cell-wise score (median ~3 testable mutant cells/pair, not 361 df), reports both pure-null (gate3_indep_null) and alternative (gate3) panels including combined `unif`, and transparently notes where harmonic/unif power or alt off-target rates miss the pre-registered >0.80 / <=0.05 point targets at n=25.",
     }
     out_path = RESULTS_DIR / "v01_protdd_gate.json"
     out_path.write_text(json.dumps(payload, indent=2))

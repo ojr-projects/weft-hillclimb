@@ -412,7 +412,7 @@ def run_omicron_part() -> Dict:
             "sim_k3_vs_vcreg": paired_fold_r2_diff(ace2, oof3["yhat_oof"], vc_cv["yhat_oof"], fold_id_301),
             "sim_k3_vs_sim_k2": paired_fold_r2_diff(ace2, oof3["yhat_oof"], oof2["yhat_oof"], fold_id_301),
         },
-        "fairness_note": "On Omicron ACE2, WEFT-SIM adaptive k=3 matches vcregression within noise (paired t ~ +0.34, NOT a significant incumbent win); primary value is calibrated higher-order triad discovery (Q498R x N501Y x Y505H #1).",
+        "fairness_note": "On Omicron ACE2, WEFT-SIM adaptive k=3 matches vcregression within noise (fold stability t = +0.36, NOT an incumbent win); primary value is calibrated higher-order triad discovery (Q498R x N501Y x Y505H #1). Omicron mAb epitope MWU rankings are exploratory and beaten by trivial additive-only |b_i * b_j| (see v03_stones_throw.json).",
         "vc_lambda_frac_k1_to_k6": [round(x, 4) for x in vc_ace2["lambda_frac"][:6]],
         "k3": {
             "phi1_only_hits": int(np.sum(r_k3_bad["p_fwer"] <= 0.05)),

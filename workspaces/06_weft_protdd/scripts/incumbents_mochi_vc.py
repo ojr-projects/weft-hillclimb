@@ -548,7 +548,7 @@ def run_mochi_3state_joint_dd(
     """Faithful Joint 3-State Thermodynamic MoCHI dd test (T06-S13):
     Fits a single shared folding free energy dG_f + trait-specific binding free energies
     (dG_b1, dG_b2) and tests pair-level binding specificity difference (theta_b2 - theta_b1)
-    using Gauss-Newton HC3 genotype-level wild bootstrap max-T FWER!
+    using Gauss-Newton HC0 genotype-level wild bootstrap max-T FWER (T06-S55).
     """
     N, L = X.shape
     Xs = 2.0 * X.astype(np.float64) - 1.0

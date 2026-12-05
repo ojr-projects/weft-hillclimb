@@ -359,7 +359,7 @@ def cv_nested_sim4_r2(
         r1 = np.concatenate([np.full(p12, 1.0 * n_scale), np.full(p3, r3_p1)])
         m1 = fit_monotone_sim_block_ridge(Z_all[tr], y[tr], r1, n_knots=20, max_iter=14)
         b3 = m1["beta"][p12:]
-        r3_ad = np.clip((0.5 * n_scale) / np.maximum(b3 * b3, tau_adapt * tau_adapt), 0.5 * n_scale, 5000.0 * n_scale)
+        r3_ad = np.maximum((0.5 * n_scale) / np.maximum(b3 * b3, tau_adapt * tau_adapt), 0.5 * n_scale)
         r2 = np.concatenate([np.full(p12, 0.5 * n_scale), r3_ad])
         m2 = fit_monotone_sim_block_ridge(Z_all[tr], y[tr], r2, n_knots=22, max_iter=18)
 
@@ -624,7 +624,7 @@ def main() -> None:
         "vc_lambda_frac_H3_k1_to_k6": [round(x, 4) for x in vc_full_h3["lambda_frac"][:6]],
         "vc_noise_frac_H1": round(vc_full_h1["noise_frac"], 4),
         "vc_noise_frac_H3": round(vc_full_h3["noise_frac"], 4),
-        "fairness_note": "At matched order k=2, tuned MoCHI-3State beats WEFT-SIM k2 on H1 (negative paired_t), whereas WEFT-SIM k2 decisively beats tuned MoCHI-3State at matched order k=2 on the 89%-floored H3 trait; WEFT-SIM adaptive k=3 adds higher-order terms not present in MoCHI-3State k=2.",
+        "fairness_note": "At matched feature order k<=2 (136 cols, non-nested links: ~159 effective SIM params vs 415 MoCHI-3S params), tuned MoCHI-3State beats WEFT-SIM k2 on uncensored H1, whereas WEFT-SIM k2 beats best-tuned MoCHI-3State on the 88.5%-floored H3 trait across 5/5 folds (smallest delta +0.00603, cutting 26.5% of MoCHI's remaining unexplained variance; confirmed by per-observation disjoint OOF squared-error test). Fold-level paired t is reported as a stability indicator.",
     }
     print("  H1 5-fold OOF R^2:", json.dumps({k: round(v, 4) if isinstance(v, float) else v for k, v in oof_r2_table["H1"].items()}), flush=True)
     print("  H3 5-fold OOF R^2:", json.dumps({k: round(v, 4) if isinstance(v, float) else v for k, v in oof_r2_table["H3"].items()}), flush=True)
@@ -710,6 +710,11 @@ def main() -> None:
     )
     print("    Top 6 Intrinsic Active-Domain H1 vs H3 dd:", [(r["labels"], r["T_dd"]) for r in top8_comp[:6]], flush=True)
 
+    # Additive main-effect-only pair ranker |b_i(H3) * b_j(H3)| showing top15_H3_req reaches 1.000 without epistasis (T06-S54e)
+    c_add_h3, _, _, _ = np.linalg.lstsq(np.column_stack([np.ones(N), Xs]), h3, rcond=None)
+    b_add_h3 = np.abs(c_add_h3[1:])
+    add_only_h3_score = np.array([b_add_h3[i] * b_add_h3[j] for i, j in pairs], dtype=np.float64)
+
     dd_summary = {
         "n_sig_005": {
             "naive_h3_minus_h1": int(np.sum(naive_h1h3["p_fwer"] <= 0.05)),
@@ -728,6 +733,7 @@ def main() -> None:
         },
         "top15_H3_required_enrichment": {
             "background_random": round(float(np.mean([(i in H3_REQUIRED_0BASED or j in H3_REQUIRED_0BASED) for i, j in pairs])), 3),
+            "additive_only_h3_main_effects": round(_top_k_h3req_frac(add_only_h3_score, 15), 3),
             "weft_latent_if_dd": round(_top_k_h3req_frac(dd_h1h3["t_obs"], 15), 3),
             "mochi_2state_aligned": round(_top_k_h3req_frac(mochi_h1h3["t_aligned"], 15), 3),
             "mochi_3state_joint": round(_top_k_h3req_frac(m3_dd_score, 15), 3),

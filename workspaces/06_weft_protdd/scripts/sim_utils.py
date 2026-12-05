@@ -67,12 +67,14 @@ def get_run_metadata(script_name: str, extra_config: Dict | None = None) -> Dict
 
 
 def fast_qr_orth(A: np.ndarray, rcond: float = 1e-8) -> np.ndarray:
-    """Rank-revealing QR orthonormal basis without forming A^T A (avoids condition-number squaring)."""
+    """Rank-revealing QR orthonormal basis without forming A^T A (scale-invariant relative guard; T06-S56)."""
     if A.ndim != 2 or A.shape[1] == 0:
+        return np.zeros((A.shape[0], 0), dtype=np.float64)
+    if float(np.max(np.abs(A))) == 0.0:
         return np.zeros((A.shape[0], 0), dtype=np.float64)
     Q, R, _ = scipy.linalg.qr(A, mode="economic", pivoting=True)
     diag = np.abs(np.diag(R))
-    if len(diag) == 0 or float(diag[0]) <= 1e-12:
+    if len(diag) == 0 or float(diag[0]) == 0.0:
         return np.zeros((A.shape[0], 0), dtype=np.float64)
     rk = int(np.sum(diag > rcond * float(diag[0])))
     return Q[:, :rk]
@@ -121,9 +123,32 @@ def paired_fold_r2_diff(
         "pooled_delta_r2": round(pooled_a - pooled_b, 5),
         "fold_mean_delta_r2": round(mean_d, 5),
         "paired_se": round(se_d, 5),
-        "paired_t": round(t_stat, 2),
-        "paired_p_two_sided": round(p_two, 5),
+        "paired_t_fold_stability": round(t_stat, 2),
+        "paired_p_fold_two_sided": float(f"{p_two:.3e}"),
+        "n_folds_positive": int(np.sum(diffs > 0)),
+        "min_fold_delta": round(float(np.min(diffs)), 5),
         "fold_deltas": [round(float(x), 5) for x in diffs],
+        "per_obs_paired_se_test": per_obs_paired_se_test(y, yhat_a, yhat_b),
+    }
+
+
+def per_obs_paired_se_test(y: np.ndarray, yhat_a: np.ndarray, yhat_b: np.ndarray) -> Dict:
+    """Paired per-observation squared-error test on disjoint OOF residuals: d_i = (y_i - b_i)^2 - (y_i - a_i)^2 > 0
+    means model A has strictly lower squared error than model B (T06-S54).
+    """
+    d_sq = (y - yhat_b) ** 2 - (y - yhat_a) ** 2
+    n = len(d_sq)
+    mean_d = float(np.mean(d_sq))
+    se_d = float(np.std(d_sq, ddof=1) / np.sqrt(n)) if n > 1 else 0.0
+    z_stat = float(mean_d / se_d) if se_d > 1e-15 else 0.0
+    p_two = float(2.0 * scipy.stats.norm.sf(abs(z_stat))) if se_d > 1e-15 else 1.0
+    var_y = float(np.var(y))
+    return {
+        "n_obs": int(n),
+        "mean_mse_reduction": float(f"{mean_d:.4e}"),
+        "delta_r2_equiv": round(mean_d / max(var_y, 1e-12), 5),
+        "z_stat": round(z_stat, 2),
+        "p_two_sided": float(f"{p_two:.3e}"),
     }
 
 
