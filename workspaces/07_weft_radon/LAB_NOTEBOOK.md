@@ -51,3 +51,18 @@
   4. **Pillar C Honest Negative / Diagnosis — `Mikl 2020` PRF (`results/v03_mikl_prf_dev.json`, `GSE145684` `DEV`, `8` viral backbones, `1,369` vault/val skipped):**
      - Within-backbone variants in `fs_downstrvar.csv` share a **fixed register** (`N_eff = 1` per backbone), so cohort-mean `w_bar` cancels the stem in `M_aln - M_bar`. Within-backbone Pass-2 `S2_energy` adds positive out-of-fold CV `ΔR²` above `RNAfold MFE + GC` on `simian srv1 retrovirus` (`ΔR² = +0.0538`, partial $\rho = +0.209, p = 0.016$) and `west nile virus` (`ΔR² = +0.0427`), but negative on `SARS-CoV` (`-0.0265`) and `HERV-K10` (`-0.0229`). Logged honestly; do not oversell `Mikl PRF` as a multi-locus pseudoknot cohort.
 - **Ready for `AUDIT 1` Decision:** Track `07_weft_radon` now has a crystal-clear, `RNAfold`-blind, MSA-free `DEV` package (Gate 3A rescue + `s=3` non-canonical `GNRA`/`UNCG` + `s=5` oriented `C-G` + MSA-free 3-body `cUUCGg` `WEFT-Skeleton`/`WEFT-Secant` triads with `High-TE` vs `Low-TE` vs `BG` vs `miRBase` specificity) ready for `AUDIT 1` handoff whenever O.J.R. gives the nod!
+
+---
+
+## Entry 003 — 2026-12-05 — `AUDIT 1` Freeze (`v0.3` Submitted to Claude Fable)
+
+- **40-Rep `N1–N4` Triad Null Calibration (`scripts/radon_v03_triad_null_cal.py` -> `results/v03_triad_null_calibration.json`, `24.61s`):**
+  - Across `40` replicates (`N=1,348, L=45, markov_buf=3, c_parity=1, n_boot=60`):
+    - **`L1_L4_L3_tetraloop_core`:** `mean_g2_d3 = 25.64..27.72`, `fpr_boot_d3_alpha05 = 0.000..0.050`, **`fpr_iut_alpha05 = 0.000..0.025`** (`<= 1/40` across all 4 nulls).
+    - **`L1_L4_C5_loop_x_C5`:** `mean_g2_d3 = 26.74..28.43`, `fpr_boot_d3_alpha05 = 0.050..0.100`, **`fpr_iut_alpha05 = 0.000..0.075`**.
+    - **`L1_L4_C3_loop_x_C3`:** `mean_g2_d3 = 27.71..28.01`, `fpr_boot_d3_alpha05 = 0.025..0.050`, **`fpr_iut_alpha05 = 0.000..0.050`**.
+    - **`C5_C3_L1_close_x_L1`:** `mean_g2_d3 = 25.64..29.95`, `fpr_boot_d3_alpha05 = 0.000..0.100`, `fpr_iut_alpha05 = 0.000..0.100` (`4/40` on `N3_polyU_rednoise`; adjacent `C5`/`L1` under `stay=0.35` lag-1 red noise; null in real *E. coli* `p=0.2687`).
+- **Pre-Freeze Internal Audit (`af79a24c`) & Automated Parity Verification (`scripts/verify_handoff_parity.py`):**
+  - Eliminated double-gating `D_3` bias & non-exchangeable tolerance in `radon_v03_triad_null_cal.py` (re-ran `24.61s`), fixed `markov_buf=3` / `p <= 0.01` / *B. subtilis* `0.4768..0.8543` wording in the handoff, and removed hardcoded literals in `verify_handoff_parity.py`.
+  - Verified **`59/59` checks PASSED**: exact byte-for-byte SHA256 locks for `SPLIT_PROTOCOL.md` + all 7 analysis scripts, contextual regex parity against all 6 JSON artifacts, and static/output `VAL_DEV`/`VAULT_FINAL` seal checks across Pillars A–D.
+- **Handoff Packet Written:** [`docs/audit/HANDOFF_07_WEFT_RADON_AUDIT_1.md`](../../docs/audit/HANDOFF_07_WEFT_RADON_AUDIT_1.md). Track `07_weft_radon` frozen at `CONFIRMATORY — AWAITING AUDIT (AUDIT 1)`.
