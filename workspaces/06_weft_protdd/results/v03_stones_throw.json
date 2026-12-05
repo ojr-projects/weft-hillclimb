@@ -1,7 +1,7 @@
 {
   "metadata": {
     "script": "run_v03_stones_throw.py",
-    "git_sha": "e5e9b5e",
+    "git_sha": "8cf16ca",
     "scripts_dirty": false,
     "python_version": "3.12.16",
     "numpy_version": "2.5.5",
@@ -25,43 +25,109 @@
     "w_cap_mult": 10.0,
     "pserm_min_tot": 10
   },
-  "total_elapsed_sec": 558.4,
+  "total_elapsed_sec": 732.0,
   "boot_alpha_mc_calibration": {
-    "elapsed_sec": 5.215367078781128,
+    "elapsed_sec": 8.145471096038818,
     "regimes": {
       "nsig6_alpha1.0": {
         "n_mc": 200,
+        "n_sig": 6,
+        "n_alt": 0,
         "alpha_true": 1.0,
         "mean_alpha_hat": 1.008,
         "emp_var": 0.00359,
         "mean_boot_var": 0.004003,
-        "boot_to_emp_var_ratio": 1.115
+        "boot_to_emp_var_ratio": 1.115,
+        "on_path_null_vboot_to_emp_rvar_median": 1.022,
+        "on_path_active_e1_null_vboot_to_emp_rvar_median": 1.134,
+        "on_path_null_in_band_0p8_1p3": true,
+        "emp_null_fwer": {
+          "k": 8,
+          "n": 200,
+          "rate": 0.04,
+          "ci95": [
+            0.0174,
+            0.0773
+          ]
+        }
       },
       "nsig2_alpha1.0": {
         "n_mc": 200,
+        "n_sig": 2,
+        "n_alt": 0,
         "alpha_true": 1.0,
         "mean_alpha_hat": 1.0288,
         "emp_var": 0.014317,
         "mean_boot_var": 0.028165,
-        "boot_to_emp_var_ratio": 1.967
+        "boot_to_emp_var_ratio": 1.967,
+        "on_path_null_vboot_to_emp_rvar_median": 1.044,
+        "on_path_active_e1_null_vboot_to_emp_rvar_median": 1.582,
+        "on_path_null_in_band_0p8_1p3": false,
+        "emp_null_fwer": {
+          "k": 11,
+          "n": 200,
+          "rate": 0.055,
+          "ci95": [
+            0.0278,
+            0.0963
+          ]
+        }
       },
       "nsig6_alpha0.2": {
         "n_mc": 200,
+        "n_sig": 6,
+        "n_alt": 0,
         "alpha_true": 0.2,
         "mean_alpha_hat": 0.1981,
         "emp_var": 0.002741,
         "mean_boot_var": 0.002498,
-        "boot_to_emp_var_ratio": 0.911
+        "boot_to_emp_var_ratio": 0.911,
+        "on_path_null_vboot_to_emp_rvar_median": 1.004,
+        "on_path_active_e1_null_vboot_to_emp_rvar_median": 1.105,
+        "on_path_null_in_band_0p8_1p3": true,
+        "emp_null_fwer": {
+          "k": 15,
+          "n": 200,
+          "rate": 0.075,
+          "ci95": [
+            0.0426,
+            0.1207
+          ]
+        }
+      },
+      "high_alt_nsig35_nalt10_alpha0.13": {
+        "n_mc": 200,
+        "n_sig": 35,
+        "n_alt": 10,
+        "alpha_true": 0.13,
+        "mean_alpha_hat": 0.1314,
+        "emp_var": 0.00039,
+        "mean_boot_var": 0.00036,
+        "boot_to_emp_var_ratio": 0.921,
+        "on_path_null_vboot_to_emp_rvar_median": 1.0,
+        "on_path_active_e1_null_vboot_to_emp_rvar_median": 0.999,
+        "on_path_null_in_band_0p8_1p3": true,
+        "emp_null_fwer": {
+          "k": 8,
+          "n": 200,
+          "rate": 0.04,
+          "ci95": [
+            0.0174,
+            0.0773
+          ]
+        }
       }
-    }
+    },
+    "scope_note": "Under pure proportionality (n_alt=0), on-path null residual variance ratio is well calibrated near 1.0, whereas under dense low-alpha alternatives (n_sig=35, n_alt=10, alpha=0.13; S33) the wild bootstrap inflates alpha_hat variance and distorts null calibration."
   },
   "gate4b_suite": {
     "n_reps": 30,
-    "elapsed_sec": 182.0,
+    "elapsed_sec": 346.8,
     "regimes": {
       "clean_null_nok3": {
         "n_reps": 30,
-        "elapsed_sec": 21.5,
+        "seed_base": 40000,
+        "elapsed_sec": 40.4,
         "median_alpha_hat_mf": 1.4679,
         "methods": {
           "matched_fisher_dd": {
@@ -88,7 +154,8 @@
       },
       "pure_null_k3": {
         "n_reps": 30,
-        "elapsed_sec": 54.1,
+        "seed_base": 40000,
+        "elapsed_sec": 95.2,
         "median_alpha_hat_mf": 1.1507,
         "methods": {
           "naive": {
@@ -193,9 +260,38 @@
           }
         }
       },
+      "pure_null_k3_fresh_seed90000": {
+        "n_reps": 30,
+        "seed_base": 90000,
+        "elapsed_sec": 52.8,
+        "median_alpha_hat_mf": 1.1067,
+        "methods": {
+          "matched_fisher_dd": {
+            "k3_sub": {
+              "k": 6,
+              "n": 30,
+              "rate": 0.2,
+              "ci95": [
+                0.0771,
+                0.3857
+              ]
+            },
+            "all_null": {
+              "k": 11,
+              "n": 30,
+              "rate": 0.3667,
+              "ci95": [
+                0.1993,
+                0.5614
+              ]
+            }
+          }
+        }
+      },
       "alt_k3": {
         "n_reps": 30,
-        "elapsed_sec": 54.4,
+        "seed_base": 40000,
+        "elapsed_sec": 90.6,
         "median_alpha_hat_mf": 1.0807,
         "methods": {
           "naive": {
@@ -437,7 +533,8 @@
       },
       "low_alpha_null_nok3": {
         "n_reps": 30,
-        "elapsed_sec": 24.4,
+        "seed_base": 40000,
+        "elapsed_sec": 31.0,
         "median_alpha_hat_mf": 0.4624,
         "methods": {
           "matched_fisher_dd": {
@@ -464,7 +561,8 @@
       },
       "low_alpha_null_k3": {
         "n_reps": 30,
-        "elapsed_sec": 27.5,
+        "seed_base": 40000,
+        "elapsed_sec": 36.7,
         "median_alpha_hat_mf": 0.4223,
         "methods": {
           "matched_fisher_dd": {
@@ -490,10 +588,37 @@
         }
       }
     },
-    "scope_note": "Clean null (no k>=3) calibrates at <=0.05; pure_null_k3 slashes FWER from 1.000 (Naive/MoCHI-2S/Unmatched) to ~0.07-0.13 via capped mult_t^2 Matched-Fisher WLS + vectorized Boot-Alpha. Low-alpha non-proportional regimes expose the structural domain boundary where alpha<<1 breaks proportionality of unmodeled k>=3 epistasis."
+    "pure_null_k3_pooled_n60": {
+      "n_reps": 60,
+      "seed_bases": [
+        40000,
+        90000
+      ],
+      "matched_fisher_dd": {
+        "k3_sub": {
+          "k": 9,
+          "n": 60,
+          "rate": 0.15,
+          "ci95": [
+            0.071,
+            0.2657
+          ]
+        },
+        "all_null": {
+          "k": 15,
+          "n": 60,
+          "rate": 0.25,
+          "ci95": [
+            0.1472,
+            0.3786
+          ]
+        }
+      }
+    },
+    "scope_note": "[EXPLORATORY \u2014 NOT FWER-CALIBRATED] Matched-Fisher dd slashes warped+k=3 null error dramatically vs Naive/MoCHI-2S/Unmatched (1.000), but fails nominal 0.05 FWER across pure_null_k3 pooled n=60 (fresh seeds 90000+r confirm ~0.25-0.38, T06-S29), clean_null_nok3 (~0.10), and low_alpha_null_nok3 (~0.35-0.45 even with ZERO k>=3 epistasis, T06-S31). Scoped strictly as an exploratory bias-reduction / ranking primitive."
   },
   "real_matched_fisher_dev": {
-    "elapsed_sec": 305.2,
+    "elapsed_sec": 353.8,
     "cr9114_swap_nulls_20draws": {
       "n_swaps": 20,
       "seeds": [
@@ -527,6 +652,7 @@
           0.4366
         ]
       },
+      "unwarped_binom_p_gt_0p05": 0.015902,
       "unwarped_hits_per_draw": [
         1,
         0,
@@ -583,6 +709,7 @@
       ],
       "warped_mean_hits": 1.7,
       "warped_median_hits": 0.5,
+      "warped_hits_var_to_mean": 2.48,
       "warped_alpha_range": [
         0.4076,
         1.082
@@ -621,6 +748,7 @@
           0.2487
         ]
       },
+      "unwarped_binom_p_gt_0p05": 0.64151,
       "unwarped_hits_per_draw": [
         0,
         0,
@@ -677,6 +805,7 @@
       ],
       "warped_mean_hits": 0.85,
       "warped_median_hits": 0.5,
+      "warped_hits_var_to_mean": 1.52,
       "warped_alpha_range": [
         0.9727,
         1.0327
@@ -689,7 +818,8 @@
       "active_frac": 0.4502,
       "unmatched_full_hits": 27,
       "unmatched_active_only_hits": 15,
-      "mochi_3state_joint_full_hits": 30,
+      "mochi_3state_joint_full_hits": 27,
+      "mochi_3state_joint_active_only_hits": 35,
       "matched_fisher_hits": 3
     },
     "cr9114_h1_vs_h3_conditional_active": {
@@ -885,7 +1015,7 @@
           "top1_T": 20.6
         }
       ],
-      "estimand_note": "Conditional pair effect on the ~10.8% high-mutation active H3-binding subpopulation (where H3-required sites VH57/VH82/VH83 become near-monomorphic and are excluded from B_id); hits and alpha_hat vary across sv_rel_thresh as shown in sv_rel_thresh_sensitivity."
+      "estimand_note": "[EXPLORATORY \u2014 NOT FWER-CALIBRATED] Conditional pair effect on the ~10.8% high-mutation active H3-binding subpopulation (where H3-required sites VH57/VH82/VH83 become near-monomorphic and are excluded from B_id); hits and alpha_hat vary across sv_rel_thresh."
     },
     "omicron_mabs_conditional_active": {
       "CB6": {
@@ -928,6 +1058,9 @@
             12
           ]
         },
+        "weft_mwu_bonferroni_4mabs_p": 0.13988,
+        "trivial_additive_pair_mwu_within_vs_rest_p": 0.05313,
+        "weft_beats_trivial_additive_mwu": true,
         "top6": [
           {
             "muts": [
@@ -1019,6 +1152,9 @@
             1
           ]
         },
+        "weft_mwu_bonferroni_4mabs_p": 0.008884,
+        "trivial_additive_pair_mwu_within_vs_rest_p": 0.0001927,
+        "weft_beats_trivial_additive_mwu": false,
         "top6": [
           {
             "muts": [
@@ -1110,6 +1246,9 @@
             8
           ]
         },
+        "weft_mwu_bonferroni_4mabs_p": 0.0656,
+        "trivial_additive_pair_mwu_within_vs_rest_p": 6.606e-05,
+        "weft_beats_trivial_additive_mwu": false,
         "top6": [
           {
             "muts": [
@@ -1201,6 +1340,9 @@
             3
           ]
         },
+        "weft_mwu_bonferroni_4mabs_p": 3.1068e-07,
+        "trivial_additive_pair_mwu_within_vs_rest_p": 6.214e-10,
+        "weft_beats_trivial_additive_mwu": false,
         "top6": [
           {
             "muts": [
@@ -1253,27 +1395,40 @@
         ]
       }
     },
-    "scope_note": "Plain unwarped real swap nulls calibrate cleanly, while extreme combined real k>=3,4 curvature + 30%-floor warping still leaves residual 2nd-order bias at N=16k-31k (reported across 20 independent draws above). Omicron mAb discoveries have alpha_hat ~ 0.10-0.18 (non-proportional regime) and are validated primarily by within-epitope rank concentration (MWU/hypergeometric p-values) rather than saturated raw hit counts."
+    "scope_note": "[EXPLORATORY \u2014 NOT FWER-CALIBRATED] CR9114 unwarped swap FWER is 4/20 = 0.20 (binom p=0.0159 vs 0.05) and warped+30% floor leaves residual 2nd-order bias (10/20 CR9114, 15/20 Omicron with heavy overdispersion). On all 4 Omicron mAbs, trivial additive-only |b_i * b_j| beats WEFT on within-epitope MWU p-values; Omicron mAb epitope enrichment is explicitly demoted to exploratory."
   },
   "pserm_pareto_transfer_dev": {
-    "elapsed_sec": 66.0,
+    "elapsed_sec": 23.3,
     "matched_min_tot": 10,
-    "clone_cluster_summary": {
+    "clone_cluster_percolation_diagnostic": {
       "r1_n_variants": 7962,
       "r1_n_hamming1_clusters": 1801,
+      "r1_largest_hamming1_component": 5985,
+      "r1_largest_hamming1_frac": 0.7517,
       "r1_kish_n_eff": 1.8,
       "r2_n_variants": 5018,
       "r2_n_hamming1_clusters": 884,
-      "r2_kish_n_eff": 1.5
+      "r2_largest_hamming1_component": 4093,
+      "r2_largest_hamming1_frac": 0.8157,
+      "r2_kish_n_eff": 1.5,
+      "note": "Hamming<=1 single-linkage percolates into one giant component (75.2% R1, 81.6% R2) on this designed 6^8 combinatorial library, so Hamming-1 cluster-blocked splits are degenerate (T06-S37) and dropped."
     },
     "r1_vs_r2_beta_concordance": {
-      "additive_beta_pearson_r": 0.7657,
-      "harmonic28_beta_pearson_r_l2_001": 0.0346,
-      "harmonic28_beta_pearson_r_l2_100": 0.0398
+      "l2_add_used": 0.0001,
+      "additive_beta_pearson_r": 0.7404,
+      "harmonic28_beta_pearson_r_l2_001": -0.0135,
+      "harmonic28_beta_pearson_r_l2_100": 0.0484
     },
     "within_r2_random_20splits": {
       "n_splits": 20,
-      "split_type": "random_variant",
+      "split_type": "random_variant_50_50_fair_l2_add",
+      "l2_add_cv_splits0_to_4": [
+        0.0001,
+        0.0001,
+        0.0001,
+        0.0001,
+        0.0001
+      ],
       "l2_harm_cv_splits0_to_4": [
         0.1,
         0.1,
@@ -1282,195 +1437,141 @@
         0.1
       ],
       "additive_mean": {
-        "unweighted_mean_ll": -0.45465,
-        "pareto_auroc": 0.97557,
-        "top100_ag1_over_poly": 11.28921
+        "unweighted_mean_ll": -0.4473,
+        "pareto_auroc": 0.97693,
+        "top100_ag1_over_poly": 9.90026
       },
-      "harm28_minus_additive": {
+      "null_add_proj_minus_additive": {
         "delta_ll": {
-          "mean": 0.0091,
-          "sd": 0.00168,
-          "n_pos": 20,
-          "n_splits": 20
-        },
-        "delta_auroc": {
-          "mean": 0.00071,
-          "sd": 0.00232,
-          "n_pos": 12,
-          "n_splits": 20
-        },
-        "delta_top100": {
-          "mean": 2.07226,
-          "sd": 1.07223,
-          "n_pos": 20,
-          "n_splits": 20
-        }
-      },
-      "harm28_minus_full28": {
-        "delta_ll": {
-          "mean": -0.00613,
-          "sd": 0.00256,
-          "n_pos": 0,
-          "n_splits": 20
-        },
-        "delta_auroc": {
-          "mean": 0.0013,
-          "sd": 0.00223,
-          "n_pos": 15,
-          "n_splits": 20
-        }
-      }
-    },
-    "within_r2_clone_blocked_20splits": {
-      "n_splits": 20,
-      "split_type": "hamming1_clone_blocked",
-      "l2_harm_cv_splits0_to_4": [
-        0.1,
-        0.1,
-        0.1,
-        0.1,
-        0.1
-      ],
-      "additive_mean": {
-        "unweighted_mean_ll": -0.66454,
-        "pareto_auroc": 0.78629,
-        "top100_ag1_over_poly": 2.62793
-      },
-      "harm28_minus_additive": {
-        "delta_ll": {
-          "mean": 0.04667,
-          "sd": 0.09095,
+          "mean": 2e-05,
+          "sd": 7e-05,
           "n_pos": 14,
           "n_splits": 20
+        }
+      },
+      "harm28_minus_additive": {
+        "delta_ll": {
+          "mean": 0.01211,
+          "sd": 0.00139,
+          "n_pos": 20,
+          "n_splits": 20
         },
         "delta_auroc": {
-          "mean": 0.01765,
-          "sd": 0.0293,
+          "mean": 0.00125,
+          "sd": 0.00182,
           "n_pos": 16,
           "n_splits": 20
         },
         "delta_top100": {
-          "mean": 1.5794,
-          "sd": 2.57518,
-          "n_pos": 19,
+          "mean": 2.64154,
+          "sd": 1.40907,
+          "n_pos": 20,
           "n_splits": 20
         }
       },
       "harm28_minus_full28": {
         "delta_ll": {
-          "mean": 0.03748,
-          "sd": 0.10168,
-          "n_pos": 8,
+          "mean": -0.00054,
+          "sd": 0.00139,
+          "n_pos": 7,
           "n_splits": 20
         },
         "delta_auroc": {
-          "mean": 0.03584,
-          "sd": 0.04064,
-          "n_pos": 17,
-          "n_splits": 20
-        }
-      }
-    },
-    "within_r1_clone_blocked_20splits": {
-      "n_splits": 20,
-      "split_type": "hamming1_clone_blocked",
-      "l2_harm_cv_splits0_to_4": [
-        0.01,
-        0.1,
-        0.1,
-        0.01,
-        0.1
-      ],
-      "additive_mean": {
-        "unweighted_mean_ll": -0.7803,
-        "pareto_auroc": 0.78465,
-        "top100_ag1_over_poly": 10.71581
-      },
-      "harm28_minus_additive": {
-        "delta_ll": {
-          "mean": 0.04827,
-          "sd": 0.08024,
-          "n_pos": 12,
-          "n_splits": 20
-        },
-        "delta_auroc": {
-          "mean": 0.06949,
-          "sd": 0.04147,
-          "n_pos": 20,
-          "n_splits": 20
-        },
-        "delta_top100": {
-          "mean": -0.50012,
-          "sd": 6.03166,
+          "mean": 0.00165,
+          "sd": 0.00212,
           "n_pos": 15,
           "n_splits": 20
         }
       },
-      "harm28_minus_full28": {
-        "delta_ll": {
-          "mean": -0.0559,
-          "sd": 0.0634,
-          "n_pos": 4,
-          "n_splits": 20
-        },
-        "delta_auroc": {
-          "mean": -0.02416,
-          "sd": 0.03071,
-          "n_pos": 3,
-          "n_splits": 20
-        }
+      "variant_paired_dll_summary": {
+        "median_n_test": 2509,
+        "median_se_dll": 0.00184,
+        "median_z_dll": 6.51,
+        "median_mde80_dll": 0.00518
       }
     },
     "cross_rep_r1_to_r2_inner_cv": {
+      "l2_selected_add": 0.0001,
+      "l2_selected_null_proj": 1.0,
       "l2_selected_harm": 0.01,
       "l2_selected_full": 0.01,
       "additive": {
-        "unweighted_mean_ll": -0.5925649139434889,
-        "mcfadden_r2": 0.10624408470681457,
-        "pareto_auroc": 0.8913529291870487,
-        "top100_ag1_over_poly": 11.324817518248175,
-        "top100_ag01_over_poly": 15.361313868613138
+        "unweighted_mean_ll": -0.5872601863965174,
+        "mcfadden_r2": 0.11424511803255177,
+        "pareto_auroc": 0.8932783018867926,
+        "top100_ag1_over_poly": 11.27457627118644,
+        "top100_ag01_over_poly": 14.876271186440677
+      },
+      "null_add_proj_cv": {
+        "unweighted_mean_ll": -0.5872452147125766,
+        "mcfadden_r2": 0.11426769957723848,
+        "pareto_auroc": 0.8932819415327277,
+        "top100_ag1_over_poly": 11.27457627118644,
+        "top100_ag01_over_poly": 14.876271186440677
       },
       "harm28_cv": {
-        "unweighted_mean_ll": -0.6711714905380023,
-        "mcfadden_r2": -0.01231692212828328,
-        "pareto_auroc": 0.8586070347076635,
-        "top100_ag1_over_poly": 11.630048465266558,
-        "top100_ag01_over_poly": 15.053311793214863
+        "unweighted_mean_ll": -0.6674168341357616,
+        "mcfadden_r2": -0.006653835620066495,
+        "pareto_auroc": 0.8674841311437224,
+        "top100_ag1_over_poly": 11.532154340836012,
+        "top100_ag01_over_poly": 14.9983922829582
       },
       "full28_cv": {
-        "unweighted_mean_ll": -0.7508165142722834,
-        "mcfadden_r2": -0.1324442017075944,
-        "pareto_auroc": 0.8555606510598649,
-        "top100_ag1_over_poly": 9.953966699314398,
-        "top100_ag01_over_poly": 12.345739471106759
+        "unweighted_mean_ll": -0.7536683262981243,
+        "mcfadden_r2": -0.13674554288967222,
+        "pareto_auroc": 0.8577953936641043,
+        "top100_ag1_over_poly": 9.55072463768116,
+        "top100_ag01_over_poly": 11.978260869565217
+      },
+      "variant_paired_dll": {
+        "n_test": 5018,
+        "mean_dll": -0.08016,
+        "se_dll": 0.00476,
+        "z_dll": -16.85,
+        "mde80_dll": 0.01333
       }
     },
     "cross_rep_r2_to_r1_inner_cv": {
+      "l2_selected_add": 1e-05,
+      "l2_selected_null_proj": 1.0,
       "l2_selected_harm": 0.1,
       "l2_selected_full": 0.1,
       "additive": {
-        "unweighted_mean_ll": -0.704439724168794,
-        "mcfadden_r2": -0.025624792029563803,
-        "pareto_auroc": 0.6522607475782152,
-        "top100_ag1_over_poly": 21.69180907483795,
-        "top100_ag01_over_poly": 11.445492044784915
+        "unweighted_mean_ll": -0.8280645636932775,
+        "mcfadden_r2": -0.20561563578357855,
+        "pareto_auroc": 0.6298566436178601,
+        "top100_ag1_over_poly": 14.570032573289902,
+        "top100_ag01_over_poly": 8.451547231270359
+      },
+      "null_add_proj_cv": {
+        "unweighted_mean_ll": -0.8276714914992259,
+        "mcfadden_r2": -0.20504334467981877,
+        "pareto_auroc": 0.6296557620632695,
+        "top100_ag1_over_poly": 14.570032573289902,
+        "top100_ag01_over_poly": 8.451547231270359
       },
       "harm28_cv": {
-        "unweighted_mean_ll": -0.7078052983630805,
-        "mcfadden_r2": -0.030524879595108523,
-        "pareto_auroc": 0.6462774655720559,
-        "top100_ag1_over_poly": 21.643671917436176,
-        "top100_ag01_over_poly": 11.263986963606735
+        "unweighted_mean_ll": -0.8329568358952666,
+        "mcfadden_r2": -0.21273851015815715,
+        "pareto_auroc": 0.619358507167819,
+        "top100_ag1_over_poly": 19.38327526132404,
+        "top100_ag01_over_poly": 10.193628670980587
       },
       "full28_cv": {
-        "unweighted_mean_ll": -0.7478781576468472,
-        "mcfadden_r2": -0.08886871876096314,
-        "pareto_auroc": 0.6266317475865161,
-        "top100_ag1_over_poly": 30.485148514851485,
-        "top100_ag01_over_poly": 14.156892612338156
+        "unweighted_mean_ll": -0.8123662807296874,
+        "mcfadden_r2": -0.18275981484197668,
+        "pareto_auroc": 0.6335040549851,
+        "top100_ag1_over_poly": 21.20253807106599,
+        "top100_ag01_over_poly": 10.600507614213198
+      },
+      "variant_paired_dll": {
+        "n_test": 7962,
+        "mean_dll": -0.00489,
+        "se_dll": 0.00249,
+        "z_dll": -1.96,
+        "mde80_dll": 0.00698
       }
     },
-    "scope_note": "Within clean Rep 2, Harmonic-28 yields a consistent unweighted LL gain across both random and Hamming<=1 clone-blocked splits, while AUROC is flat and Full-28 is competitive/slightly higher on LL. Cross-replicate transfer degrades under inner-CV l2 because Round-3 Rep 1 carries replicate-specific clonal expansions absent in Rep 2 (Harm-28 beta r ~ 0 vs Additive r = 0.76); cross-rep predictive gains are NOT claimed."
+    "scope_note": "With l2_add tuned fairly via inner CV and matched identically across Additive, Null-Add-Proj (318 cols inside span(Z_add)), Harmonic-28, and Full-28 (directly refuting S35), within-R2 Harmonic-28 yields a genuine ~+0.012 dLL (20/20 splits positive) while Null-Add-Proj gives ~0.000 dLL. AUROC is flat and Full-28 is competitive on LL. Cross-replicate transfer degrades under inner-CV l2 because Round-3 Rep 1 carries replicate-specific clonal expansions absent in Rep 2 (Harm-28 beta r ~ 0 vs Additive r ~ 0.76); cross-rep predictive gains are NOT claimed."
   }
 }

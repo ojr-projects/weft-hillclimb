@@ -1,7 +1,7 @@
 {
   "metadata": {
     "script": "run_v02_omicron_and_pserm.py",
-    "git_sha": "f4f82ef",
+    "git_sha": "93051e9",
     "scripts_dirty": false,
     "python_version": "3.12.16",
     "numpy_version": "2.5.5",
@@ -48,7 +48,7 @@
         "mochi_aligned_hits": 29,
         "latent_if_dd_hits": 29,
         "alpha_hat": 0.0849,
-        "spearman_vs_mochi_al": 0.8721,
+        "spearman_vs_mochi_al": 0.8728,
         "spearman_vs_vc": 0.3697,
         "vc_lambda_frac_k1_to_k5": [
           0.7246,
@@ -88,7 +88,7 @@
             ],
             "T_dd": 61.3,
             "p_fwer": 0.0025,
-            "T_mochi_al": 194.78
+            "T_mochi_al": 196.34
           },
           {
             "pair_1based": [
@@ -101,7 +101,7 @@
             ],
             "T_dd": 58.7,
             "p_fwer": 0.0025,
-            "T_mochi_al": 98.44
+            "T_mochi_al": 97.12
           },
           {
             "pair_1based": [
@@ -114,7 +114,7 @@
             ],
             "T_dd": 58.42,
             "p_fwer": 0.0025,
-            "T_mochi_al": 235.5
+            "T_mochi_al": 237.79
           },
           {
             "pair_1based": [
@@ -127,7 +127,7 @@
             ],
             "T_dd": 58.27,
             "p_fwer": 0.0025,
-            "T_mochi_al": 150.03
+            "T_mochi_al": 152.38
           },
           {
             "pair_1based": [
@@ -140,7 +140,7 @@
             ],
             "T_dd": 57.46,
             "p_fwer": 0.0025,
-            "T_mochi_al": 77.66
+            "T_mochi_al": 77.79
           },
           {
             "pair_1based": [
@@ -153,7 +153,7 @@
             ],
             "T_dd": 57.14,
             "p_fwer": 0.0025,
-            "T_mochi_al": 67.41
+            "T_mochi_al": 67.95
           },
           {
             "pair_1based": [
@@ -166,7 +166,7 @@
             ],
             "T_dd": 56.25,
             "p_fwer": 0.0025,
-            "T_mochi_al": 185.96
+            "T_mochi_al": 187.63
           },
           {
             "pair_1based": [
@@ -179,7 +179,7 @@
             ],
             "T_dd": 55.85,
             "p_fwer": 0.0025,
-            "T_mochi_al": 201.59
+            "T_mochi_al": 203.41
           }
         ]
       },
@@ -352,7 +352,7 @@
         "mochi_aligned_hits": 29,
         "latent_if_dd_hits": 37,
         "alpha_hat": 0.0804,
-        "spearman_vs_mochi_al": 0.8054,
+        "spearman_vs_mochi_al": 0.8057,
         "spearman_vs_vc": 0.6065,
         "vc_lambda_frac_k1_to_k5": [
           0.4604,
@@ -392,7 +392,7 @@
             ],
             "T_dd": 830.47,
             "p_fwer": 0.0025,
-            "T_mochi_al": 74.51
+            "T_mochi_al": 74.89
           },
           {
             "pair_1based": [
@@ -405,7 +405,7 @@
             ],
             "T_dd": 339.38,
             "p_fwer": 0.0025,
-            "T_mochi_al": 4.46
+            "T_mochi_al": 4.43
           },
           {
             "pair_1based": [
@@ -418,7 +418,7 @@
             ],
             "T_dd": 337.65,
             "p_fwer": 0.0025,
-            "T_mochi_al": 46.44
+            "T_mochi_al": 46.4
           },
           {
             "pair_1based": [
@@ -431,7 +431,7 @@
             ],
             "T_dd": 208.14,
             "p_fwer": 0.0025,
-            "T_mochi_al": 3.29
+            "T_mochi_al": 3.26
           },
           {
             "pair_1based": [
@@ -444,7 +444,7 @@
             ],
             "T_dd": 186.38,
             "p_fwer": 0.0025,
-            "T_mochi_al": 71.5
+            "T_mochi_al": 71.44
           },
           {
             "pair_1based": [
@@ -457,7 +457,7 @@
             ],
             "T_dd": 163.57,
             "p_fwer": 0.0025,
-            "T_mochi_al": 84.93
+            "T_mochi_al": 85.0
           },
           {
             "pair_1based": [
@@ -470,7 +470,7 @@
             ],
             "T_dd": 154.97,
             "p_fwer": 0.0025,
-            "T_mochi_al": 26.19
+            "T_mochi_al": 26.28
           },
           {
             "pair_1based": [
@@ -483,7 +483,7 @@
             ],
             "T_dd": 122.05,
             "p_fwer": 0.0025,
-            "T_mochi_al": 36.97
+            "T_mochi_al": 36.95
           }
         ]
       },
@@ -504,7 +504,7 @@
         "mochi_aligned_hits": 43,
         "latent_if_dd_hits": 40,
         "alpha_hat": 0.1266,
-        "spearman_vs_mochi_al": 0.3782,
+        "spearman_vs_mochi_al": 0.3752,
         "spearman_vs_vc": 0.7776,
         "vc_lambda_frac_k1_to_k5": [
           0.7293,
@@ -544,7 +544,7 @@
             ],
             "T_dd": 10489.79,
             "p_fwer": 0.0025,
-            "T_mochi_al": 576.93
+            "T_mochi_al": 560.26
           },
           {
             "pair_1based": [
@@ -557,7 +557,7 @@
             ],
             "T_dd": 3197.76,
             "p_fwer": 0.0025,
-            "T_mochi_al": 376.57
+            "T_mochi_al": 365.0
           },
           {
             "pair_1based": [
@@ -570,7 +570,7 @@
             ],
             "T_dd": 2049.16,
             "p_fwer": 0.0025,
-            "T_mochi_al": 313.63
+            "T_mochi_al": 306.73
           },
           {
             "pair_1based": [
@@ -583,7 +583,7 @@
             ],
             "T_dd": 1483.69,
             "p_fwer": 0.0025,
-            "T_mochi_al": 30.51
+            "T_mochi_al": 28.63
           },
           {
             "pair_1based": [
@@ -596,7 +596,7 @@
             ],
             "T_dd": 1156.1,
             "p_fwer": 0.0025,
-            "T_mochi_al": 146.74
+            "T_mochi_al": 144.07
           },
           {
             "pair_1based": [
@@ -609,7 +609,7 @@
             ],
             "T_dd": 720.81,
             "p_fwer": 0.0025,
-            "T_mochi_al": 176.98
+            "T_mochi_al": 175.5
           },
           {
             "pair_1based": [
@@ -622,7 +622,7 @@
             ],
             "T_dd": 452.3,
             "p_fwer": 0.0025,
-            "T_mochi_al": 215.63
+            "T_mochi_al": 212.94
           },
           {
             "pair_1based": [
@@ -635,7 +635,7 @@
             ],
             "T_dd": 376.95,
             "p_fwer": 0.0025,
-            "T_mochi_al": 111.6
+            "T_mochi_al": 110.2
           }
         ]
       }
@@ -648,7 +648,7 @@
         "mochi_2state_k1_best_l2": 0.0,
         "mochi_2state_k2": 0.97117,
         "mochi_2state_k2_best_l2": 0.0,
-        "vcregression_full": 0.98702,
+        "vcregression_full": 0.98703,
         "weft_sim_k1": 0.89175,
         "weft_sim_k2": 0.97272,
         "weft_sim_adaptive_k3": 0.98749,
@@ -666,8 +666,8 @@
           0.98879,
           0.98427,
           0.99022,
-          0.9891,
-          0.98251
+          0.98912,
+          0.98252
         ],
         "weft_sim_k2": [
           0.97285,
@@ -689,46 +689,73 @@
           "pooled_delta_r2": 0.00155,
           "fold_mean_delta_r2": 0.00155,
           "paired_se": 6e-05,
-          "paired_t": 27.06,
-          "paired_p_two_sided": 1e-05,
+          "paired_t_fold_stability": 27.06,
+          "paired_p_fold_two_sided": 1.108e-05,
+          "n_folds_positive": 5,
+          "min_fold_delta": 0.00136,
           "fold_deltas": [
             0.00166,
             0.00136,
             0.00148,
             0.0016,
             0.00165
-          ]
+          ],
+          "per_obs_paired_se_test": {
+            "n_obs": 16482,
+            "mean_mse_reduction": 0.00082437,
+            "delta_r2_equiv": 0.00155,
+            "z_stat": 13.26,
+            "p_two_sided": 4.16e-40
+          }
         },
         "sim_k3_vs_vcreg": {
           "pooled_delta_r2": 0.00047,
-          "fold_mean_delta_r2": 0.00051,
+          "fold_mean_delta_r2": 0.0005,
           "paired_se": 0.0014,
-          "paired_t": 0.36,
-          "paired_p_two_sided": 0.73659,
+          "paired_t_fold_stability": 0.36,
+          "paired_p_fold_two_sided": 0.7395,
+          "n_folds_positive": 2,
+          "min_fold_delta": -0.00234,
           "fold_deltas": [
             -0.0015,
             0.00231,
             -0.00234,
-            -0.00108,
-            0.00514
-          ]
+            -0.0011,
+            0.00513
+          ],
+          "per_obs_paired_se_test": {
+            "n_obs": 16482,
+            "mean_mse_reduction": 0.00024802,
+            "delta_r2_equiv": 0.00047,
+            "z_stat": 3.76,
+            "p_two_sided": 0.0001713
+          }
         },
         "sim_k3_vs_sim_k2": {
           "pooled_delta_r2": 0.01477,
           "fold_mean_delta_r2": 0.01479,
           "paired_se": 0.00034,
-          "paired_t": 43.78,
-          "paired_p_two_sided": 0.0,
+          "paired_t_fold_stability": 43.78,
+          "paired_p_fold_two_sided": 1.627e-06,
+          "n_folds_positive": 5,
+          "min_fold_delta": 0.01408,
           "fold_deltas": [
             0.01444,
             0.01582,
             0.01426,
             0.01408,
             0.01535
-          ]
+          ],
+          "per_obs_paired_se_test": {
+            "n_obs": 16482,
+            "mean_mse_reduction": 0.0078429,
+            "delta_r2_equiv": 0.01477,
+            "z_stat": 59.72,
+            "p_two_sided": 0.0
+          }
         }
       },
-      "fairness_note": "On Omicron ACE2, WEFT-SIM adaptive k=3 matches vcregression within noise (paired t ~ +0.34, NOT a significant incumbent win); primary value is calibrated higher-order triad discovery (Q498R x N501Y x Y505H #1).",
+      "fairness_note": "On Omicron ACE2, WEFT-SIM adaptive k=3 matches vcregression within noise (fold stability t = +0.36, NOT an incumbent win); primary value is calibrated higher-order triad discovery (Q498R x N501Y x Y505H #1). Omicron mAb epitope MWU rankings are exploratory and beaten by trivial additive-only |b_i * b_j| (see v03_stones_throw.json).",
       "vc_lambda_frac_k1_to_k6": [
         0.86,
         0.0893,
@@ -1132,7 +1159,7 @@
         ]
       }
     },
-    "elapsed_sec": 58.43002009391785
+    "elapsed_sec": 84.6428747177124
   },
   "pserm_emibetuzumab_dev": {
     "n_vault_skipped_r1_ag1": 32749,
@@ -3240,7 +3267,7 @@
       "ag1_vs_psr_r1_r2_spearman": 0.6322,
       "pooled_ova_vs_psr_spearman": 0.9666
     },
-    "elapsed_sec": 106.9495439529419
+    "elapsed_sec": 128.14150023460388
   },
-  "total_elapsed_sec": 165.41395330429077
+  "total_elapsed_sec": 212.81007933616638
 }
