@@ -66,3 +66,14 @@
   - Eliminated double-gating `D_3` bias & non-exchangeable tolerance in `radon_v03_triad_null_cal.py` (re-ran `24.61s`), fixed `markov_buf=3` / `p <= 0.01` / *B. subtilis* `0.4768..0.8543` wording in the handoff, and removed hardcoded literals in `verify_handoff_parity.py`.
   - Verified **`59/59` checks PASSED**: exact byte-for-byte SHA256 locks for `SPLIT_PROTOCOL.md` + all 7 analysis scripts, contextual regex parity against all 6 JSON artifacts, and static/output `VAL_DEV`/`VAULT_FINAL` seal checks across Pillars A–D.
 - **Handoff Packet Written:** [`docs/audit/HANDOFF_07_WEFT_RADON_AUDIT_1.md`](../../docs/audit/HANDOFF_07_WEFT_RADON_AUDIT_1.md). Track `07_weft_radon` frozen at `CONFIRMATORY — AWAITING AUDIT (AUDIT 1)`.
+
+---
+
+## Entry 004 — 2026-12-05 — Track `07_weft_radon` Dropped / Parked (`AUDIT 1` Post-Mortem)
+
+- **Claude Fable `AUDIT 1`, Pass 1 Verdict (`docs/audit/AUDIT_LOG.md` lines 1993–2182, audited `d6e856b`):** **`NO-GO` on unsealing `VAL_DEV`** (`7 [BLOCKING]` steers `T07-S1..S7`, `7 [WORDING]` steers `T07-S8..S14`). Zero holdouts were unsealed (`VAL_DEV` & `VAULT_FINAL` remain 100% sealed).
+- **Kill Decision (`O.J.R.` 2026-12-05):** Parked cleanly as **`DROPPED`** under `tracks/07_weft_radon.md` §3's Go/No-Go rule:
+  1. The *E. coli* `cUUCGg` / `High-TE` signal is real, **but NOT `RNAfold`-blind** (`T07-S2`, `T07-S9`): an alignment-free 6-mer `CU[ACGU]CGG` (`p = 2.7e-9` vs BG; `5.5e-7` High-TE vs Low-TE), a 10-line stem finder (`G²_D3 = 47.7–82.7`), and `RNAfold`-MFE tetraloops (`50.2–66.4`) all match or beat `LOO-Radon`.
+  2. `D_3` + IUT under partial alignment (~45–51% canonical closing pair vs 37.5% chance) rejects pairwise-only loop mixtures at `12–73%` (`T07-S1`), and `s=3` `G·A`/`U·G` fires on independent loop positional marginals (`T07-S3`).
+  3. Base-sharing rungs in the LOO softmax normalizer induce a $\sqrt{N}$ negative bias on `z_wc` (`−0.41` at `N=1,348`, `−1.06` at `N=6,400`, `T07-S6`); *B. subtilis* `GU-vs-AC` is `s_max`-fragile (`+2.64 -> +0.95`, `T07-S8`); `ΔnusA` and `Mikl PRF` (`T07-S12`) are clean negatives; and no uncontaminated *E. coli* `VAL_DEV` holdout exists (`T07-S7`).
+- **Full Post-Mortem & Reusable Lessons:** See [`KILL_REPORT.md`](KILL_REPORT.md). Cleaned up the stray root file flagged in `T07-S14`.
