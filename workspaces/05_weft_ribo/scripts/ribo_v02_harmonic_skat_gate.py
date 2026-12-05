@@ -222,8 +222,13 @@ def eval_harmonic_and_bperp_skat(
     S_gene = S_cl @ (H_orth * r_resid[:, None])  # (G, d)
     U_obs = S_gene.sum(axis=0)  # (d,)
     Sig = S_gene.T @ S_gene  # (d, d)
+    # Effective gene count under Zipf dominance -> mild Ledoit-Wolf diagonal shrinkage
+    # prevents Wishart eigenvalue collapse at d=64 without hurting calibration (identical Sig_reg in boot!)
+    g_norm2 = np.sum(S_gene * S_gene, axis=1)
+    g_eff = float((np.sum(g_norm2) ** 2) / max(float(np.sum(g_norm2 * g_norm2)), 1e-12))
+    lw_alpha = float(np.clip(d / max(2.0 * g_eff, 1.0), 0.0, 0.35))
     tr_d = float(np.trace(Sig)) / max(d, 1)
-    Sig_reg = Sig + max(1e-4 * tr_d, 1e-8) * np.eye(d)
+    Sig_reg = (1.0 - lw_alpha) * Sig + lw_alpha * np.diag(np.diag(Sig)) + max(1e-4 * tr_d, 1e-8) * np.eye(d)
     cho_sig = cho_factor(Sig_reg, lower=True)
     t_harm = float(U_obs @ cho_solve(cho_sig, U_obs))
 

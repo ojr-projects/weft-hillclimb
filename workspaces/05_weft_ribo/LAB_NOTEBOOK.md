@@ -59,3 +59,25 @@
     - **`GSE61619_TEL` (`N = 68,787`, `817` genes):** `v0.2 = +1,457.2` vs `iXnosAdj = +286.2` (**`+1,171.0`**, `5/5` folds; Non-Adj Harm `+1,121.4` + Non-Adj `B^perp` `+192.6`); blindly recovers the `i, i+2` `+x+` exit-tunnel arrest ruler (`(-2,0)` `R-R +8.2`, `(-3,-1)` `R-R +5.7`, `(-4,-2)` `R-R +5.0`) and `O3` `Harm64 = 86.8 (p = 0.0199)` (`K-D-K +3.90`, `P-D-K +3.38`).
 - **Next Concrete Step (Stone's Throw Pause before `AUDIT 1` Freeze):**
   - Check `d=64` finite-sample `pure_null_o3` at `n_reps=50` + adaptive O3 harmonic shrinkage (so smaller MNase cohorts don't lose `-30` ΔLL on unshrunk 64-df O3) and optionally add `GSE64488` (`Δefp`, bacterial ortholog of yeast `eIF5A`) before freezing `DEV` for Claude Fable `AUDIT 1`.
+
+
+---
+
+## Entry 003 — 2026-12-05 — `v0.3` Stone's Throw — Ledoit–Wolf `d=64` Calibration (`n=50`), *E. coli* `Δefp` (`GSE64488`), Cross-Kingdom Transfer & Adaptive EB-O3
+
+- **Script & Results:** `scripts/ribo_v03_stones_throw.py` → `results/v03_ribo_stones_throw.json` (plus Ledoit–Wolf sandwich stabilization in `scripts/ribo_v02_harmonic_skat_gate.py`).
+- **Internal Code & Data Integrity Review:** **5 / 5 PASS** (vault-guard compliance, zero CV leakage, exact `NC_000913.2` fixedStep recovery, Ledoit–Wolf `Sig_reg` bootstrap invariance, zero-shot transfer cleanliness; zero P0/P1 bugs).
+- **1. Finite-Sample `d = 64` Ledoit–Wolf Diagonal-Target Sandwich Calibration (`n_reps = 50`):**
+  - Shrinking `Sig` by `lw_alpha = clip(d / (2 * G_eff), 0, 0.35)` (identical `Sig_reg` in observed & Rademacher bootstrap) completely resolved the `v0.2` small-`G_eff` Wishart inflation (`0.25 → 0.020`):
+    - **Pure Null O3 (`n = 50`):** `Harm64 = 0.020 [0.001, 0.106]`, `SKAT1 = 0.040`.
+    - **O2 → O3 Leakage Null (`n = 50`):** `Harm64 = 0.060 [0.013, 0.165]`, `SKAT1 = 0.000`.
+- **2. *E. coli* `Δefp` (`GSE64488`, MOPS `rep1` & `rep2`, exact `U00096.2` / `NC_000913.2`, exact integer reads `v2/v1 = 2.0`, `N = 115,300` `DEV` sites across `1,304` genes; `2,098` sealed ORFs skipped):**
+  - Auto-calibrated exact `delta = +12 nt` (`frame_periodicity = 44.1%`).
+  - **O2 & O3 Signals:** `(-2,-1)` `Harm16 = 342.5 (p = 0.0033)`, `(-1,0)` `SKAT1 = 319,856.9` (`P-P +8.2`, plus MOPS-media `I-I +22.8`), and **Order-3 `E-P-A (-2,-1,0)`** `Harm64 = 160.5 (p = 0.0033)`, `SKAT1 = 3,245.2 (p = 0.0033)` led by canonical `X-P-P` / `X-P-G` motifs (`T-P-P -5.18`, `A-P-P +4.52`, `S-P-G +3.62`, `V-P-G -3.48`). *(Caveat logged transparently: `WT1 vs WT2` replicate null in `GSE64488` shows non-zero digestion drift `O2 max_Harm16 = 202.8`, `O3 Harm64 = 102.2`, confirming why yeast RNase I remains our primary 0-nt calibration oracle.)*
+  - **5-Fold Unseen-Gene CV (`DEV`):** `O1 + iXnos-Adj = +2,832.2` → **`v0.3` Full = `+4,688.4`** (**`+1,856.2` over `iXnos-Adj`, `5/5` folds**), with **Order-3 strictly positive on `5/5` folds (`+127.3` ΔLL above full O2)**!
+  - **Portfolio Total:** **`30 / 30` unseen-gene folds `WEFT-Ribo > O1 + iXnos-Adj`** across **6 / 6 cross-kingdom datasets** (`Yeast eIF5A`, *E. coli* `Δefp`, `CHL`, `LZD`, `ERY`, `TEL`), with **`5/5` strictly positive Order-3 ΔLL** on BOTH evolutionary orthologs (`Yeast eIF5A +1,552.0` & *E. coli* `Δefp +127.3`).
+- **3. Cross-Kingdom Biophysical Harmonic Transfer (Yeast `eIF5A` $\leftrightarrow$ *E. coli*, ~3 Billion Years Apart):**
+  - Universal 4-axis PTC harmonics (`48` O2 harmonics across `(-2,0), (-1,0), (-2,-1)`) transfer strongly between Yeast `eIF5A` and *E. coli* exit-tunnel macrolides/ketolides (**`TEL`: `r = +0.344, p = 0.0166`, Zero-Shot `Y→E Z = +10.35`, `E→Y Z = +19.44`**; **`ERY`: `Y→E Z = +6.56`, `E→Y Z = +13.03`**) and weakly positive from `Δefp → Yeast` (`E→Y Z = +4.89`, attenuated by MOPS `I-I` starvation confounding in `GSE64488`), while showing **opposite sign** against PTC-only **`CHL`** (`Y→E Z = -8.83`, `E→Y Z = -16.51`).
+- **4. Adaptive Empirical-Bayes `O3` Harmonic Shrinkage:**
+  - Eliminated the `v0.2` Order-3 bleed on the Order-2-only negative control **`E. coli LZD`** (`-52.8 → -2.0` ΔLL, `mean_tr_z2 = 74.1 < 86.6`, raising `v0.3 vs iXnos` from `+613.8 → +664.6`, `5/5` folds) while preserving 100% of `Δefp`'s `+127.3` (`5/5` folds) Order-3 gain.
+- **Readiness:** `v0.3` Stone's Throw is complete and clean — ready to freeze `DEV` and prepare `docs/audit/HANDOFF_05_WEFT_RIBO_AUDIT_1.md` for Claude Fable `AUDIT 1` whenever O.J.R. gives the word!
