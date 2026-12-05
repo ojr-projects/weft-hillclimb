@@ -160,3 +160,17 @@
   - **`workspaces/07_weft_radon/` (Chat 8):** Standalone `README.md`, `STATUS.md`, `LAB_NOTEBOOK.md`, `scripts/`, `results/`, `splits/SPLIT_PROTOCOL.md`, plus isolated pre-staged `scratch/07_weft_radon/` (`NC_000913.2.fna`, `GSE67058_terminators.txt.gz`).
 - Verified all promoted script imports and paths resolve strictly within their standalone workspaces with zero `tier2_lab` dependencies; added `PROMOTED.md` pointers in `workspaces/tier2_lab/{05_weft_ribo,07_weft_radon}/`.
 - **Remaining in `tier2_lab`:** Only `08_weft_spacer` (`DEFERRED`, awaiting explicit O.J.R. decision) or any brand-new future track ideas.
+
+---
+
+## Entry 006 — 2026-12-05 — Pre-Execution Triage of Tracks `09_weft_snapback` (`DROPPED`) & `10_weft_dupguard` (`UTILITY-ONLY`)
+
+- **Process (`AGENTS.md` §1):** Spawned two fresh, read-only adversarial evaluation subagents (`b2ccc402` for `09_weft_snapback`; `347bedae` for `10_weft_dupguard`) with zero code execution and zero contact with `eccdna_investigation` or `weft-phase`. Both decisions confirmed by O.J.R.
+- **`[09_weft_snapback]` — `DROPPED` (Climbability `2.5/10`, Upside `2.0/10`; see `09_weft_snapback/DROPPED.md`):**
+  - Zero new math beyond `07_weft_radon` (`C_WC_INV` & `C_GU_AC_PURE` dsDNA control already exist).
+  - Fatal `markov_buf = 3` vs. `DNAfold` Catch-22: Polθ snap-back stems (`m = 2–6 bp`, `p = 2–5%`, `K_c = 60–120`) give $\bar{h} = 0\text{–}0.5$ and `dd Z = 0.00–0.34` (`<= 0.15` for `6 bp + 2 mm + bulge` even at `20k/arm`), swamped by `66.8` exact `3-bp` / `140.7` `6-bp <= 2-mm` random hairpins per `100 bp` flank; long stems (`>= 8 bp`) belong to `DNAfold`.
+  - Wrong geometry (Polθ priming is 1D anchored at `j ∈ [-3, 0]`; `SBS2 vs SBS13` cancels upstream A3A hairpins). Salvage routes: banded SW + 1D anchored SD-MMEJ in `juncmech v2` (post-`AUDIT 3`), and pinned `c ∈ {-2,-3}` `SBS2+13 vs TCW` check inside `03`/`07`.
+- **`[10_weft_dupguard]` — `UTILITY-ONLY (DEFERRED)` (Standalone Climbability `5.5/10`, Upside `2.5/10`, Helper Value `8.0/10`; see `10_weft_dupguard/UTILITY_ONLY.md`):**
+  - Not a WEFT primitive; conflates `DAF-seq` natural-UMI PCR copies (already published by Stergachis et al. *Nat Biotech* 2025), discrete `PSERM` jackpots (`DiMSum`/`Rosace`), and multi-month `05_weft_ribo` batch drift.
+  - Sanov/Gilbert–Varshamov boundary ($L_{\text{eff}} D_{\text{KL}} \gtrless \ln N$) shows open `DAF-seq` is a trivial $9\sigma$ chasm (`33.9 >> 6.91`, where majority-vote consensus beats Kish weighting) while closed chromatin (`2.75 << 7.60`), short-amplicon SMF, and 8% ONT collapse with state-dependent merge bias. Single-replicate UMI-free discrete libraries (`PSERM` $6^8$) are provably non-identifiable, and neighborhood-smoothness filtering both destroys `B^perp SKAT` epistasis and misses real Hamming-1 jackpot halos (`FGRRTAAY`/`YGRRTAAY`).
+  - Held deferred per O.J.R. — do not build helper code right now.
