@@ -24,11 +24,23 @@ Sites on `NC_000964.3` are partitioned into disjoint 100-kb genomic blocks (`blo
       continue  # VAULT_FINAL & VAL_DEV SEALED IN SANDBOX
   ```
 
-### Pillar C — Crossing-Stem Pseudoknots / Viral PRF (`Mikl 2020`, `GEO GSE145684`, if staged)
-Partitioned strictly by viral backbone / locus homology cluster via `h = int(sha256(f"weft_radon_v02:{cluster_id}".encode()).hexdigest()[:8], 16) % 100`:
+### Pillar C — Crossing-Stem Pseudoknots / Viral PRF (`Mikl 2020`, `GEO GSE145684` + `martinmikl/PRF_mpra`)
+Partitioned strictly by viral backbone / locus homology cluster (`cluster_id` = parental viral/cellular PRF site name) via `h = int(sha256(f"weft_radon_v02:{cluster_id}".encode()).hexdigest()[:8], 16) % 100`:
 - **`DEV` (OPEN IN SANDBOX):** `h < 50`
 - **`VAL_DEV` (SEALED IN SANDBOX):** `50 <= h < 75`
 - **`VAULT_FINAL` (SEALED):** `75 <= h < 100`
+
+### Pillar D — Variable-Register Pri-miRNA / Drosha Hairpins (`miRBase v22 hairpin.fa`, Human `hsa` & Metazoan)
+Partitioned strictly by **miRNA gene-family root** (e.g., `hsa-let-7a-1` → `let-7`, `hsa-mir-196a-2` → `mir-196`, stripping species prefix, letter paralog suffix, and `-1/-2` copy suffix so all paralogs/orthologs of a family land in the exact same split!) via `h = int(sha256(f"weft_radon_mirbase_v03:{family_root}".encode()).hexdigest()[:8], 16) % 100`:
+- **`DEV` (OPEN IN SANDBOX):** `h < 50`
+- **`VAL_DEV` (SEALED IN SANDBOX):** `50 <= h < 75`
+- **`VAULT_FINAL` (SEALED):** `75 <= h < 100`
+- **Mandatory First-Line Parser Guard:**
+  ```python
+  h = int(hashlib.sha256(f"weft_radon_mirbase_v03:{family_root}".encode()).hexdigest()[:8], 16) % 100
+  if h >= 50:
+      continue  # VAL_DEV & VAULT_FINAL SEALED IN SANDBOX
+  ```
 
 ---
 
