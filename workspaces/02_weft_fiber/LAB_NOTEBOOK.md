@@ -139,3 +139,15 @@
 - **Re-Run Confirmation:** Re-ran `v02_dedup_and_retest.py`, `v02_inspect_survivors.py`, and `v02_analyze_dev.py` cleanly (exit 0), regenerating all result JSONs.
 
 - **Decision / Next Step (`v0.3`):** `v0.2` proved that `WEFT-Fiber`'s statistical & anti-mirage machinery works sharply on real human single-molecule fibers AND revealed the decisive bottleneck of PCR-amplified `DAF-seq` (`N_uniq <= 1,388` per ONT targeted run). For `v0.3`, test **unamplified** multi-kb single-molecule data (`Boulanger & Krebs ONT-SMF E-MTAB-14663`, zero PCR duplicates!) and/or targeted open-CRE peak anchoring + deeper `N_uniq >= 5k` loci before freezing for `AUDIT 1`.
+
+---
+
+## Entry 003 — 2026-12-06 — Track Parked / On Hold at `v0.2` (Zero Holdout Spent)
+
+- **Decision (O.J.R., 2026-12-06):** **`PARKED / ON HOLD` at `v0.2`** following portfolio-wide review of post-Dec-4 progress across `weft-hillclimb`.
+- **Context:** Since `v0.2` (`a69a5be`), `03_weft_repair` reached `AUDIT 3` (`27/27` across `DEV -> VAL_DEV -> VAULT_FINAL`), `01_weft_skeleton` + `04_weft_scalefree` + `06_weft_protdd` all cleared `AUDIT 1` GO for unification into one flagship repo, `05_weft_ribo` reached `v0.3` audit readiness, `10_weft_dupguard` confirmed `DAF-seq` natural-UMI dedup is already published (Stergachis *Nat Biotech* 2025), and `07_weft_radon` (`KILL_REPORT.md`, `T07-S1`) underscored the strict `AUDIT 1` bar against two-component pairwise-only mixture mirages.
+- **Why Park Now:**
+  - `02_weft_fiber`'s `v0.1` math and chromatin-physics primitives (exact bidirectional-tilted stratified $2^3$ Fisher, margin-invariant `dd`, `2.43 ms` `u64` bitplane scanner, Sliding-Nucleosome Leakage Theorem, outer-flank collider cavity trap, and fixed-width vs. equal-quantile $\bar m_r$ stratification) are clean, audited, and reusable.
+  - However, PCR-amplified `DAF-seq` `DEV` yielded `N_uniq = 242–1,388` (only 1 surviving 3-way `NAPA` hub and 3 pairwise `dd` hits), pairwise co-accessibility is already crowded (Krebs 2021/2023/2026, Stergachis 2025), and proving multi-locus irreducible 3-body hubs or shadow-enhancer OR-gate colliders above 200 bp nucleosome-array phase waves and latent 2-state mixtures requires a fresh unamplified `ONT-SMF` (`E-MTAB-14663`) sprint—lower immediate ROI than shipping the already-cleared `03` and `01+04+06` flagships.
+- **Vault Status:** `VAL_DEV` (`C3`, `C4`, `TCL1A`) and `VAULT_FINAL` (`C5`, `NDP`, `UBA1`, `SLC39A4`) remain **100% physically sealed** (zero holdout spent; `split_manifest.json` SHA256 intact).
+- **Re-Entry Condition (if ever resumed):** Time-boxed `v0.3` Go/No-Go gate on unamplified `E-MTAB-14663` (`chr2L` `DEV` HTTP-Range slice, `S2` & `OSC`), anchored strictly on open CRE peaks with stratified $2^3$ Pythagorean 5-regime (`CHAIN` / `COLLIDER` / `POTTS` / `SYNERGY_3BODY`) + 4th-site/2-state latent-mixture controls.
