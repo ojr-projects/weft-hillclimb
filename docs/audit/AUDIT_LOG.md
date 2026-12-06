@@ -175,3 +175,2828 @@
 - `v01_synth_weft_phys.json` algebraic identities (`< 1e-11`), 64×64 Schur (`2.66e-14`), conditional identity (`2.22e-16`), `empirical_power_curve`, and `kirchhoff_multistep_test` at `R = 2,000`.
 - `Petljak 2022`: `REV1_intact` `(+2,+3)` `C>G vs C>T` (`T9 = 262.37, Z_1 = +15.79, Z_clone = +14.12, cos = +0.965`, repeat-masked `T_odd|even = 66.17`), `A3B_KO` (`+12.50` / `+5.52`), `SMUG_KO` (`+7.76`), `6/6` `+2..+7` within-clone bootstraps in `REV1_intact` (`Z_clone ∈ [+3.23, +14.12]`), and `100.0%` hg19 Ref match (`125,930/125,930`) with `Table S1` `JSC-1_B.22` fix.
 - `Zou 2021`: `100.0%` hg19 Ref match, exact hypergeometric permutation calibration (`sd_Z ∈ [0.961, 1.037]` on bio hits), and subclone consistency of `MSH6_T (2,4)` (`8/8`), `PMS2_T (2,4)` (`4/4`), `OGG1 (+2,+3)` (`4/4`), and `ATP2B4 (+2,+3)` (`8/8`).
+
+
+---
+
+## Track 01 (`01_weft_skeleton`) — `AUDIT 1`, Pass 1 — 2026-12-04 — Verdict: **NO-GO on unsealing `VAL_DEV`**
+
+- **Audited:** frozen `7dad4c6`. `git diff 7dad4c6 bbd0153` touches only `LAB_NOTEBOOK.md`, `STATUS.md` and the handoff. Handoff: `HANDOFF_01_WEFT_SKELETON_AUDIT_1.md`. Prior steers: none (first pass). Waivers in `AUDIT_STATE.md`: none.
+- **Read in full:**
+  - `weft_skeleton.py`, `weft_skeleton_v2.py`;
+  - `v03_t1_harpe_dpr.py`, `v03_t2_human_5ss.py`, `v03_t3_apobec3a_hairpins.py`, `v04_stones_throw.py`;
+  - `SPLIT_PROTOCOL.md`, `LAB_NOTEBOOK.md`, the handoff, `META_PLAN.md`.
+- **Read in part:**
+  - `v03_t4_rfam_triples.py` (L1-260; parse/weights/stem-shadow);
+  - `v01_skeleton_synthetic.py` (plmDCA and MI functions, gate-3 baselines);
+  - all 7 result JSONs (parsed key blocks; every §2-4 handoff number checked);
+  - Track 03 `v01_pcawg_sbs2_vs_sbs13_dev.py` (L70-140) and `SPLIT_PROTOCOL.md` (§A, §4);
+  - PCAWG discovery SBS2/SBS13 (DEV odd-autosome rows only, behind the script's own chromosome guard);
+  - `#=GC` lines of `RF00005.sto`.
+- **Not read:**
+  - `v02_skeleton_gates.py` body;
+  - the rest of `v03_t4_rfam_triples.py` (L260-480);
+  - `docs/DEV_INSIGHTS.md`, `AGENTS.md`, `tracks/01_weft_skeleton.md`;
+  - RF00162 `SS_cons`;
+  - the weft-audit HARPE manifest builder (DEV-manifest cleanliness is assumed from upstream).
+- **Literature claims** about tRNA tertiary interactions (8-14-21, 9-12-23, 10-25-45, isotype variation at 13-22-46), Wong 2018 library design and PSI saturation are recalled from memory = **inference**.
+- **No sealed file contents were opened** by the auditor. Only `stat` and the locked checksums were used.
+
+### Vault Seal
+- **Code guards: PASS on all four targets.**
+  - Every DEV guard is the first substantive filter, before any parsing, counting or normalisation:
+    - HARPE `v03_t1:111`;
+    - GENCODE GTF `v03_t2:103` and FASTA `:186`;
+    - Wong `v03_t2:384-386` and `v04:336-338`;
+    - PCAWG `v03_t3:89`;
+    - Rfam `v03_t4:71-73`.
+  - No global statistic is computed over held-out rows (M_eff, mode-fill and occupancy are DEV-MSA only).
+  - All 9 locked DEV-side SHA256s match. Each script exists in only one committed version.
+- **Physical / epistemic: compromised for T3, and the documentation overstates the seal** (see T01-S1 and T01-S9).
+
+### Mathematical Verification (No Steer)
+- **Pythagorean identities are theorems, so they are exact whenever Q_pair matches all three 2-way margins:**
+  - CMI = Δ² + D₃ holds because Q_chain ∈ E_[ij][jk][ik].
+  - The multi-information chain rule holds.
+  - The two-sample D(P‖Q₀) = Δ²_Y + D₃^Y holds because Q₀ = [ijk][Yik][Yjk] ⊂ Q₂ = [ijk][Yij][Yik][Yjk].
+  - The reported 1e-14 to 1e-16 residuals therefore certify **IPF convergence**, not any empirical property.
+- **Log-space SQUAREM** extrapolates affinely in log-coordinates of iterates that lie in the log-linear family, so it stays e-flat (modulo the ≤1e-300 underflow mask). Steps are accepted only if they do not increase the marginal error.
+- **Fréchet bounds** are valid outer bounds, with a `p>0` guard. The HiGHS LP facial reduction is exact, after Fienberg & Rinaldo.
+- **`sample_4x4_fixed_margins`** is the exact sequential multivariate-hypergeometric law of within-stratum permutation, and its edge cases are correct.
+- **Conditional-binomial bootstrap** holds N_ijk fixed and is the correct resampling scheme for a response Y.
+- **Berger IUT:** `p_iut = max(p_d3_pair, p_secant_mix2)` is level-α for the union null.
+
+### Steers
+- **[T01-S1] [BLOCKING] T3 (APOBEC3A) held-out splits are epistemically burned. T3 cannot serve as confirmatory `VAL_DEV`/`VAULT_FINAL` evidence as specified.**
+  - Track 03's loader keeps **every** row of the same `discovery/SBS2|SBS13.tsv.gz` (identical SHA256s) and uses the chromosome only as a CV-fold ID:
+    - `workspaces/03_weft_repair/scripts/v01_pcawg_sbs2_vs_sbs13_dev.py:113-136`;
+    - `FORBIDDEN_TOKENS` at L75 screens paths only.
+  - Track 01's T3 `VAL_DEV` (even autosomes + chrX) was therefore already analysed for hairpin stem statistics in Track 03 commits that predate Track 01 v0.3.
+  - Track 01 T3 imports a Track-03-derived hypothesis: `v03_t3:219` `(2, 3, 4) # ... connects to Track 03!`.
+  - Parent WEFT v1 already evaluated `SBS2_vs_SBS13` hairpin and stem dissections on PCAWG `validation` (T03-S1; Track 03 `SPLIT_PROTOCOL.md` §4).
+  - Chromosome-split DEV/VAL_DEV also share donors (shared donor APOBEC activity).
+  - **Required:**
+    1. a T3 burned-claims ledger;
+    2. an O.J.R. ruling on T3 eligibility.
+  - The default is to report T3 as a non-confirmatory DEV demonstration, and the `(2,3,4)` triad must be labelled Track-03-informed.
+
+- **[T01-S2] [BLOCKING] There is no order-3 anti-mirage null. The headline D₃^Y "3-body synergies" (T1 HARPE, Wong ×3) are not shown to survive a pairwise-only truth seen through a nonlinear link.**
+  - The T1 Oracle-Fail (`v03_t1:347-382`) tests only **order-2** pair false positives.
+  - Its null `y_syn_add = oof_mono + N(0, sd)` is generated *from the baseline's own fitted predictor*, so "0/171" is close to tautological.
+  - Both T1 and Wong dichotomise residuals from an **additive-only** single-index fit (`res > median`).
+  - A pairwise latent model passed through a saturating link manufactures Y×i×j×k structure that Q₂ cannot absorb. This is the Post-Microbe raw-scale-nonlinearity trap one order up.
+  - Wong PSI is bounded in [0,1] and strongly saturated near the extremes, which is the classic source of apparent higher-order epistasis (inference).
+  - Positive held-out ΔR² from triplet terms is *also* expected under this alternative, so ΔR² does not discriminate.
+  - **Required (semi-synthetic, on the exact DEV sequences, per target):**
+    1. Fit O1 + all-pairs (171 for T1, 21 for Wong) on DEV.
+    2. Simulate y through (a) the fitted isotonic link of the pairwise predictor and (b) a saturating logistic, PSI-bounded for Wong, with heteroscedastic noise matched to replicate variance (Wong `*_stderr` columns).
+    3. Rerun the identical pipeline: residualise, median-split, run the top-15 / all-35 D₃^Y calibration with Bonferroni, then nested-CV ΔR² above all pairs.
+  - Report the number of false Bonferroni D₃^Y triplets and the null ΔR². The headline claims stand only if real DEV clearly exceeds this null.
+  - Also report the order-2 null with y generated independently of `oof_mono` (for example, true additive weights refit on a held-out half).
+
+- **[T01-S3] [BLOCKING] A trivial higher-order baseline is missing (positional 3-mer / unselected-triplet controls).**
+  - In T1, **10/10** top `D₃^Y` triplets used in the ΔR² model, and 13/15 Bonferroni-significant triplets, are **contiguous positional trinucleotides** (`v03_t1_harpe_dpr_dev.json` `top15_d3_y_synergies`). A positional-3-mer model reproduces this without WEFT.
+  - In Wong, there is no all-35-triplet or random-triplet control. Ridge α is fixed and untuned (10 in T1, 5 in Wong).
+  - **Required, under the identical nested CV:**
+    - T1:
+      - (a) +all 171 pairs +all 17 contiguous 3-mers (27-df each);
+      - (b) +all 171 pairs + 10 random triplets (≥20 draws);
+      - (c) in-fold D₃^Y selection (as v04 does for Wong).
+    - Wong: +all 21 pairs +all 35 triplets, and + 5 random triplets.
+    - Tune α by inner CV for every arm.
+  - The WEFT-selection value claim holds only if WEFT-selected terms beat (a) and the all-triplet arm. These arms must be pre-registered for VAL_DEV (T01-S6).
+
+- **[T01-S4] [BLOCKING] Stale artifacts break Rule 6, and the claim "100% Regenerated by Committed Scripts" is false.**
+  - `results/v01_gate_summary.json` was last written at `442fe14`. The frozen `v01_skeleton_synthetic.py` changed `fit_plmdca_scores` `max_iter` 200→500 in `7dad4c6`.
+  - The headline plmDCA comparators (0.828 / 0.923 / 0.960; collider 1.1112 > 0.9123) are therefore not reproducible from frozen code.
+  - The plmDCA columns in the T2/T3/T4 JSONs are stale for the same reason.
+  - **Required:** regenerate every JSON at a single frozen commit, and commit an automated handoff-number ↔ JSON parity check.
+
+- **[T01-S5] [BLOCKING] T2A GENCODE "irreducible 3-body" and seesaw claims are made on a threshold-selected one-sample set, which is the Berkson design the track's own T1 Oracle-Fail condemns.**
+  - Annotated donors are selected on splicing strength. Threshold selection on additive strength induces pairwise and higher-order dependence among the contributing positions.
+  - The `-1/+5` negative association (OR 0.139) and the D₃ values (`[-1,+4,+5]` G²=1,133.9, etc.) are expected under a purely additive PWM plus selection.
+  - No selection-matched null exists.
+  - Donors from paralogs and shared genes are pseudo-replicated, and no gene-block effective N exists (Rule 8).
+  - All p-values sit at bootstrap/permutation floors (B=100 / 300).
+  - The Secant verdicts there are therefore uninterpretable as mechanism.
+  - **Required (choose one):**
+    - (a) A selection-matched null: fit an additive (and a pairwise) PWM, sample sequences from a matched background, select at the threshold reproducing the observed per-position marginals, and compute the D₃ / Secant / seesaw distribution. Add a gene-clustered bootstrap.
+    - (b) Withdraw T2A D₃, "irreducible" and seesaw-mechanism claims from the confirmatory set, keeping T2A as a descriptive `DEV` illustration.
+
+- **[T01-S6] [BLOCKING] Commit a pre-registered `VAL_DEV` analysis plan before unsealing.**
+  - It must contain:
+    - the frozen T1 triplet list (handoff §4.2);
+    - the Wong in-fold procedure;
+    - all baseline arms from S2/S3;
+    - Ridge / α selection rules;
+    - primary endpoints (ΔR² above all pairs AND above the positional-3-mer / all-triplet arm);
+    - success thresholds;
+    - and the explicit list of exploratory (non-confirmatory) items.
+  - T3 is per S1. T4 is exploratory only (see S10).
+
+- **[T01-S7] [WORDING] "Irreducible 3-body" means only "not explained by a K=2 order-1 mixture". Rename the verdicts.**
+  - `calibrate_weft_secant*` tests H₀: non-negative rank ≤ 2 only. tRNA RF00005 pools ~20 isotypes plus bacterial, archaeal and organellar lineages, so K>2 latent subtype mixtures are the natural confounder at 13-22-46 (inference).
+  - Rename the verdicts `irreducible_3body*` → `d3_not_K2_mixture*` in code and prose.
+  - Recommended: a K=3/4 sweep for the tRNA crystal triples.
+  - Fix the `calibrate_weft_secant_excess` docstring (v2:1134): "Δ²=0 ⇒ Q_pair rank-1" is false when I(i;k) or I(j;k) > 0.
+  - **v04 F1 = 0.9934:** the decision is `p_iut ≤ 0.05` (v04:120), and Δ_secant does **not** enter it.
+    - The rank-4-stem "fix" is the D₃ gate already present in v0.3 (`v03_t2:322-325`), and the mix2 arm was already 0.04 under raw Secant.
+    - Attribute the fix correctly. With R=25 per regime, report Clopper-Pearson CIs (for example, FPR 0/25 has an upper 95% bound of 0.14).
+
+- **[T01-S8] [WORDING] Claim discipline in T1 HARPE.**
+  - "Leak-free nested CV" must not label the `+0.01793`: its triplets were selected on all of DEV.
+  - "15 Bonf-sig" → "≥15 (only the top 15 by G² were calibrated)".
+  - Disclose that |S|=1 pruned only 3/71 pairs, and that the WEFT-pruned 68-pair set predicts *worse* than all 171 pairs (0.33383 vs 0.33817).
+  - Drop or relabel the top-10% one-sample Secant verdicts (`top10_active_weft_secant`). They are computed on a Berkson-selected sample.
+  - The Rule-7 docstring says "AT%" but computes A-fraction.
+
+- **[T01-S9] [WORDING] Vault documentation overstates the seal.**
+  - `validation/SBS2|SBS13.tsv.gz` were read at 2026-12-04 11:10:45, 27 s before `SPLIT_PROTOCOL.md` was created (11:11:12); all other validation files keep atime 2026-12-02.
+    - This was most likely hashing. It is not a measurement, but it contradicts "NEVER OPENED" (`SPLIT_PROTOCOL.md:5,18`; `v03_t3:6`; handoff L19).
+  - `SPLIT_PROTOCOL.md` was modified at 11:36:46, after the v0.3 runs, and first committed *together with* the v0.3 results (`d785243`). It contains outcome-derived counts.
+    - "SHA256-locked before any v0.3 run" is therefore unverifiable. Future protocols must be committed before the first real-data run.
+  - Disclose:
+    - the HARPE `cal` split;
+    - the T3 chrY assignment (none);
+    - Rfam buckets keyed on `seq_id`, so near-duplicate sequences straddle splits and `SS_cons`/`RF` come from the full seed;
+    - that Track 04 (own salts) has used ~half of the Track 01 HARPE/Wong held-out rows as its DEV.
+
+- **[T01-S10] [WORDING] SAM-I / tRNA / plmDCA domain boundary and baseline fairness.**
+  - plmDCA has:
+    - no sequence reweighting;
+    - mode-imputed gaps (q=4, no gap state);
+    - two fixed λ values.
+  - WEFT's `top_lr_set` was DEV-tuned 250→600 after seeing AUPRC (gain over Marginal +0.070 → +0.087).
+  - The AUROC/AUPRC shootout is **unweighted**, so the "M_eff-weighted" label applies only to the crystal-triple tests.
+  - On SAM-I, plmDCA also wins **stem-vs-shadow** (AUPRC 0.944 vs WEFT |S|=2 0.909). This contradicts "WEFT-Skeleton owns calibrated pruning" (LAB_NOTEBOOK:158). Restate the boundary as "collider non-moralisation + 3-body (D₃) only".
+  - tRNA is saturated for all methods.
+  - plmDCA triangle-min also ranks 13-22-46 #2/1,450, and the plmDCA "triangle-min" is a builder-constructed heuristic.
+  - 10-25-45, 9-12-23 and 8-14-21 are genuine crystal tertiary contacts (inference). WEFT's `pairwise_only` / `K2_mixture` calls there are misses or uninformative, not successes.
+  - `SS_cons` truth is partly covariation-derived (circular), and the PK `p=0.005` values are floors of unweighted permutations.
+  - Hard-code a `SS_cons` assertion for the Sprinzl→RF column map. The map was checked against RF00005 `SS_cons` and looks correct, but nothing in the code verifies it.
+
+- **[T01-S11] [WORDING] Wong "3-locus replication".**
+  - No triplet is significant in all 3 loci (`replicated_in_all_3_loci: []`).
+  - IKBKAP's landscape does not correlate with the others (ρ = 0.067 vs BRCA2, 0.252 vs SMN1, both NS). Report all three correlations, not only BRCA2–SMN1.
+  - The ρ p-value treats 35 position-overlapping triplets as independent.
+  - The three loci share one DEV variant library. Call it "cross-context concordance", not independent replication.
+  - "6 replicate" uses full-DEV (not in-fold) selection.
+
+- **[T01-S12] [WORDING] T3 claim discipline (applies even as non-confirmatory).**
+  - `(-4,+1)` is coded as a **4-nt-loop rung** (`v03_t3:138`) but is called a "shadow pruned" in the handoff. That is post-hoc relabelling.
+  - The shadow `(-3,+2)` *survives* in SBS2 (45.6, p=7e-7) and is omitted.
+  - "Pruned" = non-rejection of min_k Δ²_Y near the Bonferroni threshold, which is a power loss, not evidence of shadowing. Report retention ratios with bootstrap CIs.
+  - Case-only Secant verdicts label triplets `irreducible_3body` even when their two-sample D₃^Y is null (e.g. SBS13 `[-3,-4,1]` p=0.63). Gate them on the two-sample test or drop them.
+  - "Fires in SBS2, null in SBS13" is a difference in significance. Test the cohort heterogeneity formally.
+  - Controls are matched on chromosome × trinucleotide only (upstream). Disclose this, since there is no mappability or repeat matching (Rule 2).
+  - The available `cohorts/null/*_ctrl_null` real-genome null panel was not used.
+
+- **[T01-S13] [WORDING] Synthetic-baseline reporting (v01/v02).**
+  - The handoff compares plmDCA reg=0.01 *calibrated* with reg=0.001 *oracle*. It omits reg=0.01 oracle-threshold F1 = 1.000 and reg=0.001 calibrated = 0.923.
+  - `plmdca_moralizes_collider` uses a lenient 0.5×min_true rule. At reg=0.01 the collider ranks below every true edge.
+  - The 5-regime Marginal/plmDCA classifiers are hand-written rules. Disclose the supervised-RF ceilings (0.756 / 0.775).
+  - The v02 Jeffreys "FPR 0.02-0.06" omits the pure-3-body Δ² FPR of 0.08-0.10 at N=2-5k.
+  - `p_delta2` is calibrated by within-X_k permutation, so it tests conditional independence, not the composite Δ²=0. Add a pure-synergy null row for Δ² FPR.
+  - All reported p=0.005 / 0.0099 are resampling floors (B=200 / 100). State this.
+
+### Scope Drift
+- None detected: no model auditing, no nucleosome phasing, no CRISPR.
+
+### Go / No-Go
+**NO-GO on unsealing `VAL_DEV`.**
+- **Clear AUDIT 1 by:** fixing S2-S6 and rerunning on `DEV` only, with S1 ruled on by O.J.R.
+- **Expected not to change:** the engines are mathematically sound and the code guards are clean, so neither should need rework.
+- **What remains unproven:**
+  - that the headline 3-body findings exceed a pairwise-plus-link null and a trivial positional-3-mer baseline;
+  - that the T2A / T3 claims escape selection artifacts and burned splits.
+
+
+### Track 01 `AUDIT 1` Pass 1 — Addendum: O.J.R. Ruling on Holdout Scope (2026-12-04)
+- **O.J.R. ruling:** held-out splits are defined **within-track only**. Use of the same files by parent WEFT v1 or by other tracks (Track 03, Track 04) does not burn Track 01's `VAL_DEV`/`VAULT_FINAL`.
+- **[T01-S1] re-tagged by the auditor: [BLOCKING] → [WORDING], reduced to within-track disclosure:**
+  - (a) T3's chromosome split shares donors between `DEV` and `VAL_DEV`, so donor-level APOBEC activity creates dependence across splits;
+  - (b) label the `(2,3,4)` candidate triad (`v03_t3:219`) as Track-03-informed, as hypothesis provenance.
+  - The cross-track and v1 burn findings are withdrawn. T3 stays eligible for `VAL_DEV`.
+- **[T01-S9] trimmed:** the Track 04 overlap disclosure is withdrawn. The remaining items are unchanged:
+  - the validation-file read versus "never opened";
+  - the protocol edited after results;
+  - HARPE `cal`, chrY, and Rfam `seq_id` buckets.
+- **Verdict unchanged: NO-GO on unsealing `VAL_DEV`** until T01-S2 to S6 are fixed and re-verified on `DEV`.
+
+
+---
+
+## Track 03 (`03_weft_repair`) — `AUDIT 1`, Pass 2 — 2026-12-04 — Verdict: **NO-GO on unsealing `VAL_DEV`** (narrow: protocol-only gate)
+
+- **Audited:** frozen `f6c4952` (HEAD). The working tree is clean for `workspaces/03_weft_repair/**`. Handoff: `HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS2.md`. Prior steers: `T03-S1`–`S19`.
+- **Waivers:** O.J.R.'s 4 scoped partial waivers (S5 somatic umap/RT/isochore/ΔLL; S8 new real-data oracle-fail; S10 Xena snapshot; S18 synthetic oracle-fail FPR>0.30) were confirmed by O.J.R. in the Pass-2 request and are honoured. They are **not yet recorded in `AUDIT_STATE.md`**, as the charter requires, and O.J.R. should enter them there.
+- **Holdout scope:** O.J.R.'s ruling (2026-12-04, Track 01 addendum) defines holdouts within-track only. Parent WEFT v1 use of PCAWG `validation`/nonPCAWG therefore does not burn Track 03. The §4 burned-claims ledger is voluntary extra conservatism, which is acceptable. It is not re-litigated here.
+- **Reproduction (auditor-run, isolated copy, no repo writes):** `git archive f6c4952` was extracted to `/tmp/t03repro`, and all 7 scripts were rerun with the `chimera` env. **All 8 committed JSONs regenerate exactly.** The only differences:
+  - NaN≠NaN in the rank-deficient `(+1,+2)` `headline_pair_details`, which no claim cites;
+  - one absolute-path string.
+
+  This resolves the concern that `weft_phys.py` (mtime 13:58) post-dates five JSONs (13:38–13:56): the rcond harmonisation changes no stored value.
+- **Parity verifier:** `verify_audit1_pass2_parity.py` passes **64/64**. It is, however, a JSON regression test against literals typed into the verifier: it never parses STATUS or the handoff, and it skips `LAB_NOTEBOOK.md`, so its docstring overclaims. Sub-reviewers checked every number in handoff §2A–§2E by hand against the JSONs, and **all match**.
+
+### Vault Seal
+- **Code guards: PASS.** All `v0x` scripts screen paths with `FORBIDDEN_TOKENS`. PCAWG scripts verify the split SHA and filter to discovery aliquots. External inputs are SHA256-verified before parsing, and the in-code hashes = §3B = `sha256sum` of the scratch files.
+- **Physical, by atime (`relatime`; metadata only, no sealed contents opened by the auditor):**
+  - `1000g_30x_chr18/chr20`: 2026-12-02 22:54. **Untouched.**
+  - PCAWG `validation/*`: 2026-12-02 22:54, except `SBS2`/`SBS13` at 2026-12-04 11:10:45. That read is already attributed in T01-S9 (hashing).
+  - nonPCAWG data files: untouched since 2026-12-03.
+  - **New:** `nonpcawg/cohorts/manifest.json` (6.6 KB, VAULT_FINAL) was read at **2026-12-04 13:36:11**, 22 s after `SPLIT_PROTOCOL.md` §4 was written (13:35:49).
+    - No script in any workspace references it, so this was an interactive read, most plausibly during compilation of the burned-claims ledger.
+    - It does not affect `VAL_DEV`, but see T03-S23.
+- **Verdict:** `VAL_DEV` is physically sealed. `VAULT_FINAL` is sealed for data files, with one unexplained metadata read.
+
+### Disposition of Pass-1 Steers
+| Steer | Status at `f6c4952` |
+|---|---|
+| S1 | **VERIFIED.** Ledger and H1–H6 plan committed. Their adequacy as a pre-registration fails; see S20. |
+| S2 | **VERIFIED.** `conditional_subspace_test` is called; `Z_odd\|RC_even6` (7-param) and `Z_odd\|all8` are both signed 1-df Wald statistics on `b_odd = unit(P_RCodd·b23)`; donor IDs and chr22 positions are stored. Old Pass-1 values are superseded, not reproduced; they survive in notebook Entry 003. |
+| S3 | **PARTIAL ([WORDING] residue).** Withdrawn from STATUS and handoff. But "transitions vs transversions (… `T>G`)" omits `T>A vs T>C`: null on chr22 (sandwich +1.29, q 0.268) and **opposite-signed** somatically (Z_cl −3.18, Holm p 0.038). Entry 003's title is unmarked. |
+| S4 | **VERIFIED.** All v02b/RFD/killgate p-values are 2-sided. The donor bootstrap resamples donors. The 50-kb sandwich meat is a correct block sum (raw, not profiled scores, so conservative). |
+| S5 | **VERIFIED within waiver.** donor×tri, tri×GCq and chr22 tri×1-Mb/GCq are computed. Holm/BH covers 45 contrasts on one statistic. Somatic v02b is excluded from `VAL_DEV`. See S22 for the bootstrap defect in that family. |
+| S6 | **VERIFIED** in STATUS and handoff (`insample` labels). Notebook residue ("dead null", L99). |
+| S7 | **PARTIAL.** Counts (700/629 donors, 765/694 specimens), 55.2% and 54.4→43.1 are in the JSON. The headline template-free T9/T_cond (241.10, 130.36, 385.42, 193.25) still carry no clustering qualifier. The triangle bootstrap has too few clusters (S21). |
+| S8 | **PARTIAL (non-waived part).** Ratios are computed in code and match. Calibration-check labels are applied. The 51-bp GC-window overlap is disclosed only in the handoff table, not in STATUS or the JSON. |
+| S9 | **VERIFIED** (STATUS and handoff wording). |
+| S10 | **PARTIAL (non-waived part).** BigWig SHAs, the 95% CIs on Δγ and the saved `lag_sign` are done. But `lag_sign` is still chosen from the data (`v02:365`), the "convention check" is a hard-coded string (`v02:438`), and 1.489× is still presented as evidence. The a-priori sign agrees (inference: RFD>0 = rightward forks). Tissue mismatch is not in STATUS. Dead Xena code remains (`v02:35,110-170`). |
+| S11 | **PARTIAL.** Removed from STATUS and handoff, but **`LAB_NOTEBOOK.md:104` (Entry 002, the entry this steer named) still says "UNG2 is causally necessary and sufficient"**, with stale numbers. |
+| S12 | **PARTIAL → residual re-tagged [WORDING].** Pre-`pinv` guard, harmonised rcond, FWER on `p_T9`/`df_eff>0` (`zou:365,429`) and the interleaved null are fixed; max null T9 2.86e12 → 887.55. The N≥300 floor is **flagged, never enforced**: 7/10 null families with an arm <300 still give ≥1 189-FWER hit (OGG1_nonCA 8, ATP2B4_T 3). All 35 biological pairs have n_fg ≥ 512 and no H1–H6 uses Zou, so the residual is disclosure-only. Also: the even/odd-adjacent-locus null may deflate λ (0.85–0.92). |
+| S13 | **VERIFIED.** Computed from per-pair p (`zou:550-598`). Independent recount: 6/12/9, 3/8/6, 2/5/4, 6/15/11. Notebook "6.0×" residue (L80, L109, L123). |
+| S14 | **PARTIAL.** 2/11 is computed. Direct OGG1 vs ATP2B4 is committed (Z −0.239). LOSO runs for every Z≥2. The **±10-excluded GC-matching sensitivity was not done.** Weak LOSO results are unreported: MLH1_T (2,5) subclones [0.55, 4.89, 2.47, 0.74]; MSH6_C (−3,−2) 5/8, min 1.64; EXO1_T (2,4) min 1.52. |
+| S15 | **SUBSTANTIVELY MET** (exact reproduction plus full handoff parity). Residue: notebook not regenerated or marked superseded; verifier overclaims (see above). |
+| S16 | **VERIFIED (code)**: clone-level resampling is correct. Reporting gap: handoff §1 claims WT `C>A vs C>T` is reported, but it is absent (WT_CA_vs_CT Z +2.151, p 0.031, T_odd\|even 10.18). WT repeat-masked T_odd\|even 23.72→3.60 is also unreported. |
+| S17 | **VERIFIED** (CI [−0.5126, +0.5878]; ~75% = 0.5126/0.6794). Minor: the "WT 23.45" comparator is the all-WT value; isogenic WT is 21.70. Notebook L104 residue. |
+| S18 | **VERIFIED** (non-waived part). R=2000; the factorisation is computed as a telescoping product. |
+| S19 | **VERIFIED.** SHA checks raise before parsing. Minor: §3B lacks direct URLs for Zou and OK-seq. |
+
+### New Steers
+- **[T03-S20] [BLOCKING] The H1–H6 `VAL_DEV` plan is not an operational pre-registration.**
+  - **H4** ("Non-CpG SBS5 6-class transversion *null*") contradicts DEV. Every transversion class has 189-FWER hits: C>A 4, C>G 3, T>A 7, T>G 3, and T>C 1. Only C>T has 0. H4 makes no scorable prediction.
+  - **H5** names `(-5,-4)` in its title but `±3..±8` in its body. The DEV pooled maximum is `(-5,-3)` (T9 62.37 vs 54.36), and "dominance" has no criterion.
+  - **H3** reports a CI without stating what would confirm or refute. `lag_sign` would be re-chosen from `VAL_DEV` data.
+  - **H6** does not say whether `RC_even6` or `all8` is meant, and gives no strata or decision rule. Its third clause (`C>G vs C>A` null) has no equivalence margin.
+  - **H1** bundles T9, T_cond and the 1-df projection with a "non-positive" clause that has no margin.
+  - Holm "across 4 / across 2" counts hypotheses, not the tests inside them.
+  - **Required (DEV-only, before unsealing):** for each H, state:
+    - one primary statistic, or an explicit IUT/composite rule;
+    - sidedness;
+    - α after Holm, with the test family enumerated test-by-test;
+    - the success and failure rule;
+    - an equivalence margin (e.g. TOST) for every null or "non-positive" clause, or drop the clause from confirmation.
+  - Also required:
+    - fix `lag_sign = +1` a priori;
+    - SHA-lock `v01_frozen_dev_sbs2_sbs13_template.json` and every other frozen template in §3;
+    - define the `VAL_DEV` cohort-construction rules (signature-assignment thresholds, informative-donor minima, matched-control generation for H4);
+    - restate or drop H4, and pin H5 to named pairs.
+  - Commit a single `VAL_DEV` analysis script, dry-run it on `DEV` (with output equal to the DEV values cited), and hash-lock it in `SPLIT_PROTOCOL.md` with a dated amendment.
+- **[T03-S21] [BLOCKING] H1's donor-cluster inference is not valid at this cluster count.**
+  - The C>A arm has **14 donors** (`n_sbs13_ca_donors = 14`, top 2 = 55.7%), yet the bootstrap reports `n_donors = 68`.
+  - With the top 2 dropped (K=12), the cluster SD 0.0726 is *below* the model SE 0.0951 (Z_cluster 11.78 > model Z 8.995). The bootstrap is anti-conservative.
+  - **Required:** pre-register a few-cluster-valid inference for H1, e.g.:
+    - a donor-level permutation or sign-flip of arm labels within donor×tri;
+    - or a wild-cluster bootstrap with a t_{K−1} reference;
+    - or at minimum max(model SE, cluster SE).
+
+    Also report informative-donor counts per arm, and set a minimum informative-donor count for `VAL_DEV`.
+  - On DEV, relabel the triangle Z_cluster values as resting on ~12–14 informative C>A donors.
+- **[T03-S22] [WORDING] The v02b donor bootstrap degenerates with ≤1 informative donor and contaminates the multiplicity family.**
+  - `SBS3_VCN_noApobDonor` reports identical Z_cluster across three different statistics (2.21/2.21/2.21; 2.04/2.04/2.04), against a model Z_full of 0.95. That is the constant expected from a single informative donor.
+  - Sub-review reports that this enters BH at q≈0.049; this figure was not independently re-derived.
+  - **Required:** add an informative-donor guard (≥ ~10 per arm) before any cluster statistic; recompute Holm/BH without degenerate contrasts; count `n_donors` as donors contributing to both arms within a stratum.
+- **[T03-S23] [WORDING] `VAULT_FINAL` metadata read and protocol provenance.**
+  - The builder must disclose who read `nonpcawg/cohorts/manifest.json` at 13:36:11 and what it contains. If it holds any per-contrast statistics, this becomes [BLOCKING] for `VAULT_FINAL` claims.
+  - Correct §4.3: an atime of 2026-12-02 does not show chr18/chr20 were never read earlier. The claim is moot under the within-track ruling, but it is a non-sequitur.
+  - Replace the header "Locked 2026-12-04 (prior to touching any real biological data)" with dated amendments: §3B, §4 and §5 were written at 13:35, after all DEV results.
+  - Note that the chr18/chr22 germline split is same-individuals, different-chromosome replication.
+- **[T03-S24] [WORDING] Claim residue.**
+  1. Add explicit SUPERSEDED markers to `LAB_NOTEBOOK.md` Entries 001–003, covering:
+     - "necessary and sufficient" and "preserve the full shift" (L104);
+     - 6×/6.0× (L80, 109, 123);
+     - "Universal `Pyr>G` law" (L127);
+     - "dead null" (L99);
+     - the primer-template mechanism (L52);
+     - 23.8%;
+     - exact 0.0 APOBEC;
+     - the Pass-1 cluster values (L131-139);
+     - "confirms universal polarity" (L115).
+  2. Fix the verifier docstring and the "100% JSON-Verified" wording in STATUS and the notebook, and tighten `max_T9 < 1e4`.
+  3. Report the S3, S14 and S16 omissions listed above.
+  4. Disclose in STATUS: the S8 GC overlap, the S10 tissue mismatch and data-chosen `lag_sign`, and that the GC-quintile strata include the tested ±2/±3 positions.
+
+### Scope Drift
+- None: no model auditing, no nucleosome phasing, no CRISPR.
+
+### Files
+- **Read by the auditor:**
+  - in full: `CLAUDE.md`, the Pass-2 handoff, `AUDIT_LOG.md`, `SPLIT_PROTOCOL.md`, `STATUS.md`, `AUDIT_STATE.md`, `verify_audit1_pass2_parity.py`;
+  - diffs: `weft_phys.py` diff, `LAB_NOTEBOOK.md` Entry 004 diff and L96-107 plus grep;
+  - killgate, v01 and v02b JSON blocks for H1/H4/H5/N2.
+- **Read by Sub-review A (S2–S10):**
+  - in full: `v02b_dev_cg_generalization.py`;
+  - partially: `weft_phys.py`, `v01_pcawg*`, `v02_pcawg_dev_rfd*`, `v01_killgate*` (diff and grep);
+  - the JSONs.
+- **Read by Sub-review B (S12–S19):**
+  - git diffs of `v02_zou*`, `v02_petljak*` and `v01_synth*`, with partial bodies;
+  - their 3 JSONs programmatically;
+  - `v02_pcawg_dev_rfd` L300-370.
+- **Not read:**
+  - `docs/DEV_INSIGHTS.md`, `META_PLAN.md`, `tracks/03_weft_repair.md`, `README.md`;
+  - the full body of `v01_killgate*`;
+  - all sealed file contents. Only `stat` was used, and the manifest was not opened.
+- **Inference (from memory):** the OK-seq RFD sign convention.
+
+### Go / No-Go
+**NO-GO on unsealing `VAL_DEV`.**
+- **Gating items:** only **T03-S20 and T03-S21**. Both are protocol and inference specifications on `DEV`, plus a DEV dry-run of a frozen `VAL_DEV` script; no new science is required.
+- **Next pass (Pass 3):** a short check of S20 and S21, plus the [WORDING] residue (S3, S7, S8, S10, S11, S12, S14, S16, S22–S24). The [WORDING] residue should be fixed but does not gate unsealing.
+- **What is established:**
+  - all DEV artifacts reproduce exactly from frozen code;
+  - the engine fixes are correct;
+  - the vault is sealed for `VAL_DEV`.
+
+
+---
+
+## Track 04 (`04_weft_scalefree`) — `AUDIT 1`, Pass 1 — 2026-12-04 — Verdict: **NO-GO on `AUDIT 2` (`VAL_DEV` replication)**
+
+- **Audited:** frozen `0dd5496` (HEAD). Handoff: `HANDOFF_04_WEFT_SCALEFREE_AUDIT_1.md`. Prior steers: none (first pass). Waivers in `AUDIT_STATE.md`: none. Note: `AUDIT_STATE.md` still lists Track 04 as `TOY_GATE — QUEUED v0.0` (per the 4-chat note, the live state is in `workspaces/04_weft_scalefree/STATUS.md`).
+- **Method:** the lead auditor read the real-data path and the Step-Down/OOF engine. Two read-only Opus sub-reviews covered (A) the cone math in `acm_cone*.py` plus the ACM bootstrap, and (B) the synthetic-gate harnesses against their JSONs. Every sub-review finding used below was spot-checked by the lead against code or JSON before being logged.
+- **Probe scripts:** run in the auditor scratchpad only (`count4x4.py`, `probe2.py`, `probe3*.py`, `cp.py`; Clopper-Pearson bounds). The probes did not open any `VAL_DEV`/`VAULT_FINAL` rows.
+
+### Vault Seal — **PASS (code + physical)**
+- **HARPE:** `harpe_bucket(seq) >= 2` is the first filter after field extraction, in both the rep1 and rep2 loops (`run_v01_real_arm1b.py:74,91`). Global statistics are computed on DEV rows only.
+- **Wong 2018:** `wong_bucket(ss) >= 2` is the first filter after reading `ss` (`run_v02_real_dev.py:103`). Because buckets are keyed on `ss`, they are consistent across the 3 minigene contexts, so cross-context comparisons do not leak.
+- **Arm-1B:**
+  - The path-token guard runs before any parsing (`run_v01_real_arm1b.py:209-211`). The chromosome filter `NC_005773.3` is applied per row.
+  - `find ~ -maxdepth 6` for `DC3000|BCWT|BCWGA|kp_wg*` returns nothing; no sealed strain file exists on disk.
+- **Scratch scripts** (`scratch/04_weft_scalefree/*.py`) call only the guarded loaders. No other Track 04 code reads the raw files.
+- HARPE and Wong are also read by Track 01 under different salts. Cross-track use of shared data does not burn Track 04's holdouts (standing O.J.R. ruling).
+- **Caveat ([T04-S12]):** each dataset's split section was committed **in the same commit** as its first results (HARPE/Arm-1B in `b0ab040`; Wong in `ddfe5ab`). "Locked BEFORE touching any real dataset" therefore cannot be verified from git. The salted-hash rule limits the damage. `SPLIT_PROTOCOL.md` contains **no** SHA256 file seals, despite the handoff §1 wording.
+
+### Verified OK (No Steer)
+- **K = 6,660 canonical 4×4 additive orders** (Sub-review A):
+  - 12M random sorted (α, β) draws from 3 distributions produce exactly 6,660 distinct orders, all of them in the cache.
+  - The cache is closed under transpose, and every order is grid-monotone.
+  - Branch-and-bound bounds are valid, and all 24×24 row/column permutations are swept (no data canonicalisation is needed).
+- **Scott LP constraints:**
+  - Strict inequalities between consecutive tie-blocks, with no constraints within a block, are the correct characterisation.
+  - 37 = 36 orthonormal L≤2 basis vectors + margin t (the constant is absorbed by g); orthonormality is asserted (`acm_cone_3way.py:95-96`).
+  - Both LP failure modes are conservative: a false "feasible" gives T = 0; a false "infeasible" falls through to the projector.
+- **Max-T:**
+  - GE-WEFT and ACM use a joint Westfall-Young max over shared ξ draws. The wild bootstrap is centred on restricted (H₀) residuals.
+  - Lower-abort and active-bootstrap short-circuits return the exact indicator `max ≥ τ`.
+  - p = (1+#)/(B+1); the reported 0.005 / 0.0149 / 0.0398 values are 1/201, 3/201 and 8/201 (B = 200).
+- **Unified engine:** Bonferroni at α/2 per tier (`p = min(1, 2·min)`).
+- **Synthetic oracles:**
+  - N10 is a genuine additive LD null. Null3B is a genuine `M_pair` null for its target triad.
+  - The v01 oracle-fails discriminate: WEFT_ANOVA 0.15–1.00, Log 0.10–1.00, Carlson/ACM_noLD 1.00 on N10.
+- **Real-data numbers:** every handoff §2 real-data number traced matches `v02_real_dev_climb.json`, except those flagged below. All 5 Wong shuffled nulls and the HARPE shuffled null match. The B1–B4, Alt1–3 and 3-way synthetic values match their JSON.
+
+### Steers
+
+- **[T04-S1] [BLOCKING] Stale artifacts: "all results regenerated by committed scripts" (handoff L6) is false.**
+  - **`v01_toy_gate.json` predates the current engine.** It was last written in `b0ab040` and only moved in `581808c`. `ddfe5ab` then rewrote ~970 engine lines: `fit_monotone_sim`, `fit_oof_sim`, `run_ge_weft`, `_gms_snap_projection`, `run_acm_l2`, `run_weft_anova`, `run_carlson_rank_inversion`.
+    - The headline "ACM 0/200 on all 10 nulls, Unified_env 8/200" was therefore produced by the v0.1 GMS (no cell-SE term) and the v0.1 SIM.
+    - Only 4 of the 10 nulls were rerun with the v0.2 engine, and their GE rates moved: N10 0.00→0.10, N08 0.10→0.25, N07 0.15→0.00, N03 0.10→0.05.
+    - N01/N02/N04/N05/N06/N09 have never been run on the v0.2/v0.3 code.
+  - **`v02_synthetic_gate.json` predates the v0.3 OOF guard.** It was last written in `ddfe5ab`, and `0dd5496` changed `run_ge_weft_3way_stepdown` (OOF guard default, adaptive ridge `max(ridge_init, 0.05·P)`). The Alt3A/Alt3B `GE3_SD` power and off-target values are therefore v0.2-engine numbers.
+  - **Numbers in no JSON:**
+    - "Right-tail IRLS holds N07 at 0.05": the JSON has GE_SD = 0.00 (v02) and GE = 0.15 (v01).
+    - HARPE ACM "31.4s" (no per-stage timing is stored; LAB_NOTEBOOK says 34.0s).
+    - `lower_abort_mismatches = 0` exists only in v01 `unit_checks`, not v02.
+  - **No provenance:** no JSON records a git hash or engine version.
+  - **Required:**
+    1. Regenerate every JSON at a single frozen commit, with the commit hash written into the JSON.
+    2. Commit an automated handoff-number ↔ JSON parity checker, as Track 01 did.
+
+- **[T04-S2] [BLOCKING] Kill-gate criterion #1 ("FWER ≤ 0.05 across *all 10* nulls") is not met by the deployed Unified/GE engine, and the pooled 8/200 hides this. The rep counts cannot support any FWER ≤ 0.05 claim.**
+  - **Per-null failures:**
+    - v01 `N07.Unified_env = 0.10`, `N07.GE_WEFT = 0.15`;
+    - v02 `N08.GE_SD = 0.25` (5/20; P(X≥5 | p=0.05) = 0.003);
+    - `N08.Unified_SD = 0.10`, `N10.GE_SD = 0.10`.
+  - **Omitted result:** `three_way_gate.Null3A_pure_add_sigmoid_floor.GE3_seq_phi2 = 0.133` (2/15). This is the headline Tier-2 three-way test failing on a pure-additive null. It is computed (`run_v02_synthetic_gate.py:322,391`) but absent from the handoff and LAB_NOTEBOOK.
+  - **Monte Carlo resolution:** at 15–20 reps, 0/20 only bounds FWER ≤ 0.168 (CP 95%) and 0/15 only bounds it ≤ 0.218. Alt1 `GE_SD_off = 0.10` and `GE3_SD_off = 0.067` exceed α and are still presented as passes.
+  - **Oracle-fail gaps:**
+    - The v02 two-way null panel has no naive estimator. `GE_1pass == GE_SD` on every null *by construction*, because absorption follows only a rejection.
+    - Null3A has no oracle-fail.
+  - **Required:**
+    1. Rerun all 10 nulls, Null3A/3B and the alternatives on the frozen engine, with ≥200 reps per null for the deployed estimators (GE_SD, ACM_env, Unified_SD, GE3_SD, ACM3_pair).
+    2. Report per-null rates with CP bounds, never pooled.
+    3. Include a naive oracle-fail (WEFT_ANOVA raw) in every panel.
+    4. State explicitly which tier(s) the FWER claim covers. As it stands, only Tier-1 ACM meets criterion #1, and only on stale code.
+
+- **[T04-S3] [BLOCKING] The cone-boundary calibration was tuned on its own test seeds, and it validates a different calibrator from the one deployed.**
+  - **Same seeds for tuning and test:**
+    - `run_cone_boundary_suite` uses a fixed `default_rng(2026)` (`run_v01_gate.py:134`) in both v0.1 and v0.2.
+    - The cell-SE·√log k change explicitly targeted B4 (engine L1229-1233; LAB L22 "bring 0.075 below 0.05").
+    - The result, B4_env = 5/120 = 0.042, has CP upper bound 0.095. It is statistically indistinguishable from v0.1's 6/80, so "fixed" is not supported.
+  - **GMS alone still exceeds α:** B1 0.067, B2 0.058, B4 0.058. None of these is disclosed.
+  - **Different calibrator:** the suite hard-codes `kappa = 2.8` (L147) and a parametric Gaussian bootstrap with χ² `v_hat`. Deployed `run_acm_l2` uses κ = clip(√log(N/16), 2.2, 3.5) (≈2.29 at N = 3000) with per-cell residual wild multipliers.
+  - **No 3-way coverage:** no 4³ boundary or dead-floor suite exists, although an `ACM3_pair` certificate is claimed on a 63.5%-floor locus (see S7).
+  - **Untested null (Sub-review A; partly inference):** the LD/DR-balanced marginal triad table stays in `M_pair` only if the scalar `s_rest` balancing captures every triad×outside-site interaction. HARPE pair-mode balances only the 35 absorbed pairs, and cells with n < 12 are not balanced. No null has a strong (triad-site, outside-site) pair under a nonlinear link, so this is untested.
+  - **Required:**
+    1. Fresh, pre-declared seeds.
+    2. Run the *deployed* `run_acm_l2` / `run_acm_3way` code path, with ≥500 reps on B4 and a new 4³ dead-floor boundary.
+    3. Add an outside-site-pair null at HARPE-like N for both 2-way and 3-way ACM.
+
+- **[T04-S4] [BLOCKING] The Forward-Stagewise Step-Down is not "exact Romano-Wolf/Westfall-Young strong FWER control" (`scalefree_engine.py:769-770`), and HARPE ran in a capped regime that is reported as converged.**
+  - **Why the claim fails:**
+    - Each step re-fits the nuisance SIM and rescans with a new conditional model. Strong control would need every scan of a set that still contains unabsorbed true alternatives to be level-α.
+    - That fails in exactly the omitted-epistasis-cascade regime the method targets: when a cascade-inflated true null outranks a remaining alternative, it is absorbed and counted as a rejection.
+    - FWER control is therefore at best empirical (see S2: Alt1 SD = 0.10).
+  - **HARPE cap regime:**
+    - When `max_absorbed_pairs = 35` is reached, every remaining pair with p ≤ α is declared a hit from **one** scan of a model that still omits them, and `converged=True` is set anyway (L842-852).
+    - On HARPE, 35 pairs were absorbed and the remaining 84 hits come from that single cascade-unprotected scan. `GE_WEFT_1pass = GE_WEFT_stepdown = 119`.
+    - Handoff §3.3 ("scoring all remaining pairs cleanly against the converged SIM") misdescribes this.
+  - **Required:**
+    1. Fix the `converged` flag and add a `capped` flag.
+    2. Report HARPE as "35 step-down + 84 cap-scan".
+    3. Replace "exact strong FWER" with "empirically calibrated (see S2)".
+    4. Pre-register the cap behaviour for `VAL_DEV`. A larger cap or a pre-specified absorbed set is preferable.
+
+- **[T04-S5] [BLOCKING] The held-out CV ΔR² ladder is not held out, and the Order-3 ΔR² "check" cannot fail.**
+  - **Not held out:**
+    - Order-2 pairs and Order-3 triads are selected by max-T on the **full** DEV set, including every validation fold.
+    - The OOF fits then reuse the *same* `fold_id` (`run_v02_real_dev.py:298-337, 512-538`).
+  - **Cannot fail:**
+    - The v0.3 OOF guard accepts a triad only if it lowers OOF MSE **on those same folds** (`scalefree_engine.py:1054`), so `delta_R2_O3_above_SIM_O2 ≥ 0` by construction.
+    - "Strictly positive Order-3 DEV CV ΔR² on every locus" is therefore a check that cannot fail. It is exactly how ikbkap moved from −0.142 (v0.2) to +0.0099 (v0.3).
+  - **Missing comparators:**
+    - No trivial higher-order baseline (position-agnostic or positional 3-mer counts) and no random-triad arm exist.
+    - Every HARPE GE3 absorbed triad, and every HARPE ACM3 hit, is a contiguous 3-mer (Post-Chimera trap; cf. T01-S3).
+  - **Required:**
+    1. Nested CV, with pair/triad selection, the guard and ridge tuning all done inside each outer training fold.
+    2. Report ΔR² ± fold SE for these arms:
+       - (a) all pairs;
+       - (b) all pairs + all candidate triads (35 for Wong; 17 contiguous for HARPE);
+       - (c) all pairs + positional 3-mer counts;
+       - (d) all pairs + random triads (≥20 draws).
+    3. An Order-3 value claim stands only if the WEFT-selected arm beats (b)–(d) out of fold.
+
+- **[T04-S6] [BLOCKING] The HARPE "+0.0128 O3 above O2" figure is misattributed, and its O2 baseline is not saturated.**
+  - **Wrong baseline:**
+    - The handoff ladder runs "SIM+ACM_O2 0.303 → SIM+O2+GE3_O3 0.310 (+0.0128)".
+    - But M5 is built on, and differenced against, M4 = `SIM_plus_GE_SD_O2` = **0.29761** (not shown).
+    - Measured against the best O2 model shown (M3 = 0.30269), the gain is +0.0077.
+  - **Not saturated:**
+    - M4 contains only the 35 absorbed of 119 significant pairs, and it scores *below* the 49-pair ACM model.
+    - GE3 flags 66/94 triads at both φ⁽¹⁾ (oracle-fail) and φ⁽²⁾ (`oracle_phi1_GE3_hits = seq_phi2_GE3_stepdown_hits = 66`). Conditioning on φ⁽²⁾ removed nothing, which is the Null3B leakage signature with 84 significant O2 pairs omitted from the nuisance.
+  - **Required:**
+    1. Report HARPE O3 results above an all-171-pair (or all-119-hit) O2 model, under S5's nested CV.
+    2. Report the GE3 66/94 count in the handoff.
+    3. Restate the ladder with the correct baselines.
+    - (`ACM3_pair` on the randomized HARPE library is less exposed, because it fits all within-triad pairs. But see S7.)
+
+- **[T04-S7] [BLOCKING] The `ACM3_add → ACM3_pair` comparison compares two different tests, and the 4³ projector overstates T_obs. The ikbkap `[-1,+3,+5]` "certificate" is not established.**
+  - **Different inputs:**
+    - The add mode uses `oof1`; the pair mode uses `oof2_full` plus the pair list (`run_v02_real_dev.py:343-357, 540-548` → `acm_cone_3way.py:1040-1133`).
+    - The two modes therefore see different DR cell means and different weights W = 1/var. A better nuisance fit shrinks the variances and inflates W, and with it T.
+    - Hence T_pair > T_add appears on ikbkap `[-1,3,5]` (161.77 vs 126.89), brca2 `[-3,-1,3]` (164.57 vs 67.11) and brca2 `[-1,3,4]`. That is impossible for nested sets on identical inputs.
+    - On identical (μ, W), Sub-review A found 0/490 violations, so the paradox comes from the inputs, not from the PAVA.
+  - **Overstated T_obs:**
+    - The projector is a feasible-point heuristic (SSE ≥ the true minimum). Against a 200-start × 3-seed search on 75 noisy pairwise tables:
+      - observed-data settings overstate T in 69% of tables (median +5.9%, max +142%);
+      - bootstrap settings overstate T in 84% of tables (median +8.2%).
+    - Overstating T_obs is anti-conservative, and no argument bounds the net effect.
+  - **Guarantee false:** the "n_starts_obs = 24 ⊇ n_starts_boot = 8 ⇒ ε_obs ≤ ε_boot" claim is false:
+    - observed starts use `default_rng(seed)` with pure-random directions (`acm_cone_3way.py:712-721`);
+    - bootstrap starts use `default_rng(seed+991)` perturbations (`:913-918`);
+    - the polish seed depends on the draw's position in the *active* sub-batch (`:644`).
+  - **Fence #2 not reported for 3-way:** 3-way `min_active_cells` counts cells with ≥2 observations (`:1129`), so ikbkap's "64/64" says nothing about floor collapse (2-way interior-active = 2.0/16).
+  - **Weak hit:** the ikbkap hit is p = 8/201 at B = 200, on the 63.5%-floor locus, with no 4³ dead-floor calibration (S3).
+  - **Required:**
+    1. Run both modes on identical (μ, W).
+    2. Start the pair projector from the add projection, which guarantees T_pair ≤ T_add.
+    3. Re-score every certified triad with a strong search (≥200 starts) and seed bootstrap starts by global draw index.
+    4. Report interior-active 4³ rank.
+    5. Demote ikbkap `[-1,+3,+5]` to exploratory unless it survives these checks with B ≥ 1000.
+
+- **[T04-S8] [BLOCKING] The "Removable Global Curvature" partition label treats a non-rejection as a certification, and DEV CV contradicts it on ikbkap.**
+  - The label means `ANOVA ∧ ¬GE_SD ∧ ¬ACM` (`run_v02_real_dev.py:272, 494`). That is "not detected by GE-WEFT", not "removable by a monotone link".
+  - **ikbkap_GU:**
+    - SIM+O1 + the 2 GE-SD pairs reaches CV R² 0.569.
+    - SIM+O1 + all 21 pairs reaches **0.823**.
+    - The 19 pairs GE-WEFT does not reject (10 of them labelled "removable") therefore carry +0.25 out-of-fold R² *beyond a global monotone link*. They are not removable.
+  - The same reasoning applies to HARPE's "22 removable".
+  - **Required:** relabel the category "ANOVA-only / unresolved" everywhere. Assert "removable" only with positive evidence (e.g., an equivalence bound on the per-pair GE effect, or a nested-CV ΔR² ≈ 0 for that pair's block).
+
+- **[T04-S9] [BLOCKING] Commit a `VAL_DEV` pre-registration and data seals before unsealing.**
+  - **Data seals to add to `SPLIT_PROTOCOL.md`:**
+    - SHA256 of every raw input: HARPE rep1/rep2, `psi_9nt.txt`, the exact Arm-1B DEV and `VAL_DEV` files;
+    - expected DEV row counts per dataset/context, as a check that the reproduced split is identical.
+  - **Pre-registration contents:**
+    - the frozen engine commit;
+    - the frozen hypothesis lists (which O2 pairs, O3 triads and ACM certificates are to be replicated);
+    - the absorbed-set/cap policy (S4);
+    - nested-CV endpoints and comparator arms (S5/S6);
+    - success thresholds and multiplicity across datasets and contexts;
+    - the explicit exploratory list (the ikbkap O3 result per S7; Arm-1B GE hits per S10).
+
+- **[T04-S10] [WORDING] Disclose the Arm-1B scope, and drop the post-hoc biology on negative-control hits.**
+  - **Partial input:** the DEV input is the **partial download** `Psph_WGA_Dorado.bed.part` (112 MB; it ends at NC_005773.3:2,603,920, about 44% of the chromosome, with a truncated last line), subsampled to 15,000 thinned sites. Neither the handoff nor `SPLIT_PROTOCOL.md` says so.
+  - **Not the gate's comparison:** `WEFT_ANOVA_raw = 63/231` on this subset is not the 222/249 named in kill-gate criterion #3.
+  - **Unsupported interpretation:**
+    - Calling the 3 GE-WEFT hits "real nanopore helicase/reader nearest-neighbor stacking" is post-hoc. Inference: basecaller k-mer context is plausibly non-additive, so Arm-1B may not be a clean null for Tier-2 at all.
+    - Either way, criterion #3 (zero) is met by Tier-1 ACM-L2 only. Say so.
+    - "0/211 non-adjacent FPs" is not evidence that the adjacent hits are true.
+
+- **[T04-S11] [WORDING] Baseline fairness and loaded terms.**
+  - **smn1 "6× Carlson":** this uses raw Carlson (1/21). WEFT-balanced Carlson finds **5/21**. Report both.
+  - **brca2 "Step-Down drops 10 cascade FPs":** say "10 pairs lose significance after conditioning". Whether they are false is not established.
+  - **brca2/smn1 ladders:** they run 0.794/0.798 → 0.861/0.816, but the stated Δ is relative to the all-21 model (0.813/0.784), which is not shown. Show both.
+  - **HARPE DEV size:** the track doc says 121,930 (weft-audit split); this track's split gives 213,416. Note the different salt.
+
+- **[T04-S12] [WORDING] Overclaims in the cone and calibration prose.**
+  - **"Exact 37-var Scott LP non-removability certificate":** the LP is only a zero-distance shortcut on the observed table (`acm_cone_3way.py:821-834`). The evidence is the bootstrap p-value. Also, the tie tolerance (absolute 1e-10) and margin cutoff (1e-8) sit below the HiGHS feasibility tolerance.
+  - **"Guaranteeing conservative ε_obs ≤ ε_boot":** delete (S7).
+  - **4×4 multi-start exactness:** the handoff "Exactness" row omits `multistart_vs_exact_4x4_exact_frac = 0.42` (p90 relative gap 0.128).
+  - **GMS:**
+    - In `max(se_pool, se_cell·√log k)`, the first term never binds (se_cell ≥ se_pool), so the rule is an ad hoc inflation.
+    - κ_n is capped at 3.5. Inference: Andrews-Soares require κ_n → ∞ with κ_n/√n → 0.
+    - The envelope (a per-draw max over plugin, GMS and marginal centres) has no least-favourable validity proof for a non-convex union of cones. Describe it as empirically calibrated.
+  - **Split protocol:**
+    - "Locked SHA256 vault seals" (handoff §1) → "salted-hash split rules (no file checksums)".
+    - "Locked BEFORE touching any real biological dataset" is not verifiable from git (see Vault Seal caveat).
+  - **Minor:** the `run_v01_gate.py` docstring (L23) names a stale `tier2_lab/` output path.
+  - **Minor:** pre-specify the HARPE ACM3 family as the 17 contiguous triads. The code appends GE3-selected triads (`run_v02_real_dev.py:342`); here they were all contiguous, so there was no effect.
+
+- **[T04-S13] [WORDING] (non-gating code fix) The 2-way ACM cell statistics diverge from the 3-way masking.**
+  - **One-observation cell:** n_c = 1 gives w = [1], v_c = 0, floored to 1e-3·v_med. The cell gets ≈1000× median weight (probe: 982×) and **zero** bootstrap noise (`scalefree_engine.py:1360-1382`).
+  - **Empty cell:** gets the scale-dependent literal `var(y_res)+1`.
+  - The 3-way code already masks cells with counts < 2. Harmonise the two.
+  - This cannot trigger at the reported N (min cell n: 282 Wong, 7,959 HARPE), so it is tagged non-gating. Few-df variances (n = 2–7) used as fixed precisions are a related small-cell risk.
+
+### Scope Drift
+- None: no model auditing, no nucleosome phasing, no CRISPR.
+
+### Files
+- **Lead auditor, read in full:**
+  - the handoff, `tracks/04_weft_scalefree.md`;
+  - `SPLIT_PROTOCOL.md`, `LAB_NOTEBOOK.md`, `STATUS.md`, `AUDIT_STATE.md`;
+  - `run_v02_real_dev.py`.
+- **Lead auditor, read in part:**
+  - `run_v01_real_arm1b.py` L1-300 (loaders and guards);
+  - `scalefree_engine.py` L366-1125 (OOF SIM, Neyman frame, sandwich/wild bootstrap, `run_ge_weft`, 2-way and 3-way Step-Down with OOF guard) and L1360-1382;
+  - `acm_cone_3way.py` L708-722, 908-920, 1040-1050, 1125-1133 (verification of Sub-review A);
+  - `v02_real_dev_climb.json` (programmatic, all blocks), plus spot checks of both synthetic JSONs;
+  - git history of the splits, results and engine;
+  - scratch scripts (grep), the head and tail of the Arm-1B `.part` file, and the Wong header.
+- **Sub-review A:**
+  - in full: `acm_cone.py`, `acm_cone_3way.py` (including the embedded C), `scalefree_engine.py` L1132-1598;
+  - in part: `run_v02_real_dev.py`, `run_v02_synthetic_gate.py` L280-300.
+- **Sub-review B:**
+  - in full: `run_v02_synthetic_gate.py`, `run_v01_gate.py`, `v01_toy_gate.json`, `v02_synthetic_gate.json`;
+  - in part: `scalefree_engine.py` L743-930, L1220-1300, L1387-1530;
+  - git diffs `581808c..ddfe5ab..0dd5496`.
+- **Not read by anyone:**
+  - `scalefree_engine.py` L1-365 (I-spline / `fit_monotone_sim` / IRLS internals) and L1599-1723 (`run_weft_anova`, Carlson baselines);
+  - `v01_real_dev_smoke.json`, `README.md`;
+  - `docs/DEV_INSIGHTS.md`, `docs/META_PLAN.md`, `AGENTS.md`;
+  - all sealed rows (never opened).
+- **Inference (from memory):**
+  - Andrews & Soares (2010) GMS conditions;
+  - Dorado/nanopore k-mer receptive field;
+  - closed-testing / sequential-rejection conditions for step-down (Goeman & Solari 2010).
+
+### Go / No-Go
+**NO-GO on `AUDIT 2` (`VAL_DEV` unsealing).**
+- **Gating items:** S1–S9.
+  - **Mostly engineering and reporting:** S1, S4, S6, S8, S9 (regenerate, relabel, nested baselines, pre-registration).
+  - **Need new runs on the frozen engine:** S2, S3, S5, S7 (adequately powered per-null FWER, fresh-seed deployed-path boundary calibration, nested CV, and an identical-input strong-search 4³ re-score).
+- **What is established:**
+  - the vault is sealed;
+  - the 4×4 cone enumeration and Scott LP characterisation are correct;
+  - max-T is implemented as a joint bootstrap;
+  - Tier-1 ACM-L2 zeroes Arm-1B and the 10 v0.1 nulls (stale code; S1).
+- **Most defensible headline to carry forward:** after S3/S7, the 2-way ACM-L2 certified pairs on HARPE and Wong, with GE-WEFT as an empirically calibrated discovery tier.
+- **Order-3 claims** (HARPE +0.0128, ikbkap certificate, "positive O3 ΔR² on every locus") do not survive this pass as stated.
+
+---
+
+## Track 06 (`06_weft_protdd`) — `AUDIT 1`, Pass 1 — 2026-12-04 — Verdict: **NO-GO on unsealing `VAL_DEV` for `AUDIT 2`**
+
+- **Audited:** frozen `6f827ea`. Handoff: `HANDOFF_06_WEFT_PROTDD_AUDIT_1.md`. Prior steers: none (first pass for this track). Waivers in `AUDIT_STATE.md`: none. Note: `AUDIT_STATE.md` still lists Track 06 as `TOY_GATE — QUEUED v0.0`; per the multi-chat note the live state is `workspaces/06_weft_protdd/STATUS.md`. Track 06 is byte-identical between `6f827ea` and HEAD.
+- **Method:** the lead auditor verified the vault seal, claims-ledger parity, artifact provenance and the §3.7 rule checklist directly. Four read-only Opus sub-reviews covered (A) `sim_utils.py` + `protdd_v01_gate.py`, (B) `protdd_v02_gate3_stepdown.py`, (C) `run_v03_stones_throw.py`, (D) incumbent fairness across `incumbents_mochi_vc.py` + the three `run_v02_*`/`run_v01_*` real-data scripts. **Every sub-review finding logged below was independently re-verified by the lead against code, artifact or a fresh run before being tagged**; two sub-review numbers were corrected in that process (noted inline at S5 and S12).
+- **Probe scripts:** auditor scratchpad only (`seal_check.py`, `ledger.py`, `prov.sh`, `alpha_check.py`, `verify_null_spectrum.py`, `verify_fwer.py`, `rule3.py`, `notes.py`). No probe opened a `VAL_DEV` or `VAULT_FINAL` row. Reruns used the frozen engine via import, with no edits.
+
+### Vault Seal — **PASS (code + physical + independently recomputed)**
+- **Independent recomputation** of the salted-SHA256 buckets from the raw upstream files reproduces the reported counts exactly: CR9114 `cr9114_merged.csv` → DEV 32,837 / `VAL_DEV` 16,232 / `VAULT_FINAL` 16,467, vault total **32,699** = reported `n_vault_skipped`; Omicron `omicron_ace2.tsv` → DEV **16,482** = reported `n_dev`, vault **16,286** = reported, total 32,768 = 2^15. PSERM 32,749 / 65,487 canonical = 50.0%.
+- **Guard position:** `if split_bucket(...) >= 2: continue` is the first statement after key extraction and **before any phenotype field is read** in every parser loop — `run_v01_real_smoke.py:76,375`; `run_v02_cr9114_benchmark.py:105,119,133,154`; `run_v02_omicron_and_pserm.py:117,142,394`. `run_v03_stones_throw.py` performs no I/O of its own and reuses the guarded loaders.
+- **Upstream provenance is clean:** the staging script downloads verbatim upstream files. `omicron_ace2.tsv` and `omicron_ace2_orig.tsv` are two *different* upstream Desai-lab files, not a builder transform; `log10Kd_pinned` is an upstream column. No builder-side statistic was computed over sealed rows.
+- **Cleared on inspection (raised and dismissed):** `load_pserm_sort_totals` has no per-variant guard, but it reads the upstream-published per-sort-gate total read count (the paper's own `R3_sort_counts.csv`) — a single library-wide scalar carrying no per-variant phenotype, identical across both arms of every `dd` contrast, so it cannot differentially bias a statistic. **Not a seal breach.** See [T06-S20] for the reproducibility consequence.
+- No `VAL_DEV`/`VAULT_FINAL` access anywhere in the track. **The seal is intact and the two-vault discipline was respected throughout `SANDBOX`.**
+
+### Verified OK (No Steer) — stated plainly so the builder does not "fix" these
+- **Max-T FWER construction is correct.** Single Westfall–Young max over the full hypothesis family with shared `xi` draws across all hypotheses within a rep, and the Davison–Hinkley `(1 + #{boot >= obs})/(B+1)` plug-in. Families are honestly sized (120 pairs, 560 triads, 1,820/495 quartets, 190 AA pairs). **No multiplicity relabelling anywhere.**
+- **Neyman orthogonality is exact in-sample** (modulo the `d_cap` tail, S17). The projector is applied to both the score and the variance; `hc2` multiplies after projection but depends only on `Q`, so `∂(Wᵀ_orth e_orth)/∂β = 0` holds exactly. Residualization order does not matter here.
+- **Cross-fitting in Gates 1–3 and in `fit_oof_adaptive_k3_sim` is genuinely out-of-fold** for every label-dependent nuisance; the 2-pass adaptive ridge weight is derived from the training fold only.
+- **`weft_sim_screened_k3 = 0.9702` is honest cross-fitted OOF.** The 6 triads are selected *after* the fold loop and feed only the returned nuisance frame, never `yhat_oof`. The handoff's self-flagged weakness #4 **overstates** the problem; the residue is confined to the k=4 nuisance frame. `cv_nested_sim4_r2` is genuinely nested.
+- **The Matched-Fisher division-free multiplier identity is a correct algebraic lemma**, verified to 2.2e-14: `multₜ·dₜ = √(m̄ₜ)·√(w_sh)`, identical metric matrix across traits, genuinely division-free in `d`. The first-order cancellation argument is correct and is doing real measurable work — swapping `multₜ → 1/σₜ` takes Gate 4b `k3_FWER` 0.16 → 0.96.
+- **Gate 4b is a fair comparison:** `rk_z = 136 = dim(Z12)`, nothing dropped, `n_ident = 120 = P` in every rep, all four methods on the same pairs in the same order. The warped-null denominators (120, 105) match across method and baselines.
+- **Gate 2 and Gate 2b oracle-fails are clean and informative** — same data, same seed/`xi`, same statistic, same family, same α; the only difference is the nuisance design being tested. These are the standard the other gates should meet.
+- **`B^perp` SKAT residualization matches its claim** (bootstrap residuals re-projected, so harmonic signal cannot re-enter), and the harmonic basis is label-free and empirically `L²(qⱼ)`-orthonormal.
+- **vcregression is configured generously, not crippled** — the λ-cap and noise floor are essential stabilizers (removing them sends CR9114 H3 to R² = −4.44), and the CG truncation changes pooled R² by <1e-5. The CB6 `n_ident = 91/105` story is exactly true (K417N mean 0.00994; all 14 dropped pairs involve K417N).
+- **No hard-coded result literals in any script.** All 41 headline values traced to live computation; the 5 apparent mismatches are correct rounding. Zero suspicious float literals in the scripts.
+- **CR9114 H3 is a genuine method win** (see S12): `WEFT-SIM k2 = 0.97830` beats the *best-tuned* `MoCHI-3State = 0.97052` at **matched model order 2**, paired t(4) = +14.1 on identical folds. A flexible monotone-spline link genuinely beats a 3-parameter Boltzmann sigmoid on an 89%-floored trait.
+- **No scope drift.** Nothing touches model auditing, nucleosome phasing, or CRISPR real data. Seeds are fixed throughout.
+
+### Steers
+
+- **[T06-S1] [BLOCKING] The real-data warped-link swap nulls are single Bernoulli draws. Measured FWER is 0.583 (CR9114) and 1.000 (Omicron) against a nominal 0.05 — `run_matched_fisher_dd` has no demonstrated FWER control on either real dataset.**
+  - `run_v03_stones_throw.py:501,510` each draw **one** swap realization (`default_rng(2026)`, `default_rng(101)`). Under a replicate-swap null of the same trait there is no true `dd` signal, so `min_p_fwer <= 0.05` is a family-wise false positive and the FWER is the **rate across independent draws** — which the suite never measures.
+  - Lead auditor re-ran the frozen engine on the identical warp/floor construction over independent swap seeds:
+    - **CR9114: 7/12 draws fail = 0.583** (Wilson 95% CI [0.32, 0.81]). Hits by seed: `2026→0`, `7→5`, `101→1`, `555→2`, `1234→2`, `31337→0`, `90210→0`, `4242→0`, `8888→6`, `13579→0`, `24680→2`, `99→2`.
+    - **Omicron: 10/10 draws fail = 1.000** (Wilson 95% CI [0.72, 1.00]). Every draw has `min_p = 0.0025`, the `n_boot=400` resolution floor.
+    - `alpha_hat` stayed in 0.910–1.073 (CR9114) and 0.952–0.994 (Omicron), so **this is not an α≠1 artifact**.
+  - Handoff §3 Oracle-Fail Proof #5 ("zeros real `CR9114` warped null to `0/120` (`min_p=0.4938`)") rests on one of only 5 passing draws in 12.
+  - **Not seed-hacking, and that is on the record:** seed `2026` is inherited verbatim from `run_v02_cr9114_benchmark.py:457` and `101` from `run_v02_omicron_and_pserm.py:187`, both predating the v0.3 method. This is a single-realization null presented as a calibration result.
+  - **Required:** retract "zeros the CR9114 warped null" as a calibration claim; re-run both nulls with >= 20 independent swap draws and report the FWER with a CI; and run Matched-Fisher on the plain *unwarped* exchangeable swap null, which it has never been run on (S13).
+
+- **[T06-S2] [BLOCKING] Gate 4b's `all_null_FWER` is measured on a panel that contains true alternatives; the true-null value is 0.48, and 0.36 with no censoring at all — so the "censoring-selection" root-cause framing is mis-attributed.**
+  - `run_gate4b_shared_k3_censoring` plants two real decoupling pairs (L444) then computes `all_null_fwer` over the complement (L470). Ablations at 25 reps (sub-review C, lead-verified reproduction of the frozen row `0.16 / 0.24 / 0.92 / 1.00 / 0.92`):
+    - k>=3 present, **decoupling removed (true null): `k3 0.40 / all_null 0.48`** (Wilson [0.30, 0.67]);
+    - **no censoring floor at all** + k>=3: `0.28 / 0.36`;
+    - matched, no `active` restriction: `0.48 / 0.60`;
+    - clean null (no k>=3, no decoupling): `0.00 / 0.04` — correctly calibrated.
+  - Removing the true signals **doubles** the FWER. Likely mechanism: with strong alternatives present the `has_sig` gate at L232 is open so `psi_alpha != 0` inflates `v_dd` for every pair; on a pure null the gate shuts and the test is markedly anti-conservative. The reported 0.16/0.24 are the **optimistic** end of the range.
+  - At 25 reps, `0.16` = 4/25 has a Clopper–Pearson 95% CI of roughly [0.05, 0.36] and `0.24` = 6/25 roughly [0.09, 0.45]. Neither supports a quantitative FWER statement.
+  - Handoff §4.1's "an `84%–100%` reduction in censoring-selection false positives" is not supported as a general figure; benign perturbations move it to 0.36–0.60.
+  - **Required:** add a pure-null panel (no planted alternatives) as the primary `all_null_FWER`; report the clean-null `0.00/0.04` result, which is genuinely reassuring and which the suite currently never runs or claims; drop the "censoring" root-cause attribution, since the failure persists at a 0% floor.
+
+- **[T06-S3] [BLOCKING] Stale artifacts: "100% Regenerated by Committed Scripts" (handoff §2) is false, and `LAB_NOTEBOOK` Entry 002's "all 3 `v0.2` result JSONs regenerated post-fix" is contradicted by the filesystem.**
+  - **`v01_protdd_gate.json` predates a substantive edit to the code that produced it.** The JSON was last committed in `581808c` (mtime 10:14); `protdd_v01_gate.py` was then edited in `cd71873` (mtime 12:12). The diff is confined to `run_stepdown_binary_order_k_scan` and changes **which tuple is selected** whenever several tie at the bootstrap p-floor `1/401` — exactly the regime of a strong planted hit:
+    - `- best_idx = int(np.argmin(p_vec))` → `+ best_idx = int(min(range(len(tuples)), key=lambda idx: (float(p_vec[idx]), -float(t_vec[idx]))))`.
+    - Exactly **four** reported numbers flow through that function and are unreproducible from committed code: `gate1_power.SIM_Neyman_k2_power` (0.96), `gate1_power.SIM_Neyman_k2_offtarget` (0.04), `gate2_power.seq_phi2_k3_power` (0.80), `gate2_power.seq_phi2_k3_offtarget_stepdown` (0.24). One of them is the `0.800` that already fails its pre-registered `>80%` (S4), so a rerun could move it either way.
+    - Scoped fairly: `run_v01_real_smoke.py` imports that function but never calls it, so `v01_real_dev_smoke.json` is **unaffected**.
+  - **The two v0.2 real-data JSONs predate a shared-module edit.** `v02_cr9114_benchmark.json` (12:18) and `v02_omicron_and_pserm.json` (12:21) are both older than `protdd_v02_gate3_stepdown.py` (13:33); only `v02_gate3_stepdown.json` (13:49) postdates it. Both runners import that module, and `run_v02_cr9114_benchmark.py:372` calls `fast_orthonormal_basis` — the function whose "SVD fallback guard (`1.8e-2 -> 2.7e-15`)" is the `108eb708` fix the notebook describes. The headline incumbent-beating OOF R² table lives in the 12:18 artifact, against claimed margins as small as 0.0065.
+    - Stated honestly: there is no git record of the pre-13:33 state, so I cannot *prove* the edit touched that function. The builder's own notebook says the fix was to it; the burden of proof is the builder's.
+  - **Required:** regenerate every JSON at a single frozen commit **after** all code edits, write the git hash into each JSON, and commit an automated handoff-number ↔ JSON parity checker as Track 01 did.
+
+- **[T06-S4] [BLOCKING] Gate 3 misses both halves of its own pre-registration, and the failing number is omitted from the write-up.**
+  - Pre-registration, `tracks/06_weft_protdd.md:35`: "*at 10% AA-pair sparsity, `r=4` harmonic hits **>80% power** where 361-df 20² gets <10%, AND `B^perp` SKAT recovers `C-C`*". Script docstring `protdd_v01_gate.py:18-19` adds "*while holding off-target FWER <= 0.05*".
+  - Committed `v01_protdd_gate.json:38-48`: `harm16_salt = 0.76`, `harm16_hydro = 0.60` — **both miss `>0.80`**; `harm16_offtarget = 0.20` (5/25, Clopper–Pearson 95% CI ~[0.068, 0.407], **lower bound above 0.05**, i.e. a statistically significant FWER violation); `unif_offtarget = 0.16`.
+  - **Selective reporting:** `LAB_NOTEBOOK` Entry 001 and handoff §2/§3 quote only the **SKAT** off-target `0.08` ("`off=0.08`"), silently dropping `harm16_offtarget = 0.20` and `unif_offtarget = 0.16` from the same JSON block, and never state that 0.76/0.60 miss the pre-registered 0.80.
+  - Gate 3 is also the only gate with no step-down absorption, so the 2.0-magnitude C-C spike and the two other planted pairs stay unabsorbed and leak into pairs sharing their sites. Gate 2's pre-registered `>80%` is likewise *equalled*, not exceeded (`seq_phi2_k3_power = 0.800`). Gate 4's `>85%` is genuinely met.
+  - **Required:** report `harm16_offtarget` and `unif_offtarget` wherever Gate 3 is summarised; state plainly that the harmonic arm misses the pre-registered power and off-target bounds; apply the Gate-1/2 step-down to Gate 3 or re-pre-register the threshold with a rationale.
+
+- **[T06-S5] [BLOCKING] The "vcregression hallucinates 17.52% fake k>=3" oracle-fail does not survive contact with its own generator: the null's true order->=3 Walsh mass is 8.83%, and WEFT's `0/560` is a check that cannot fail.**
+  - `run_v02_cr9114_benchmark.py:719-727` comments the null as "*true k=3,4 == 0*". The truth is `yh2_full`, a **monotone warp of an order-2 index**, which provably generates order-3+ content.
+  - Lead auditor measured the Walsh spectrum directly by exact least-squares projection on the DEV support (N=31,179; hash-uniform so the design is near-orthogonal), independently reproducing sub-review D's figure from scratch:
+    - null truth `yh2_full`: order<=1 0.6583, order<=2 **0.9117**, order<=3 0.9923 → **genuine order->=3 mass 0.0883** (order-3 alone 0.0805);
+    - real `h1`: order<=2 0.8741 → order->=3 mass 0.1259.
+    - So against the stored `vc_fake_k3_plus_lambda_frac = 0.1752`, the over-attribution factor is **1.99×, not "17.52% fake"**.
+  - **Three compounding defects:** (i) WEFT's null hypothesis is true *by construction* — the truth is drawn from `fit_monotone_sim` on `Z12`, the noise scale is WEFT's own fitted `sig2_full`, and the test then uses the identical `Z_nuis=Z12` frame, so `0/560` cannot fail; (ii) `17.52%` is an unthresholded variance-component point estimate compared against a FWER-controlled test count — vcregression supplies no test, so there is no incumbent false-positive rate here at all; (iii) vcregression models `E[y|x]` with **no link**, so attributing link-induced order->=3 mass to high-order components is its correct behaviour outside its stated assumptions, not an error. *(Zhou & McCandlish's specification for the raw phenotype without a link transform: inference from memory.)*
+  - **Required:** drop "fake"/"hallucinates"; reword to the measured ~2× over-attribution against the measured 8.83% truth; state that WEFT's `0/560` is on data from its own model class; and either build the null outside WEFT's hypothesis class or stop presenting this as an oracle-fail against an incumbent.
+
+- **[T06-S6] [BLOCKING] `psi_alpha` is not the influence function of the implemented estimating equation, "exact" is wrong, and the `1.02×` calibration that justifies the v0.3 fix is uncommitted and reproduces at `0.348×`.**
+  - `run_v03_stones_throw.py:190-193` states the estimating equation; linearising it gives `IF_a = (1/den) Σ_k w_k[(ê₂ₖ − 2a ê₁ₖ)Ψ₁ₖ + ê₁ₖΨ₂ₖ]`. The code (L234) computes `(1/den) Σ_k w_k[ê₁ₖΨ₂ₖ − a ê₁ₖΨ₁ₖ]`, **omitting `(1/den) Σ_k w_k rₖ Ψ₁ₖ`**. Measured on Gate-4b rep 0: relative L2 gap **0.322**, corr 0.947. It is a first-order approximation, not "exact".
+  - Handoff §1.3 and `LAB_NOTEBOOK` Entry 003 credit the `den_in` de-clipping with restoring `Var(psi_alpha)/Var_emp(alpha_hat)` from `0.36×` to `1.02×`. `scratch/` is gitignored (`git ls-files | grep -c scratch` = 0), so **the harness is not in the frozen commit**. An independent reimplementation gives **0.348×** for the committed post-fix code — essentially the `0.36×` the review attributes to the *pre-fix* version.
+  - Consequence: `v_dd` under-states the α̂ variance contribution by ~2.9× in variance terms → anti-conservative p-values. This is a better-supported mechanism for the residual 0.24–0.48 FWER than the `½g''δ²` curvature the builder cites.
+  - **Required:** commit the MC calibration harness; fix the IF or stop calling it exact; and re-examine whether the claimed `0.36 → 1.02` improvement happened at all.
+
+- **[T06-S7] [BLOCKING] The `B_id` identifiability threshold `sv_rel_thresh = 0.15` lands mid-spectrum, and the headline CR9114 discovery swings with it.**
+  - `run_v03_stones_throw.py:283`. On CR9114 H1-vs-H3 the retained rank is 114/136 with `S_z[114]/S_z[0] = 0.1472` — the cut sits in a smooth continuum, while true numerical rank deficiency is at `S_min/S_max = 3.6e-15`. Sweep: `0.02 → n_ident 117, hits 20, α̂ 0.162`; `0.10 → 101, 4, 0.465`; **`0.15` (frozen) → 91, 10, 0.373**; `0.20 → 80, 9, 0.109, #1 pair changes to VH64×VH65`; `0.30 → 59, 3, 0.210, #1 VH64×VH66`.
+  - α̂ ranges 0.109–0.465 (4.3×), hits move 3–20 **non-monotonically**, the #1 statistic 10×, and the identity of the #1 pair changes. The headline `alpha = 0.370` and `#1 VH36×VH85 T=121.25` are knob-dependent. (Omicron CB6 is far more stable: hits 27–29, α̂ 0.109–0.120, #1 always N501Y×Y505H.)
+  - `pair_ident = ... > 0.90` (L286) also admits up to 10% leakage from other coordinates, so "**full-rank** identifiable subspace" (L250, L280) overstates what `0.15`/`0.90` deliver.
+  - **Required:** state a selection criterion for the threshold or publish the sensitivity curve alongside the headline.
+
+- **[T06-S8] [BLOCKING] The "27/120 → 0/120" headline confounds a 55% sample-size reduction with a >=4-change bundle.**
+  - Matched-Fisher evaluates on `active` only — **14,037 of 31,179 rows** (`active_frac = 0.4502`) — while the `30/26/27` baselines use all 31,179. Running the frozen v0.1 unmatched `dd` restricted to the *same* `active` rows gives **15/120**, not 27/120. So roughly 44% of the reduction is attributable to discarding 55% of the data before any Fisher matching.
+  - The remainder bundles the `w_sh` multipliers, the `B_id` reduction, the new `estimate_alpha_eiv_huber`, the `_local_sig` variance model and a different nuisance basis, with no ablation isolating them. The two estimators also target different parameters (one marginal, one conditional on `active`).
+  - **Required:** publish the one-factor-at-a-time ablation and the `active`-restricted baseline.
+
+- **[T06-S9] [BLOCKING] Conditioning on `active` is conditioning on both outcomes, it is severe on the headline discovery, and the claimed agreement with manual conditioning is definitional rather than validation.**
+  - On CR9114 H1-vs-H3, `active` is effectively "H3 is uncensored": `P(active | H3 on floor) = 0.035` vs `P(active | H3 off floor) = 0.671`, with 88.5% of rows on the H3 floor. Genotype composition shifts hard — mean mutation count **8.044 → 9.979**; per-site means 0.527→0.954, 0.521→0.913, 0.526→0.842.
+  - The estimand is therefore a pair effect **conditional on a high-mutation-load 10.75% subpopulation selected by both traits**, which is nowhere disclosed. The 29 dropped pairs are exactly the VH57 (12 pairs), VH82 (9), VH83, VH30/35/36, VH64–66, VH84/85 pairs — i.e. the sites the track itself calls "H3-required". **The H1-vs-H3 analysis structurally cannot test any pair involving the three sites most relevant to H3 breadth**, so "automatically agreeing with manual `VH57=VH82=VH83=1` conditioning" is a consequence of those sites becoming near-monomorphic, not independent confirmation.
+  - **On the record in the builder's favour:** the Berkson-collider hypothesis — that shared expression noise leaks selection into trait 1's residual — was tested and **refuted**; setting `e_comm = 0` makes the FWER *worse* (0.24 → 0.48). The theorem's logic for handling the selection is sound (see "Verified OK").
+  - **Required:** disclose the conditional estimand wherever the H1-vs-H3 result appears; stop describing the agreement as validation.
+
+- **[T06-S10] [BLOCKING] The FWER family is data-dependent and the selection is held fixed in the bootstrap.**
+  - `active` (L275) is a function of both outcomes via the pilot SIM fits; `B_id` and `pair_ident` derive from `svd(Z12[active])`; `id_idx` sets the bootstrap family (L369-376). The sign-flip bootstrap resamples only `xi` against a **fixed** `Psi_dd`, conditioning on `active`, `B_id`, the hinge-link fits, the `_local_sig` variance model and the Huber `inlier` set — none of which contributes an IF term. Standard max-stat FWER control needs an a-priori family; here both family size and membership are random and correlated with the statistics.
+  - Circular by construction: the Huber weights `w = h_w/va` depend on `r = e2 − a·e1`, the quantity being tested (L209-212), and the hard 0/1 `inlier` set (L227) feeds `w_in → psi_alpha → Psi_dd → v_dd` for **all** pairs — a pair classified an outlier is excluded from the α fit, which de-contaminates α and makes that pair easier to call significant.
+  - `estimate_alpha_eiv_huber` reports no convergence (`n_irls=12`, silent `np.clip(±10)` at L206/L218); a boundary solution would invalidate the `den`-based IF and be invisible. Same for `fit_weighted_monotone_sim`.
+  - **Required:** resample the selection inside the bootstrap, or state the conditioning explicitly and stop describing the result as FWER-controlled; log convergence flags, `rk_z` and clip indicators.
+
+- **[T06-S11] [BLOCKING] Zero calibration evidence at the α̂ regime where every discovery claim lives, and α̂ far from 1 is itself evidence the cancellation precondition fails.**
+  - Calibration runs: CR9114 warped null α̂ = 1.0115; Omicron warped null 0.9783; Gate 4b ~1.33; Gate 4's α_true measured by the lead auditor at **1.048** (see S12 note). Discovery runs: CR9114 H1-vs-H3 α̂ = **0.3704**; Omicron CB6/CoV555/REGN10987/S309 α̂ = **0.1156 / 0.1838 / 0.1177 / 0.1033**.
+  - This is structural, not just a coverage gap. The first-order cancellation kills the shared k>=3 bias in `η̂₂ − α η̂₁` **iff `δ₂ = α δ₁`** — the omitted epistasis must scale with the same α as the k<=2 part. Because both η̂ are renormalised to unit `w_sh`-weighted index SD (L353-354), truly proportional latent indices drive α̂ → 1. **So α̂ ≈ 0.10 is itself evidence that the indices are not proportional**, i.e. precisely the case where `δ₂ ≠ α δ₁` and a residual `(1−α)·b` survives — ~90% of it at α̂ = 0.10. Nothing in the suite probes this.
+  - **Required:** calibrate at the α̂ of the claims (0.10–0.37), not only near unity, before any of the mAb or H1-vs-H3 discoveries are carried to `VAL_DEV`.
+
+- **[T06-S12] [BLOCKING] Incumbent capacity and tuning asymmetry on CR9114 H1 and Omicron ACE2 — scoped to exclude H3, which holds on the merits.**
+  - **No incumbent ever receives order-3 terms.** MoCHI is called only with `Xs` or `Z12` at every site; there is no `Z123` MoCHI anywhere. The only order-complete incumbent is vcregression. Paired tests on the identical seed-21 folds (which the scripts never compute):
+    - `WEFT-SIM k3 − MoCHI-3State k2` (committed ladder): +0.00651, paired SE 0.00019, **t(4) = +36.3**;
+    - **`WEFT-SIM k2 − MoCHI-3State k2` (matched order 2): −0.00848, SE 0.00040, t(4) = −18.9** — at matched capacity the incumbent **wins** on H1, widening to −0.0111 against a tuned MoCHI-3State. The handoff presents one ladder containing this reversal without naming it.
+    - Aggravating: the builder's own docstring (`protdd_v02_gate3_stepdown.py:7`) shows they knew order-3 needs regularization, built adaptive-ridge machinery for WEFT, and never ported it to MoCHI.
+  - **MoCHI-3State gets a single untuned `l2=1e-3`** (`run_v02_cr9114_benchmark.py:511-512`) while MoCHI-2State gets a grid selected on the reported metric. Sweeping the 3-state L2 on identical folds: `l2=0 → H1 0.96630`; `l2=1e-4 → H3 0.97052`; committed `1e-3 → 0.96370 / 0.96932`. Tuning the incumbent cuts the published H1 margin **0.00651 → 0.00390 (−40%)**. Mechanism confirmed in code: `incumbents_mochi_vc.py:471-472` penalizes three P-vectors (408 params) with one scalar against a doubled data term, so `1e-3` over-shrinks the 3-state ~1.5–3× relative to the 2-state. Also `cv_mochi_2state` returns `oof_r2 = best_r2`, i.e. the max over the grid (max-selection optimism in MoCHI's favour), and `best_l2` is never persisted to any JSON.
+  - **Omicron ACE2 is not a result.** `WEFT-SIM k3 − vcregression = +0.00047`, paired SE 0.00140, **t(4) = +0.34** (needs 2.776 for p<0.05). **§3.7 Rule 9 fails on Omicron ACE2.** WEFT's order-3 gain over its own k2 is large (+0.0148) but the one order-complete incumbent already captures it. Compounding: `fit_mochi_3state_joint` is never run on Omicron at all, despite Part A being a dual-trait analysis.
+  - **Explicitly exempt — H3 holds on the merits** *(a sub-review verdict the lead auditor required it to correct)*: `WEFT-SIM k2 = 0.97830` beats the **best-tuned** `MoCHI-3State = 0.97052` at **matched order 2**, paired t(4) = +14.1; `k3 − MoCHI-3State` = +0.01473, t = +23.3. No fairness steer needed on H3.
+  - **Required:** run MoCHI with order-3 terms under an equivalent adaptive ridge, or state plainly that the H1 comparison is order-3 vs order-2 and that MoCHI-3State wins at matched order; tune all methods to a common standard and persist `best_l2`; withdraw the Omicron ACE2 incumbent-beating claim.
+
+- **[T06-S13] [BLOCKING] Every `dd`-null false-positive claim against MoCHI uses a configuration MoCHI does not prescribe, and the faithful joint model is used only where it flatters.**
+  - `run_mochi_paired_dd` (`run_v02_cr9114_benchmark.py:202-287`) fits **two independent single-trait 2-state models** and differences their order-2 thetas post hoc. `run_v03_stones_throw.py:67` imports only that function; `fit_mochi_3state_joint` is never imported there. *(MoCHI's documented multi-trait usage being a joint thermodynamic fit with a shared folding free-energy term — precisely the shared-confounder structure these nulls probe — is inference from memory.)*
+  - So Gate 4b "aligned MoCHI 1.000 FWER", CR9114 warped "26/120 MoCHI" and Omicron warped "25/105 MoCHI" are all failures of a strawman. The joint 3-state `dd` **is** used where it yields a flattering concordance (`run_v02_cr9114_benchmark.py:584`) but never where a failure rate is claimed.
+  - **Required:** run `fit_mochi_3state_joint` in every `dd` null before claiming an incumbent false-positive rate.
+
+- **[T06-S14] [BLOCKING] PSERM: one seed-42 split, `l2` selected per split on the reported held-out metric, no uncertainty — and the headline comparisons reverse under resampling.**
+  - `run_pserm_pareto_validation` uses a single split (L837-839). The code evaluates all four model/`l2` combinations on every split and stores the full grid (good, transparent practice), but `_delta` (L846-865) then hard-codes a **different winning configuration per block**: `l2=0.01` for within-R2 where it wins, `l2=1.0` for both cross-rep directions where `0.01` is catastrophic (R1→R2 LL −0.674 vs additive −0.595; R2→R1 AUROC 0.586 vs 0.655). The handoff and notebook quote only that summary block. **This is selection on the test set.**
+  - Re-running the identical pipeline on 20 fresh within-R2 splits (split 0 reproduces the frozen JSON exactly):
+    - Δ weighted LL: frozen +0.01167, mean **+0.00813**, sd 0.00302, **20/20 positive** — the LL gain is real, though the frozen split is ~1.2 sd optimistic;
+    - Δ Pareto AUROC: frozen +0.00169, mean **−0.00203**, sd 0.00320, positive in only **8/20** — **the AUROC claim is false under resampling**;
+    - Δ Top100: frozen +2.429, mean +2.501, **sd ±1.795** — ~1.4 sd from zero, no uncertainty reported anywhere.
+    - Ranking the four models by held-out LL across 21 splits: **`full28_l2_001` wins 16/21, `harm28_l2_001` only 5/21**. On the frozen split Harm-28 beat Full28 by 0.00046 — a coin flip. "Harm-28 beats both Additive **and Full28**" is a 1-in-4 outcome of the split lottery.
+  - **§3.7 Rule 9 violations in the chosen-best configuration:** `cross_r1_to_r2_harm28_l2_100.delta_weighted_ll = −0.00343` and `cross_r2_to_r1_harm28_l2_100.delta_top100_ag1_over_poly = −0.039`. The handoff quotes **only the positive metrics for each direction** — AUROC and Top100 for R1→R2 (dropping the negative LL), LL and AUROC for R2→R1 (dropping the negative Top100). And `cross_rep_r2_to_r1.additive_pserm.mcfadden_r2 = −0.02105` with AUROC 0.655: every model, including additive, is worse than intercept-only, so a +0.00147 LL delta is not "above strong incumbents" in any sense Rule 9 contemplates.
+  - **Required:** report repeated-split mean ± sd for all three metrics in both directions; withdraw the AUROC and the "beats Full28" claims; fix `l2` by a rule that does not look at the reported metric.
+
+- **[T06-S15] [BLOCKING] §3.7 Rule 1 (post-filter `N` + `MDE_80%`) and Rule 8 (effective-`N` / clone-block) are entirely absent from the track.**
+  - Grep across `scripts/` and `results/` for `MDE|mde|power_cert|minimum detectable` and for `eff_n|n_eff|effective_n|block_boot|clone_block|cluster_boot` returns **nothing**. No power certificate exists for any arm, while `n_dev` ranges 4,064–31,179 across CR9114 sub-analyses, 8,252–16,482 across the four mAbs, and 7,167–12,786 across PSERM contrasts.
+  - Rule 8 is especially pointed here: the builder **discovered** the R1 clonal jackpots (`FGRRTAAY` 1,270 reads, `YGRRTAAY` 234, ... all 0 in R2) and correctly diagnosed the mirage, but never converted that into an effective-`N`, a clone-blocked split, or a block-permuted null. `zipf_cap` is a weight cap, not effective-`N`. The within-R2 and within-R1 splits are plain `rng.permutation` over unique CDR8 sequences, so 1–2-mutation neighbours of an expanded clone land on both sides — the most likely source of the frozen split's ~1.2 sd optimism in S14.
+  - **Required:** compute `MDE_80%` per arm, and a clone-blocked split plus effective-`N` for all PSERM claims, before `VAL_DEV` is spent.
+
+- **[T06-S16] [BLOCKING] §3.7 Rule 3: the mAb epitope claims have no on-structure vs distance-matched off-structure contrast, while 27–41% of all pairs are called significant.**
+  - Hit fractions: CB6 28/91 = 30.8%, CoV555 28/105 = 26.7%, REGN10987 31/105 = 29.5%, **S309 43/105 = 41.0%**. At that saturation "this pair is significant" carries little information, so the per-mAb hit counts are not selective evidence. No PDB, mmCIF or residue-distance file exists anywhere in the pipeline, so the Rule 3 contrast cannot currently be computed.
+  - **Substantial credit, and it narrows this steer:** the *ranking* evidence is genuinely strong and is not what Rule 3 is objecting to. For S309 the canonical 339–375 hairpin supplies only 6 of 105 pairs a priori, yet **all four top ranks fall inside it** — `(6·5·4·3)/(105·104·103·102) ≈ 3.1e-6` under a random ranking. And the top pairs are **not** merely the two largest additive escape effects (ranks by |additive main effect|: CB6 (1,5), CoV555 (3,2), REGN10987 (3,2), S309 (5,3) — never (1,2)). The pair signal is real and is not a restatement of additive escape.
+  - **Required:** add residue–residue distances and a pre-registered distance-matched off-epitope contrast; and report the rank concentration (which is the real evidence) rather than the saturated hit counts.
+
+- **[T06-S17] [BLOCKING] The Gate 3 "Full 20×20 Wald" oracle-fail cannot fail, for a reason the builder documented and repaired for the new method only.**
+  - `protdd_v01_gate.py:616-629` builds disjoint cell indicators and calls the HC sandwich. Because the indicators are mutually disjoint, `V` is (up to the low-rank projection) diagonal and `t = Σ_c (Σ_{i∈c} w_i e_i)²/Σ_{i∈c}(w_i e_i)² <= Σ_c n_c` by Cauchy–Schwarz — **each cell contributes at most `n_c`**. With `mean_cc_count = 9.68`, the planted disulfide can contribute at most ~9.7 to `t_full` *regardless of the 2.0 latent spike*, against a null max over 190 pairs near 45–55. `full361_cc = 0.0` is an arithmetic certainty, not evidence.
+  - The builder diagnosed exactly this cap and fixed it **for SKAT only** — `protdd_v01_gate.py:592-594` ("*avoiding the Cauchy-Schwarz cap ... on uncentered single-cell spikes!*") and `LAB_NOTEBOOK` Entry 001 ("*fixing an initial Cauchy-Schwarz cap*"). Leaving the identical cap in the baseline that the gate then reports as collapsing voids the pre-registered "harmonic >80% where 361-df gets <10%" comparison.
+  - Second, independent handicap: `rcond=1e-3` for the baseline vs `1e-4` for the harmonic arm, with eigen-truncation relative to the pair's **own** maximum eigenvalue — which the signal inflates, shrinking the signal pair's effective df while null pairs keep full df, inside a max-T comparison.
+  - Relatedly, `unstrat_WHT = 1.000` (Gate 1) and `phi1_only_k3 = 1.000` are analytically forced and no ablation isolates the Neyman term: there is no arm dropping only `d_cap*Zc`, only `fold_dummies`, only `H_phi`, or in-fold vs cross-fitted φ̂ — the last being the literal Fatal-Flaw Fence #3 test. `0.040` is consistent with "the bootstrap max-T self-calibrates once any adequate mean model is fitted", a much weaker claim.
+  - **Required:** equalise `rcond`/`ridge_init` across compared arms, give the baseline the same variance treatment, and add the single-term ablations that isolate the orthogonality block.
+
+- **[T06-S18] [BLOCKING] The Gate 3 step-down's three claimed benefits are each definitional, one-rep, or untested.**
+  - **`ld_null 0.15` is a step-0 number, not a step-down number.** For null regimes `onepass_offtarget` counts `np.any(p0 <= 0.05)` (L989-991) and `stepdown_offtarget` counts `len(sel_pairs) > 0` (L998-1000); a non-empty selection *requires* step 0's minimum p <= α, so under the complete null **these are the same event**, and the artifact shows `0.15 / 0.15` bit-identical. The step-down's post-selection validity is therefore never tested, and it has no FWER argument: `Z_cur` is augmented at each step with a y-selected block, the SIM and Neyman frame are refit, and the bootstrap re-signs `e_orth` without ever re-running the selection. *(Romano–Wolf step-down requiring subset pivotality: inference from memory.)*
+  - **The claimed off-target advantage compares different estimands.** `indep_alt 0.25 → 0.20` contrasts "any off-target pair with `p0 <= 0.05`" against "any off-target pair actually *selected*", with selection capped at `max_steps=5` which the 3 planted pairs consume. 4/20 vs 5/20, Fisher p = 1.00.
+  - **The claimed power benefit is one rep.** `salt 0.65 → 0.65` and `hydro 0.45 → 0.45` are bit-identical; only `C-C 0.70 → 0.75` moves (+1 rep, Fisher p = 1.00). At step 0 the SKAT residual already projects out the pair's own harmonic block, so absorbing other pairs' blocks can only help at second order.
+  - **"`B^perp SKAT 0.00`" for `ld_null` has no corresponding field** — `selected[*]["mode"]` is computed then discarded; the JSON stores no per-mode breakdown. Likewise `selected_k3_indices` is discarded, and `mean_k3_selected = 2.05 = 41/20` **arithmetically refutes** "exact recovery of the 2 planted triads" in at least one rep.
+  - **The builder's `n_dm` diagnosis is not supported:** `n_dm` appears nowhere in the track, and the committed coverage contradicts a cell-sparsity story — `ld_null mean_cov = 0.1228 > indep_alt 0.1085`, i.e. the LD regime has **more** populated cells. The mechanism consistent with the code is nuisance estimation-error leakage breaking the wild bootstrap's mean-zero premise, which also predicts why LOO-CS is the *worst* performer on the null.
+  - **LOO-CS is Monte-Carlo-impossible for m >= 4.** `p_ho` has floor `1/251 = 0.00398` against `thresh = 0.025/m`: at m=4 confirmation needs 0 exceedances in 250 draws, and at m >= 7 it is mathematically unachievable. With `max_steps=5`, m routinely reaches 4–5, so the reported LOO-CS powers measure bootstrap granularity, not power — while the script prints it as "`LOO-CS (Safe):`" despite it being the worst null performer (0.25).
+  - **Also:** the docstring's justifying metrics "`FWER ~ 0.30`" (`protdd_v02_gate3_stepdown.py:7`) and "`Power 0.333`" (`LAB_NOTEBOOK:40`) are produced by **no committed code** — there is no "unregularized Z123" arm and no "2-round screening" arm anywhere, and neither value appears in any JSON. These are the stated justification for the entire adaptive-ridge design.
+  - **Required:** test the step-down on a partial null where its structure can bite; score both arms on the same estimand; relabel LOO-CS; drop or regenerate the uncommitted justifying metrics.
+
+- **[T06-S19] [BLOCKING] 20–25 reps cannot support any of the FWER claims in the track.**
+  - Exact Clopper–Pearson 95% CIs: `1/25 = 0.040` → **[0.001, 0.204]**; `0/25` → [0, 0.137]; `1/20 = 0.050` → **[0.001, 0.249]**; `3/20 = 0.15` → [0.032, 0.379]; `4/25 = 0.16` → ~[0.05, 0.36]; `6/25 = 0.24` → ~[0.09, 0.45].
+  - So every headline "FWER 0.040" / "0.050" is statistically indistinguishable from a true FWER of 0.20–0.25, and `0.040 vs 0.05` is not a meaningful comparison at these rep counts. The builder's own binomial arithmetic is correct (`P(X>=3 | n=20, p=0.05) = 0.0755`), but that is a **non-rejection** of 0.05, not evidence for it. Bootstrap granularity is not the limit (`1/401`); rep count is. `dd_shared_fwer = 0.000` with `dd_power = 1.000` is equally consistent with a grossly conservative test as with a calibrated one.
+  - **Required:** ~200–500 reps for any claim of the form "FWER <= 0.05", or restate every such claim as "not rejected at n=25" with the CI attached.
+
+- **[T06-S20] [BLOCKING] Provenance: real-data staging is uncommitted, `SPLIT_PROTOCOL.md` carries no SHA256SUMS, and three exactness claims have no committed generator.**
+  - `DATA_DIR` points into gitignored `scratch/06_weft_protdd/protdd_data/`, and the staging scripts (`download_v02_data.py`, `download_pserm_p1.py`) are **not committed**. So the frozen commit does not pin its own inputs, and no real-data number is reproducible from the repository alone. (The downloads are verbatim upstream, so this is a provenance gap, not a correctness one — the fix is cheap.)
+  - The handoff §1 says the splits were "**SHA256-locked** before any real-data run", but `splits/SPLIT_PROTOCOL.md` contains **no file hashes at all** — only the salted-bucket scheme. `META_PLAN` §5 scaffolding requires `SPLIT_PROTOCOL.md` + `SHA256SUMS`. Without input hashes the seal cannot be re-verified at `AUDIT 2`/`AUDIT 3`, and the upstream GitHub files could change under it. Lead auditor has recorded SHA256 for all 33 staged input files in the audit scratchpad; the builder should commit an equivalent manifest.
+  - `6.35e-13` (FWHT-CG vs dense 2^L GP) and `3.4e-9` (analytic vs finite-difference MoCHI gradients) appear only in prose; `incumbents_mochi_vc.py` has **no `__main__`, no asserts and no comparison code**. Both are unreproducible at `6f827ea`. Same for the `1.02×` check (S6) and the `0.300`/`0.333` metrics (S18).
+  - **Required:** commit the staging script and a SHA256 manifest of every input; commit the three verification harnesses.
+
+- **[T06-S21] [WORDING] The Omicron warped null is a *failed* null presented as a halving, and the mitigating `0/105` belongs to a different method.**
+  - `omicron_warped_null.min_p_fwer = 0.0025` — the `n_boot=400` resolution floor — with `max_T = 27.07`. Since `p_fwer` is already max-stat FWER-adjusted over the 105-pair family, 7 pairs at p <= 0.05 with a floored minimum means **the family-wise null is rejected at the bootstrap resolution limit**. "7/105" is not a 6.7% error rate: 105 is the family size, not a replication count. Handoff §4.1 calls it "**halves** the Omicron warped null (`16/105 -> 7/105`)" and §3 Oracle-Fail #5 omits it entirely while quoting CR9114's `min_p = 0.4938`. Per S1 the measured FWER is 10/10.
+  - `LAB_NOTEBOOK` Entry 003 writes "`7/105` hits ... (alongside `0/105`, `min_p = 0.9825` on the unwarped swap null)". That `0/105` is `run_paired_dd_continuous` — the **v0.1 unmatched** engine. `run_matched_fisher_dd` is never run on the plain exchangeable swap null at all, so the v0.3 engine has **no clean-exchangeability calibration anywhere**.
+  - **Required:** call it a failed null; stop juxtaposing another method's pass; run Matched-Fisher on the unwarped swap null.
+
+- **[T06-S22] [WORDING] The honest caveats exist only in handoff prose, not attached to the numbers they qualify.**
+  - Of the four "Known Weaknesses" in handoff §4, only the PSERM clonal-bottleneck one appears in any artifact. The Gate 4b residual-curvature boundary, the Gate 3 `n_dm` boundary and the in-`DEV` k=3 triad screening note appear in **no** results JSON — the `gate4b_shared_k3_censoring` block carries no diagnostic note at all, so `0.16`/`0.24` and `7/105` read as clean passes to any downstream figure script at `AUDIT 3`.
+  - Correspondingly, the module and function docstrings state the cancellation **unqualified**: `run_v03_stones_throw.py:8-10` "*arbitrary shared k>=3 epistasis projects IDENTICALLY onto Z12 for both traits and cancels algebraically!*" and L250-252. The honest scoping in `LAB_NOTEBOOK` Entry 003 and handoff §4.1 is good and should be mirrored into the docstrings, `STATUS.md` and the artifacts.
+  - Also: the one `diagnostic_note` says "see `summary_deltas_vs_additive` for exact dynamically computed **gains**" when two of the four are negative (S14).
+  - **Required:** write the scope boundary into each affected JSON block and into the docstrings.
+
+- **[T06-S23] [WORDING] No standard error, per-fold R², or paired test in any of the six artifacts — although shared folds make it free.**
+  - A programmatic key walk of all six JSONs for `fold|se|std|stderr|sem|ci|paired` matches only `elapsed_sec` and `vc_noise_frac`. Yet every method shares a byte-identical fold partition (seed 21 CR9114 / 301 Omicron, verified constructed identically in five files) and every routine returns full `yhat_oof` vectors. **Important nuance recorded in the builder's favour:** because folds are shared and predictions highly correlated, the *paired* SE is ~10× smaller than the marginal fold spread, so the CR9114 margins are robust (t = 36.3; fold-level ΔR² `[0.00663, 0.00715, 0.00620, 0.00607, 0.00655]`). This is a reporting gap, not concealed noise — but it is what made the Omicron non-result (S12) invisible.
+  - **Required:** report per-fold R² and paired SEs for every ladder; attach CIs to every rate.
+
+- **[T06-S24] [WORDING] Two head-to-head metrics on which WEFT-ProtDD loses are computed, stored, and omitted from the handoff.**
+  - `v02_cr9114_benchmark.json → h1_vs_h3_dd_benchmark.top15_H3_required_enrichment`: `background_random 0.35`, `weft_latent_if_dd 0.533`, `mochi_2state_aligned 0.533`, `mochi_3state_joint 0.80`, `vcregression 0.933`, `naive_h3_minus_h1 1.00`. **Every incumbent beats WEFT; naive scores a perfect 1.000 and WEFT 0.533, barely above the 0.350 random background.** This appears nowhere in the handoff — while the builder uses exactly this style of known-biology recovery as *validation* for the Omicron mAbs where WEFT wins.
+  - `replicate_null_calibration.raw_adj_latent_if_dd_hits = 22` (of 120) — WEFT's `dd` firing on 22 pairs between two replicates of the same trait — is omitted while the companion `ex_swap_latent_if_dd_hits = 0` is headlined. Partially defensible, since `raw_adj_rep_batch_r2_z12 = 0.1547` shows genuine batch structure, so truth != 0 there; say so.
+  - There is a defensible reading of the enrichment result (the incumbents' hits may be censoring artifacts WEFT removes, H3 being 89% floored) but it must be argued, not dropped.
+  - **Required:** restore both numbers to the handoff with the argument attached.
+
+- **[T06-S25] [WORDING] Cross-mAb hit counts track sample size, not epitope breadth.**
+  - CB6 `n_dev` 8,252 → 28 hits; CoV555 10,014 → 28; REGN10987 11,918 → 31; S309 16,482 → 43 — monotone non-decreasing in `n_dev`. The four are presented side by side as comparable biology. Report the hit counts with their `n_dev` and `active_frac`, or normalise.
+
+- **[T06-S26] [WORDING] "Exact" is used for several things that are approximations, and two labels are simply wrong.**
+  - Not exact: the `(n_c + 1)·σ²_perp` SKAT denominator (uses `n_c+1` not `n_c`, an undocumented magic `+1`; and `σ²_perp = mean(e_perp²)` is estimated **under the alternative**, both conservative and both self-consistent with the bootstrap, so this affects power not level); the "exact division-free" Matched-Fisher cancellation (first-order only, with an O(1) metric gap — `w_sh` has CV 2.62 on `active`, `corr(w₁ₙ,w₂ₙ) = 0.105`, and the starting fit uses `w_ov_bin` with a single Gauss-Newton step); the "exact closed-form influence function" (S6); "full-rank identifiable subspace" (S7).
+  - Wrong labels: "**weighted** quasi-binomial LL" is unweighted — `cap=1.0` with `_to_arr` already requiring totals >= 10/6 makes **every weight exactly 1.0**, so a 6-read clone counts the same as a 1,270-read clone and all count/overdispersion information is discarded; and `weft_sim_screened_k3` screens nothing in the prediction path. Also the R1/R2 inclusion thresholds differ (10 vs 6), so "clean within-R2" and "clonal within-R1" differ in filtering as well as replicate.
+  - `oof_r2_sim4_nested_mean_k4 = 15.0` is a mislabelled count (the `max_top_k4=15` cap bound in all five folds, so `t_screen_min=20.0` never bit — the "+0.00055 k=4 gain" rests on an arbitrary cap).
+
+- **[T06-S27] [WORDING] ~30 undocumented tuning constants, several differing between compared arms, at least one demonstrably set by inspecting results.**
+  - Differing **between arms of the same comparison**: `rcond` 1e-3 (baseline) vs 1e-4 (method); `ridge_init` 2.0/5.0/10.0; `n_strata_hinges` 28 vs 24.
+  - Demonstrably dataset-adjusted by inspection: `active_thresh` overridden `0.035 → 0.015` at `run_v02_cr9114_benchmark.py:529-530` with the comment "*`active_thresh=0.015` captures genuine CR9114 triads*". The Gate 2b calibration therefore does not apply to the deployed value, and the deployed path (`cv_nested_sim4_r2`, selecting from a single fold's `m2["beta"]`) is a **divergent inline copy** of the validated function.
+  - Dead or inert code paths that were never exercised: the `np.clip(r3_ad, ..., 5000*n_scale)` upper bound is mathematically unreachable (max attainable 555.6); `r3_ad` saturates at 555.6 for essentially all 218 null triads, so the "adaptive" ridge is in practice two-level; `n_scale = max(N/6000, 1.0)` is identically 1.0 in every validation run because Gate 2b's N **is** 6000, while the comment justifies it by the N=31k CR9114 case; `max_active_k3=80` never binds.
+  - Also: the `8.2` warp centre is hard-coded in `run_v03_stones_throw.py:503` while the Omicron analogue uses `np.median` — verified mathematically identical to the v0.2 source, so the baseline comparison is fair, but it is a live sibling-divergence risk.
+  - **Required:** sweep the load-bearing constants and report the spread; equalise knobs across compared arms; delete or exercise the dead paths.
+
+- **[T06-S28] [WORDING] Numerical reproducibility and claim precision.**
+  - Re-running the frozen `run_matched_fisher_dd` on CR9114 H1-vs-H3 in a clean environment reproduces `hits 10/91` and `#1 VH36×VH85` but gives `T_mf = 129.93` vs the committed `121.25` (+7.2%) and `alpha_hat 0.3728` vs `0.3704`. **Every other headline number reproduced exactly** — Gate 4b rates, the whole `cr9114_warped_null` block, CB6 `n_ident`, the PSERM deltas — so this is evidence that the 89%-censored / `active=10.75%` fit is ill-conditioned, not that the artifact is wrong. Plausible contributor: `fast_orthonormal_basis` forms `AᵀA`, squaring the condition number, and `J_nuis = mult[:,None]*[1, H_phi]` with `mult` spanning decades is a prime candidate.
+  - `T_mf = 121.25` should not be quoted to two decimals; and `p_fwer = 0.0025` values should be written `< 0.0025` (the `1/401` floor), not as point estimates.
+  - The "#1 escape epitope" claims need "consistent with the literature-reported escape residues" phrasing — there is no permutation of the ranking and no null rank distribution (see the credit in S16).
+  - No committed venv, lockfile or `requirements.txt`; the repo's default `python3` has no numpy (the runs require `/home/oliver/venvs/tf_dnacycp`). Pin the numeric stack.
+  - Reproducibility metadata: `config` is `vars(args)` only — no `N`, `n_boot`, `alpha`, `max_steps`, git SHA, or library versions in any JSON, so changing any constant leaves the recorded config byte-identical. `--only-gate3` can surgically overwrite one gate of an existing JSON.
+
+### Scope — files read
+- **Read in full by the lead auditor:** `HANDOFF_06_WEFT_PROTDD_AUDIT_1.md`, `splits/SPLIT_PROTOCOL.md`, `LAB_NOTEBOOK.md`, `README.md`, `STATUS.md`, `tracks/06_weft_protdd.md`, all six `results/*.json` (programmatic full key walk + direct reads), `docs/META_PLAN.md` §3.3–§3.7, `AUDIT_STATE.md` status board, the `cd71873` diff of `protdd_v01_gate.py`, the uncommitted staging scripts in `scratch/`.
+- **Read in full across the four sub-reviews:** all 8 committed scripts (`sim_utils.py`, `protdd_v01_gate.py`, `run_v01_real_smoke.py`, `incumbents_mochi_vc.py`, `protdd_v02_gate3_stepdown.py`, `run_v02_cr9114_benchmark.py`, `run_v02_omicron_and_pserm.py`, `run_v03_stones_throw.py`).
+- **Read in part by the lead:** the parser loops and loader bodies of all three real-data scripts; Gate 3/Gate 4 generative blocks; the PSERM transfer block; `AUDIT_LOG.md` Track 04 entry (for format).
+- **Not read by anyone:** `docs/DEV_INSIGHTS.md` (cited §3.8 taken on trust), `AGENTS.md`, `TRIAGE.md`, sibling workspaces, the untracked `scratch/06_weft_protdd/diag_*.py` internal-review scripts (listed and grepped only, not read line by line), the raw data CSV/TSV contents beyond hashing and bucket recomputation, **all sealed rows (never opened)**.
+- **Inference (recalled from memory, not checked against sources):** Romano–Wolf step-down requiring subset pivotality; adaptive-ridge oracle properties needing a consistent first stage and a tuning rate; wild-bootstrap validity requiring `E[e|X]=0`; Zhou & McCandlish (2020) vcregression being specified for the raw phenotype without a link; Faure et al. (2024) MoCHI's documented multi-trait usage being a joint thermodynamic fit; the class assignments and escape residues of CB6/CoV555/REGN10987/S309.
+
+### Go / No-Go
+**NO-GO on unsealing `VAL_DEV` for `AUDIT 2`.**
+- **Gating items:** S1–S20. The decisive one is **S1**: `run_matched_fisher_dd` — the track's headline contribution — has **no demonstrated FWER control** on either real dataset (measured 0.583 and 1.000 over independent null draws), and **S2** shows no demonstrated control on a true synthetic null either (0.48). Unsealing now would spend a non-renewable holdout on an estimator whose size is unknown.
+- **Need new runs on the frozen engine:** S1 (>=20 swap draws per null), S2 (pure-null panel), S3 (regenerate all artifacts at one commit), S11 (calibrate at α̂ 0.10–0.37), S12 (order-3 MoCHI + tuned incumbents), S13 (joint MoCHI in the nulls), S14 (repeated-split PSERM), S15 (`MDE_80%` + clone-blocked splits), S19 (200–500 reps).
+- **Mostly reporting and engineering:** S4, S5, S16, S17, S18, S20, and all of S21–S28.
+- **What is established and should not be relitigated:** the **two-vault seal is intact and independently verified**; the max-T FWER machinery is correctly constructed; Neyman orthogonality is exact in-sample; cross-fitting is genuine and `weft_sim_screened_k3 = 0.9702` is honest OOF; the Matched-Fisher multiplier identity is a correct lemma verified to 2e-14 and its first-order cancellation does real work; Gate 2/2b oracle-fails are clean; vcregression is configured generously; no artifact contains a hard-coded result literal.
+- **Most defensible headline to carry forward:** **CR9114 H3** — `WEFT-SIM k2 = 0.9783` beating the best-tuned `MoCHI-3State = 0.9705` at matched model order (paired t = +14.1), and `k3 = 0.9839`. This is the one ladder that survives hostile baseline-fairness scrutiny intact, and it is a real method result: a flexible monotone-spline link beating a 3-parameter Boltzmann sigmoid on an 89%-floored trait. The secondary defensible result is the **PSERM within-R2 ΔLL** (+0.0081 mean, 20/20 splits positive) once restated with repeated-split uncertainty, together with the **clonal-bottleneck anti-mirage audit itself**, which is good science the builder should keep foregrounding.
+- **Claims that do not survive this pass as stated:** the Matched-Fisher real-data null calibration ("0/120", "halves to 7/105"); Gate 4b as a calibrated FWER result; the "17.52% fake k>=3" oracle-fail against vcregression; the CR9114 **H1** and Omicron ACE2 incumbent-beating claims; the PSERM cross-replicate transfer gains and the within-R2 AUROC/"beats Full28" claims; the Gate 3 step-down's power and off-target advantages; and all four mAb epitope claims pending S11 and S16.
+
+
+---
+
+## Track 03 (`03_weft_repair`) — `AUDIT 1`, Pass 3 — 2026-12-04 — Verdict: **NO-GO on unsealing `VAL_DEV`** (single narrow item: T03-S25)
+
+- **Audited:** frozen `e846ccd` (HEAD). The working tree is clean for `workspaces/03_weft_repair/**`. Handoff: `HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS3.md`. Scope: a narrow protocol check of T03-S20 and S21, plus the [WORDING] residue (S22–S24 and the Pass-2 residues).
+- **Waivers:** none new. The 4 Pass-2 partial waivers (S5, S8, S10, S18) are honoured but are **still not recorded in `AUDIT_STATE.md`**. STATUS says "pending O.J.R. entry".
+- **Reproduction (auditor-run, isolated `git archive e846ccd` → `/tmp/t03p3`, `chimera` env, no repo writes):**
+  - `v03_val_dev_confirmatory.py --split dev` (95 s), `v02b_dev_cg_generalization.py` and `v02_pcawg_dev_rfd_and_expr.py` were rerun.
+  - **All regenerated JSONs match the committed ones exactly**, including `v03_dev_dryrun_confirmatory.json`. The only differences are the known NaN≠NaN entries in the uncited `(+1,+2)` block.
+- **SHA locks:** `sha256sum` of the working tree and of the committed blobs both equal §3C:
+  - `v01_frozen_dev_sbs2_sbs13_template.json` = `9e0430e2…`, last changed in `f6c4952`;
+  - `v03_val_dev_confirmatory.py` = `a994217b…`.
+- **Parity verifier:** `verify_audit1_pass2_parity.py` → **79/79 PASS**.
+  - It now token-checks STATUS and the handoff, and its docstring is accurate.
+  - It is still a regression test against typed literals and does not read `LAB_NOTEBOOK.md`; this is acceptable as now described.
+
+### Vault Seal — **PASS**
+- **Code guards:** in `--split dev`, `guard_path` blocks `validation`/`nonpcawg`/`chr18`/`chr20`. In `--split val_dev`, it still blocks `nonpcawg`/`chr20`. `val_dev` refuses to run without `--confirm-audit1-go`. PCAWG rows are filtered to the active split on the first line of the parser loop (`aliquot_to_spec`).
+- **Physical (stat metadata only; relatime; 16:03 UTC):** unchanged since Pass 2.
+  - `1000g_30x_chr18`/`chr20`: atime 2026-12-02 22:54. That is more than 24 h before the track opened, so any read since 2026-12-03 22:54 would have updated it. **Untouched.**
+  - PCAWG `validation/*`: 2026-12-02, except `SBS2`/`SBS13` at 11:10:45 (already attributed in T01-S9).
+  - nonPCAWG data files: untouched since 2026-12-03.
+  - No sealed-token file has an atime after 13:36:11.
+- **`nonpcawg/cohorts/manifest.json` (T03-S23):** the auditor did not open it. Its writer, `WEFT/benchmarks/a1_nonpcawg_extract.py:459-539`, stores only sample stats, stream metadata, cohort sizes and paths. Its mtime (11-28 20:41:24.4386) is 2 ms after the last cohort file was written. It therefore **holds no per-contrast statistics**, and the S23 escalation condition is **not met**. The reader is still unattributed: the builder denies it, and the likely cause is a sibling chat. The entry is closed as disclosed.
+
+### Disposition of Pass-2 Steers
+| Steer | Status at `e846ccd` |
+|---|---|
+| **S20 [BLOCKING]** | **VERIFIED.** §5 is now test-by-test: 2 families, 9 tests. Each test has one primary statistic, sidedness, a Holm family enumerated test by test, success rules (the TOST margin of 0.30 for H3; the upper bound of +0.25 for H1b), and cohort-construction rules (P≥0.70 assignment, the `K_inf≥10` minimum, and the H4 2:1 ±500 bp tri+GC control recipe with its 40k/class cap). `lag_sign = +1` is a constant (`v03:102`, and also `v02:298`). The old H4 is dropped. H5 is pinned to `(-5,-4)` and `(-5,-3)`. The script is committed, SHA-locked with a dated amendment, and the dry-run is reproduced exactly. **One new defect in H3's inference: see S25.** |
+| **S21 [BLOCKING]** | **VERIFIED (meets the stated minimum).** H1a/H1b use `max(se_model, CR1)` with a t_{K−1} reference, `K_inf` per arm-pair, a `K_inf≥10` floor, and a co-reported sign-flip. Auditor probe (DEV, read-only): **all 14 donors have γ_k>0** (range 0.47–1.79). The **exact** 2^14 sign-flip gives p = 6.1e-5, and LODO γ ∈ [0.838, 0.962]. Information is concentrated: K_eff = (Σh)²/Σh² = **4.9**, and the top donor holds 35%. Even at df = 3, H1a p = 5.3e-4 and H1b p = 8.6e-3, so both still pass. The residue is [WORDING] (S26). |
+| S22 | **VERIFIED.** The informative-donor guard counts donors with both arms in a shared tri stratum. The bootstrap uses `K_inf`. `SBS3_VCN` CG_vs_CT/CA_vs_CT (K=1), `SBS7a` CA_vs_CT (K=2) and `SBS3_T` TG_vs_TC/TA_vs_TC (K=7/6) are excluded from the 40-contrast Holm/BH family. |
+| S23 | **VERIFIED.** The amendments are dated (08:40/13:35/15:45). Zou/OK-seq URLs are present; the Zou link is directory-level, which is acceptable. The chr18/chr22 same-individuals provenance is corrected. The manifest is disclosed and its content class is resolved above. |
+| S24 | **VERIFIED.** Entries 001–003 carry SUPERSEDED callouts covering the listed phrases. STATUS reads "regression-checked". `max_T9 < 50` applies to the n≥300 families. STATUS now discloses: S3 (`T>A vs T>C` +1.29 / somatic −3.42, matches JSON), S14 (LOSO and the unrun ±10 GC), S16 (WT C>A +2.151, repeat-masked 23.72→3.60), S17 (isogenic 21.70), S8 (51-bp overlap), S10 (tissue mismatch; the 1.489× is no longer evidence), S12 (N≥300 flagged), and the S7 "unclustered" qualifiers. Xena code is removed. |
+| S3, S7, S8, S10, S11, S12, S14, S16 residues | **CLOSED** as disclosed in STATUS and the notebook callouts. |
+
+### New Steers
+- **[T03-S25] [BLOCKING] H3's TOST equivalence uses the SNV-independent model SE, which is anti-conservative for an equivalence claim.**
+  - `v03:434-440` takes `se_dd` from `project_subspace_test`, i.e. `1/√I` with no donor clustering. For TOST, an SE that is too small makes equivalence *easier* to declare.
+  - Auditor probe on DEV (same 58,116 SNVs, 91 donors; the top donor holds 26% of SNVs):
+
+    | SE estimate | SD of Δγ | Ratio to model SE | TOST p |
+    |---|---|---|---|
+    | Model | 0.0705 | 1.00 | 0.0023 |
+    | Donor-cluster bootstrap | **0.0879** | **1.25×** | **0.0116** |
+    | 50 kb blocks | 0.0718 | 1.02 | — |
+    | 1 Mb blocks | 0.0714 | 1.01 | — |
+
+  - Dropping donor 57 moves Δγ from 0.101 to **0.164**, about half-way to the 0.30 margin.
+  - **H1 already received this treatment under S21. H3 did not, although it carries the weaker (null-type) claim.**
+  - **Required (DEV only):** set H3's SE to `max(se_model, donor-cluster CR1 over all donors in the dd)` with a normal reference (K=91), and use it in both TOST arms and the CI. Alternatively, demote H3 to non-confirmatory and re-Holm Family 1 over 4 tests.
+  - Then rerun `--split dev`, re-lock the SHA in §3C with a dated amendment, and update the dry-run row. With the donor-bootstrap SE, H3 still passes on DEV (p ≈ 0.012).
+  - **Pass 4 is a diff-only check** of `v03` and §3C/§5; no other changes are needed.
+- **[T03-S26] [WORDING] Few-cluster and one-shot hygiene in `v03`.** Optional riders; if done, fold them into the S25 re-lock.
+  1. Replace the B=2000 Monte-Carlo sign-flip with exact 2^K enumeration when K ≤ 20 (DEV exact p = 6.1e-5 vs reported 1.5e-3).
+  2. Co-report `K_eff = (Σh)²/Σh²` and the per-donor γ_k sign count for H1a/H1b. On DEV, 35% of the information comes from one donor.
+  3. Fix the docstring: `se_wild_cr1` is an analytic CR1 SE, not a wild bootstrap, and nothing "verifies" it against the sign-flip.
+  4. H1b is a one-sided bound. Word it as "γ < +0.25", not as "C>A ≡ C>T" or "not positive". The DEV CI [−0.26, +0.06] would also allow a negative shift.
+  5. The `K_inf < 2` path returns a dict that lacks `p_1s_pos_t` and would crash after `VAL_DEV` has been read. Have it fail as a pre-registered FAIL instead.
+  6. Refuse to overwrite an existing `v03_val_dev_confirmatory.json`, and record the `sha256` of `1000g_30x_chr18…vcf.gz` and of the MAF/probability CSV in the output at run time. These files are not hash-locked in §3. Hashing them now would read sealed contents, so do it at unseal.
+  7. H2a/H2b are model-based (SNV-independent) χ². Dropping the top 1/3/5 donors moves T_odd|even 253.9 → 181.2 / 120.1 / 120.9 and T_off|diag 414.4 → 303.0 / 204.4 / 201.0. That is far above any Holm threshold, but report them as unclustered.
+  8. Add a `LAB_NOTEBOOK.md` Entry 005 for the Pass-3 v03 work; the Pass-3 commit adds only callouts.
+
+### Scope Drift
+- None.
+
+### Files
+- **Read in full:** the Pass-3 handoff, `SPLIT_PROTOCOL.md`, `v03_val_dev_confirmatory.py`, `v03_dev_dryrun_confirmatory.json`, and `weft_phys.py` L389–656.
+- **Diffs `f6c4952..e846ccd`:** `STATUS.md`, `LAB_NOTEBOOK.md`, `v02b_dev_cg_generalization.py`, `verify_audit1_pass2_parity.py`, `v02_pcawg_dev_rfd_and_expr.py`.
+- **Partial reads:** the `v02b` JSON (guard, Z values, multiplicity keys); `AUDIT_LOG.md` (Pass-2 Track 03 section); `WEFT/benchmarks/a1_nonpcawg_extract.py` L455–540 (the manifest writer; no data).
+- **Auditor scripts (scratchpad):** `p3checks.sh`, `seal.sh`, `repro3.sh`, `probe3.py` (DEV only; patches the frozen Family-1 loader to capture locals), `cmp.py`, `v2b.py`.
+- **Not read:** `DEV_INSIGHTS.md`, `META_PLAN.md`, `tracks/03_weft_repair.md`; the bodies of the unchanged v01/v02 Petljak/Zou scripts (their JSONs reproduce exactly); `AUDIT_STATE.md` was not re-read this pass. **No sealed file contents were opened**, including `manifest.json`.
+- **Inference (from memory):** the OK-seq RFD>0 = rightward-fork sign convention, i.e. the + strand is the lagging-strand template. It agrees with `LAG_SIGN_APRIORI = +1` and with the DEV 1.49× lagging excess. The Cameron–Gelbach–Miller result that CR1 with t_{G−1} over-rejects when cluster sizes are unbalanced motivates S26.2.
+
+### Go / No-Go
+**NO-GO on unsealing `VAL_DEV`** with the current SHA `a994217b…`.
+- **The sole gating item is T03-S25:** H3's SE must be made cluster-robust, or H3 dropped from confirmation, followed by a re-lock and a DEV dry-run.
+- **Everything else is cleared:** S20, S21 and S22–S24 are verified; the vault is sealed; all DEV artifacts reproduce exactly from `e846ccd`; and the 8 non-H3 tests are correctly specified for a one-shot run.
+- **Expected next step:** a diff-only Pass 4. If the diff touches only H3's SE, the optional S26 riders, §3C/§5 and the dry-run JSON, the auditor expects to issue **GO** for `v03_val_dev_confirmatory.py --split val_dev --confirm-audit1-go` at the new SHA.
+
+
+---
+
+## Track 01 (`01_weft_skeleton`) — `AUDIT 1`, Pass 2 — 2026-12-04 — Verdict: **NO-GO today; it becomes GO for T1, T2B and T3 once the builder commits a pre-registration addendum resolving T01-S14** (documentation only; no DEV rerun)
+
+- **Audited:** frozen `6fe0f1a` with handoff `HANDOFF_01_WEFT_SKELETON_AUDIT_1_PASS2.md` (committed `85787d7`; `git diff 6fe0f1a 85787d7` on the track touches only `LAB_NOTEBOOK.md`, `STATUS.md` and the new `verify_handoff_parity.py`). Prior steers: Pass 1 T01-S1..S13 plus the O.J.R. holdout-scope addendum. Waivers in `AUDIT_STATE.md`: none for Track 01.
+- **Read in full:**
+  - `v05_s2_s3_stress.py`, `verify_handoff_parity.py`, `VAL_DEV_PREREGISTRATION.md`, the Pass-2 handoff;
+  - the `7dad4c6..6fe0f1a` diffs of `v01`, `v02`, `v03_t1..t4`, `v04`, `weft_skeleton_v2.py` and `SPLIT_PROTOCOL.md`;
+  - the `LAB_NOTEBOOK.md` / `STATUS.md` diffs.
+- **Read in part:** all 8 result JSONs (every handoff §1–§3 number checked against them); `v01_skeleton_synthetic.py` (`gen_synergy_triplet`).
+- **Not read:** unchanged parts of `v01`–`v04` (audited in Pass 1); `v02_skeleton_gates.py` body; `docs/DEV_INSIGHTS.md`; `tracks/01_weft_skeleton.md`; the builder's internal-review transcript (subagent `b4d57b5d`).
+- **Auditor actions (all read-only with respect to the repo):**
+  - ran `verify_handoff_parity.py`: 68/68 PASS;
+  - `stat` on sealed files; `sha256sum` on DEV-side and null-panel files only;
+  - a DEV-row-only inspection of the PCAWG null panel behind the script's own chromosome guard;
+  - timing forensics on JSON run windows;
+  - **independent DEV-only rerun of the committed `v05_s2_s3_stress.py`** (SHA256 `c50e8b0b…`, identical to `6fe0f1a`). The module was imported unmodified, `PYTHONDONTWRITEBYTECODE=1`, and output went to the auditor scratchpad only. It reproduced `results/v05_s2_s3_stress_dev.json` **exactly** (0 differing values excluding `elapsed_seconds`).
+- **Inference:** the claim that pseudo-label versus real-control calibration cannot detect case-control confounding is standard reasoning. The p≈0.01 incompatibility in T01-S16 is my own computation.
+
+### Vault Seal: **PASS (code and artifact level)**
+- **No Track 01 script references a sealed path.** The `harpe_dpr_cell_val_dev|vault_final|cal`, `cohorts/validation` and `VAL_DEV` chromosome/bucket ranges are only ever *excluded*.
+- **Every loader keeps its first-line DEV guard.** This includes the new null-panel loader (`v03_t3:100`, which reuses `load_pcawg_dev_only`) and v05's HARPE (`dev_seq_set`) and Wong (`bucket >= 50`) guards.
+- **No JSON contains VAL_DEV or VAULT_FINAL measurements.** All four DEV-side SHA256s match `SPLIT_PROTOCOL.md` §2.
+- **atime:**
+  - `validation/SBS2|SBS13` are still at 11:10:45 (the disclosed hashing read); all other `validation/*` files are at 2026-12-02.
+  - The HARPE `val_dev`/`vault_final`/`cal` manifests are at 2026-12-04 09:05:48, before Pass 1 and from an upstream or cross-track read (out of scope per the O.J.R. ruling).
+  - `null/SBS2|SBS13_ctrl_null` were read at 14:32:05, which is Track 01's T3 run. That is DEV rows only by code, but the file physically holds VAL_DEV rows, like `discovery/`.
+  - **Caveat:** on a `relatime` mount, atime cannot reveal reads within 24 h of the last update, so the seal rests on code review.
+
+### Verification of Pass-1 Steers
+| Steer | Tag | Pass-2 status |
+|---|---|---|
+| T01-S1 | WORDING (O.J.R.) | **Resolved.** Donor-sharing and control-matching disclosures in `SPLIT_PROTOCOL` §4.4, the pre-registration §1/§3.3, the `v03_t3` docstring and the JSON `provenance_disclosures`. `(2,3,4)` is tagged `Track-03-informed` in code and JSON. |
+| T01-S2 | BLOCKING | **Resolved in substance.** Under `Y_res_pair`: real HARPE has 24/969 Bonferroni-significant triplets (max G² 560.5, threshold 65.27) against 0/969 under the isotonic and logistic pairwise+link nulls (max 56.3 / 55.6, about the expected χ²₂₇ maximum over 969 tests). Wong: BRCA2 10, IKBKAP 1, SMN1 17 out of 35, against 0/35 in all 6 nulls (max 44.5–53.2; threshold 54.22). The independent-half order-2 null gives 0/171 (max 26.8). The raw-scale oracle-fail fires on the predictive side (IKBKAP null all-35 linear ΔR² +0.253 → monotone −0.006). Residue: see T01-S17. |
+| T01-S3 | BLOCKING | **Resolved by narrowing the claims.** All required arms are present with inner-3-fold-tuned α: 17 contiguous 3-mers, 20×random-10/5, in-fold selection, and Wong all-35. HARPE: WEFT-pair17 (+0.02066) ties 17-contig (+0.02113), and the "beats 3-mers" claim is withdrawn, which is correct. "WEFT selection beats the trivial all-triplet arm" now holds **only for SMN1** on the monotone scale (+0.04327 vs +0.02919). BRCA2 all-35 wins (+0.0416 vs +0.0317), and so does IKBKAP. The pre-registration scopes E2.2/E2.3 accordingly. Residue: T01-S17. |
+| T01-S4 | BLOCKING | **Resolved.** Seven JSONs were regenerated after their own scripts *and* imported modules last changed (run start = mtime − `elapsed_seconds`). `v05_s2_s3_stress_dev.json` was not: its run started before its own last save (T01-S15). The auditor's independent rerun of the committed code nevertheless reproduces it exactly. Parity 68/68 PASS, but the checker is weak (T01-S18). |
+| T01-S5 | BLOCKING | **Resolved (Option b).** T2A is withdrawn from confirmatory use in the JSON (`confirmatory_status`), `SPLIT_PROTOCOL`, and the pre-registration §1/§4. The Berkson-selection diagnostic and gene-clustered bootstrap were added. Their wording is overstated (T01-S18). |
+| T01-S6 | BLOCKING | **Partially resolved.** The plan is committed in `6fe0f1a` with no VAL_DEV read. It has the frozen T1 lists (they match `v05` `top10_pair_res` and all 9 non-contiguous triplets exactly), the Wong in-fold procedure, all arms, `ALPHA_GRID`, dual scales, thresholds and an exploratory list. **Gaps remain:** T01-S14. |
+| T01-S7 | WORDING | **Resolved.** There are no `irreducible_3body` strings in any script or JSON. The v2 docstring is fixed; the F1 is attributed to the D₃ gate; Clopper-Pearson CIs are given (0/25 → [0, 0.137]). In the K=3/4 sweep, 13-22-46 rejects K=3 (p=0.0099, the B=100 floor) and K=4 (p=0.0297). |
+| T01-S8 | WORDING | **Resolved.** CV relabelled (`..._fulldev_selected_fixed_alpha10`), top-10% Berkson tag, docstring fixed, 3/71 pruning and 0.33383 < 0.33817 disclosed. |
+| T01-S9 | WORDING | **Resolved.** "NEVER OPENED" is replaced by "UNPARSED" plus the 11:10:45 hashing disclosure, the 11:36:46 edit / `d785243` commit timing, and the HARPE `cal`, chrY and Rfam `seq_id` disclosures. |
+| T01-S10 | WORDING | **Resolved.** `SS_cons`/`RF` assertions in `v03_t4` and `v04`; T4 is exploratory; boundary restated; plmDCA wins on SAM-I stem-vs-shadow (0.9443 vs 0.9091) and all-long-range (0.823 vs 0.7843) are disclosed. Minor: the T4 JSON itself carries no exploratory flag. |
+| T01-S11 | WORDING | **Resolved.** "Cross-context concordance" caveat in code and JSON; all three ρ reported (0.791 / 0.2518 / 0.0672); 0 triplets in all 3 loci. |
+| T01-S12 | WORDING | **Resolved, with residue (T01-S18).** Covered: null panel, retention CIs, `(-3,+2)` reported (G² 45.61, p 7.1e-7), two-sample gating (SBS13 `[-3,-4,1]` gated out), heterogeneity p = 0.1493, and the matching disclosure. |
+| T01-S13 | WORDING | **Resolved as disclosure, but the new row exposes a finding:** T01-S16. |
+
+### Mathematical / Code Verification of New Machinery (No Steer)
+- **`SchurFoldGram`** is an exact block-Schur solve of the ridge normal equations with an unpenalised intercept; the 1e-8 jitter is negligible.
+- **Inner folds:** each takes contiguous thirds of an explicitly permuted `tr`, so there is no outer-fold leakage.
+- **Isotonic stages** are fit on training-side predictions only, and the in-fold D₃ selection uses `s7[tr]`/`seqs[tr]` and inner-OOF residuals only.
+- **The 27-column triplet block** (products of drop-first dummies) is exactly the 3×3×3 interaction contrast; together with the 9-column pair blocks the parameterisation is correct.
+- **T3 heterogeneity null:** the pooled conditional law at each cohort's own N_ijk is a valid calibration for |ΔD₃^Y|.
+
+### New Steers
+- **[T01-S14] [BLOCKING] Complete `VAL_DEV_PREREGISTRATION.md` with a committed addendum before any `VAL_DEV` byte is parsed.** This is a documentation fix only.
+  - **(a) E3.2 is ill-posed, and as written it already fails on `DEV`.**
+    - The retention ratio min_k Δ²_Y / G²_uncond sits near 0.8–0.9 for noise-level pairs by construction, so comparing "median stem retention > median shadow retention" pits strong rungs against noise.
+    - DEV SBS2: the stem median is 0.785 (all 8 rungs) or 0.789 (the 4 named core rungs), against a shadow median of 0.797, so the endpoint fails. SBS13 passes (0.837 / 0.864 vs 0.798).
+    - The endpoint does not say which rungs and shadows enter the medians.
+    - **Replace it** with a well-posed criterion that names exact pair lists. For example: the 4 named rungs survive |S|=1 Bonferroni in both cohorts AND at most k of the 6 named shadows do. Or a rung-vs-shadow contrast restricted to pairs with Bonferroni-significant G²_uncond.
+  - **(b) Freeze execution.**
+    - Name the `VAL_DEV` runner script(s) and commit them, or their SHA256, before unsealing.
+    - Fix every seed: outer CV splits, random-triplet draws, null simulation, Jeffreys/heterogeneity/retention bootstraps. For example, reuse DEV seeds 501/502/304–306.
+    - Declare a single execution, with every endpoint reported whatever its outcome.
+  - **(c) E1.1:** state the significance level for "≥ 8/10 of the frozen DEV top-10". Bonferroni 0.05/969 is recommended. Naive power at the halved N is ≥ 0.81 for each of the 10, before winner's-curse shrinkage.
+  - **(d) Decision rule:** a target counts as confirmed only if all of its primary endpoints pass. No endpoint may be substituted, and secondary or diagnostic arms (E1.3, IKBKAP, linear scale, frozen-model transfer) cannot rescue a failed primary.
+  - **(e) Lock the null-panel inputs used by E3.1** in `SPLIT_PROTOCOL.md` §2:
+    - `null/SBS2_ctrl_null.tsv.gz` `3eba2bfd92456c62214ba23913b687740f3aaf5b4a6ce1d8ee1e754254dc2a1b`;
+    - `null/SBS13_ctrl_null.tsv.gz` `b1b218e04cd83fe6fa19b61148cc9a5833dc16ddbb0d20cc65fe404cd4ce5fc9`.
+
+- **[T01-S15] [WORDING] Provenance of `v05`: cleared by the auditor's reproduction, but the freshness check is blind to it.**
+  - Run-start forensics (JSON mtime − `elapsed_seconds`) show the run that wrote `v05_s2_s3_stress_dev.json` began ≤ 14:09:37, *before* `v05_s2_s3_stress.py` was last saved (14:10:12). It also predates the 14:26:35 docstring/verdict-string edits to its imports.
+  - The auditor's rerun reproduces the JSON exactly, so this is not a Rule-6 violation. However, "freshly regenerated from this exact commit" was not literally true and was unverifiable from the builder's own checks.
+  - **Required:** record `git rev-parse HEAD`, the dirty-tree flag and the SHA256 of each script and imported module inside every result JSON. Make the parity checker compare run *start* time against script **and** import mtimes.
+
+- **[T01-S16] [WORDING] The composite pure-synergy Δ² null shows anti-conservatism, and the handoff cites literals no committed script produces.**
+  - Committed `v01` (Z₄ parity, N = 2000, 200 reps): within-X_k permutation FPR 0.095 (Clopper-Pearson 95% [0.058, 0.144]) and χ²₉ 0.090 [0.054, 0.139]. Both CIs exclude 0.05.
+  - The handoff and `LAB_NOTEBOOK` Entry 006 cite an "independent n_reps=1000 check 0.047, mean 2NΔ = 9.000". That check is produced by no committed script or JSON. It is statistically incompatible with the committed 19/200 (two-sample p ≈ 0.01, auditor computation). A 3-decimal mean of exactly 9.000 is implausible as a Monte Carlo estimate (SE ≈ 0.13).
+  - **Required:**
+    - Remove those literals, or commit the code and JSON that produce them.
+    - State that `p_delta2` / Δ²_Y Bonferroni survival is anti-conservative when D₃ is large. T3 rung "survival" and T1 |S|=1 retention mean "conditional dependence given the best single k", not "direct edge".
+  - Also: the handoff's "Kish N_eff = 5,500" matches no JSON. JSON `kish_gene_effective_n = 5263.2` is computed over all 108,855 donors (10,044 genes), while the GT-only bootstrap uses 10,029 genes.
+
+- **[T01-S17] [WORDING] S2/S3 claim discipline.**
+  - **The D₃-scan oracle-fail never fired.** Under the old `Y_res_add` residualiser the pairwise+link nulls also give 0/969 on HARPE (max 63.11 < 65.27) and ≤ 1/35 on Wong. At the fitted link strengths the hypothesised mirage is absent rather than "removed" by `Y_res_pair`.
+  - **The nulls belong to the residualiser's own model class**, Isotonic∘Ridge(O1 + pairs), so `Y_res_pair` 0/969 is a calibration check rather than a stress test. Each link has a single null draw. Multi-latent (≥ 2-D) nonlinear links are untested.
+  - **Claim wording:** "D₃^Y exceeds a single-index monotone-link pairwise null". Do not say "irreducible" or "mirage-free".
+  - **E2.2 is scale-dependent.** On the linear scale SMN1 all-35 (+0.0535) beats WEFT-pair5 (+0.0508). The linear all-35 gain is partly link absorption (null gains +0.003 / +0.017), which justifies the monotone primary. Disclose it.
+  - **The IKBKAP monotone collapse is not Ridge overfit.**
+    - On the linear scale WEFT-pair5 gains +0.044 and random-5 gains +0.022.
+    - On the monotone scale they fall to −0.090 and −0.043, below the O1-only base (0.650).
+    - This is an artifact of the isotonic transfer: the isotonic map is fit on inner-OOF sub-model predictions and applied to full-refit predictions, which breaks on a step-like target. Caveat the monotone scale wherever the target is zero-inflated.
+  - **HARPE α:** the tuned α hits the grid floor (0.1) on every real arm. The 17c+nc10 arm picks α = 20–80, so its "+0.0002 above 17-contig" confounds the non-contiguous terms with stronger shrinkage under the shared penalty.
+  - **BRCA2:** all-35 beats WEFT-pair5 (+0.0416 vs +0.0317). The BRCA2 claim is "beats random and pairwise nulls", not the trivial baseline.
+
+- **[T01-S18] [WORDING] Residual T3, T2A and parity-checker items.**
+  - **T3 "real-genome null panel" is mislabelled.** The DEV null panel is exactly the discovery controls with random pseudo-labels: N = `n_controls` (SBS2 74,391; SBS13 58,110), every row is found among the discovery controls, and label 1 equals the case count. E3.1 validates statistical calibration only and cannot detect case-control confounding (Rule 2). Rename it "control-vs-control pseudo-label calibration".
+  - **Retention CIs** bootstrap only the observed best-k table (k is not re-selected), so they are optimistic.
+  - **SBS2 `[-4,-5,+2]`** is labelled `d3_not_K2_mixture` at unadjusted p = 0.044 / 0.0498 among 7 candidates. Flag the multiplicity.
+  - **VAL_DEV includes chrX** (hemizygous in males, different replication context). Disclose it.
+  - **T2A Berkson diagnostic:** the null OR 0.1596 lies *outside* the observed gene-cluster CI [0.1294, 0.1475], so the observed −1/+5 seesaw is stronger than additive selection alone. The null D₃ (1728) exceeds the observed value. It is a single null draw, and the selected-pool marginals are not shown to match. Replace "reproduces" with "approximately reproduces (OR) / exceeds (D₃)".
+  - **The parity checker is too weak:**
+    - substring matching lets short tokens such as `1.0` pass trivially;
+    - it checks JSON → handoff only;
+    - it misses uncommitted literals (the S16 items);
+    - freshness ignores imports and run-start time (S15).
+  - **T4:** add an `exploratory` flag to `v03_t4_rfam_triples_dev.json`.
+
+### Scope Drift
+- None.
+
+### Go / No-Go
+**NO-GO on unsealing `VAL_DEV` until T01-S14 is committed; then GO for confirmatory targets T1 (HARPE), T2B (Wong 2018 BRCA2/SMN1, with IKBKAP secondary) and T3 (PCAWG APOBEC3A, carrying the O.J.R. donor-sharing caveat).**
+- **Blockers since Pass 1:** all five are resolved in substance.
+  - The anti-mirage, trivial-baseline, T2A-withdrawal and regeneration work holds up. The regeneration is confirmed by exact independent reproduction of `v05`.
+  - The claims have been honestly narrowed: HARPE no longer claims to beat positional 3-mers, and "beats all-triplets" is claimed for SMN1 only.
+- **What blocks now:** only the pre-registration, which must be unambiguous and execution-frozen before any held-out row is read (T01-S14).
+  - This needs no new DEV computation.
+  - A short Pass-3 document check of the addendum commit, or O.J.R. sign-off, suffices.
+- **[WORDING] items:** T01-S15 to S18 should be fixed in the same commit, but they do not gate unsealing.
+- **`VAULT_FINAL`:** remains sealed and is out of scope until `AUDIT 2`.
+
+
+---
+
+## Track 01 (`01_weft_skeleton`) — `AUDIT 1`, Pass 3 (diff-only) — 2026-12-04 — Verdict: **GO for the single execution of `v06_val_dev_confirmatory.py --confirm-audit1-go` (T1, T2B, T3), subject to the run conditions below**
+
+- **Audited:** commit `4ee71fc`, with handoff `HANDOFF_01_WEFT_SKELETON_AUDIT_1_PASS3.md`. This is a diff-only check against `6fe0f1a`. On Track 01, `git diff 6fe0f1a 4ee71fc` touches only:
+  - `LAB_NOTEBOOK.md` and `STATUS.md`;
+  - `splits/SPLIT_PROTOCOL.md` and `splits/VAL_DEV_PREREGISTRATION.md`;
+  - the new `scripts/v06_val_dev_confirmatory.py`;
+  - `scripts/verify_handoff_parity.py`.
+
+  Prior steer under test: T01-S14 [BLOCKING]. Residues under test: T01-S15..S18 [WORDING]. `AUDIT_STATE.md` has no Track 01 waivers.
+- **Read in full:**
+  - `v06_val_dev_confirmatory.py` (1,019 lines);
+  - `verify_handoff_parity.py`;
+  - the Pass-3 handoff;
+  - the `6fe0f1a..4ee71fc` diffs of `VAL_DEV_PREREGISTRATION.md`, `SPLIT_PROTOCOL.md`, `LAB_NOTEBOOK.md` and `STATUS.md`.
+- **Read in part:**
+  - `v03_t1_harpe_dpr.py` (DEV manifest and replicate loaders, `y` definition);
+  - `v03_t3_apobec3a_hairpins.py` (DEV loader, survival, null-panel and Bonferroni-7 code by grep);
+  - `v05_s2_s3_stress.py` (Wong loader and seeding);
+  - the `v05` and `v03_t3` DEV JSONs (frozen lists, stem/shadow survival, null-panel counts).
+- **Not read:**
+  - the bodies of the 6 imported modules beyond the parts above (they are byte-identical to `6fe0f1a`, audited in Pass 2);
+  - `docs/CROSS_FEED_NOTES.md`;
+  - the non-Track-01 files in the commit (Tracks 03/04/05/06/07/09/10 and `tier2_lab`);
+  - `docs/DEV_INSIGHTS.md`.
+- **Auditor actions (read-only with respect to the repo):**
+  - `git diff`/`git show` blob-identity checks and `sha256sum` of the runner, its imports and the null panels;
+  - `stat` on sealed files;
+  - ran `verify_handoff_parity.py` (`python -B`);
+  - one DEV-bucket-only scan of `psi_9nt.txt` behind a `bucket >= 50: continue` first-line guard, to test the loader difference below.
+  - Nothing was written to the repo except this entry, and no bytecode was written.
+
+### Byte-identity and seal: **PASS**
+- **v01..v05 code and JSONs are unchanged.**
+  - `git diff 6fe0f1a HEAD` is empty for `v01`–`v05` scripts, `weft_skeleton*.py` and `results/`. Every `results/*.json` has the same blob hash at `6fe0f1a`, at `HEAD` and on disk.
+  - The Track 01 working tree is clean.
+  - The on-disk SHA256 of the runner and of all 6 imports equals both the committed blobs and the values locked in pre-registration §4. The import hashes also equal their `6fe0f1a` blobs.
+- **Locked inputs match.** Both null-panel SHA256s on disk match `SPLIT_PROTOCOL.md` §2. The HARPE `val_dev` manifest and rep1/rep2 hashes in `LOCKED_INPUT_SHA256` match §2.
+- **VAL_DEV is not read except by `v06` after the flag.**
+  - `v06` reads `VAL_DEV` only after `--confirm-audit1-go` and the existing-output check.
+  - `--dry-run-check` calls only `collect_provenance()` (git plus script hashes), so no data file is opened.
+  - The imported modules have no import-time I/O (all are guarded by `__main__`).
+  - No `results/v06_*.json` exists.
+- **VAULT_FINAL stays sealed.**
+  - No path to it, or to HARPE `cal`/`vault_final` or `cohorts/validation/`, is opened.
+  - Every loader's first data statement is the VAL_DEV inclusion guard: HARPE `seq not in val_dev_set`, Wong `not (50 <= bucket < 75)`, and PCAWG `chrom not in {even autosomes, chrX}`.
+- **atime:** unchanged since Pass 2 (`validation/SBS2|13` 11:10:45; HARPE manifests 09:05:48; null panels 14:32:05). The same `relatime` caveat applies: the seal rests on code review plus the absence of output.
+
+### T01-S14 [BLOCKING] — **RESOLVED**
+| Item | Verification |
+|---|---|
+| (a) E3.2 | **Resolved, and well-posed.** E3.2 now names 4 core rungs and 6 shadows. The rule is all 4/4 core rungs at `p_min_delta2_y <= 0.05/91` in both cohorts, AND at most 1/6 shadows in each. The code matches (`T3_CORE_STEM_RUNGS`/`T3_OFF_DIAG_SHADOWS`; `e32_pass` at `v06:930`). The survival statistic is the DEV one (min over k of Δ²_Y, χ²₉, α = 0.05/91; `v03_t3:143,174,205`). DEV claim checked against `v03_t3_apobec3a_dev.json`: SBS2 core p = 2.99e-25 / 4.13e-60 / 1.64e-4 / 5.12e-10 (4/4), with shadows surviving only `(-3,+2)` (7.1e-7), so 1/6; SBS13 core 4/4 and shadows 0/6. The "≤ 1/6" allowance is DEV-informed, which is legitimate tuning on DEV. |
+| (b) Frozen execution | **Resolved.** The runner is committed and SHA-locked, together with its 6 import hashes. Seeds are fixed: 501; 502 + 17·locus, with Jeffreys at +1000; 304/305/306. These match the DEV seeding in `v05:389,430`. There is a single invocation behind a flag and a refusal to overwrite. Every endpoint is written whatever the outcome. **Equivalence with DEV:** the HARPE loader matches `v03_t1:86–118` (manifest `len==19`, `parts[1]`, DNA ≥ 50, `parts[6]`, mean of `log2(score+1)`). The PCAWG loader matches `v03_t3:89–111` apart from the chromosome set. The Wong loader differs from `v05` in one respect: it keeps rows whose SE fails to parse and imputes the median. The auditor's DEV-only scan found zero such rows (N 8,074 / 8,036 / 7,806 under both loaders), so the difference is immaterial. |
+| (c) E1.1 levels | **Resolved.** The pre-registration and the code agree: ≥ 10 at 0.05/969; ≥ 8/10 of the frozen top-10 at 0.05/969; ≥ 3/9 of the frozen non-contiguous triplets at 0.05/9; nulls ≤ 1 and max G²_null < 0.25·max G²_real. The frozen lists in `v06:141–148` equal `v05` `top10_pair_res` and `top10_sig_noncontiguous_pair_res` exactly. The offsets (genomic − 17) and the junction test (offset 0 or 18) are correct. |
+| (d) Decision rule | **Resolved.** The rules are T1 = E1.1 ∧ E1.2; T2B = E2.1 ∧ E2.2 ∧ E2.3 ∧ E2.4; T3 = E3.1 ∧ E3.2 ∧ E3.3. The no-rescue list is explicit. Each `eXX_pass` expression was checked line by line against the pre-registration text for E1.1–E3.3, and all agree, including E2.1 (χ² ∧ Jeffreys; null mean ≤ 0.5 and max ≤ 1), E2.2/E2.3 margins, E2.4 ρ ≥ 0.50, E3.1 (≤ 1/91 pairs at χ²₉ and 0/7 triplets at χ²₂₇) and E3.3 (SBS2 `[-4,+1,+2]`, 0.05/7 ∧ boot p ≤ 0.05). |
+| (e) Null-panel lock | **Resolved.** Both SHA256s are in `SPLIT_PROTOCOL.md` §2, match disk, and are re-verified at runtime by `verify_locked_inputs()`. |
+
+### T01-S15..S18 [WORDING] — **Resolved, with minor residue (T01-S20)**
+- **S15: resolved.**
+  - `v06` writes `git_head`, `workspace_dirty` and 7 SHA256s.
+  - The checker now uses run start time against both scripts and imports for `v01`–`v04`. `v05` is explicitly exempted with a note citing the auditor's reproduction.
+- **S16: resolved.**
+  - The pre-registration and handoff cite the committed composite Δ² FPR of 0.095 [0.058, 0.144] and the χ²₉ FPR of 0.090 [0.054, 0.139], with the anti-conservatism caveat.
+  - Kish is given as 5263.2.
+  - Entry 006 keeps the old literals, but only inside an explicit "SUPERSEDED" note.
+- **S17: resolved** in the pre-registration §1 table and E1.3. That covers single-index wording, E2.2 scale dependence, the IKBKAP isotonic-transfer artifact, the α floor and confounding, and BRCA2 scope.
+- **S18: resolved**, except that the T4 JSON flag was declined to preserve byte-identity. That is acceptable, because T4 is marked exploratory in the pre-registration §5 and in `SPLIT_PROTOCOL` §4.5.
+  - The pseudo-label rename is applied in `SPLIT_PROTOCOL`, the pre-registration and the `v06` key names.
+  - chrX, fixed-k CIs and `[-4,-5,+2]` multiplicity are disclosed.
+  - The Berkson wording is corrected.
+  - The checker now uses contextual regexes.
+- **Parity checker:** 26/26 PASS (exit 0).
+
+### New Steers
+- **[T01-S19] [WORDING] One-shot execution hygiene.** The runner *records* provenance but does not *enforce* it.
+  - It never compares its own hash or the import hashes against the locked values, and it never refuses on `workspace_dirty`.
+  - The overwrite seal only takes effect once output has been written successfully. A crash mid-run leaves no output and allows a re-run.
+  - Changing the code now would change the locked SHA, so no code change is asked for. The two points are handled as run conditions instead, listed under Go / No-Go below.
+- **[T01-S20] [WORDING] Documentation residue.**
+  - (i) LAB_NOTEBOOK Entry 007 and the checker docstring say retracted literals are checked "across … `LAB_NOTEBOOK.md`". The code scans only the Pass-3 handoff and the pre-registration.
+  - (ii) Entry 006 line 191 still says the Berkson null is "reproducing observed", and that phrase is not in its superseded list.
+  - (iii) The DEV JSON key `real_genome_null_dev` keeps the old name, an accepted byte-identity trade-off. Note the rename in the AUDIT 2 handoff.
+  - Fix these in the post-run commit; they do not gate.
+- **Power note (auditor inference, not a steer):** several primaries sit close to their thresholds on DEV. The builder should expect real failure risk, which the strict rule correctly does not soften.
+  - SBS2 `(-5,+3)` p = 1.6e-4 and SBS13 `(-5,+2)` p = 8.5e-5, against α = 5.5e-4. SBS2 shadow `(-4,+3)` p = 1.4e-3 could push the shadow count to 2/6.
+  - The weakest frozen HARPE top-10 entries had a naive power of about 0.81 at the VAL_DEV N (Pass-2 computation, before winner's-curse shrinkage).
+
+### Scope Drift
+- None. The `docs/CROSS_FEED_NOTES.md` §2 junction/interior diagnostic is secondary only and cannot rescue a primary.
+
+### Go / No-Go
+**GO: execute `python -u workspaces/01_weft_skeleton/scripts/v06_val_dev_confirmatory.py --confirm-audit1-go` exactly once, for confirmatory targets T1 (HARPE), T2B (Wong 2018; IKBKAP secondary) and T3 (PCAWG APOBEC3A, with the O.J.R. donor-sharing and chrX caveats).** Binding run conditions (T01-S19):
+1. **Before the run:**
+   - run it from a checkout whose Track 01 tree is clean;
+   - run `verify_handoff_parity.py` immediately beforehand, and it must pass 26/26;
+   - the output JSON must then show `workspace_dirty: false`, the 7 locked SHA256s and `git_head`.
+   - A run whose provenance does not meet these conditions is reported as a protocol deviation. It is not silently re-run.
+2. **If an attempt aborts:** log any aborted or crashed attempt in `LAB_NOTEBOOK.md`, with its stdout and the reason. A re-run is allowed only with byte-identical code, seeds and inputs; the pipeline is deterministic, as the Pass-2 exact reproduction of `v05` showed. Any code change after an abort needs a new auditor pass before re-execution.
+3. **After the run:**
+   - commit the output JSON unedited;
+   - report every endpoint verbatim under the all-primary rule, including failures;
+   - make no post-hoc endpoint substitution or added analysis claimed as confirmatory.
+4. **`VAULT_FINAL`** stays sealed and out of scope until `AUDIT 2`.
+
+
+---
+
+## Track 03 (`03_weft_repair`) — `AUDIT 1`, Pass 4 (diff-only) — 2026-12-04 — Verdict: **GO on unsealing `VAL_DEV`** (one-shot, SHA `1eec3f69…`)
+
+- **Audited:** frozen `9c816cb` vs `e846ccd`. The working tree is clean for `workspaces/03_weft_repair/**`. Handoff: `HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS4.md`; the auditor confirmed it exists and did not otherwise review it. Prior steers to verify: T03-S25 [BLOCKING] and the T03-S26 [WORDING] riders.
+- **Diff scope: PASS.** `git diff --stat e846ccd..9c816cb -- workspaces/03_weft_repair/` lists exactly 5 files:
+  - `v03_val_dev_confirmatory.py`
+  - `v03_dev_dryrun_confirmatory.json`
+  - `SPLIT_PROTOCOL.md` (one dated 19:05 amendment line, §3C, §5)
+  - `LAB_NOTEBOOK.md` (Entry 005 appended only)
+  - `STATUS.md`
+
+  `weft_phys.py` and `v01_frozen_dev_sbs2_sbs13_template.json` (`9e0430e2…`) are unchanged. Other repo changes in the range belong to Tracks 01/04/tier2 and are out of scope.
+- **SHA lock: PASS.** `sha256sum` of the working-tree script and of the committed blob both give `1eec3f695b29b1b6ce0f2e4e7d866b0218afdd2da8464991593bb1ed0a59d7ee`. This equals §3C and the §5 text.
+- **Reproduction (auditor-run, `git archive 9c816cb` → `/tmp/t03p4`, committed dry-run JSON removed before the run):** `--split dev` exits 0, and the regenerated `v03_dev_dryrun_confirmatory.json` has **0 differences** from the committed file. `--split val_dev` without the flag raises `SEALED` before any I/O.
+- **Parity verifier:** 79/79 PASS.
+
+### Vault Seal — **PASS** (stat metadata only, 19:10 UTC)
+- `1000g_30x_chr18`/`chr20`: atime 2026-12-02 22:54, unchanged.
+- PCAWG `validation/*`: unchanged since Pass 2 (only `SBS2`/`SBS13` show 11:10:45, already attributed).
+- nonPCAWG data: unchanged. `manifest.json` still shows 13:36:11 (closed in Pass 3).
+- No sealed-token file has a new atime.
+
+### Disposition
+| Steer | Status at `9c816cb` |
+|---|---|
+| **S25 [BLOCKING]** | **VERIFIED.** H3 now uses `se_cons = max(se_model, se_donor_jackknife)` (`v03:467-490`). The SE is a delete-1 donor jackknife over all K=91 donors in the dd. The per-donor tensor is laid out as (donor, tri, arm, cell) with arm = cond·2+grp, which matches `build_stratified_factorial_tables`. `se_cons` enters both TOST arms and the CI. The jackknife SE of 0.0921 is more conservative than the auditor's donor bootstrap (0.0879). DEV: Δγ = +0.1006 ± 0.0921, CI [−0.0799, +0.2811], TOST p = 0.0152, which passes as the largest p in Holm. The SE is labelled `se_donor_jackknife_cr1`; a delete-1 jackknife is CR3-like, which is conservative. |
+| S26.1 | **VERIFIED.** Exact 2^K enumeration when K ≤ 20; DEV H1a p = 6.104e-5, matching the auditor. At K = 20 the sign matrix is about 168 MB, which is acceptable. |
+| S26.2 | **VERIFIED.** `K_eff` 4.90 / 4.76 and `n_pos_donors` 14/14 and 6/14 match the auditor probe. |
+| S26.3 | **VERIFIED.** The docstring now says analytic CR1, and the key is renamed `se_cr1`. |
+| S26.4 | **VERIFIED.** H1b is worded as a one-sided `γ < +0.25` bound in §5, STATUS and the code comment. |
+| S26.5 | **VERIFIED.** The `K_inf < 2` path returns every key that `p_raw` and `decisions` read (`K_inf_donors`, `gamma_hat`, `p_1s_pos_t`, `p_upper_lt_025_t`), so it yields a FAIL instead of a crash. |
+| S26.6 | **VERIFIED.** The no-overwrite guard runs before any input is read. The runtime SHA256s of the MAF, the probability CSV and the target VCF are recorded. DEV values: MAF `64727fff…`, CSV `4c4939f0…`, chr22 VCF `38a6dc53…`. |
+| S26.7 | **VERIFIED.** H2a/H2b are tagged `unclustered_model_chi2` in the JSON, §5 and the code. |
+| S26.8 | **VERIFIED.** Entry 005 is appended. |
+
+### Residue ([WORDING], non-gating; fix at AUDIT 2)
+- **[T03-S27] [WORDING]**
+  1. `verify_audit1_pass2_parity.py` was not updated for Pass 4. It still reads the Pass-3 handoff and does not check the new H3 keys (`se_donor_jackknife_cr1` 0.0921, `p_tost` 0.01519) or `signflip_mode`. It passes only because it checks unchanged tokens.
+  2. Notebook Entry 004 (L164) still says "100% numeric parity"; this is historical, so add a callout.
+  3. The one-shot guard blocks overwrite but not a rerun after a mid-run crash. Any `VAL_DEV` rerun must be disclosed with its log.
+  4. The 4 Pass-2 partial waivers (S5/S8/S10/S18) are **still not in `AUDIT_STATE.md`**. Only O.J.R. can enter them.
+
+### Instructions binding the `VAL_DEV` run (for AUDIT 2)
+- Run **once**, at commit `9c816cb` with script SHA `1eec3f69…`, exactly as `python3 workspaces/03_weft_repair/scripts/v03_val_dev_confirmatory.py --split val_dev --confirm-audit1-go`. Commit the output JSON and console log unedited.
+- AUDIT 2 will check:
+  - `runtime_input_sha256` for the MAF and the probability CSV equals the DEV-recorded `64727fff…` and `4c4939f0…` (same files);
+  - the chr18 VCF hash is recorded;
+  - `VAULT_FINAL` (nonPCAWG, chr20) atimes are still unchanged.
+- Score only the 9 pre-registered decisions in `family1_pass_at_005` / `family2_pass_at_005` (Holm within each family at 0.05). Somatic v02b, SBS5 6-class, `VCN C>G vs C>A` and the unfactored T9 remain non-confirmatory. A `K_inf < 10` on `VAL_DEV` is a pre-registered FAIL of H1a/H1b, not a reason to amend.
+- No further `DEV` iteration on these 9 hypotheses after unsealing.
+
+### Files
+- **Read:**
+  - the full `git diff e846ccd..9c816cb` for the 5 track files (script, protocol, JSON, STATUS, notebook);
+  - diffstats for the whole repo and for `docs/audit`;
+  - SHA, parity and seal outputs.
+- **Not read:** `HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS4.md` body; unchanged files (verified unchanged via `git diff --quiet` / diffstat); sealed contents (none opened).
+- **Auditor scripts (scratchpad):** `p4.sh`, `repro4.sh`, `seal.sh`, `cmp.py`.
+
+### Go / No-Go
+**GO on unsealing `VAL_DEV`.** It is one-shot, for the 9 pre-registered tests H1a, H1b, H2a, H2b, H3, H4a, H4b, H5a and H5b, run via `v03_val_dev_confirmatory.py --split val_dev --confirm-audit1-go` at SHA `1eec3f695b29b1b6ce0f2e4e7d866b0218afdd2da8464991593bb1ed0a59d7ee`. `VAULT_FINAL` stays sealed until AUDIT 2 clears.
+
+
+---
+
+## Track 04 (`04_weft_scalefree`) — `AUDIT 1`, Pass 2 — 2026-12-04 — Verdict: **NO-GO on unsealing `VAL_DEV` (protocol-only gating; science steers resolved)**
+
+### Scope
+- **Audited:** frozen `8bdc80f` (v0.4).
+  - `git diff 8bdc80f HEAD -- workspaces/04_weft_scalefree/` is empty, and the Track 04 working tree is clean.
+  - Handoff: `HANDOFF_04_WEFT_SCALEFREE_AUDIT_1_PASS2.md`.
+- **Prior steers:** T04-S1 to T04-S13 (Pass 1).
+- **O.J.R. scoped compute waivers** on S2, S3 and S5 (rep counts, outside-site N, random-draw counts) were confirmed by O.J.R. in the audit request and are honoured below; rep counts are not re-litigated. They are **not yet entered in `AUDIT_STATE.md`**; see S20.
+- **Method:**
+  - The lead auditor verified the engine and projector diffs, `run_v04_real_dev.py`, `v04_real_dev_climb.json` and `SPLIT_PROTOCOL.md`.
+  - One read-only Opus sub-review verified `run_v04_synthetic_audit.py`, `v04_synthetic_audit.json` and the parity verifier. Its claims were spot-checked by the lead before logging.
+- **Reproducibility reruns** (read-only, DEV only, outputs not written to the repo):
+  - The lead re-ran `run_arm1b_pass2` on committed code. Output is **identical** to the JSON, excluding timing.
+  - The sub-review re-ran `run_unit_checks` (identical up to 1e-16 BLAS noise) and the full `run_deployed_boundary_suite` (408 s; every k/n for B1–B4, the 4³ dead floor and the outside-site-pair null is **bit-identical**).
+  - Probe scripts are in the auditor scratchpad only.
+
+### Vault Seal — **PASS (unchanged)**
+- v0.4 reuses the guarded v0.1/v0.2 loaders. No new raw-data reader exists.
+- Input SHA256s in the JSON match `SPLIT_PROTOCOL.md`: HARPE rep1/rep2, `psi_9nt.txt`, and the Arm-1B `.part` BED and FNA.
+- No sealed rows were opened by the auditor or the sub-review.
+
+### Pass-1 Steer Verification
+| Steer | Status | Evidence |
+|---|---|---|
+| S1 | **RESOLVED** (WORDING residue S16, S17) | v0.4 JSONs were regenerated, and reruns reproduce them from the committed code. The embedded `git_commit = e846ccd` is the *parent* commit (uncommitted tree; see S16). The parity verifier passes 29/29 and can fail, but its coverage is partial (S17). |
+| S2 | **RESOLVED within waiver** | Every v0.4 deployed `run_acm_l2` envelope panel gives ACM_env 0/100 on all 10 nulls (CP95 upper 0.036). The oracle WEFT_ANOVA fails on every null (0.23–1.00); Carlson_raw and ACM_noLD fail at 1.00 on N10. Rates are reported per null with CP intervals. Tier-2 GE is explicitly scoped as empirically calibrated (N04 GE_SD 0.13). Null3A and Null3B GE3_SD (0.14/0.18) are disclosed. |
+| S3 | **RESOLVED within waiver** (WORDING residue S18) | The deployed `run_acm_l2`/`run_acm_3way` paths run with a fresh seed (`20260401`, first appearing in `8bdc80f`) and the deployed κ (no literal 2.8). B4 env = 19/500 = 0.038 (plugin oracle 0.094). 4³ dead floor env = 6/200 = 0.030 (plugin 0.065). The outside-site-pair null was run. |
+| S4 | **RESOLVED** | `absorbed`/`capped`/`n_cap_scan_extra` were added, and `converged=False` is set at the cap (`scalefree_engine.py` diff). HARPE reports 35 absorbed + 84 cap-scan, `capped=True`. The docstring no longer claims exact Romano-Wolf. |
+| S5 | **RESOLVED within waiver** (pre-registration residue S15) | True nested CV (`run_v04_real_dev.py:212-420`): selection, the OOF guard and the inner 3-fold ridge grid are all fitted on outer `tr` only. Arms: all pairs, 3-mer counts, all candidate triads, random triads. Fold-SE is reported. The WEFT-selection superiority claim is withdrawn, which fits the data: M7 ≤ M5 everywhere and M7 ≈ 0 on brca2/ikbkap. |
+| S6 | **RESOLVED** | HARPE O3 is reported above the saturated all-171-pair O2 baseline (M3 = 0.3082). M5 − M3 = +0.0241 ± 0.0015 and M4 (3-mer) − M3 = +0.0110 ± 0.0005. |
+| S7 | **RESOLVED** | ACM3_add and ACM3_pair run on identical (μ, W) from pairwise-mode stats, with a pair warm-start from the add projection and an `assert` on nesting (`run_v04_real_dev.py:445-467`). Draw-index seeding is in C and Python. Interior-active 4³ rank is reported. The strong 200-start search applies to the observed statistic only; the bootstrap keeps 2 starts, which errs conservative given that projector error only overstates SSE. HARPE 0/17 at envelope; ikbkap `[-1,3,5]` (p_env B1000 = 0.013, 9/64 interior-active) is correctly labelled exploratory. |
+| S8 | **RESOLVED** | Relabelled `anova_only_unresolved` in code and JSON. |
+| S9 | **PARTIALLY RESOLVED → S14, S15** | SHA256s, DEV counts and the H1–H4 plan were added. There is still no frozen `VAL_DEV` runner, and the comparators need amendment. |
+| S10 | **RESOLVED** (literal residue S17) | Partial BED disclosed in the protocol and JSON (`bed_is_partial_prefix: true`). Post-hoc biology was dropped; Tier-2 Arm-1B hits are exploratory. |
+| S11 | **RESOLVED in reporting** (pre-registration residue S15) | Raw and WEFT-balanced Carlson are both reported. |
+| S12 | **RESOLVED** | Scott LP is renamed "zero-distance shortcut" with scale-relative tie tolerance 1e-8·span and margin cutoff 1e-6. The GMS docstring now says "empirically calibrated", and `se_pool` was removed. |
+| S13 | **RESOLVED** | 2-way `n_c < 2` cells are masked in the stats and the bootstrap. The unit test `var[0,0] > 1e9·median` would have failed on the old code. Nit: the comment calls `1e12·max(v_med, 1)` "scale-invariant", but it is not when v_med < 1. Harmless. |
+
+### New Steers (Pass 2)
+
+- **[T04-S14] [BLOCKING] Commit a frozen `VAL_DEV` runner and dry-run it on `DEV` before unsealing (cf. T03-S20/S21).**
+  - **Why:** no `VAL_DEV` script exists. Every committed loader hard-skips `bucket >= 2` (`run_v01_real_arm1b.py:74,91`; `run_v02_real_dev.py:103`), and the Arm-1B guard aborts on `DC3000`. Running H1–H4 would therefore require new, unaudited loader code written *after* unsealing.
+  - **Required contents of `scripts/run_v04_val_dev.py`:**
+    - **Selection:** select `bucket == 2` only.
+    - **Vault exclusion:** keep `bucket == 3` as the first-line exclusion.
+    - **Arm-1B guard:**
+      - relax only the `DC3000`/`NC_004578` tokens;
+      - keep `BCWT`, `BCWGA`, `kp_*`;
+      - name the exact `DC3000WGA_Dorado.bed` source (repository record and URL);
+      - record and commit its SHA256 *before* the first parse.
+    - **Frozen settings, hard-coded:** H1–H4 parameters, the B values, the frozen pair lists and the seeds.
+    - **Output:** it writes a single `v05_val_dev.json` containing its own script SHA256.
+  - **Dry run:** run it with `--split dev` on DEV; it must reproduce the committed DEV numbers for H1/H2/H4 (and the H3 arm structure). Commit the dry-run output.
+
+- **[T04-S15] [BLOCKING] Amend three H1–H3 comparators in `SPLIT_PROTOCOL.md` §4 before unsealing (verifies S5/S11 in the pre-registration).**
+  1. **H3 3-mer comparator.** H3's O3 criterion `ΔR²(M5 − M3) > 0.01` can be met by position-agnostic 3-mer composition alone: on DEV, M4 − M3 = +0.0110 (HARPE), +0.0100 (smn1) and +0.0072 (brca2). Add **`ΔR²(M5 − M4) > 0`** (positional O3 beats 3-mer counts) on the same contexts. DEV values are +0.0132 / +0.0135 / +0.0154, so this is not a moving goalpost.
+     - State that H3 is a within-`VAL_DEV` nested refit using the frozen seed and grids.
+     - Report the fold SE. smn1 DEV M5 − M3 = 0.0235 ± 0.0104; at about half the N, H3 is underpowered on smn1. That is the builder's risk, and it should be recorded as such.
+  2. **Balanced Carlson in H1/H2.** The "total ACM hits > / ≥ raw Carlson" conjunct uses the weaker baseline. Per S11, make the **WEFT-balanced Carlson** the criterion comparator, or require both. DEV: HARPE 49 vs 35 raw / 41 balanced; smn1 6 vs 1 / 5.
+  3. **Label H3 as method-agnostic.** H3 confirms that positional O3 signal exists. It does not confirm anything WEFT-specific, because M5 is an unselected ridge arm. Label it so in the claims table.
+
+- **[T04-S16] [WORDING] Provenance.**
+  - Both v0.4 JSONs embed `git_commit = e846ccd` (a Track 03 parent commit). The runs used an uncommitted tree, and `get_git_commit()` records HEAD with no dirty flag.
+  - Mitigated: the auditor reruns above reproduce Arm-1B, the unit checks and the full deployed boundary suite exactly from `8bdc80f`.
+  - **Required:** record `git status --porcelain`, a dirty flag and per-script SHA256 in every JSON. Stop describing the field as "commit provenance embedded".
+
+- **[T04-S17] [WORDING] Literal drift and parity-verifier coverage.**
+  - **Arm-1B thinned count:** `SPLIT_PROTOCOL.md:14` says "`23,647` thinned sites", while the JSON says `n_thinned = 25029`. This is a hand-typed literal.
+  - **What the verifier checks** (29/29 PASS): only the five boundary `env =` rates, two GE3_SD rates and the literal `"0/100"`, using substring matches (`"env = 0.000"` also matches `ACM3_pair_env = 0.000`).
+  - **What it does not check:** plugin/GMS rates, per-null GE_SD/Unified_SD, the alternatives, the Null3 ACM3/OLS3 rates, the outside-site null, the real-data numbers, or `SPLIT_PROTOCOL` counts.
+  - The sub-review checked every §2A number by hand, and all match.
+  - **Required:** parse `key = value` per scenario and cover §2B and the protocol counts.
+
+- **[T04-S18] [WORDING] Undisclosed or uncommented calibration residue.**
+  - **Outside-site-pair null:** `ACM2_env = 2/25 = 0.080` (CP95 [0.010, 0.260]) is listed neutrally. State it as "not certified at R = 25".
+    - A sub-review probe of the deployed `run_acm_l2` at N = 213,000 gave 0/6 rejections, with T_obs ≈ 0 in 5 of 6 reps. So the leakage does not appear to grow with N, and H1 looks unexposed (inference, 6 reps).
+    - The 3-way arm received the oracle nuisance pair list; HARPE uses the data-selected `absorbed` pairs. Disclose this.
+  - **Null3A/3B ACM3_pair:** these runs reuse `mode="additive"` stats (`run_v04_synthetic_audit.py:525-539`), whereas the deployed path uses `mode="pairwise"`. A probe gave about 3.5× larger maxT on the deployed path, but p was still 0.93–1.0 (4 reps). ACM3 is exploratory, so this does not gate.
+  - **Other residue:**
+    - Null3A naive oracle `phi1_GE3 = 0.12` is *below* `GE3_SD = 0.14`, and the docstring's "fails on BOTH" is false. OLS3 does fail at 1.00.
+    - Alt1 `GE_SD_off = 0.10` (5/50) is omitted.
+    - GMS-alone B2 = 0.067 is undisclosed (not deployed alone).
+
+- **[T04-S19] [WORDING] HARPE arm label.** `M7_O2_plus_infold_top5_GE3` selects triads with a diagonal-variance score on M3 residuals (`run_v04_real_dev.py:371-381`), not GE-WEFT. Rename it (e.g., `M7_infold_top5_score`). Wong M7 does use GE-WEFT-3way.
+
+- **[T04-S20] [WORDING] Governance bookkeeping.** O.J.R. should enter the three scoped waivers (S2, S3, S5) in `AUDIT_STATE.md`. The board also still shows Track 04 as `TOY_GATE — QUEUED v0.0`.
+
+### Scope Drift
+- None.
+
+### Files
+- **Lead auditor, read in full:**
+  - Pass-2 handoff, `SPLIT_PROTOCOL.md`, `STATUS.md`;
+  - `git diff 0dd5496 8bdc80f` of `scalefree_engine.py` and `acm_cone_3way.py`;
+  - `run_v04_real_dev.py` L95-520, plus grep of the remainder.
+- **Lead auditor, read in part:**
+  - `run_v04_real_dev.py` L560-600, 700-735;
+  - `run_v04_synthetic_audit.py` L520-548;
+  - `v04_real_dev_climb.json` (programmatic: provenance, HARPE, Wong ×3, Arm-1B).
+- **Sub-review, read in full:** `run_v04_synthetic_audit.py`, `v04_synthetic_audit.json`, `verify_audit1_pass2_parity.py`, the handoff.
+- **Not read:**
+  - `LAB_NOTEBOOK.md` Entry 004 in full (grep only);
+  - `run_v04_real_dev.py` L520-560 and L600-700 (HARPE/Wong wrappers outside the cited lines);
+  - `acm_cone.py` (unchanged since Pass 1);
+  - `docs/DEV_INSIGHTS.md`, `META_PLAN.md`.
+- **Inference:** S18 N = 213k outside-site probe (6 reps); Null3 deployed-path probe (4 reps).
+
+### Go / No-Go
+**NO-GO on unsealing `VAL_DEV`, gated only by T04-S14 and T04-S15.**
+- Both are protocol and engineering items: a frozen, DEV-dry-run `VAL_DEV` runner, and three comparator amendments in §4. No new science is required.
+- Every Pass-1 science steer (S1–S8, S10–S13) is resolved, within O.J.R.'s waivers.
+- The engine is reproducible from the frozen commit.
+- **Pass 3:** a short check of S14 and S15. The WORDING residue (S16–S20) should be fixed but does not gate unsealing.
+- **What is established:** Tier-1 ACM-L2 2-way FWER control on all 10 monotone nulls and on the deployed dead-floor boundaries (within waiver), and a clean vault.
+- **Confirmable headline for AUDIT 2:** H1/H2 replication of frozen ACM-L2 certified pairs, and H4 Arm-1B zeroing. Order-3 claims are exploratory or method-agnostic (H3).
+
+
+---
+
+## Track 03 (`03_weft_repair`) — `AUDIT 2` (`VAL_DEV` replication) — 2026-12-04 — Verdict: **GO (VAL_DEV replication confirmed, 9/9 pre-registered PASS)**; `VAULT_FINAL` stays sealed pending a pre-registration check (see below)
+
+- **Audited:** frozen `c3348a4` (HEAD for Track 03; working tree clean for `workspaces/03_weft_repair/**`). Commits since the AUDIT 1 GO (`9c816cb`):
+  - `258692d` adds the result JSON, the verifier, STATUS, notebook Entry 006 and the AUDIT 2 handoff;
+  - `c3348a4` adds the console log only.
+- **Script integrity: PASS.** `v03_val_dev_confirmatory.py` is byte-identical to `1eec3f69…` in both the working tree and the committed blob. `git diff --quiet 9c816cb c3348a4` shows the script, `weft_phys.py` and the frozen template unchanged.
+- **Artifacts: PASS.**
+  - The committed `v03_val_dev_confirmatory.json` (`8aa8be4b…`) and `.log` (`02782491…`) equal the working tree.
+  - The log is exactly the script's stdout (2 load lines, summary, `[SAVED]`).
+  - The JSON and log share the identical mtime 19:21:10.372. That is consistent with `tee` capture inside one kernel coarse-clock tick, since the `[SAVED]` line prints right after the JSON write.
+- **Auditor reproduction: PASS (0 differences).**
+  - `git archive c3348a4` → `/tmp/t03a2`, with the committed JSON moved aside so the one-shot guard would not refuse; then `--split val_dev --confirm-audit1-go`.
+  - The regenerated JSON has **0 differences** from the committed one; runtime is excluded from the comparison.
+  - VAL_DEV is already unsealed for these 9 hypotheses, and this re-read only confirms provenance; it is not a new analysis. The output went to `/tmp` only.
+- **Runtime input SHAs: PASS.** MAF `64727fff…` and probability CSV `4c4939f0…` equal the DEV dry-run values. The chr18 VCF hash `a7e90d65…` is recorded.
+- **Decisions independently recomputed: PASS.** Holm by hand, Family 1: H2b ×5, H2a ×4, H1a ×3, H1b ×2, H3 ×1. Family 2: H5b ×4, H4b ×3, H5a ×2, H4a ×1. All stored adjusted p-values match.
+  - Directional and auxiliary rules hold: H1a γ>0 with K_inf = 12 ≥ 10; H1b K_inf = 12; H4a/H4b `rc_even_dominates`; H5a/H5b Z>0.
+- **Parity verifier:** **105/105 PASS**. It now covers the Pass-4 DEV H3 keys, all 9 VAL_DEV values, MAF/CSV SHA parity, and handoff/STATUS tokens. It remains a regression check against literals, which is acceptable as described.
+
+### One-shot provenance & Vault Seal
+- **VAL_DEV read once (consistent evidence):** the `1000g_30x_chr18` atime moved from 2026-12-02 22:54 to **2026-12-04 19:20:23.17**, i.e. at run start (19:21:10 − 47.8 s). Under relatime, any earlier read would have updated it, so **no pre-run read of chr18 occurred**.
+  - A rerun after 19:20:23 would not move atime, so atime alone cannot exclude it. However:
+    - no other `v03_val_dev_confirmatory*` output exists under `/home/oliver` or `/tmp`, except the auditor's own copies;
+    - the overwrite guard was in force;
+    - the committed JSON is byte-reproducible.
+  - The auditor's reproduction (≈19:3x) is itself a second read and is disclosed here.
+- PCAWG `validation/` cohort files: no reads after 11:10:45. The script reads the shared MAF, not these files.
+- **`VAULT_FINAL`: PASS (physically sealed).**
+  - `1000g_30x_chr20` atime is 2026-12-02 22:54, unchanged after the auditor's reproduction.
+  - No nonPCAWG file has an atime after 13:36:11 (the `manifest.json` read already closed in Pass 3).
+  - The latest nonPCAWG atime is still 13:36:11.
+
+### Disposition of T03-S27
+| Item | Status |
+|---|---|
+| S27.1 verifier | **VERIFIED.** It now covers Pass-4 H3 keys, `signflip_mode`, all 9 VAL_DEV values and MAF/CSV parity, and reads the AUDIT 2 handoff. |
+| S27.2 Entry 004 callout | **VERIFIED.** |
+| S27.3 rerun disclosure | **VERIFIED.** No rerun is claimed, and the evidence above is consistent with a single builder run. |
+| S27.4 waivers in `AUDIT_STATE.md` | **OPEN.** O.J.R. only; still pending. |
+
+### Scientific Assessment of the Replication
+- **H1a replicates strongly:** γ̂ = +0.824 on VAL_DEV vs +0.926 on DEV, with 11 of 12 informative donors positive. The honest anchor is the **exact 2^12 sign-flip p = 4.9e-4**, which still clears Holm (×3 → 1.5e-3); the t_11 p of 2.8e-8 overstates it.
+  - Clustering: K_eff = 3.4, and `se_cr1` (0.040) fell below the model SE, so `se_cons` = model SE.
+- **H1b:** γ̂ = −0.006, CI [−0.146, +0.135], 5/12 donors positive. The pre-registered claim is only γ < +0.25. Descriptively the CI is two-sided-tight around 0, but that is not a pre-registered equivalence claim.
+- **H2a/H2b:** T = 307.5 / 408.2, unclustered model χ². On DEV, dropping the top donors left them more than 100 above threshold, so they are robust in practice, but they remain labelled unclustered.
+- **H3 (the weakest link):**
+  - The TOST passes (p = 0.013) **against the lower margin**.
+  - The point estimate **reversed sign** (DEV +0.101 ± 0.092 → VAL_DEV −0.141 ± 0.072). The between-split difference is z ≈ 2.07 (0.241 / 0.117).
+  - The VAL_DEV 95% CI [−0.281, −0.0006] only just excludes 0; this is post hoc and nominal.
+  - What is confirmed: lag–lead modulation of the (+2,+3) template is bounded within ±0.30 template units, about 36% of the H1a contrast. **Neither "no replication-strand effect" nor "leading > lagging" is supported.** The HeLa tissue mismatch still applies.
+- **H4a/H4b/H5a/H5b:** all replicate with larger statistics on chr18, a chromosome about 1.5× larger. RC-even dominance holds at both pairs.
+  - These are **same-individual, different-chromosome** replications: the 1000G samples are shared with chr22.
+  - The secondary `VCN C>G vs C>A` Z = −1.47 is *not significant*. No equivalence margin was pre-registered, so it is not "confirming" anything.
+
+### New Steers ([WORDING]; none gate this verdict)
+- **[T03-S28] [WORDING] H3 claim discipline.** STATUS, Entry 006 and the handoff must disclose:
+  - the DEV→VAL_DEV sign reversal (between-split z ≈ 2.07);
+  - that the VAL_DEV CI excludes 0 nominally;
+  - that the TOST passed on the lower margin.
+
+  State the claim as "|Δγ| < 0.30 bounded" only.
+- **[T03-S29] [WORDING] H1 strength.** Lead with the exact sign-flip p (4.9e-4, 11/12 donors) and K_eff = 3.4 next to the t_11 p. State that H1b establishes only γ < +0.25.
+- **[T03-S30] [WORDING] Secondary and provenance wording.**
+  - Replace "cleanly null … confirming transition-vs-transversion separation" (handoff §1, Entry 006) with "not significant (no pre-registered equivalence margin)".
+  - Restate "same individuals, independent chromosome" next to the Family 2 results in STATUS.
+  - Keep "unclustered" in every H2 citation.
+
+### Guidance: `VAULT_FINAL` pre-registration (gate before AUDIT 3)
+**VAULT_FINAL may be unsealed only by a new frozen, SHA-locked script that passes a diff-only pre-unseal check, as in Pass 4.**
+
+1. **Same 9 hypotheses, same statistics, same margins, same Holm families.** No new primary tests chosen after seeing VAL_DEV. In particular, H3 keeps TOST ±0.30. Do not tighten it, re-sign it, or swap it for a two-sided test after the sign reversal. A two-sided Δγ = 0 test may be added only as a labelled secondary.
+2. **Code:** create `v04_vault_final_confirmatory.py` as a minimal diff of v03, adding a `vault_final` split.
+   - It must regression-reproduce `v03_dev_dryrun_confirmatory.json` **and** `v03_val_dev_confirmatory.json` byte-for-byte on the shared code path. The auditor will rerun both.
+   - Add a guard so that `vault_final` reads only the named nonPCAWG and chr20 inputs.
+   - Keep the one-shot guard and runtime SHAs of every nonPCAWG input.
+3. **Family 2 (chr20):** a direct port; disclose that it is the third same-individual chromosome.
+4. **Family 1 (nonPCAWG somatic): the hard part.** Pre-register and validate *on DEV/VAL_DEV only*, without opening any nonPCAWG file:
+   - **(a) Signature assignment.** No per-mutation SigProfiler probabilities exist for nonPCAWG; only sample activities do, as parent-code file names show. Define a posterior from activities × `sigProfiler_SBS_signatures_2019_05_22.csv`, and show on PCAWG DEV/VAL_DEV that it reproduces the official P≥0.70 SBS2/SBS13 calls (report concordance and the shift in H1–H3 estimates). Pre-register the threshold.
+   - **(b) Context and masking.** The PCAWG `ref_context`/`i_repeat_masker` fields are absent. Define the genome build per sample, the 21-bp context extraction, and soft-mask repeat filtering, and validate equivalence on DEV.
+   - **(c) Artifact filters.** OxoG/REMAP/near-indel flags are absent. OxoG is a C>A (G>T) artifact, and C>A is H1a/H1b's comparison arm. Pre-register an artifact guard (e.g. excluding samples with artifact-signature activity above a threshold, or a strand-orientation check), plus a sensitivity analysis.
+   - **(d) Few clusters.** Keep `K_inf ≥ 10` as a pre-registered FAIL rule. Expect few SBS13 C>A donors; do not move the floor after unsealing.
+   - **(e) H3 genome builds.** The HeLa RFD track is hg19; pre-register the liftover or build restriction.
+   - **(f) Scope.** Use WGS only for Family 1. If used at all, WES is a separate, labelled exploratory family (different territory and ±100 bp windows).
+   - **(g) Inputs.** Do not use the parent WEFT pre-extracted `nonpcawg/cohorts/wgs|wes/*.tsv.gz` matched windows as inputs; they use a different construction.
+5. **Parser development without unsealing.** Write the nonPCAWG parser from the schema in parent code (`WEFT/benchmarks/a1_nonpcawg_extract.py`). Any `head`/`zcat` probe of a nonPCAWG file counts as an unseal and must be logged.
+6. **Voluntary ledger:** parent WEFT v1 evaluated the unfactored SBS2 vs SBS13 T9 on nonPCAWG. Under the within-track ruling this does not burn H1–H3, but keep the T9 non-confirmatory as in §4.
+
+### Files
+- **Read:**
+  - the AUDIT 2 handoff (full);
+  - `v03_val_dev_confirmatory.json` and `.log` (full);
+  - the diff `9c816cb..c3348a4` for STATUS, LAB_NOTEBOOK and the verifier;
+  - SHA, diffstat, parity and stat outputs.
+- **Auditor scripts (scratchpad):** `a2.sh`, `a2b.sh`, `repro_a2.sh`, `cmp.py`.
+- **Not read:** unchanged files; `AUDIT_STATE.md` was not re-read this pass. No VAULT_FINAL contents were opened, and the only VAL_DEV read was the disclosed reproduction.
+- **Inference:** the claim that nonPCAWG has no per-mutation probabilities rests on parent-code file names (`…signatures_in_samples…`), not on opening the files.
+
+### Go / No-Go
+**AUDIT 2: GO.** The `VAL_DEV` replication of all 9 pre-registered tests is confirmed:
+- the frozen script is byte-identical;
+- the output is unedited and byte-reproducible;
+- the input SHAs match DEV;
+- Holm decisions are correct;
+- `VAULT_FINAL` is physically sealed.
+
+S28–S30 are wording only. **`VAULT_FINAL` stays sealed** until a `v04` pre-registration meeting the guidance above passes an auditor pre-unseal check. AUDIT 3 then audits the single VAULT_FINAL run.
+
+
+---
+
+## Track 04 (`04_weft_scalefree`) — `AUDIT 1`, Pass 3 (diff-only) — 2026-12-04 — Verdict: **GO — `AUDIT 1` CLEARED** (Track HALTS with `VAL_DEV` sealed, per O.J.R.)
+
+### Scope
+- **Audited:** `beb4baa`, compared against Pass-2 `8bdc80f`. Handoff: `HANDOFF_04_WEFT_SCALEFREE_AUDIT_1_PASS3.md`.
+- **Steers verified:** T04-S14 and T04-S15 (gating) and T04-S16 to T04-S19 (wording).
+- **Not re-opened:** Pass-1/2 science steers (resolved at Pass 2). O.J.R.'s S2/S3/S5 compute waivers are honoured.
+- **Reads, writes and network:**
+  - The auditor ran the parity verifier read-only and computed `sha256sum` on the locked scripts.
+  - The only network access was the public Zenodo record *metadata* (`api/records/15165726`). No sealed file was downloaded or opened.
+
+### Verification
+- **(1) Byte-identity: PASS.**
+  - `git diff --stat 8bdc80f beb4baa -- workspaces/04_weft_scalefree` touches only six files: the new `run_v04_val_dev.py`, the new `v04_val_dev_dryrun.json`, `SPLIT_PROTOCOL.md`, `verify_audit1_pass2_parity.py`, `STATUS.md` and `LAB_NOTEBOOK.md`.
+  - All audited engine scripts and both `v04_*.json` are unchanged. The Track 04 tree is clean at HEAD.
+- **(2) T04-S14: RESOLVED.**
+  - **Runner hash:** `run_v04_val_dev.py` SHA256 `7cb63c89…1581` matches the §4.1 lock, and all 6 import SHA256s match the files on disk.
+  - **Vault guards:**
+    - HARPE and Wong loaders drop `bucket == 3` first; `val_dev` mode selects `bucket == 2` only (`run_v04_val_dev.py:180-211, 249-258`).
+    - In Arm-1B `val_dev` mode, only `DC3000`/`NC_004578` are relaxed. `BCWT`/`BCWGA`/`kp_wgs`/`kp_wga` still abort on paths, FASTA headers and BED contigs (`:300-363`).
+    - Arm-1B BED SHA256, MD5 and FNA SHA256 are computed before any row is parsed, and the `val_dev` MD5 mismatch aborts (`:329-335`).
+  - **Upstream lock:** the locked `DC3000WGA_Dorado.bed` MD5 `dc3fe048bba8a98f27deade67a21e178` and size `231,338,735` match Zenodo's official record metadata exactly (DOI 10.5281/zenodo.15165726). The NCBI `GCF_000007805.1` URL is locked.
+  - **One-shot guard:** `--split val_dev` requires `--confirm-audit1-go` and refuses to overwrite `v05_val_dev.json` (`main()`). See S21 for a residual gap.
+  - **Dry run:** `v04_val_dev_dryrun.json` (`--split dev`) reproduces `v04_real_dev_climb.json` **exactly** for H1–H4:
+    - H1: 49 ACM_env, 35/41 Carlson, the exact 49-pair list, top-10 replicated 10/10;
+    - H2: 6 ACM_env, 1/5 Carlson, 6/6 replicated;
+    - H3: all three nested-CV arm dictionaries identical;
+    - H4: 63 / 0, `n_thinned` 25,029.
+    - The verifier checks these by exact equality (`verify_audit1_pass2_parity.py:105-149`).
+    - Provenance honestly records `workspace_dirty: true` (runner then uncommitted), with `script_sha256` equal to the committed lock.
+- **(3) T04-S15: RESOLVED.** The §4.2 text and the runner's decision code agree on all three amendments:
+  1. **H3 3-mer comparator:** H3 adds `ΔR²(M5 − M4) > 0` on HARPE and smn1 (`o3_vs_3mer_pass`). DEV values: +0.0132 / +0.0135.
+  2. **Balanced Carlson:**
+     - H1 requires ACM > raw **and** ACM > balanced Carlson (DEV 49 > 35 and 41);
+     - H2 requires ACM ≥ both (DEV 6 ≥ 1 and 5).
+  3. **H3 labelled method-agnostic,** with the smn1 underpowering risk recorded.
+  - Also present: a single-execution rule, "secondary diagnostics cannot rescue a failed primary", and the S18 disclosures carried into §4.
+- **(4) T04-S16 to S19: RESOLVED.**
+  - **S16:** the runner records `git_head`, a dirty flag, porcelain status, and script and import SHA256s.
+  - **S17:**
+    - the protocol count is now 25,029;
+    - the verifier passes 92/92 with scenario-scoped parsing, exact dry-run parity, script-hash checks, and rejection of the stale 23,647.
+  - **S18:** the outside-site null "not certified at R = 25", the oracle-nuisance note, the Null3 additive-stats note, Null3A phi1 0.12 < 0.14, Alt1 0.10 and GMS B2 0.067 are all disclosed in §4.2 and the handoff.
+  - **S19:** HARPE M7 renamed `M7_O2_plus_infold_top5_score`.
+- **T04-S20:** still open. It is O.J.R.'s action: the root `AUDIT_STATE.md` is outside the builder's workspace. See below.
+
+### New Steers (Pass 3), non-gating
+- **[T04-S21] [WORDING] Tighten the one-shot guard before execution in the flagship repo.**
+  - **Gap:** the no-overwrite check applies only to a *completed* `v05_val_dev.json`. A run that crashes after loading `VAL_DEV` rows leaves no file, so it could be silently re-run, giving multiple looks.
+  - **Required:** write a committed or append-only `VAL_DEV_OPENED.lock` sentinel (timestamp, runner SHA256) **before** the first `bucket == 2` row is read, and abort if it exists.
+- **[T04-S22] [WORDING] Carry the lock forward into the merged flagship.**
+  - The confirmatory status of H1–H4 attaches to **this** runner and its 6 import SHA256s (`SPLIT_PROTOCOL.md` §4.1).
+  - If the `04 + 01 + 06` flagship merge changes any locked file, the import paths, or the H1–H4 constants, the plan needs a re-audited amendment **before** `VAL_DEV` is opened there.
+  - The flagship must also inherit the HARPE/Wong salts and the Arm-1B strain map unchanged. Cross-track holdout rules apply per track.
+- **Note, no steer:** the new secondary diagnostics are correctly fenced as non-rescuing:
+  - HARPE: 27% of rows have a zero in ≥1 replicate; 6/49 certified pairs touch the +17/+35 junctions; the zero-rep-excluded subset keeps 44 hits.
+  - These are worth keeping in the flagship write-up as robustness context.
+
+### Governance
+- **T04-S20 remains open for O.J.R.:**
+  - enter the three scoped waivers (S2/S3/S5) in `AUDIT_STATE.md`;
+  - update the Track 04 row, which still shows `TOY_GATE — QUEUED v0.0`, to `AUDIT 1 CLEARED — HALTED (VAL_DEV sealed)`.
+- The auditor does not apply waivers.
+
+### Files
+- **Read:**
+  - the Pass-3 handoff;
+  - `git diff 8bdc80f beb4baa` (stat, plus the full `SPLIT_PROTOCOL.md` diff);
+  - `run_v04_val_dev.py` L1-106 and L163-415, with the decision-rule and `main()` lines via grep;
+  - `verify_audit1_pass2_parity.py` (dry-run section L105-149, plus grep);
+  - `v04_val_dev_dryrun.json` (programmatic: provenance, H1–H4) against `v04_real_dev_climb.json`;
+  - Zenodo record metadata.
+- **Not read:**
+  - `run_v04_val_dev.py` H1/H2/H4 runner bodies beyond the decision lines (their outputs are verified by exact dry-run parity);
+  - `LAB_NOTEBOOK.md` Entry 005, `STATUS.md`;
+  - `docs/CROSS_FEED_NOTES.md`.
+
+### Go / No-Go
+**GO: Track 04 `AUDIT 1` is CLEARED.**
+- All gating steers (T04-S1 to S15) are resolved, the vault is sealed, and the confirmatory runner is frozen, hash-locked and dry-run-verified.
+- Per O.J.R.'s directive, Track 04 **HALTS** in `weft-hillclimb` with `VAL_DEV` and `VAULT_FINAL` sealed. The one-shot H1–H4 run is deferred to the flagship repo, subject to S21 and S22.
+
+
+---
+
+## Track 03 (`03_weft_repair`) — `VAULT_FINAL` Pre-Unseal Check — 2026-12-04 — Ruling: **GO** (one-shot `v04` at SHA `dd04cabe…`)
+
+- **Audited:** `e5e9b5e`; the Track 03 working tree is clean. Handoff: `HANDOFF_03_WEFT_REPAIR_VAULT_PREUNSEAL.md`.
+- **Integrity: PASS.**
+  - `v04_vault_final_confirmatory.py` has SHA `dd04cabee5ccd609eac7fc8e2d2fd4c1fa8a6ccd320a5457d10d75f4813eaff6` in both the working tree and the committed blob, matching §3C and §6.
+  - `v03` (`1eec3f69…`), `weft_phys.py`, the frozen template and both v03 result JSONs are byte-unchanged since `c3348a4`.
+  - Parity: 105/105.
+- **Pre-registration (§6) matches the AUDIT 2 guidance:**
+  - the same 9 tests, statistics, margins (+0.25, ±0.30) and Holm families;
+  - `K_inf ≥ 10` enforced as a FAIL in code (`v04:401-402`);
+  - H3 is unchanged, and the two-sided p is labelled `secondary_2s_p_zero`;
+  - Family 1 is WGS-only on native hg19, so the HeLa RFD track needs no liftover;
+  - the parent pre-extracted cohort windows are not used;
+  - chr20 provenance is disclosed;
+  - the one-shot flag, the no-overwrite guard and runtime SHAs of all 4 VAULT_FINAL inputs are in place.
+- **Auditor finding on the regression claim:** `v04`'s `dev`/`val_dev` modes call `v03` functions directly. The "0-difference reproduction of v03 JSONs" therefore says nothing about the new `vault_final` code, which consists of a new nonPCAWG Family-1 parser and a copied chr20 germline body. The auditor closed this gap itself with a **DEV-only smoke test** of the exact frozen functions:
+  - `scratchpad/smoke_v04.py`, run from `git archive e5e9b5e`;
+  - an I/O tripwire aborted on any `nonpcawg`/`chr20` path, and it never fired.
+
+  Results:
+  - **Family 2 port:** `run_germline_chr20` with only the chromosome string set to chr22 gives a result **identical** to the `v03` DEV `family2` block.
+  - **Family 1:** the exact `run_nonpcawg_family1` was run on the PCAWG DEV MAF re-encoded in the parent nonPCAWG simple schema, with DEV activities and the DEV-inferred W. It runs end to end through hg19 context extraction (384,998 ref matches, **0 mismatches**). It reproduces the builder's bridge **exactly**: N = 96,018; 92 samples; H1a γ = 0.9177, K_inf = 14, exact p = 6.1e-5; H1b −0.0999; H2a/H2b 240.22/397.06. H3 executes (Δγ = +0.082 ± 0.074, TOST p = 0.0017). All 5 decisions are computed.
+  - The column indices, `Type`/`SubType` and `Sample Names`/`Accuracy` match the parent extractor, which has already parsed these exact vault files end to end.
+  - **Crash and schema risk for the one-shot run: low.**
+- **T03-S28–S30: VERIFIED** in STATUS and Entry 006:
+  - H3 sign reversal, z ≈ 2.07, the nominal CI, and the claim limited to the ±0.30 bound;
+  - H1a led by the exact sign-flip p (4.883e-4, 11/12 donors, K_eff 3.40); H1b stated only as γ < +0.25;
+  - the secondary result worded "not significant"; "same individuals, independent chromosome"; H2 labelled unclustered.
+
+  Residue: the historical `HANDOFF_03_…_AUDIT_2.md:37` still says "cleanly null". STATUS and the notebook also call AUDIT 2 a "STRAIGHT GO", when it was a GO conditional on this check. Both are nits.
+- **Vault seal: PASS** (stat only, after the smoke test):
+  - `1000g_30x_chr20` atime is 2026-12-02 22:54;
+  - no nonPCAWG file has an atime after 13:36:11.
+- **Exploratory `v03_exp_radon_apobec_hairpins.py`:** DEV-only, with a `FORBIDDEN_TOKENS` guard; it does not alter the pre-registration.
+
+### New Steer
+- **[T03-S31] [WORDING] Disclosures and run discipline.** None of these gate the run; all are checked at AUDIT 3.
+  1. Run exactly `python3 -u …/v04_vault_final_confirmatory.py --split vault_final --confirm-audit2-preunseal-go`, **without `--out-path`**. `--out-path` bypasses the no-overwrite guard, and any such use counts as an extra vault read that must be disclosed. Commit the JSON and the `tee` log unedited. AUDIT 3 will check that the chr20 atime equals the run start and that no other `v04_vault_final*` outputs exist.
+  2. In nonPCAWG, the cluster unit is the **sample**, not the donor, so `K_inf` counts samples. Report the number of donors with more than one sample, if identifiable.
+  3. `ARTIFACT_SIGS = SBS43–60` includes **SBS44**, which is defective mismatch repair (MMR), not an artifact. Excluding it is conservative but must be disclosed.
+  4. The posterior bridge used an EM-inferred W. DEV concordance is in-sample for W; VAL_DEV (0.946) is out-of-sample. The real COSMIC reference CSV is untested until the run (inference: the PCAWG probabilities were themselves made with COSMIC v3 profiles). Report the `qc_counts` and the number of Bayes-assigned keys.
+  5. Restate in §6 that the `dev`/`val_dev` regression covers only `v03` code, and cite the auditor smoke test above.
+
+### Ruling
+**GO.** O.J.R. may authorize the single `VAULT_FINAL` execution of `v04_vault_final_confirmatory.py --split vault_final --confirm-audit2-preunseal-go` at commit `e5e9b5e`, SHA `dd04cabe…`. Score only the 9 pre-registered decisions. A `K_inf < 10` result is a FAIL and is not grounds for amendment. AUDIT 3 audits that run.
+
+
+---
+
+## Track 03 (`03_weft_repair`) — AUDIT 3 (`VAULT_FINAL` One-Shot Confirmation + Promotion Clearance) — 2026-12-04 — Verdict: **GO for promotion** (scoped to the 9 pre-registered claims)
+
+- **Audited:** commit `5bfa3a8`. HEAD is `5bfa3a8`, and the Track 03 working tree is clean. Handoff: `HANDOFF_03_WEFT_REPAIR_AUDIT_3.md`.
+- **Files read:**
+  - the handoff;
+  - `results/v04_vault_final_confirmatory.json` (full) and `.log` (full);
+  - `git diff e5e9b5e..5bfa3a8` of `SPLIT_PROTOCOL.md`, `STATUS.md` and `LAB_NOTEBOOK.md` (full);
+  - `git log` and diffstat for the track;
+  - output of `verify_audit1_pass2_parity.py`.
+- **Files not read:** the v04 and v03 script bodies were not re-read this pass. They are byte-identical to the pre-unseal audit (`e5e9b5e`), which read them in full. Root `AUDIT_STATE.md` was only grepped; no other tracks were read.
+- **Vault contents:** never opened by the auditor except through the frozen script in the isolated reproduction below. Every other vault check used `stat` or `find` only.
+
+### 1. Frozen-code lock — PASS
+- `v04_vault_final_confirmatory.py` has SHA256 `dd04cabee5ccd609eac7fc8e2d2fd4c1fa8a6ccd320a5457d10d75f4813eaff6` in both the working tree and the `5bfa3a8` blob.
+- `git diff --quiet e5e9b5e 5bfa3a8` is clean on all of these:
+  - `scripts/` (v03 `1eec3f69…`, `weft_phys.py`, the verifier);
+  - the frozen template;
+  - `v03_val_dev_confirmatory.json`.
+- `5bfa3a8` is the only Track 03 commit after `e5e9b5e`. It touches exactly five files: the notebook, STATUS, the two v04 outputs, and §6 of the protocol (235 insertions, 9 deletions).
+
+### 2. One-shot execution integrity — PASS
+- **Outputs are unedited.**
+  - The committed JSON and log are byte-identical to the working tree (`cmp`).
+  - Both have the same mtime, `20:03:28.239`, which fits a `tee`'d log closed at the same instant as the JSON write.
+  - Both outputs first appear in `5bfa3a8`, so there is no earlier commit history for them.
+- **The chr20 read matches the run.**
+  - The `1000g_30x_chr20` atime is `20:02:26.43`.
+  - The JSON was written at `20:03:28.24`, and the run took `61.97 s`, which puts the run start at about `20:02:26.27`. The atime falls within 0.2 s of that.
+  - Before this run, the chr20 atime was 2026-12-02 22:54, as recorded at the pre-unseal check.
+- **No other runs.** A `find` across `/home/oliver` and `/tmp` turns up only the two committed `v04_vault_final*` outputs, before the auditor's reproduction. The chr18 atime is unchanged at 19:20:23.
+- **The nonPCAWG atime is not evidence either way.**
+  - Under `relatime`, an atime that is newer than mtime and less than 24 h old is not updated. The nonPCAWG files were last read 2026-12-03 22:14–22:55, so a read at 20:02 on 12-04 would leave the atime unchanged.
+  - Provenance for the nonPCAWG read therefore rests on the four runtime SHA256s in the JSON (`38a5bb23…`, `8dcb1f15…`, `511dc55b…`, `60fef2bb…`) and on the reproduction below, not on atime.
+- **The command was exact.** The log shows the default save path, and no `--out-path` was used, which satisfies T03-S31(1).
+- **Auditor reproduction:** **byte-exact.** This happened after all the stat checks above. It is a disclosed auditor re-read of the now-unsealed vault and is not a builder run.
+  - **Setup:** `git archive 5bfa3a8` was extracted to `/tmp/t03a3`, and the committed JSON was moved aside so the one-shot guard would not block the run.
+  - **Command:** the exact command, without `--out-path`. The output went only to `/tmp`.
+  - **Result:** the script SHA is `dd04cabe…`. The decisions and Holm p-values are identical, and a recursive JSON comparison finds **0 differences** excluding `runtime_sec`. That includes all four runtime input SHAs and every `qc_counts` value.
+  - **Runtime:** 833 s, against 62 s originally, because the host was under heavy concurrent load.
+  - **Repo untouched:** the repo outputs keep their 20:03:28.239 mtime. From now on, the chr20 and nonPCAWG atimes reflect this auditor read, at about 20:20–20:35 on 2026-12-04.
+
+### 3. Decisions — 9/9 PASS, recomputed by hand from the raw p-values in the JSON
+- **Family 1 (Holm across 5):**
+
+  | Rank | Test | Raw p | Multiplier | Holm p | Decision |
+  |---|---|---|---|---|---|
+  | 1 | H2b | 2.878e-299 | ×5 | 1.439e-298 | PASS |
+  | 2 | H2a | 1.035e-172 | ×4 | 4.14e-172 | PASS |
+  | 3 | H1a | 1.686e-36 | ×3 | 5.058e-36 | PASS |
+  | 4 | H3 | 2.523e-13 | ×2 | 5.046e-13 | PASS |
+  | 5 | H1b | 1.681e-7 | ×1 | 1.681e-7 | PASS |
+
+  - Every Holm p is monotone and matches the JSON.
+  - The H1a direction is γ > 0 (CI [0.582, 0.693]). `K_inf` is 78 and 77, both above the floor of 10. `se_cons = max(model, CR1)` is applied, and the CR1 value (0.0278) is the binding one.
+  - The H3 lag sign is +1, as pre-registered, and TOST uses `se_cons = max(0.0366, 0.0362)`.
+- **Family 2 (Holm across 4):**
+
+  | Rank | Test | Raw p | Multiplier | Holm p | Decision |
+  |---|---|---|---|---|---|
+  | 1 | H4b | 9.642e-19 | ×4 | 3.857e-18 | PASS |
+  | 2 | H5a | 1.831e-12 | ×3 | 5.493e-12 | PASS |
+  | 3 | H5b | 3.744e-12 | ×2 | 7.488e-12 | PASS |
+  | 4 | H4a | 4.765e-5 | ×1 | 4.765e-5 | PASS |
+
+  - The auxiliary condition `rc_even_dominates` holds for both H4 tests: 42.18 > 7.51 and 89.67 > 26.55.
+  - Both H5 Z-statistics are positive, in the pre-registered direction.
+- **Parity:** `verify_audit1_pass2_parity.py` passes 105/105. It does not cover the v04 VAULT_FINAL values; see T03-S32(6).
+- **Across splits:** 27/27 pre-registered decisions pass across DEV → VAL_DEV → VAULT_FINAL.
+
+### 4. Prior steers — T03-S31 VERIFIED
+1. One-shot without `--out-path`: verified in §2 above.
+2. The cluster unit is the sample. This is disclosed in the handoff, in STATUS and in Entry 008. The multi-sample donor count was not parsed; this is disclosed as a limitation, which is acceptable.
+3. Exclusion of SBS44 as an artifact signature is disclosed in all three documents.
+4. The EM-inferred W versus the COSMIC CSV is disclosed. All five `qc_counts` are reported.
+   - `ref_mismatch` is 46 out of 1,198,399 (3.8e-5), so the hg19 context is sound.
+   - The number of Bayes-assigned keys was not serialized; this is disclosed.
+5. The §6 note restates that the regression covers only v03, and cites the auditor smoke test. Verified in the diff.
+
+Nits from the pre-unseal check: "STRAIGHT GO" is corrected to "GO (conditional on pre-unseal check)" in both STATUS and the notebook. All earlier Track 03 steers (S1–S30) stand as previously verified. The Pass-2 waivers (S5, S8, S10 and S18) are not re-litigated.
+
+### 5. Scientific stress-test (high-leverage points)
+- **H1b no longer looks null.**
+  - On the larger cohort, γ = +0.105 ± 0.026 (CI [0.054, 0.157], two-sided p = 1.2e-4, 47/77 samples positive; the MC sign-flip p of 1.0e-3 is near its floor).
+  - The pre-registered claim is only that γ < +0.25, and that passes.
+  - The DEV and VAL_DEV estimates (−0.103 and −0.006) were consistent with zero. VAULT_FINAL is not.
+  - So the defensible statement is "C>A shares at most a small (< 0.25 log-odds) part of the C>G (+2,+3) context preference, and on nonPCAWG that part is detectably non-zero." It is **not** "C>A is context-neutral."
+- **The ~86%/~14% decomposition in handoff §2.6 is post hoc.**
+  - It reads as the ratio 0.105 / (0.638 + 0.105), which assumes the contrasts add on the log-odds scale. That additivity was never pre-registered or tested.
+  - It mixes estimates with different `K_inf` and different weights.
+  - The attribution to "Petljak 2022" is the builder's own cross-reference to the Track 03 `v02_petljak_causal_ko` result, not something the auditor checked.
+  - It must not appear as a confirmed finding.
+- **H1a attenuates across splits.** The estimate falls from 0.926 (DEV) to 0.824 (VAL_DEV) to **0.638** (VAULT_FINAL). The VAULT_FINAL 95% CI [0.582, 0.693] excludes both earlier point estimates.
+  - The direction and existence replicate decisively.
+  - The magnitude is cohort-dependent. Possible reasons include the nonPCAWG mix of tumour types, the sample-level clustering, and the different posterior route via the COSMIC CSV.
+  - Report the VAULT_FINAL estimate (or a range) as the size, not the DEV estimate.
+- **Effective sample size.** K_eff is 19.2 out of K_inf 78, so the weights are concentrated. The t_77 p-value (1.7e-36) rests on 77 df with sample-level clustering.
+  - Multi-sample donors could deflate the CR1 SE. The MC sign-flip p of 5.0e-4 is the floor of B = 2000, not an exact tail.
+  - The conclusion is robust in any case: with t = 22.97, even df ≈ 18 gives p far below 1e-10. This last figure is an auditor calculation, inferred and not run.
+  - Report H1a as "sign-flip p ≤ 5e-4 (MC floor); t-based p 1.7e-36 under sample clustering."
+- **Exclusions.** Of the samples that passed the PCAWG-overlap step, 114 were excluded for an SBS43–60 share above 5%, compared with 307 retained. That is a large fraction. Inference, not checked: SBS43–60 contamination is common in nonPCAWG calls, and the exclusion includes MMR (SBS44). The exclusion rule was pre-registered, so this is a disclosure point, not a validity defect.
+- **H3 is the cleanest of the three splits.** Δγ = −0.036 ± 0.037, the CI [−0.107, +0.036] contains 0, and TOST p = 2.5e-13.
+  - The VAL_DEV sign reversal (−0.141) did not recur.
+  - The claim remains strictly the ±0.30 bound, meaning the RFD-strand effect on the (+2,+3) contrast is bounded. It does not establish strand symmetry beyond that margin.
+- **Family 2.** chr20 is the third chromosome from the **same 1000G individuals**, so this is replication across loci, not across populations.
+  - H4a is the weakest of the four (T₃ = 22.7 against 44.3 on VAL_DEV) but well inside α.
+  - The secondary C>G vs C>A comparison is not significant on all three chromosomes (+0.67, −1.47, +0.27). It has no equivalence margin, so it cannot be promoted as "C>G ≡ C>A."
+- **Checks that cannot fail:** not applicable here. The decisions are pre-registered tests with directional and auxiliary conditions, and the K_inf ≥ 10 FAIL rule was live in code. The pre-unseal smoke test showed that the new code paths execute on DEV.
+- **Scope drift:** none. The work is somatic and germline mutation context only, with no model auditing, no nucleosome phasing and no CRISPR data.
+
+### New Steer
+- **[T03-S32] [WORDING] Promotion claim discipline.** This is required in the promoted write-up. It does not gate the GO.
+  1. State H1b only as "γ(C>A vs C>T) < +0.25, with a small detectably positive component on nonPCAWG (+0.105, CI [0.054, 0.157])." Remove or relabel the "~86% / ~14% C>G-specific" decomposition (handoff §2.6, and any echo of it) as a post-hoc, unregistered ratio that assumes log-odds additivity.
+  2. Report the H1a magnitude as split-dependent: 0.93, 0.82 and 0.64, with the VAULT_FINAL CI excluding the DEV estimate. Lead with VAULT_FINAL as the size estimate, and lead with the direction as the confirmed claim.
+  3. Wherever nonPCAWG `K_inf` or `n_donors` appear, label them as **samples**. Note K_eff = 19.2, and note that the MC sign-flip p of 4.998e-4 is the B = 2000 floor.
+  4. Keep H2a and H2b labelled "unclustered model χ²". Keep H3 as "|Δγ| < 0.30 bounded". Keep Family 2 as "same individuals, three independent chromosomes". The secondary VCN C>G vs C>A comparison is "not significant (no equivalence margin)".
+  5. In the protocol or notebook, record that nonPCAWG atime cannot evidence the read under relatime, and that VAULT_FINAL provenance rests on the runtime SHAs, the chr20 atime, and this auditor reproduction.
+  6. Either extend `verify_audit1_pass2_parity.py` (or a sibling verifier) to check the STATUS and notebook VAULT_FINAL numbers against the v04 JSON, or state that those numbers were verified by the auditor in this entry.
+  7. Promotion requires the four O.J.R. Pass-2 partial waivers (T03-S5, S8, S10 and S18) to be entered in root `AUDIT_STATE.md`. This is an O.J.R. action; the auditor does not apply waivers. Promoted claims must not draw on the waived exploratory analyses (somatic `v02b`, Xena, the new real-data oracle-fail work, or the synthetic FPR).
+
+### Verdict
+**AUDIT 3: GO for promotion of Track 03 (`03_weft_repair` / WEFT-Repair), scoped to the 9 pre-registered confirmatory claims (H1a, H1b, H2a, H2b, H3, H4a, H4b, H5a, H5b) as worded under T03-S32.**
+- The VAULT_FINAL one-shot run was executed once, with the frozen code (`dd04cabe…`), without `--out-path`. Its outputs are committed unedited, and 9/9 Holm decisions pass, for 27/27 across the three splits.
+- There are zero [BLOCKING] steers. T03-S32 is [WORDING] and binds the promotion write-up.
+- VAULT_FINAL is now **burned** for Track 03. No further confirmatory use is permitted, and any new hypothesis needs fresh held-out data. Cross-track use is governed separately; holdouts are within-track only.
+- Exploratory DEV-only results (`v02b`, Radon hairpins, Petljak/Zou) are not part of what is promoted.
+
+---
+
+## Track 06 (`06_weft_protdd`) — `AUDIT 1`, Pass 2 — 2026-12-04 — Verdict: **NO-GO on unsealing `VAL_DEV` for `AUDIT 2`**
+
+**Auditor:** Claude Fable (external, read-only). **Audited:** code `f4f82ef`, artifacts `a8d6faa`, handoff + parity verifier `231a681`, per `docs/audit/HANDOFF_06_WEFT_PROTDD_AUDIT_1_PASS2.md`.
+**Freeze integrity:** held. HEAD advanced `5bfa3a8 → f2c506a` mid-audit; that commit touches only `workspaces/04_weft_scalefree/STATUS.md`. `git diff f4f82ef -- workspaces/06_weft_protdd/scripts/` and `git diff a8d6faa -- workspaces/06_weft_protdd/results/` are both **empty**; all three named commits reachable and unchanged.
+**Verifiers re-run:** `verify_audit1_pass2_parity.py` **56/56 PASS**; `stage_datasets.py --verify-only` **33/33 PASS**; `incumbents_mochi_vc.py` self-test `2.07e-11 / 1.11e-10 / 2.71e-10`.
+**Bit-exact provenance (auditor-run, beyond the verifier's reach):** re-running `run_gate3_sparse_harmonic_skat` at the committed config reproduced **all 20 Gate 3 rates exactly**, plus `mean_aa_pair_coverage 0.107969` and `mean_cc_count 9.68`. The committed artifact genuinely came from the committed code.
+
+### Vault Seal — **PASS** (re-verified independently)
+
+`VAL_DEV` and `VAULT_FINAL` remain physically sealed. First-line `if split_bucket(...) >= 2: continue` guards precede any field use in every parser loop (`run_v01_real_smoke.py:77,376`; `run_v02_cr9114_benchmark.py:114,128,142,163`; `run_v02_omicron_and_pserm.py:185,210,486`). The shared `weft_protdd_emi_v1` salt correctly seals the same variant across both Emi datasets. `splits/SHA256SUMS` pins 33 verbatim upstream files, each with a committed URL in `stage_datasets.py`, and holds **zero** vault-derived entries. `load_pserm_sort_totals` reads only a library-wide scalar — cleared again. DEV sizes reproduce (CR9114 31,179; Omicron 16,482 / 16,441 finite-replicate rows).
+
+### Prior-Pass Steer Verification (`T06-S1..S28`, charter rule 3)
+
+**Resolved, with credit.** `S3`/`S20` (provenance: `stage_datasets.py`, `SHA256SUMS` 33/33, `requirements.txt`, committed self-test). `S5` (exact Walsh order-≥3 mass `0.0883` computed and stored; "fake"/"hallucinates" purged repo-wide; reframed as `1.985×` over-attribution). `S6` (the linearised `psi_alpha` is gone from the Matched-Fisher path — `solve_alpha_eiv_huber_vec` genuinely re-estimates α **and** the Huber weights inside every bootstrap draw, nothing reused from the point estimate). `S10` (per O.J.R. waiver: convergence/clip flags, `rk_z`, `active_frac` logged, inference conditioned on `active`/`B_id`). `S12` (all MoCHI ladders run over an l2 grid with `best_l2` persisted; matched-order `CR9114 H1` **conceded** in the artifact's own `fairness_note`; `Omicron ACE2` win **withdrawn** on genuinely mixed-sign fold deltas, 3/5 negative, t=+0.36, p=0.74). `S13` (a faithful MoCHI 3-state joint model — verified against the *shipped* code, not the self-test: an independently-coded objective has max |FD gradient| `9.2e-06` at the returned optimum, `predict_mochi_3state_joint` matches the published formula to `4.4e-16`, and the fitter recovers R²≈0.988 on data generated from the true 3-state model). `S14` test-set `l2` leakage **completely fixed** (`_inner_cv_select_l2` takes only `U_tr`,`y_tr`; no test object in scope; grid optimum interior at `0.1`; and a row-permuted pair block correctly yields ΔLL `−0.00053`, 0/6 positive, so the protocol does not manufacture gains from noise). `S19`/`S27` rep budget and CIs (per waiver; see `S51` for the one gate left behind) — **128/128** `{k,n,ci95}` blocks across all six artifacts recompute exactly against `scipy.stats.beta`, with complete `_ci95` coverage and no missing keys. `S26` (`min_tot=10` matched, reproduced as N1=7,962 / N2=5,018; `unweighted_mean_ll` relabel accurate). `S28` partially (`A^T A` replaced by a genuine rank-revealing QR — LAPACK `dgeqp3`, `|diag R|` non-increasing in every case tested, `‖QᵀQ−I‖∞ ≈ 7e-16`; the `5000*n_scale` clip removal is provably number-preserving, verified by `np.array_equal` over a 2,006-point grid).
+
+**Not resolved — re-raised below:** `S1`, `S2`, `S4`, `S11`, `S15`, `S16`, `S17`, `S18`, `S21`, `S22`/`S23`, and partially `S7`/`S8`/`S9`.
+
+**Two auditor corrections to my own prior work.**
+1. My Pass-1 `S16` entry credited the builder for the top pair never being the top-two additive sites. That narrowing was **wrong** — the correct control is an additive *pair ranking*, not the identity of the `#1` pair — and the builder's own stored values refute the docstring claim anyway (`CoV555 top1_pair_additive_ranks = [2, 1]` in **both** artifacts; `REGN10987` likewise in `v02`). `S38` is therefore a new steer, not a compliance failure.
+2. Earlier in this pass I credited `S18` as resolved on the strength of a grep over `scripts/` only. That was insufficient: the retraction never reached `LAB_NOTEBOOK.md`. See `S49`.
+
+### New Steers
+
+**`[T06-S29] [BLOCKING]` — `S2`'s headline remediation does not reproduce under reseeding.** Re-running `pure_null_k3` with fresh seeds (sim `90000+r` vs committed `40000+r`, engine `71000+r`, DGP copied verbatim, n=60): `all_null` **23/60 = 0.383** [0.261, 0.518] against committed **4/30 = 0.133**, Fisher exact **p = 0.0158**; pooled 27/90 = 0.300, one-sided exact binomial vs 0.05 **p = 2.3e-14**. Control: `clean_null_nok3` reproduces *exactly* in the same run (0.100 committed, 0.100 at n=60), so this is specific to the shared-k≥3 regime, not a harness artifact. The "not rejected at n=30" framing is technically true (p=0.061) but n=30 could not detect an effect that is decisively present. The engine's FWER on its own most-favourable pure null is ~0.30–0.38 — statistically indistinguishable from the 0.48 Pass 1 measured.
+
+**`[T06-S30] [BLOCKING]` — `S11` is unmet: no null panel exists anywhere in the deployed α̂ band.** Pass-1 `S11` required calibration at the α̂ of the claims. The ranges are **disjoint**: deployed α̂ = `REGN10987 0.0731`, `CB6 0.1276`, `S309 0.1473`, `CR9114 H1-vs-H3 0.2281`, `CoV555 0.2652`; the lowest null anywhere is **0.4076**. The nearest panel already fails at `all_null = 12/30 = 0.400` (p = 9.0e-09). Because `_matched_inf` renormalises both η̂ to unit `w_sh`-weighted SD, α̂ = 0.073 leaves ~**93%** of any shared unmodelled bias uncancelled in `r_opt = η̂₂ − α̂·η̂₁` — the cancellation is 7–27% effective in deployment, in a regime never calibrated. `alpha_converged = False` on CB6, CoV555 and REGN10987.
+
+**`[T06-S31] [BLOCKING]` — the low-α domain boundary is mis-diagnosed, in a direction that would wrongly clear real datasets.** `run_v03_stones_throw.py:601` attributes the low-α failure to "alpha<<1 breaks proportionality of unmodeled k>=3 epistasis". Both halves are false for this DGP: (a) the panel is *exactly* proportional — η₂[p] = c·η₁[p] for all 120 pairs at a single c, max deviation `3.1e-2` at a `1/√6000` noise floor; (b) `low_alpha_null_nok3`, containing **zero** k≥3 terms, gives the **identical** `all_null = 0.400` and `k3_sub = 0.300`. A mechanism attributed to unmodelled k≥3 cannot produce an identical failure on a panel with none. As written the note implies a k≥3-free dataset is safe at low α; it is not.
+
+**`[T06-S32] [BLOCKING]` — the only committed calibration harness is a check that cannot fail.** (a) It validates `boot_alpha_sd`, which is **stored and never consumed** — all four occurrences are stores; `p_fwer` is driven by `v_boot = mean(r_b·r_b)` (`:412-415`). (b) There is **no acceptance band**, and the verifier only asserts the literals appear in the handoff. (c) Two of three headline ratios are Monte-Carlo noise: `nsig6/α=1.0 = 1.115` reproduces exactly, but fresh draws give **1.696** (committed 1.967) and **1.062** (committed 0.911), so "~2× conservative" and "9% anti-conservative" are not real properties. (d) `n_sig > 6` is structurally unreachable (hard-coded 6-element effect vector, `:459`) while measured deployed sparsity on S309 is **53–58 of 105** pairs. *Credit belongs in the same place:* the **on-path** variance is well calibrated — median `mean(v_boot)/Var(r_opt)` on null pairs = **0.990–1.061** across seven regimes — the quantity that matters, and the one the harness never measures.
+
+**`[T06-S33] [BLOCKING]` — FWER inflation with alternative fraction is untested at deployment.** In an idealised harness (influence representation exact by construction, so no SIM misfit can contribute) at the deployed regime α=0.13, nsig=35: `n_alt = 0 → FWER 0.060`; `n_alt = 10` (8.3% of the family) → **0.200**, with α̂ inflated +75%. α is estimated from all pairs including the alternatives, the biased α̂ propagates into `r_opt` at null pairs, and the bootstrap imposes the *fitted* null globally so the reference distribution inherits the same bias. Deployment declares **26.7–39.0%** alternatives (CB6 31/91, CoV555 28/105, REGN10987 32/105, S309 41/105); the only alternative panel in the suite is `alt_k3` at **1.7%**. Corroborating instability: α̂ moved 38–44% between passes under what was billed as a refinement.
+
+**`[T06-S34] [BLOCKING]` — the real-data null calibration claim is contradicted by its own artifact, and the draws are not independent.** Exact one-sided binomial vs nominal 0.05: `Omicron unwarped 1/20` p=0.64 (fine); **`CR9114 unwarped 4/20 = 0.200`, Clopper–Pearson [0.0573, 0.4366], p = 0.0159 — rejects 0.05 before any warping**; both warped panels `10/20 = 0.500`, p < 1e-4. Yet `run_v03_stones_throw.py:779` states "Plain unwarped real swap nulls calibrate cleanly", aggregating a pass and a failure; and `:601` states "Clean null (no k>=3) calibrates at <=0.05" where the measured, reproducible value is **0.100** (committed 3/30, fresh-seed 6/60, pooled 9/90 = 0.100 [0.047, 0.181], p = 0.036 — twice nominal). Separately the "20 independent swap draws" re-label the two replicates of **one** fixed dataset, so the indicators are dependent: CR9114 warped counts are overdispersed (mean 1.70, var 4.22, var/mean **2.48**, χ²=47.2 on 19 df, **p = 3.4e-4**), giving ~**8** effective draws, so `[0.272, 0.728]` is too narrow. The unwarped panels are *not* overdispersed (p=0.66/0.46), so the CR9114 unwarped rejection stands on valid footing. The handoff is honest on these numbers; the durable artifacts are not.
+
+**`[T06-S35] [BLOCKING]` — the retained PSERM ΔLL is mostly a regularisation asymmetry, not pair structure.** Replacing the 318-column harmonic block with a random Gaussian projection of the **additive** design — column space inside the additive span, therefore provably zero pairwise information — reproduces mean ΔLL **+0.00755, 6/6 positive**, against the harmonic arm's reproduced **+0.00911** (committed +0.00910): **83%** of the headline. A row-permuted (pure-noise) block gives **−0.00053, 0/6**, so this is not overfitting. Cause pinned: `_eval_one_split:1000` pins the additive baseline at `l2 = 1e-3` and never tunes it while the harmonic arm receives an inner-CV-selected `l2`. The harmonic-specific increment is **+0.0016**, inside the cluster-bootstrap SE below. Required: tune the additive baseline on the same inner-CV grid, add a committed null-basis panel, re-report.
+
+**`[T06-S36] [BLOCKING]` — the headline ±0.00168 ignores the clustering the builder itself declares.** The 20 random splits resample the same 5,018 genotypes, so that SD is the spread of the split lottery, not sampling uncertainty, and "20/20 positive" is 20 correlated draws. Bootstrapping per-test-variant LL differences over the builder's own Hamming-≤1 components gives SE **0.0057–0.0076** — 3–4× the variant-level SE — and a 95% CI that **spans zero in all three splits tested** (P(ΔLL ≤ 0) = 0.124 / 0.049 / 0.199). Either the clustering is real, in which case the retained ΔLL is null, or it is not, in which case `S37` applies; the submission asserts both.
+
+**`[T06-S37] [BLOCKING]` — `Kish N_eff = 1.5/1.8` is a percolation artifact, and it makes the clone-blocked arm degenerate.** PSERM is a *designed* 6⁸ combinatorial library, so Hamming-1 neighbours exist by construction: 14,528 edges at `min_tot=10`, mean degree **5.79**, one single-linkage component holding **75.2%** (R1) / **81.6%** (R2) of variants — invariant across `min_tot` 1–50. The statistic measures sampling density of a designed library, not clonal descent, and carries no information about the R1 read-count jackpots the builder actually found. Consequence: because the giant component moves atomically, the "20 clone-blocked splits" collapse to **two** configurations — train fraction **0.092 or ~0.908** (R2), never near 0.5 — so `+0.04667 ± 0.09095` is a bimodal mixture of a 463-row fit of 359 parameters (ΔLL +0.165, both models bad) and properly-powered fits (+0.009 or negative). Withdraw or redesign on a clonality definition derived from read-count structure.
+
+**`[T06-S38] [BLOCKING]` — the epitope rank-concentration test is matched or beaten by a trivial additive-only pair score on all four mAbs.** Scoring the 105 pairs purely from additive main-effect magnitudes — zero interaction information — through the identical MWU: `|bᵢ·bⱼ|` gives CB6 **0.00188**, CoV555 **0.000193**, REGN10987 **6.61e-05**, S309 **6.21e-10**, beating WEFT's 0.03497 / 0.002221 / 0.0164 / 7.77e-08 by 19×, 12×, 248× and 125×. For REGN10987 an additive dd score gets `top4 = 4` (hypergeometric 3.14e-06) where WEFT gets `top4 = top5 = 0` (**1.0000**). The reason is immediate: epitope sites simply *are* the largest main effects (additive |b| ranks of the four contact sites: S309 {1,2,3,4}, CB6 {1,2,4,12}, REGN10987 {1,2,6,8}, CoV555 {1,2,5,8}). Any pair score monotone in main-effect magnitude concentrates in the epitope, so the test has essentially no power to validate the *pairwise* signal — the charter's missing-trivial-baseline failure mode.
+
+**`[T06-S39] [BLOCKING]` — two committed artifacts disagree on the same quantity and only the significant one is reported.** From the same contact-set constant, `v02_omicron_and_pserm.json` gives `mwu_within_vs_rest_p` = **CB6 0.2696 (null)**, **REGN10987 0.08257 (null)**, CoV555 0.01059, S309 3.98e-08, while `v03_stones_throw.json` gives 0.03497 / 0.0164 / 0.002221 / 7.77e-08. The two do not even agree on the `#1` pair (v02's CB6 top pair is `S371L×S373P`, both **S309** epitope sites; v02's REGN10987 is `N440K×G446S` vs v03's `G496S×Q498R`, and `G496S` is not in REGN10987's own contact set). Both files are committed at `a8d6faa`; both pass 56/56. The handoff and `LAB_NOTEBOOK.md:127` quote only `v03` and assert "**ALL 4** achieve significant within-epitope rank concentration". Pre-specify one estimand and disclose the divergence.
+
+**`[T06-S40] [BLOCKING]` — no multiplicity adjustment across the mAb family, and the hypergeometric component fails three of four.** No `bonferroni`/`multiplicit`/`family-wise` handling exists for the epitope family. Bonferroni at 4 tests: S309 3.11e-07 ✓, CoV555 0.00888 ✓, **REGN10987 0.0656 ✗**, **CB6 0.1399 ✗**. The real battery is 4 statistics × 4 mAbs × 2 committed analyses. The handoff presents "Top-4/5 hypergeometric enrichment … for all 4 mAbs" as part of the remediation while concealing that it fails for three: CB6 0.1275/0.1576, CoV555 0.2125/0.2593, **REGN10987 1.0000/1.0000**; only S309 passes (4.17e-04 / 1.54e-05). REGN10987's signature is internally incoherent for an epitope-specific effect (`mwu_touching_vs_off_p = 0.000618` is *more* significant than `mwu_within_vs_rest_p = 0.0164` while nothing within-epitope reaches the top 5). **Only S309 is a defensible epitope claim** — and even S309 is beaten by the additive control in `S38`.
+
+**`[T06-S41] [BLOCKING]` — `MDE_80%` is absent from the arms whose steer demanded it.** The handoff claims "`MDE_80%` power certificates across all real arms". Exhaustive enumeration finds 32 `mde80` keys, all on dd arms (CR9114 dd ×2, four Omicron mAbs ×2 files). There are **zero** on any PSERM arm and none on the CR9114 prediction ladder. `S15` named PSERM explicitly; the retained PSERM ΔLL headline carries no power certificate. Separately `compute_wald_mde80` (`sim_utils.py:136`) applies a **Bonferroni** z to **bootstrap max-T** standard errors, so the reported MDE is not the MDE of the procedure actually run.
+
+**`[T06-S42] [BLOCKING]` — withdrawn PSERM claims are still live and unreproducible in `LAB_NOTEBOOK.md`.** `LAB_NOTEBOOK.md:105-107` (Entry 003), under the heading "**Honest** Clean Transfer Metrics", still asserts all three withdrawn claims — the within-R2 AUROC, "beats Full28", and cross-replicate transfer — as findings, computed at the Pass-1 test-set-selected `l2`. All **15** numeric literals in that passage (`0.46998, 0.45831, 0.97573, 0.97742, 0.97263, 0.8768, 0.8786, 0.7013, 0.6998, 0.6550, 0.6553, 0.8401, 0.9462, 0.9788, 0.7623`) appear in **zero** committed artifacts — a direct §3.7 Rule 6 breach. Mark `[WITHDRAWN — see Entry 004]`. Also `LAB_NOTEBOOK.md:50` ("beats ALL incumbents on BOTH traits") and `:66` (the withdrawn Omicron ACE2 win) need superseded markers.
+
+**`[T06-S43] [BLOCKING]` — handoff/artifact drift inside a section headed "100% Verified".** `top15_H3_required_enrichment` is stated as `MoCHI-3S 0.800` at handoff lines 36 and 47; the committed value is **0.867**, and `0.867` appears nowhere in the handoff. The verifier checks only `weft_latent_if_dd == 0.533` on that metric, so §3's title — "Claims-to-Artifacts Ledger (100% Verified by `verify_audit1_pass2_parity.py`)" — is false as written. The error *understates* MoCHI-3S, i.e. runs against the builder's own narrative, so I read it as transcription rather than shading. Other quoted-but-unchecked values: `best_l2`, the paired SE, `p = 0.00022`, the warped FWER `10/20` (the single most important adverse statistic in the submission), the MoCHI-3S dd counts, the clone-blocked ΔLL, and every `MDE_80%`. Correct the value, extend the verifier, or retitle.
+
+**`[T06-S44] [BLOCKING]` — `S4`/`S17` recurred inside the very arm built to close them: the fair `full361_score` is studentized differently from the harmonic arm.** All four fairness properties the builder claims are **true** (credit): no Cauchy–Schwarz cap (`protdd_v01_gate.py:670-684` is a plain Σu²/den), no magic `+1` (`:649` and `:674` are both `n_c·σ²`), `rcond` genuinely equalized at `1e-4`, and one shared `build_neyman_orthogonal_frame` + one shared `xi` + `n_boot=300` for all four arms. But the harmonic arm is studentized by a full HC0 **sandwich** (`sim_utils.py:365-366`), while `full361_score` uses a **single global homoscedastic** `sig2_full = mean(e_orth²)` (`:673`) on a design with a steep sigmoid and a 30% hard censoring floor. The builder has already diagnosed and repaired exactly this defect — `protdd_v02_gate3_stepdown.py:10-11` advertises `v_loc(phi)` as eliminating "floor-vs-cliff variance mismatch" — **for the SKAT/harmonic arms only, and there is no `full361` arm anywhere in v0.2.** Corroboration: the arm is not a 361-df test at all (testable cells M: median **3**, max 11, many pairs M=0), yet observed null max-T is **152.4 and 702.2** against the ~20–25 a correctly studentized χ²₃ max over 190 pairs would give — a null inflated 6–30× above nominal df scale; and at one rep `maxTB == T_hydro` to four significant figures, the signature of an `n_c = 3` Rademacher bootstrap whose 8 sign patterns include the all-aligned one. The arm is FWER-*valid* (off-target 0.00) but grossly inefficient for a fixable reason, so the collapse is a misstudentization-and-granularity artifact rather than a degrees-of-freedom finding. The defensible claim is "a naive AA-cell table is unusable at this coverage and censoring", **not** "361 df costs you the power". *(Magnitude unverified — see Scope.)*
+
+**`[T06-S45] [BLOCKING]` — Gate 3 power is compared at nominal α between arms of different realized size.** `harm16_offtarget = 0.16 [0.045, 0.361]` against `full361_score_offtarget = 0.00 [0.0, 0.137]` and `full361_wald_offtarget = 0.04`: power is then compared at α=0.05 between a ~3.2×-anti-conservative arm and a 0%-realized arm, with no fairness note anywhere. Pass-1 `S4` explicitly required stating that the harmonic arm misses **both** its power and its off-target bound; the off-target miss is still stated nowhere, and the frozen docstring `protdd_v01_gate.py:18-20` still asserts "r=4 Biophysical Harmonic hits >80% power … while holding off-target FWER <= 0.05".
+
+**`[T06-S46] [BLOCKING]` — the Gate 1 ablation ladder has no resolving power on its own headline mechanism.** Reproducing the committed rungs exactly (`unstrat_WHT 25/25 = 1.000`, `SIM_Neyman_k2 1/25 = 0.040`) and then varying one block at a time: `no_grad 0.040`, `no_hinge 0.120`, `no_hinge_no_grad 0.120`, `hinge_only_rawy 0.080`, `no_yhat_keep_hinge_psi 0.040`. The `1.00 → 0.04` collapse is attributable to **projecting out any flexible nonlinear function of the estimated index φ̂** — either residualising `y − ŷ` from the monotone SIM **or** the 27-column φ̂-hinge basis, each sufficient **alone**, neither necessary. It is **not** cross-fitting, **not** the Neyman gradient `d_cap·Zc`, **not** the fold dummies, **not** psi weighting, and **not** "stratification" per se. All three stratified rungs (0.04/0.04/0.04) retain *both* sufficient mechanisms, so the published ladder cannot distinguish them. Pass-1 `S17` asked for four single-term ablations; one true single-term ablation was delivered (`oof_no_neyman_grad`), while `in_fold_no_cv_no_grad` is a **three-way** change yet the handoff and `LAB_NOTEBOOK.md:131` label the set "single-term ablations"; the `H_phi`-only ablation that would have isolated the mechanism is still missing, and it would **not** have failed (0.120). Consequently `LAB_NOTEBOOK.md:11`'s claim that `[1, fold, g'(phi)*Z, H(phi)]` "eliminates Fatal-Flaw Fence #3" is unsupported — three of its four blocks are demonstrably unnecessary here. Also note `unstrat_WHT` is a **five-way** change, so it is a genuine oracle-fail but not a rung on a single-term ladder.
+
+**`[T06-S47] [BLOCKING]` — Fence #3's actual DROP condition is arguably tripped, and the track says two contradictory things about it.** For the record, the Gate 3 power shortfall does **not** trigger a pre-registered DROP: of the four Fatal-Flaw Fences only #3 carries an explicit DROP and it is conditioned on **FWER** leakage, not power (`tracks/06_weft_protdd.md:44`), as is §2's promotion criterion. But `v02_gate3_stepdown.json`'s own `scope_note` attributes `ld_null harm = 0.15 [0.032, 0.379]` to "nuisance estimation-error leakage into 16-df Harmonic Wald" — Fence #3 **verbatim**, at 3× nominal, measured on a **pure additive null** (`protdd_v02_gate3_stepdown.py:941`, `phi_tot = phi`, zero planted) through the steep sigmoid and 30% floor. The builder calls that "mild finite-sample null inflation" while `LAB_NOTEBOOK.md:11` simultaneously claims Fence #3 is "eliminated". Those cannot both stand. Supporting evidence (3 reps, indicative): after the published Q projection a mean **24.8%** of the harmonic design's energy still lies inside the plain additive main-effect span, against a ~7.6% chance level — ~3× chance additive content, the natural conduit for δβ leakage.
+
+**`[T06-S48] [BLOCKING]` — there is no pure-null, independent-sites Gate 3 panel anywhere in the track.** v0.1's Gate 3 measures off-target *under the alternative* (three planted couplings, `off_mask` at `:701`), so `harm16_offtarget = 0.16` conflates FWER with spillover from the unabsorbed C-C spike. v0.2's regimes are exactly `["indep_alt", "ld_null", "ld_alt"]` (`:941`, confirmed against the artifact) — there is **no `indep_null`**. So the arm carrying the Fence #3 risk has no clean FWER measurement under its own pre-registered independent-site design. Missing null panel, charter rule 5.
+
+**`[T06-S49] [BLOCKING]` — `S18` is not resolved: the retracted LOO-CS results and the uncommitted justifying metrics are still published.** Credit first: `LOO-CS` is genuinely **dead code** — `run_cross_split_stepdown_aa` and `_confirm_candidates_loo_on_holdout` call only each other, `main()` calls neither, and no number in any `results/*.json` derives from it. But `LAB_NOTEBOOK.md:41` still describes the "LOO-CS Safeguard" and `:45`/`:46`/`:47` still publish `LOO-CS: salt=0.60, hydro=0.35, C-C=0.20 (off=0.15)`, `ld_null LOO-CS = 0.25` and `ld_alt LOO-CS off=0.25` with **no superseded marker** — the very numbers Pass 1 proved Monte-Carlo-impossible for m≥4. And `LAB_NOTEBOOK.md:40` still asserts `FWER 0.300` and `Power 0.333` as the justification for the entire adaptive-ridge design, with neither value in any artifact and no non-adaptive code path existing to regenerate them. The handoff's `S18` row claims both were dropped; they were dropped from the code path and the JSON only. *(This supersedes my own earlier credit for `S18` in this pass, which rested on a grep over `scripts/` alone.)*
+
+**`[T06-S50] [BLOCKING]` — Gate 3 disclosure severity, and direct non-compliance with Pass-1 `S4` on `unif`.** WEFT's own pre-registered combined statistic — Primitive 1 *is* the pairing (`tracks/06_weft_protdd.md:18`: "Pair the r^k-df harmonic Wald test with a 1-df … SKAT") — is computed as `p_unif = min(1, 2·min(p_harm, p_skat))` (`protdd_v01_gate.py:699`) and stored: `unif_salt 0.72` [0.506, 0.879], `unif_hydro 0.52` [0.313, 0.722], `unif_cc 0.40` [0.211, 0.613], `unif_offtarget 0.08`. It appears **zero** times in the handoff, **zero** times in `LAB_NOTEBOOK.md`, and **zero** times among the 56 parity checks — while all four `harm16` rates *are* checked. Pass-1 `S4` explicitly required reporting `harm16_offtarget` **and** `unif_offtarget` wherever Gate 3 is summarised, so this is non-compliance with a `[BLOCKING]` steer, not mere omission. The handoff instead quotes `harm16` for the smooth couplings and `skat` for C-C — the right arm per planted truth, which is unavailable prospectively. Compounding: `v01_protdd_gate.json` carries **no `scope_note` at all** (confirmed: 0 notes, as does `v01_real_dev_smoke.json`), so the artifact carrying the pre-registration miss carries no caveat; the frozen docstring still asserts the unmet criterion; `STATUS.md` reads a flat "AWAITING AUDIT 1 PASS 2" with no caveat; and no gate PASS/FAIL verdict is stated anywhere. Pass-1 `S22`/`S24` required the scope boundary in each affected JSON and docstring; not done for Gate 3.
+
+**`[T06-S51] [BLOCKING]` — the rep budget went everywhere except the gate that needed it, leaving the pre-registration unresolvable.** `S19`/`S27` bumped Gates 1/2/4 to n=50 and Gate 4b to n=30 but left **Gate 3 at n=25** — the one gate that misses its pre-registration. At n=25, `harm16_salt = 0.76` [0.549, 0.906] and `harm16_hydro = 0.68` [0.465, 0.851] both **contain 0.80**, so the pre-registered threshold is neither met nor refuted, and the builder makes this point in neither direction. (The prospective `unif_hydro = 0.52` [0.313, 0.722] *does* exclude 0.80, so on the combined statistic the miss is definitive.) Also asymmetric rigour: null rates are correctly framed "not rejected at n=…" with CIs, while power claims revert to point estimates — `seq_phi2_k3_power = 0.90` [0.782, 0.967] is called "clears >80% cleanly" when the CI lower bound is 0.782, and Gate 2b's 0.90 is [0.683, 0.988].
+
+**`[T06-S52] [WORDING]` — Gate 3 framing and nomenclature.** "361-df" is a misnomer throughout (key name, docstring `:18`, handoff, notebook): actual testable cells have median 3, max 11 — which is in the builder's favour, since the baseline is *stronger* than pre-registered, and should be said so. The SKAT arm uses `Σ max(0, z²−2)²` while `full361_score` uses plain `Σ z²`, so "same null-variance denominator" is true but is not "same statistic"; `skat_cc 0.44` [0.244, 0.651] vs `full361_score_cc 0.36` [0.180, 0.575] have overlapping CIs and conflate the `B^perp` primitive with the soft-threshold functional — the matched competitor (a soft-thresholded cell score with no `B^perp` residualisation) does not exist in the code, so Primitive 1's "Critical Rescue" is **not demonstrated to beat the baseline it was designed to beat**, and that half of the miss is disclosed nowhere. Also: `:645` carries a stale comment describing within-cell variance shrinkage that `:648` does not implement; and SKAT's σ² is per-pair while `full361`'s is global, a further small asymmetry favouring SKAT. *Credit:* the two arms are cleanly complementary (`harm16_cc = 0.00`, `skat_salt = skat_hydro = 0.00`), so the orthogonal `B ⊕ B^perp` decomposition does work as designed, and the `full361` conclusion rests on two independently constructed arms (Wald and score), not one.
+
+**`[T06-S53] [WORDING]` — the hit-count reduction and the dd baselines are not like-for-like.** "~94–95% reduction" compares the Matched-Fisher **20-draw mean** (1.70 / 0.85) against **single-draw** baselines (27–30/120, 16–28/105; the JSON key is literally `warped_link_swap_null_single_seed`). On the same draw (seed 2026) it is 27 → 3 = **88.9%**. Further, of that 27 → 3, the builder's own ablation shows **27 → 15 comes from the active-domain restriction alone** — 44% of the reduction — and `run_mochi_3state_joint_dd` is **never** active-restricted: the variable at `:674` is named `m3_act` while being passed the full `Xc`, one line below `:673`, which correctly passes `Xc[act0]`. Run the baselines active-restricted and report both panels, and state in the same sentence that the baselines are unconditional over 120/105 tests on 100% of variants. Also disclose that `active` is itself y-dependent, so `pair_ident` is a y-dependent test family.
+
+**`[T06-S54] [WORDING]` — restate the surviving headline precisely.** The `CR9114 H3` win is real and, on the tuning axis, **conservative**: `best_l2` is chosen by maximising **held-out** pooled OOF R² (`run_v02_cr9114_benchmark.py:434-450`), so the incumbent's 0.97053 is optimistically biased while WEFT-SIM runs a single untuned, unregularised configuration; and that optimum is a genuine **interior** maximum (H3 grid `0.96532 / 0.97053 / 0.96923`). But (a) "matched order k=2" is matched on *features* (identical 136-column order-≤2 design, identical 5-fold partition, same N=31,179) and **not** on capacity — ~159 effective parameters against 415, non-nested links; the honest claim is that link flexibility, not interaction order, is what an 88.5% censoring floor rewards, corroborated by the reversal on uncensored H1. (b) `paired_p_two_sided` is presented as a formal p-value with no caveat anywhere; across-fold paired t is anti-conservative because the five training sets overlap. Demote it to a stability indicator ("positive in 5/5 folds, smallest delta +0.00603 ≈ 10× the paired SE") and add the per-observation paired test on the disjoint OOF residuals, which are already stored. (c) Two stored `paired_p_two_sided` values are the literal `0.0` where the true values are ~3.1e-06 and ~4.9e-06. (d) Drop "decisively beats". (e) Retire `top15_H3_required_enrichment` from the claims ledger or publish the main-effect-only ranker beside it, which scores **1.000** — that makes the censoring-cliff point cleanly and removes the special pleading, since the metric's ceiling is reachable with no epistasis at all.
+
+**`[T06-S55] [WORDING]` — method misdescriptions.** (a) `run_mochi_3state_joint_dd` is documented (`incumbents_mochi_vc.py:551`) and described in the handoff as "Gauss-Newton **HC3**", but `Psi_diff = G1*r1 + G2*r2` (`:621`) applies **no** leverage correction — it is HC0; the real HC3 (`h_lev`, `hc3`) exists only in `mochi_2state_sandwich_se:369-371`. Self-consistent for max-T, so not a validity break, but fix the description or implement it. (b) "capped `mult_t²` WLS" is **inert** on real data — 0.0000 of active observations capped, max/median only 3.8×. (c) The WLS weights are *not* the `mult_t²` whose score drives inference (corr 0.738/0.663, median |ratio−1| ≈ 0.31–0.40), so the docstring's claim of "avoiding the stationary-point gap" is wrong as written; the one-step Newton correction at `:373` is still present and still required — and is doing its job (‖step‖/‖β‖ ≈ 0.02–0.03). (d) `run_v02_omicron_and_pserm.py:415` hard-codes "paired t ~ +0.34" against a computed 0.36. (e) `run_v03_stones_throw.py:1096` calls the clone-blocked gain "consistent" at 14/20 over a degenerate design.
+
+**`[T06-S56] [WORDING]` — latent scale-invariance bug in shared code.** `fast_qr_orth`'s guard `float(diag[0]) <= 1e-12` (`sim_utils.py:75`) is absolute, not relative: on a full-rank matrix scaled by `1e-14` it returns **zero** columns (true rank 8), silently skipping the nuisance projection and leaving the influence function wrong. Not triggered here (`diagR[0] ≈ 1.1e3–1.8e3`; real `J_nuis` is only cond 1.5–1.9e2, so the condition-squaring hazard the upgrade targets does not materialise on this track's data), but this function is a shared snapshot also used by track 04.
+
+**`[T06-S57] [WORDING]` — provenance statement and verifier blind spot.** The handoff claims all 6 JSONs were "regenerated cleanly from `f4f82ef`", but `v02_gate3_stepdown.json` carries `git_sha = beb4baa` and `v03_stones_throw.json` carries `e5e9b5e`. **Substantively fine** — both are sibling-track commits touching nothing under `workspaces/06`, and `git diff f4f82ef <c> -- workspaces/06_weft_protdd/scripts/` is empty for both, so the generating code was byte-identical. But `verify_audit1_pass2_parity.py:60-65` diffs the **working tree** and never reads the JSON's own `git_sha`, so this passed 56/56 unnoticed while the docstring advertises that the artifacts "match frozen code commit `f4f82ef`". Correct the sentence and assert `git_sha ∈ {…}` with an empty diff.
+
+**`[T06-S58] [WORDING]` — residual disclosure and dead-path gaps.** (a) The `sv_rel_thresh` sensitivity curve and the `estimand_note` exist **only** for CR9114; none of the four mAb headlines (28–41 hits) has either, despite CoV555 dropping 30% of variants. (b) `pair_ident > 0.90` admits pairs up to 10% outside `B_id`; attenuation undisclosed. (c) Two un-tuned literals control the whole bootstrap reference distribution — a hard `|z| > 2` cliff at `:407` and a different `|z| > 2.5` cliff at `:228` — with no committed sensitivity, in a track whose own Fence #3 names cliff-adjacent estimation-error leakage. (d) `MAB_PUBLISHED_EPITOPES` is a hard-coded literal introduced **in the remediation commit itself**, with no table/figure reference, PDB ID, distance cutoff or pinned upstream file, and all four sets are exactly 4 sites with `N501Y` in two; cite the derivation. *Mitigating credit:* CB6 leave-one-out shows the published set is **not** the best-fitting one (adding off-epitope `G496S` improves p ~44×), good evidence against cherry-picked membership. (e) An identical unreachable `5000.0 * n_scale` clip **survives** at `run_v02_cr9114_benchmark.py:362`, so the handoff's blanket "removed" is incomplete; `n_scale = max(N/6000,1)` is identically 1.0 in every Gate 2b run and `max_active_k3 = 80` never binds. (f) `requirements.txt` pins `pandas==3.1.2`, which no track-06 script imports, and its header names a different interpreter than the pins describe. (g) `v02_cr9114_benchmark.json` and `v02_omicron_and_pserm.json` carry zero CI blocks, so "Clopper–Pearson CIs on every rate" is not literally true across all six artifacts.
+
+### Verified OK — credit not already given above
+
+Bit-exact Gate 3 regeneration from committed code (all 20 rates, coverage and `mean_cc`). Exact in-sample Neyman orthogonality and genuine out-of-fold cross-fitting. The wild bootstrap is correctly constructed and correctly centred to first order — `D1`,`D2` share one ξ so cross-pair and cross-trait covariance including `c12` is reproduced exactly, and `t_id`/`max_b` are studentised by the same per-pair `v_boot` (the correct single-step studentised max-T). The `pure_null_k3` panel is **genuinely pure** — Walsh decomposition confirms zero planted dd alternatives with k≥3 shared and exactly proportional, so `S2`'s specific Pass-1 defect *is* fixed even though the rate does not reproduce. The 1.000 baselines are a real oracle-fail test (all four methods fail 30/30 where Matched-Fisher does not), though the panel is confined to one null mechanism inside the engine's own cancellation class, and two of the four still run the condemned `psi_alpha` estimator. All four Gate 1/Gate 3 oracle-fails reproduce independently (`unstrat_WHT` 25/25). Every paired fold test reproduces exactly from the stored `fold_deltas`. All 149 numeric literals in the handoff trace to a committed artifact (no ad-hoc terminal numbers — though see `S42` for the notebook). `_hamming_clone_clusters` is an exact single-linkage implementation and the blocked splits are genuinely cluster-atomic. The Kish formula is correctly implemented (R1 1.7696, R2 1.5030 reproduced). The four MWU p-values are arithmetically exact and seed-stable at `n_boot=400`. The deployed S309 path replays to the committed values exactly. No scope drift (no model auditing, no nucleosome phasing, no CRISPR).
+
+### Scope
+
+**Read directly by the auditor:** the handoff; `tracks/06_weft_protdd.md`; `docs/META_PLAN.md` §3.1–3.7 and §4; `splits/SPLIT_PROTOCOL.md`; `splits/SHA256SUMS`; `scripts/stage_datasets.py` and `verify_audit1_pass2_parity.py` (full); `run_v03_stones_throw.py:609-788`; `protdd_v01_gate.py:680-735`; targeted ranges of `run_v02_cr9114_benchmark.py`, `run_v02_omicron_and_pserm.py`, `incumbents_mochi_vc.py`, `sim_utils.py`; all six `results/*.json`; `LAB_NOTEBOOK.md`; `STATUS.md`; `AUDIT_STATE.md`.
+**Run by the auditor:** all three committed verifiers; **bit-exact Gate 3 regeneration**; independent seal/bucket recomputation; exact binomial and Clopper–Pearson recomputation of every rate; recomputation of all six paired fold tests; overdispersion tests on all four swap panels; handoff↔artifact parity in both directions; `mde80` enumeration; the `LAB_NOTEBOOK` literal search; freeze-integrity diffs.
+**Delegated to four reviewers (dd engine/calibration; Gates 1–3 fairness; incumbents; PSERM/epitope), then spot-verified by the auditor against code or artifacts:** the test-fold `l2` selection; the HC3 misdescription; `m3_act`; the `+0.34` literal; `low_alpha_null_nok3` rate identity; swap-draw overdispersion; `boot_alpha_sd` non-consumption; the `n_sig` cap; α̂ disjointness; deployed alternative fractions; the v02↔v03 epitope divergence; Bonferroni and hypergeometric failures; `top1_pair_additive_ranks = [2,1]`; absence of PSERM `MDE_80%`; the surviving `5000*n_scale` clip; absence of `indep_null`; zero notes in `v01_protdd_gate.json`; `unif` absent from handoff, notebook and verifier; LOO-CS and `0.300`/`0.333` still live in the notebook; and the n=25 CIs containing 0.80.
+**Not completed / unverified.** My fresh-seed 20-draw real-null sweep was stopped at ~40 min per engine call under load after 1 of 40 (CR9114 seed 111111: unwarped 0 hits, warped 1 hit — **not** a usable rate). The **magnitude** of `S44`'s studentization asymmetry is unverified — its existence is established by code reading plus a 2-rep M-distribution and null maxima, but how much of `0.00/0.08` correct studentization would recover was not measured; this is the single item to re-run first, since it separates "unfair but directionally right" from "the fair arm does not collapse at all". Also unverified: whether `B^perp` SKAT's C-C edge is the `B^perp` primitive or merely the soft-threshold functional (matched arm written, never run); the additively-orthogonalised harmonic power comparison (3 of 15 reps, only `addspan_frac ≈ 0.248` usable); the four baselines' own 1.000 rates under reseeding; and `permpair`/contact-set probes for three of four mAbs. Not read: `protdd_v02_gate3_stepdown.py` in full, `run_v01_real_smoke.py`, `results/v01_real_dev_smoke.json`, `protdd_v01_gate.py:760-1026` (Gate 4) by the Gates reviewer.
+**Literature:** attributions to Dietterich 1998 / Bengio & Grandvalet on CV-fold variance, published MoCHI practice, Moulana et al. contact sets, the REGN10987 class-3 footprint, and the standard result that HC0 is heteroscedasticity-consistent while a pooled global σ² is not, are **inference from memory**, not verified against sources in this pass.
+
+### Go / No-Go
+
+**NO-GO on unsealing `VAL_DEV` for `AUDIT 2`.** Gating items: `S29`–`S51`.
+
+Pass 2 is a substantial and in parts admirable remediation, and the record should say so plainly. Provenance is now exemplary — 33/33 upstream hashes against a committed downloader, and Gate 3 regenerates bit-for-bit from the frozen code. The test-set `l2` leakage is cleanly fixed and the protocol correctly returns ΔLL ≈ 0 on a pure-noise block. The `psi_alpha` replacement is a real mathematical upgrade whose on-path variance I measured as well calibrated (0.990–1.061). The MoCHI 3-state joint model is a faithful implementation of the published thermodynamic form, verified against the shipped code. The Clopper–Pearson machinery is exactly right in 128/128 blocks. And the builder conceded `CR9114 H1`, withdrew the `Omicron ACE2` win, withdrew the PSERM AUROC and "beats Full28" claims, published the `27 → 15 → 3` decomposition, published the `r ≈ 0` cross-replicate concordance, and published WEFT's own `27/120` losing to MoCHI-3S's `25/120`. Those are real retractions against self-interest.
+
+But `AUDIT 1`'s bar is calibration, oracle-fail integrity, baseline fairness and claim discipline, and three of the four load-bearing claims fail it at the level of the estimator rather than the wording:
+
+- **The dd engine still has no demonstrated FWER control.** Its own most-favourable pure null does not reproduce under reseeding (0.133 → 0.383; pooled 0.300, p = 2.3e-14) while the `clean_null` control reproduces exactly; the real `CR9114` unwarped null rejects 0.05 **before** any warping (p = 0.0159); the deployed α̂ band is disjoint from every null panel; the stated domain boundary is mis-diagnosed in a direction that would wrongly clear k≥3-free data; the only calibration harness validates a quantity nothing consumes, with no acceptance band and two noise-dominated headline numbers; and the deployed alternative fraction sits two orders of magnitude beyond anything tested, in a regime measured at 4× inflation.
+- **The PSERM headline is a tuning asymmetry**, 83% reproduced by an information-free block spanning the additive design, not significant under the builder's own declared clustering — whose `N_eff` is itself a percolation artifact of a designed library, which also makes the clone-blocked arm degenerate.
+- **The Omicron epitope claims are matched or beaten by a trivial additive pair score on all four mAbs**, two committed artifacts disagree with only the significant one reported, and three of four fail the hypergeometric component presented as remediation. Only **S309** survives, as exploratory.
+- **Gate 3 remains unresolved and its fairness fix reproduces the pattern it was meant to close** — the fair arm is studentized homoscedastically where the harmonic arm gets an HC sandwich, the repair for exactly that defect was applied to the new method only, the arms are not size-matched, there is no pure-null independent-sites panel, and the pre-registered bar is left unresolvable at n=25 while every other gate was bumped.
+
+Unsealing now would spend a non-renewable holdout on an estimator of unknown size and on two claims with viable trivial explanations.
+
+**What is ready to carry forward.** The `CR9114 H3` matched-feature-order prediction win is sound and survived every attack in this pass: it is a cross-validated ΔR² claim that does not depend on the dd engine's FWER at all, the incumbent was beaten at a genuine interior optimum selected on held-out folds (i.e. in the incumbent's favour), and the effect is 26.5% of MoCHI's remaining unexplained variance. Restated per `S54`, that is the claim a `VAL_DEV` protocol should be pre-registered around. Nothing in `S29`–`S51` requires new science: `S35`, `S43`, `S49` and `S57` are hours of work; `S29`–`S34` require re-running existing harnesses at honest rep counts and at the deployed α̂; `S44`–`S51` require one new null panel, one studentization fix and one ablation. Per `META_PLAN` §3.3 the frozen `VAL_DEV` runner is built *after* `AUDIT 1` clears, so no holdout work is blocked by this verdict — only the unsealing is.
+
+*Status board note: `AUDIT_STATE.md` still lists Track 06 as `TOY_GATE — QUEUED` / `v0.0`, unchanged since Pass 1. O.J.R.'s to set; flagged, not actioned. No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+
+---
+
+## Track 07 (`07_weft_radon`) — `AUDIT 1`, Pass 1 — 2026-12-05 — Verdict: **NO-GO on unsealing `VAL_DEV`**
+
+- **Audited:** frozen `d6e856b` (`v0.3`). Handoff: `HANDOFF_07_WEFT_RADON_AUDIT_1.md`. Prior steers: none (first pass). Waivers in `AUDIT_STATE.md`: none.
+- **Read-only.** No pipeline file was edited. Auditor scripts lived outside the repo, ran with `PYTHONDONTWRITEBYTECODE=1`, and wrote only to a scratch directory. They imported the committed functions unchanged.
+- **No sealed content was opened.** The real-data check (E3) used only the *E. coli* `DEV` windows through the committed loader. Everything else was synthetic.
+
+### Summary
+
+The engineering is clean and the artifacts are reproducible. The statistical case for the headline is not yet made, for four reasons:
+
+1. **The triad test is not calibrated for the situation it is used in.** A pairwise-only loop model under partial alignment makes the `D_3` + IUT pipeline reject at 12–73%. None of `N1–N4` contains loop structure, so that panel cannot expose this.
+2. **Trivial baselines reproduce the headline, more strongly.** A 6-mer regex count and a ten-line perfect-stem finder both recover the `cUNCGg` signal. So does `RNAfold`-based alignment.
+3. **The `s=3` "base pair" statistics fire on independent loop composition** with no pair coupling at all.
+4. **There is no valid `VAL_DEV` target for the headline.** *E. coli* is entirely `DEV`, and `DEV` has already shown the triads are null in *B. subtilis*.
+
+### Auditor Checks Run (All Read-Only)
+
+| ID | What | Size |
+|---|---|---|
+| E1 | Null distribution of the pooled LOO z-scores, committed `run_radon_operators` | 240 reps each of `N1`, `N2`, `N3`, iid-uniform at `N=1,348`; 48 reps of `N1` at `N=6,400` |
+| E2 | Structured null: jittered hairpins whose tetraloop positions have **independent** base preferences | 40 reps × 3 conditions |
+| E3 | Trivial baselines on *E. coli* `DEV` (`N=1,348`, `keep_len=40`) | one run |
+| E4 | Structured null: **pairwise-only** loops (`L1–L4` coupled, everything else independent) | 40 reps × 3 conditions |
+| E5 | Regenerate `v03_triad_null_calibration.json` from the committed script into scratch | one run |
+
+E2 and E4 use auditor-chosen generator parameters. They establish that a failure mode exists and roughly where; they do not measure its size on the real data.
+
+### Vault Seal — PASS on Code, With Documentation Gaps (see `T07-S11`)
+
+- All 8 locked SHA256 digests match disk. `verify_handoff_parity.py` reproduces `59/59`.
+- The `DEV` guard is the first substantive filter in both *B. subtilis* parsers (`radon_v02_dev_smoke.py:397`, `radon_v03_terminators_triads.py:61`), the miRBase parser (`radon_v03_mirbase_dev.py:128`) and the Mikl CSV loop (`radon_v03_mikl_prf_dev.py:246`).
+- Recomputed Mikl buckets for all 8 reported backbones: 6, 7, 9, 20, 26, 27, 30, 48. All `< 50`.
+- Pillar A sealed species are physically absent: `scratch/07_weft_radon/` holds only the *E. coli* genome, `GSE67058`, Mikl and miRBase files.
+- No global statistic is computed over sealed rows.
+
+### Mathematical Verification (No Steer)
+
+- **Delta-method influence function: correct.** `M_uni = Σ_c w̄(c)·Ī(c,b)` is a product of two cohort means; the code adds `Σ_c (w_n − w̄)·Ī` (`radon_v01_gate.py:302`, `radon_v03_engine.py:195`), which is the missing product-rule term and leaves the point estimate unchanged.
+- **Amari `H_2` gradient: correct.** `C − (C·c)/T − (r·C)/T + (rᵀCc)/T²` is the exact derivative of `⟨C, M − r cᵀ/T⟩`.
+- **Disjoint outer-stem alignment: correct as coded.** Every helper rung is `≥ 3` nt from all three triad coordinates and brackets them (`radon_v03_engine.py:304-311`).
+- **The `v0.1` oracle-fails are genuine.** `NaiveBoltz` rejects 40/40 on every null and `RNAfold` alignment gives `z_wc_inv = +134.99` on `N1`.
+
+### Steers
+
+**`[T07-S1] [BLOCKING]` — the triad test rejects pairwise-only structure under partial alignment, and `N1–N4` cannot detect this.**
+In E4 the aligned-register law of every tested triad is exactly pairwise (no 3-body term). `D_3` + IUT rejection rates at `α = 0.05`, 40 reps each:
+
+| Triad | Weak coupling | Strong coupling | Strong, 90% hairpins, `σ_d=2` |
+|---|---|---|---|
+| `L1_L4_L3` | 0/40 | 5/40 | 6/40 |
+| `L1_L4_C5` | 3/40 | 7/40 | 10/40 |
+| `L1_L4_C3` | 2/40 | 7/40 | 10/40 |
+| `L1_L4_L2` | 2/40 | 14/40 | 17/40 |
+| `C5_C3_L3` | 16/40 | 23/40 | 29/40 |
+
+- Mechanism: the aligned table is a mixture of a correctly registered component and a misregistered background. A mixture of two pairwise-only laws is not pairwise-only, so `D_3 > 0`. The `K=2` secant arm does not cover it because the registered component is not rank-1.
+- E2 shows the same thing for a coupled closing pair crossed with a skewed loop position: `C5_C3_L1` rejects 28/40 (independent tetraloops) and 14/40 (mixed loop lengths), against 4/40 with flat loops.
+- Real alignment purity is low. At the LOO-argmax centre the closing pair is canonical in 45.2% of All, 51.4% of `High-TE` and 36.9% of `Low-TE` sequences; chance is 37.5%.
+- Where the real data sits: pairwise coupling `Δ²` is 0.0076 nats for All `L1_L4_L3` and 0.029 for `High-TE`; my weak and strong conditions are 0.0095 and 0.038. So All is near the regime where I saw no inflation on the three headline triads (5/120 pooled), and `High-TE` is near the regime where I saw 19/120.
+- `N1–N4` have random loops, and `N4` has stems but no loop grammar. Their pass is real (pooled 17/640 IUT) but it is a check that cannot fail for this mode.
+- **Required:** add structured nulls with pairwise-only loop coupling at matched alignment purity and matched `Δ²`, for every triad and cohort size reported; or replace the reference law with a mixture-aware one (registered pairwise component plus background). Re-verify by me before any triad claim advances.
+
+**`[T07-S2] [BLOCKING]` — the mandatory trivial baseline is missing, and it matches or beats the method (`META_PLAN` §3.7 Rule 2; track brief §3 Go/No-Go).**
+E3, *E. coli* `DEV`:
+- **Alignment-free 6-mer count.** Windows containing `CU[ACGU]CGG`: FG 91/1,348 against GC-matched BG 28/1,348 (Fisher `p = 2.7e-9`); `High-TE` 59/529 against `Low-TE` 20/580 (`p = 5.5e-7`). The committed method reports `p_iut = 0.005–0.045` for the same biology.
+- **Ten-line perfect-stem finder** (≥4 canonical rungs outside the closing pair; the loop is never used for selection), fed to the same `pythagorean_decompose` + `Q_pair` bootstrap:
+
+| Triad, `G²_D3` | LOO-Radon (committed) | Naive stem finder | `RNAfold`-MFE tetraloops |
+|---|---|---|---|
+| `L1_L4_L3`, All | 46.56 | 47.7 | 66.4 |
+| `L1_L4_L3`, `High-TE` | 47.74 | 58.4 | 50.2 |
+| `L1_L4_C5`, `High-TE` | 58.71 | 82.7 | 58.2 |
+| `L1_L4_C3`, `High-TE` | 75.86 | 64.9 | 51.4 |
+
+- Same top motifs throughout (`UGC`, `UGG`). `RNAfold` is therefore not blind to this signal.
+- Both baselines also reject once on BG (`L1_L4_C3`: naive `p = 0.0075`, `RNAfold` `p = 0.027`), which is a further warning about this test on real sequence.
+- **Required:** commit the baseline table beside every triad and `s=3` claim, and restate each claim as the increment over it. If the increment is nil, the track's own Go/No-Go rule ("a clever way to confirm stems `RNAfold` already finds") applies.
+
+**`[T07-S3] [BLOCKING]` — the `s=3` "non-canonical base pair" statistics fire on independent positional loop composition.**
+E2, condition A: tetraloop positions drawn independently (`L1` 45% G, `L4` 45% A), no pair coupling.
+- `ga_cell` at `s=3`: mean `z = +2.33`, 31/40 above 1.645, 5/40 above 3.3.
+- `ga_dir_5to3`: mean `z = +2.67`, 35/40 above 1.645.
+- With flat loops the same statistics are null (mean `z ≈ +0.1`).
+- Reason: the aligned table mixes registered and misregistered positions, so its `H_2` residual is `π(1−π)(g−u)(a−u)ᵀ ≠ 0` from marginals alone. The uniform-table subtraction does not remove it.
+- So `G1_A4_GNRA_s3 = +4.43` and `U1_G4_UNCG_s3 = +3.39` are not evidence of a pair; they are equally what "G is common at loop position 1 and A at position 4" predicts.
+- **Required:** a null that preserves aligned positional marginals and destroys within-sequence coupling, in the spirit of Rule 7. Until then the claim is "position-specific loop composition", not pairing.
+
+**`[T07-S4] [BLOCKING]` — the triad family is reported selectively and uncorrected.**
+- Seven triads × five cohorts were run. The handoff reports three.
+- The omitted `C5_C3_L3` is a fourth All-cohort hit (`G²_D3 = 55.16`, `p_iut = 0.005`). It is null in `High-TE` (23.03, `p = 0.806`) and significant in `Low-TE` (44.71, `p_iut = 0.0448`). That contradicts the "`Low-TE` is null" narrative and is the triad class `S1` shows to be most inflated.
+- With `n_boot = 200` the p-value floor is 0.005. Bonferroni over seven triads needs 0.0071, so All `L1_L4_L3` (0.0149), All `L1_L4_C5` (0.0448) and `High-TE` `L1_L4_L3` (0.0149) do not survive.
+- The committed single-shot synthetic gate itself rejects in 2 of 8 null cells (`N2` and `N4` `C5_C3_L1`, both `p_iut = 0.0132`, verdict `d3_not_K2_mixture_excess`). The handoff cites that artifact only for the planted positives.
+- **Required:** fix the triad family and correction in advance, raise `n_boot` to ≥2,000, and report every triad in every cohort.
+
+**`[T07-S5] [BLOCKING]` — "sharp `High-TE` vs `Low-TE` specificity" is asserted, never tested, and confounded with alignment success.**
+- The evidence offered is one significant and one non-significant p-value. No test of the difference exists in any artifact.
+- In `Low-TE` the aligner is at chance (36.9% canonical closing pair against 37.5%), so a null triad there says the stems were not found, not that the loop grammar is absent.
+- The 6-mer baseline does show a real difference (11.2% against 3.4%). The honest route to the claim is through that baseline.
+- **Required:** a direct heterogeneity test (TE-label permutation), reported with alignment purity per stratum.
+
+**`[T07-S6] [BLOCKING]` — the "centred" LOO estimator is not centred; the conditional-independence claim is false as implemented.**
+E1 null means of `z_wc` (standard error in brackets):
+
+| Null | `N` | mean `z_wc` | upper-tail rate | lower-tail rate |
+|---|---|---|---|---|
+| `N1` | 1,348 | −0.350 (0.064) | 0.013 | 0.092 |
+| `N2` | 1,348 | −0.425 (0.061) | 0.013 | 0.087 |
+| `N3` | 1,348 | −1.400 (0.062) | 0.000 | 0.379 |
+| iid uniform | 1,348 | −0.408 (0.065) | 0.025 | 0.117 |
+| `N1` | 6,400 | −1.062 (0.172) | 0.000 | 0.333 |
+
+- The committed artifacts already show it: 40-rep means of −0.56, −0.46 and −1.16 in `v01_radon_gate.json`, and `z_wc = −2.84` on the miRBase metazoan null (`N=6,404`).
+- The bias grows roughly as `√N`, so it is a population offset, not finite-sample noise. It is present for iid-uniform bases, so it is not a Markov-buffer leak.
+- Probable mechanism (my derivation, not isolated by ablation): the softmax normaliser for target rung `(i,j)` sums competitor scores `S(c',s)` whose helper rungs contain base `i` or base `j` paired with a third base. Whether `x_i` and `x_j` are complementary changes the correlation between those competitor scores, hence `E[1/Z]`, hence the weight.
+- Consequence: the one-sided WC test is conservative, so the WC rescue stands. But "exact", "zero selection hallucination" and any two-sided or negative reading (for example the Pass-2 values of −3.96 to −6.48 in Pillar C) are unsupported.
+- Signed contrasts look sound at `N=1,348`: `z_guac_pure`, `z_ga` and `z_cg_apical` have null means within ±0.13 and upper-tail rates of 0.025–0.075 over 240 reps. At `N=6,400` `z_guac_pure` drifts to +0.43 (0.125), and the miRBase null gives +1.58. I could not resolve whether that is real.
+- **Required:** remove from each target's normaliser every rung sharing a base with it, or reference each statistic to a matched-null distribution at the cohort's own `N`; then rerun the null panel at `N=1,348` and `N≈6,400` with ≥200 reps.
+
+**`[T07-S7] [BLOCKING]` — there is no valid `VAL_DEV` replication target for the headline.**
+- Every headline real-data claim is *E. coli*, and all 1,348 *E. coli* sites are `DEV`. No *E. coli* row is held out.
+- Pillar A `VAL_DEV` is *B. subtilis* `Rend-seq` in blocks `{0,1,2}`. Pillar B `DEV` is *B. subtilis* in blocks `{0,1}` of the same genome. Two of the three Pillar A `VAL_DEV` blocks therefore cover terminator loci whose sequences this track has already analysed as `DEV`. All the track's statistics are sequence-only, so this is within-track dependence.
+- `DEV` has already answered the question: *B. subtilis* triads are null (`p_d3_pair = 0.4768–0.8543`) and its `s=3` atlas is flat. Unsealing would spend the holdout on a known outcome.
+- **Required before any unsealing:** a short committed pre-registration naming the primary endpoint, cohort, statistic, geometry, `α`, multiplicity rule and expected direction; and either restriction of Pillar A `VAL_DEV` to `block_id % 5 == 2` or an explicit disclosure of the overlap. How to obtain a genuine holdout for an *E. coli*-specific claim is O.J.R.'s decision.
+
+**`[T07-S8] [WORDING]` — withdraw the *B. subtilis* `GU-vs-AC` hit and the "flips on antisense" control.**
+- The handoff's `z_guac_pure = +2.64 (p = 0.00412)` comes from `s = 4..24`. The `v0.3` atlas on the same `DEV` rows with `s = 3..19` gives `+0.95 (p = 0.172)`. *E. coli* gives +0.45 and +0.87. Limitation 4 discloses the `s_max` sensitivity for `G1_A4` only.
+- The antisense "flip to exactly −2.64" (and `GA_vs_CU` +4.22 to −4.22) is an algebraic identity. Reverse complement maps `GU↔AC` and `GA↔CU` while leaving the `C^WC-inv` alignment score unchanged, so the sign must flip. Every antisense atlas entry in `v03_terminators_triads.json` is the exact negation. This is a check that cannot fail and should not be cited as a control.
+- The track brief's "`GU-vs-AC` rescued to `Z ≈ 4.2`" is stale.
+
+**`[T07-S9] [WORDING]` — "`RNAfold`-blind", "BREAKTHROUGH" and "base triples" overstate.**
+- `S2` shows empirically that `RNAfold`-aligned tetraloops carry the same signal.
+- From memory (**inference**): the Turner 2004 parameters used by ViennaRNA include tabulated special-hairpin bonuses for tetraloops together with their closing pair, so `RNAfold` cannot draw an `i, i+3` pair but is not blind to `cUUCGg`. Also from memory (**inference**): over-representation of `UUCG` tetraloops in *E. coli* intrinsic terminators has been reported since around 1990.
+- `D_3 > 0` means the joint law of three positions is not pairwise log-linear. A motif family produces that. It is not evidence of a physical base triple.
+
+**`[T07-S10] [WORDING]` — calibration language outruns 40 replicates.**
+- 0/40 has a 95% upper bound of 8.8%; 4/40 has an interval of 2.8–23.7%. "Exact calibration" and "hold exact calibration across all 4 nulls" are not supportable at this size.
+- Credit: the handoff attributes the `v0.1` `guac_pure` rates of 0.10–0.125 to binomial noise, and my 240-rep rates (0.050, 0.067, 0.062) support that.
+- Notebook Entry 002 cites a 25-rep calibration (`FP rate = 0.00–0.04`) for which no artifact exists.
+
+**`[T07-S11] [WORDING]` — seal documentation and provenance.**
+- `SPLIT_PROTOCOL.md` states it was locked on 2026-12-04 before any download. Pillar D was added and Pillar C amended on 2026-12-05 in the analysis commit `fade5c4`. File times (protocol 15:32, downloads 15:31–15:33, results 15:40–15:46) are consistent with definition before analysis, but the stated lock date is wrong for Pillars C and D.
+- The miRBase family-root function was changed after a first run (the P0 regex fix). By my reconstruction the buggy root `mir` hashes to bucket 59, which is sealed, so the buggy `DEV` set was a subset of the current one and no sealed family was exposed. The buggy code is not committed, so this is inference; record it.
+- `parse_pkiss_file` loads all 2,755 pKiss entries, sealed ones included, before the guard at `:246`. Nothing sealed is used, but "first-line guard" is not literally true for that file.
+- The protocol names `NC_000913.3`; the code and manifest use `NC_000913.2`.
+- No input file is hashed: the `weft-microbe` manifest and everything under `scratch/` are uncommitted and unpinned.
+- The handoff omits the explicit commit hash and the oracle-fail command required by `META_PLAN` §3.5.
+- The verifier's `vault.no_leak_*` token checks are vacuous for Pillar B, where sealed and open rows share one file.
+
+**`[T07-S12] [WORDING]` — Pillar C is a clean negative; stop quoting its positives.**
+- Three of eight backbones have positive `delta_r2_pass2` and five negative, which is what noise looks like. `part_rho = +0.209, p = 0.0162` is one of eight uncorrected tests.
+- The CV folds are random within a backbone of near-identical variants.
+- `HIV HXB2` `z_wc_pass2 = +7.77` and pooled `z_guac_pass2 = +7.65` at roughly one independent sequence per backbone show how badly the delta-method SE behaves under pseudo-replication. Rule 8 (effective `N`) has not been measured for any cohort. For the record, *E. coli* `DEV` sites have a minimum spacing of 251 nt with 372 of 1,347 gaps under 1 kb, and the metazoan cohort allows three sequences per family.
+- Rule 9: no arm of this track has a strictly positive held-out `ΔR²` (`ΔnusA` is −0.0113).
+
+**`[T07-S13] [WORDING]` — the miRBase control is weaker than described.**
+- It shows a tetraloop-geometry test does not fire where there are no tetraloops. That is a sanity check, not "bacterial-tetraloop specificity".
+- "Zero 3-body triads" includes `p_d3_pair = 0.0596` at `N = 6,404`.
+- The null `z_wc = −2.84` is reported without comment (see `S6`).
+
+**`[T07-S14] [WORDING]` — housekeeping.**
+- A stray untracked file named `", r, bucket=, mirbase_bucket(r))\n"` sits in the repo root.
+- `AUDIT_STATE.md` still lists Track 07 as `TOY_GATE — QUEUED` / `v0.0`. O.J.R.'s to set; flagged, not actioned.
+- `docs/audit/AUDIT_LOG.md` carried 1,811 uncommitted lines from earlier passes before this entry was appended. This entry is also uncommitted.
+
+### Verified OK — Credit
+
+- **E5:** the committed null-calibration script regenerates its JSON with identical `nulls` and `config` blocks.
+- Every handoff number I checked against the six JSONs matched.
+- The WC rescue (`z_wc = +16.96` to `+18.95` in *E. coli*, `+10.99` to `+16.24` in *B. subtilis*, BG ≈ 0) is real, and the test behind it is conservative.
+- `D_3` is robust to independent positional marginals for loop-only and loop × closing-base triads (E2: 0–1 of 40 under independent tetraloops).
+- The `cUNCGg` enrichment in `High-TE` *E. coli* terminators is real. `S2` establishes that by baseline.
+- Both honest negatives (`ΔnusA`, Mikl) were disclosed by the builder unprompted, as was the `C5_C3_L1` inflation under `N3`.
+- No scope drift: no model auditing, no nucleosome phasing, no CRISPR.
+
+### Scope
+
+- **Read in full:** the handoff; `tracks/07_weft_radon.md`; `splits/SPLIT_PROTOCOL.md`; `LAB_NOTEBOOK.md`; `STATUS.md`; all eight named scripts.
+- **Read in part:** all six result JSONs (every block the handoff cites, all 35 *E. coli* triad cells, the full *E. coli* and *B. subtilis* atlases; not the `z_matrix_4x4` / `log_or_4x4` blocks or most of the miRBase atlas); `docs/META_PLAN.md` §3.3–3.7; `AUDIT_STATE.md` status board; the tail of `AUDIT_LOG.md`.
+- **Not read:** `weft_skeleton.py` and `weft_skeleton_v2.py` (used as black boxes on the strength of the Track 01 audits); `docs/DEV_INSIGHTS.md`; `docs/CROSS_FEED_NOTES.md`; `AGENTS.md`; `TRIAGE.md`; the `tier2_lab` history of the `v0.1`/`v0.2` scripts; the `weft-microbe` manifest builder; `hairpin.fa`, the Mikl files and `GSE67058` directly.
+- **Not done:** an ablation isolating the `S6` mechanism; structured nulls matched to the real `Δ²` and purity (`S1`); any run of `radon_v01_gate.py`, `radon_v02_dev_smoke.py`, `radon_v03_terminators_triads.py`, `radon_v03_mirbase_dev.py` or `radon_v03_mikl_prf_dev.py` end to end.
+
+### Go / No-Go
+
+**NO-GO on unsealing `VAL_DEV` for `AUDIT 2`.** Gating items: `S1`–`S7`.
+
+Unsealing now would spend a holdout on a test of unknown size, for a claim that a regex already makes more convincingly, against a replication cohort where `DEV` has already returned null.
+
+What carries forward: the conservative WC rescue of Gate 3A; the correct influence-function and alignment code; and a real, baseline-confirmed `cUNCGg` / `High-TE` association in *E. coli*. Whether that last item is a new result or known biology re-found is the question `S2` and `S9` put to the track's own Go/No-Go rule. Dropping back to `SANDBOX` on `DEV` to answer it costs no holdout.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+
+---
+
+## Track 11 (`11_weft_polbar`) — `AUDIT 1`, Pass 1 — 2026-12-06 — Verdict: **NO-GO on unsealing `VAL_DEV`**
+
+- **Audited:** frozen `1a42b366` (`v0.2b`). `git diff 1a42b36 HEAD` touches only the handoff. Handoff: `HANDOFF_11_WEFT_POLBAR_AUDIT_1.md`. Prior steers: none (first pass). Waivers in `AUDIT_STATE.md`: none (the board has no Track 11 row).
+- **Read-only.** No pipeline file was edited. Auditor scripts lived outside the repo, ran with `PYTHONDONTWRITEBYTECODE=1`, imported the committed functions unchanged, and wrote nothing into the repo.
+- **No sealed content was opened.** Auditor simulations used only the hg19 opportunity caches (reference genome) and synthetic counts. `chr18`/`chr20` VCFs were `stat`-ed only.
+
+### Summary
+
+The linear algebra is sound and every handoff number I checked regenerates from the committed JSONs. The `PCAWG` and `1000G` vaults are sealed. The case for unsealing fails on interpretation and on the replication design:
+
+1. **The pipeline's headline statistics fire with zero pair interaction.** A mixture of two strictly log-additive processes gives `T_odd` of 250–460, `‖θ_odd‖` of 0.16–0.19 and held-out `dLL(M3-M2)` of +31 to +60. No null in the packet contains a mixture.
+2. **The "RC-odd LLR" AUC does not measure the test donor's RC-odd content.** Donors simulated with no interaction of any kind are separated perfectly, with the sign inverted. The same inverted AUCs are in the committed JSON.
+3. **The pre-registered `VAL_DEV` hypotheses would pass under either explanation,** so spending the holdout now discriminates nothing.
+4. **The seal attestation for the experimental cohorts is wrong as written.**
+
+### Auditor Checks Run (All Read-Only)
+
+| ID | What | Result |
+|---|---|---|
+| E1 | SHA256 of the 4 scripts, 3 JSONs and `SPLIT_PROTOCOL.md` | All 8 match the handoff |
+| E2 | Additive null with strong stratum-specific `+2`/`+3` main effects (`N(0, 0.6)` log-rates), 300 reps × 50k, `p23_full` | `df = 3`; rejection 0.050 at α = 0.05, 0.007 at α = 0.01 |
+| E3 | Same null on `p23_nohd` | `df = 1` in every rep; rejection 0.040 / 0.003 |
+| E4 | Rank structure under `no_homodimer` (one draw) | `rank(I) = 5`, `rank(I_ee) = 4`, `I_cond` eigenvalues `(±5e-13, 4100)`: rank 1 |
+| E5 | `df` and blow-up sweep over every `T_odd_cond` block in all 3 JSONs | Model `df` (recovered from `T` and `p`) equals `df_odd_cr1` wherever `p > 0` allows the comparison: 69 `nohd` blocks at 1, one block at 2, the rest at 3. No `|θ| > 50` |
+| E6 | Mixture of two log-additive processes over real `Opp`, 10 reps, 200k train / 50k test | See `T11-S1` |
+| E7 | Committed AUC score on donors drawn with zero interaction | See `T11-S2` |
+| E8 | Polarity correlation robustness from the 24 JSON rows | See `T11-S8` |
+| E9 | Cross-check of the two independent hg19 `Opp` caches | `p23_full`, `m32_full`, `p23_nohp` identical; `nohd` diagonal cells are exactly 0 |
+
+E6 and E7 are existence demonstrations with stated parameters. They are not estimates of how much of any real arm is mixture.
+
+### Vault Seal
+
+- **`PCAWG`: PASS.** In both parsers the `discovery` filter is the first test after `line.split` (`v01_steps1to3:578`, `v02:1359`). The probabilities CSV is filtered to `DEV` specimens before any value is parsed (`v01:527`, `v02:1313`). Dedup sets are built after the guard. `SPLIT_TSV` is SHA-verified at load.
+- **`1000G`: PASS.** Only the `chr22` VCF path exists in the code. The hg38 FASTA reader stops at the end of `chr22`. The `chr18` and `chr20` VCFs have access times of 2026-12-04, before this track's split was locked, so nothing in Track 11 read them (subject to `relatime`).
+- **`nonPCAWG`: PASS.** No path to it in any of the four scripts.
+- **Experimental clones: FAIL against the locked protocol** (see `T11-S4`).
+- **`Robinson 2021` has no holdout at all.** All 14 patients are `DEV`. Nothing in Pillar 1 can be confirmed by `AUDIT 2` as designed.
+
+### Mathematical Verification (No Steer)
+
+- **`B_RC_ODD` / `B_RC_EVEN`:** the sign rules under `(a,b) → (comp b, comp a)` are right (`RR, SS, KK` even; `RK ↔ KR`; `RS ↔ −SR`; `SK ↔ −KS`). The split is 6 + 3 and orthonormal.
+- **Rank 1 under `no_homodimer` is a theorem, not a numerical accident.** Off the diagonal there are 12 cells and 7 margin parameters, leaving 5 interaction df. The RC involution fixes `AT, TA, CG, GC` and pairs the other 8, giving 8 even and 4 odd cell functions. Margins take 4 even and 3 odd. That leaves 4 even and 1 odd. E4 confirms it.
+- **The null space of `I` splits cleanly.** It depends only on the support, which is RC-invariant, so it is 2 even + 2 odd. The generalized Schur complement with `pinv(I_ee)` is therefore exact, and the earlier "straddling" leak cannot recur.
+- **`pinv_schur`:** the threshold `max(1e-9, 1e-6·eigmax(I_oo))` sits about nine orders of magnitude above the rounding noise in E4 and three below the real eigenvalue. Fine.
+- **Three different rank thresholds are in play** (`1e-3` relative in `conditional_subspace_test`, `1e-6` in `pinv_schur`, `1e-6` in the CR1 `pinv`). They agree on every block in the JSONs (E5). An eigenvalue ratio between `1e-6` and `1e-3` would make them disagree. Not a steer today.
+- **CR1:** per-mutation scores are projected off the nuisance margins, centred by cluster share, scaled by `K/(K−1)`, and `V_cons` takes the larger of model and sandwich in the PSD order. Conservative by construction.
+- **`fit_stratified_nested_models`:** margins are re-profiled exactly for `M2` and `M3`, so `dLL(M3-M2)` within one population carries no margin leakage. The `M2`-null mean of about −0.5 matches the expected `−(3/2)(n_test/n_train) = −0.375`.
+- **`_transfer_odd_preserving_marginals`** re-profiles margins on the target cohort. This is the correct design, and it is exactly what the AUC score lacks (`T11-S2`).
+- **OK-Seq orientation:** a forward-strand pyrimidine with `RFD ≤ −0.20` is labelled `lead`, i.e. pyrimidine on the leading-strand template. `POLE` enriched there and `POLD1` on the other side is the expected direction (literature recalled from memory = **inference**).
+
+### Steers
+
+**[T11-S1] [BLOCKING] — No null covers a mixture of additive processes, and the method cannot tell one from an interaction.**
+- Each component in E6 has rate `∝ Opp · r(b₊₂) · c(b₊₃)`: no pair interaction. Component A has log main effects `(0, −0.5, −0.5, +1.2)` at `+2`; component B is flat.
+- With A's `+3` effects favouring the same base (`T`): at 70% A, `T_odd = 317`, `T_even = 370`, `‖θ_odd‖ = 0.161`, held-out `dLL(M3-M2) = +32.5` (min +8.9 over 10 reps). At 50% A: `T_odd = 463`, `dLL = +60.2`. Under `no_homodimer` it vanishes (`T ≈ 0.5–0.9`).
+- With A's `+3` effects favouring a different base (`G`): at 70% A, `T_odd = 251`, `dLL = +31.0`, and it **survives** `no_homodimer` (`T = 38.7` on 1 df, `dLL = +7.6`). At 50% A: `nohd T = 85.8`, `dLL = +13.0`.
+- At 100% A every statistic is null (`T_odd ≈ 1.8`, `dLL ≈ −0.3`), so the effect is the mixture, not the main effects.
+- The reason is second-order: mixing induces an interaction close to `π(1−π) · Δlog r ⊗ Δlog c`, which is RC-even only when the `+2` difference is the complement mirror of the `+3` difference.
+- The real arms are exposed to this. Labels are assigned at posterior `≥ 0.70`, so up to 30% of an arm is other signatures by construction. `M1-vs-M0` is hundreds of times larger than `M3-vs-M2` (`POLE C>A p23`: 107,843 vs 247 nats; `SBS7a C>T p23`: 164,751 vs 629), so the raw material for the product term is plentiful.
+- Nothing in the packet separates the two readings. Opportunity normalisation, CR1, patient permutation, donor-held-out `dLL`, caller strata and lag/lead cosines all replicate a mixture as faithfully as an interaction. The `M2`-null is single-component and i.i.d.; the Step-2 null has no main effects at all.
+- **Required on `DEV` before any unseal:** (a) add the mixture-of-additive panel as a committed oracle, showing the current pipeline fails on it; (b) add a competing baseline that can absorb it, for example a two-component latent-class additive model per arm, and report `dLL(M3 − mixture)`; (c) report purity strata (posterior `≥ 0.95`, and single dominant trinucleotide strata such as `POLE` `TCT>TAT`).
+
+**[T11-S2] [BLOCKING] — The LOPO and unseen-donor AUCs are not "strictly RC-odd", and cannot support any claim as scored.**
+- The score is `Σ n · [log(M3_A/M2_A) − log(M3_B/M2_B)]`. `log(M3/M2)` is an odd tilt plus margin re-normalisation fitted to the *training* class. Evaluated on a donor with different `+2`/`+3` margins, it picks up a term of order `Δmargin₊₂ · Δmargin₊₃ · η`, against a genuine signal of order `η²`.
+- E7: class A is the 70% mixture above; class B is one additive process with different main effects and zero interaction. Test donors drawn from class A's own **log-additive** fit (no interaction at all) versus B donors give AUC 0.083 at 300 SNVs per donor, 0.023 at 1,000 and 0.000 at 5,000. Perfect separation, wrong sign. Mean score per mutation: B `+0.0050`, true A `+0.0012`, A with zero interaction `−0.0001`.
+- The committed JSON shows the same signature. `Robinson` LOPO `T>G`: `p23` per-mutation AUC 0.2292, total-LLR 0.0625; bilateral `no_homodimer` per-mutation **0.0000**, total-LLR 0.0625. An AUC of 0.000 on 8 vs 6 is as extreme as 1.000. A score that measured RC-odd content would sit near 0.5 where there is no signal.
+- An AUC near 0 or near 1 therefore says only that the classes differ in something the score can see, and main effects are enough. `SBS17b` vs `SBS5` differ enormously in main effects.
+- **Required:** replace the score with one orthogonalised to the *test* donor's own margins (for example the donor's conditional score `U_cond` projected on `θ_A − θ_B`), and add the zero-odd control (each test donor resampled from its own `M2` fit; AUC must return to 0.5). Until then the AUC rows come out of the claims ledger and out of the `VAL_DEV` pre-registration.
+
+**[T11-S3] [BLOCKING] — The `VAL_DEV` pre-registration is under-specified and, as written, cannot fail informatively.**
+- "`≥ 10` arms clearing `dLL(M3-M2) > 0` across 5/5 folds" names no arm list. `DEV` has 96 arm × offset × mask entries, 26 of them at 5/5. It also passes under the mixture reading (`T11-S1`).
+- "`per_mut_AUC ≥ 0.85`" rests on a score that separates on main effects (`T11-S2`).
+- "`Spearman rho > 0, p < 0.05`" does not say whether the 24 arms are frozen from `DEV` or re-selected on `VAL_DEV` by the `T ≥ 20` and `N ≥ 10,000` filters, nor whether the test is one-sided.
+- "`chr18` `dLL > 0`" on five class × offset cells gives no pass rule (all five? four?) and no uncertainty statement.
+- The frozen `SBS5` `eta_m3` vectors exist only in memory during the run. Nothing hashable is frozen.
+- **Required:** a committed, SHA-locked pre-registration file naming the exact arm list, statistic, sidedness and pass rule for each hypothesis, with frozen `DEV` parameters written to disk, and with at least one hypothesis that the mixture reading predicts will fail.
+
+**[T11-S4] [BLOCKING] — The seal attestation for experimental cohorts does not match the code or the locked protocol.**
+- `SPLIT_PROTOCOL.md` §1C requires a SHA256 clone-hash holdout (`DEV` `h < 60`) "when fitting or screening across KO clones in Stage B". `v01_polbar_gate_step4_tk6_kucab.py` contains no hash split (no `hashlib`, no `% 100`). Stage B screened every `Hwang`, `Kucab` and `Zou` clone.
+- The handoff states that for `Kucab 2019` "sealed exploratory cohort treatments (`ENUs`, `Cisplatin`, `Melphalan`, etc.) remain excluded". `run_kucab_part` (L988–1096) applies no treatment exclusion: every `Sample.Name` is registered as an arm.
+- The handoff's "`STRICTLY SEALED` across all cohorts" is therefore false for the experimental clones. The damage is small because Stage B is reported as null, but the attestation must be true.
+- **Required:** correct the handoff; record in `SPLIT_PROTOCOL.md` that the clone-level `VAL_DEV`/`VAULT_FINAL` partitions for `Hwang`/`Kucab`/`Zou` are burned and that no confirmatory claim may rest on those cohorts.
+
+**[T11-S5] [WORDING] — "`POLE` vs `POLD1`" is eight patients against, effectively, one.**
+- `POLD1` patient concentration in the JSON: `C>A` top-patient share 0.838 (`K_eff = 1.4`); `T>G` 0.747 (1.7); `T>A` 0.676 (2.1); `T>C` 0.670 (2.1); `C>T` 0.467 (3.6). `POLE` is 0.33–0.41 (`K_eff` 4.2–4.9).
+- The patient permutation is still a valid test of exchangeability. What it establishes is that this group of patients differs, not that a `POLD1` barcode exists: the one cross-allele test fails (`S478N → D316N/L474P`: `C>T` `cos_p23 = −0.85`, `dLL` −10.35 and −5.53; `C>A` `dLL` −9.15 and −1.49).
+- The handoff never states the concentration. State it beside every `POLD1` number, drop "causal" in favour of "germline-genotype contrast", and say that Pillar 1 has no sealed replication.
+
+**[T11-S6] [WORDING] — The LOPO ledger omits the inverted results.**
+- The handoff reports `T>G = 0.9167 (m32 0.9375)` and omits `p23 = 0.2292` and `no_homodimer = 0.0000`. §3.2 describes the latter as a signal that "drops near zero". An AUC of 0.000 is perfect anti-classification, not a null. Report all eight AUC cells per class.
+
+**[T11-S7] [WORDING] — "Orthogonal to all dsDNA shape", "pure ssDNA/strand-polar contact" and "active-site barcode" claim more than the algebra gives.**
+- RC-evenness holds for a property *of the `(+2,+3)` step itself*. A duplex property centred elsewhere (groove width at `+2`, a next-neighbour-dependent `(+1,+2)` step) has its mirror axis elsewhere and can load on RC-odd. (Pentamer dependence of shape features is recalled from memory = **inference**.)
+- RC-odd therefore means "strand-oriented, non-additive `(+2,+3)` dependence, or a mixture of strand-oriented additive processes" (`T11-S1`). It does not identify a polymerase contact.
+- The `Robinson` alleles are exonuclease-domain proofreading variants (**inference** from memory), so what differs is which polymerase's errors escape correction, with mismatch repair still acting. "Active-site barcode" is not shown.
+- Also disclose that RC-even is usually the larger component (`POLE C>A p23`: `T_even = 4,652` vs `T_odd = 422`; `SBS40 C>A p23`: 544 vs 115), with `SBS17b T>G`, `SBS13 C>G` and `SBS2 C>T` the exceptions.
+
+**[T11-S8] [WORDING] — "Polarity Theorem" is an exploratory correlation.**
+- Nothing is proved. It is `rho = +0.50` across 24 arms that share donors and signatures, with one metric and two thresholds chosen on `DEV`.
+- Credit: it is more robust than I expected (E8). Leave-one-arm-out `rho` stays in 0.44–0.56. Dropping any one signature leaves 0.44–0.57. Averaged to 15 signatures, `rho = +0.62` (`p = 0.013`). Dropping all three UV arms gives `+0.42` (`p = 0.058`).
+- Rename it, and report the signature-level figure as the headline since arms are not independent.
+
+**[T11-S9] [WORDING] — Twenty-replicate nulls cannot support "`FWER = 0.00`", and rank-1 cosines are sign tests.**
+- 0/20 has a 95% upper bound of about 0.14. My 300-rep runs under a harder null give 0.050 (`full`) and 0.040 (`nohd`), so the test is calibrated; cite a properly sized committed run.
+- Under `no_homodimer` the estimate lives on one fixed axis, so every cosine is ±1 (the JSON shows `cos_a_b = ±1.0` on all 12 `nohd` rows). `cos_full_nohd` and any `nohd` cosine threshold carry one bit. Report the sign and drop the cosine.
+
+**[T11-S10] [WORDING] — Two of the "22 arms at `p < 1e-3`" are single-donor arms, and the two PCAWG parsers count differently.**
+- `SBS36 C>A` has top-donor share 0.869 (`K_eff = 1.3`) and `SBS22 T>A` 0.538 (`K_eff = 2.5`). Their CR1 inflation is 1.000 because the sandwich cannot exceed the model with one effective cluster. Flag any arm with `K_eff < 5`.
+- Stage A dedups sites across donors (`(chr, pos, alt)`: 919 donors, 3,082,872 SNVs). `v0.2` dedups within donor (920 donors, 3,237,312 SNVs). Pick one and say which.
+
+**[T11-S11] [WORDING] — The integrity verifier and the caches the results depend on are outside the frozen commit.**
+- `verify_v02_integrity.py` ("all 5 suites passed", "0 blowups") lives in git-ignored `scratch/`. So do the `Opp` caches, which are loaded without a version or hash check.
+- My own sweep (E5, E9) agrees with what the verifier is said to show. Commit the verifier and record cache SHA256s so the claim is reproducible from the commit.
+
+### Verified OK — Credit
+
+- Every handoff ledger number I checked against the JSONs matched: Stage A summary, both null panels, `1000G` and `Petljak` `T` values, all `POLE`-vs-`POLD1` rows, cross-allele, RFD, patient CV, LOPO, polarity, 5-fold `dLL`, donor AUC, `M2`-null and `chr22` transfer.
+- The three JSONs were written before the freeze commit and the working tree is clean for the track.
+- The conditional Schur test is calibrated at `df = 3` and at `df = 1` under a harder null than the builder's own (E2, E3).
+- The `3daf9f3c` and `pinv_schur` fixes are real: no blow-ups and no `df` mismatches remain (E5).
+- Honest negatives were disclosed unprompted: Stage B nulls, the `SBS7a`-vs-`SBS5` burden collapse (0.9985 → 0.5973), `SBS1 C>T` sign flip under `nohp`, and the `POLD1` cross-allele failures.
+- The RFD control is a real positive control with the expected sign, and the marginal-preserving `chr22` transfer is well designed.
+- No scope drift: no model auditing, no nucleosome phasing. `Hwang` and `Zou` are mutation-accumulation WGS from knockout lines, not CRISPR editing-outcome analysis, consistent with the Track 03 precedent.
+
+### Scope
+
+- **Read in full:** the handoff; `splits/SPLIT_PROTOCOL.md`; `LAB_NOTEBOOK.md` Entries 007–008; `weft_phys_ref.py`; `v01_polbar_gate_steps1to3.py`; `v02_polbar_pole_pold1_and_bilateral.py`.
+- **Read in part:** `v01_polbar_gate_step4_tk6_kucab.py` (docstring L1–40, `run_kucab_part` L988–1096, and a search for hash-split and exclusion logic); `v01_polbar_gate_steps1to3.json` and `v02_polbar_pole_pold1_and_bilateral.json` (every block the handoff cites; not the per-stratum caller tables or the compass cosine matrix); `v01_polbar_gate_step4_tk6_kucab.json` (automated `df`/blow-up sweep only); `AUDIT_STATE.md` status board; the tail of `AUDIT_LOG.md`.
+- **Not read:** the rest of the Stage B script (`Hwang` and `Zou` parts, `compare_two_arms_causal`); `verify_v02_integrity.py` beyond two matched lines; the other `scratch/` inspection scripts; `IDEATION_INTAKE_2026-12-05_FABLE.md`; `docs/META_PLAN.md`; `docs/DEV_INSIGHTS.md`; `AGENTS.md`; `TRIAGE.md`; `STATUS.md`; Notebook Entries 000–006; any raw `PCAWG`, `Robinson`, `Hwang`, `Kucab`, `Zou`, GENCODE or OK-Seq file.
+- **Not done:** no end-to-end rerun of any of the three scripts; no real-data test of the mixture hypothesis (E6 is synthetic); no check of the Stage B handoff numbers by hand; no verification of the `Robinson` sample-to-patient mapping against the source table.
+- **Literature recalled from memory = inference:** `POLE` leading-strand and `POLD1` lagging-strand asymmetry; exonuclease-domain location of `L424V`, `S478N`, `D316N`, `L474P`; pentamer dependence of DNA shape features.
+
+### Go / No-Go
+
+**NO-GO on unsealing `VAL_DEV` for `AUDIT 2`.** Gating items: `T11-S1`–`T11-S4`.
+
+The phenomenon is statistically real on `DEV`: a strand-oriented, non-additive `(+2,+3)` dependence that differs between signatures and transfers to held-out donors. What is not established is that it is an interaction rather than a mixture, and the planned replication cannot tell those apart. All four gating items are `DEV`-only work and cost no holdout.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 05 (`05_weft_ribo`) — `AUDIT 1`, Pass 1 — 2026-12-06 — Verdict: **NO-GO on unsealing `VAL_DEV` for `AUDIT 2`**
+
+- **Audited:** frozen `41508d6` (`v0.3`). Handoff: `HANDOFF_05_WEFT_RIBO_AUDIT_1.md`. Prior steers: none (first pass). Waivers in `AUDIT_STATE.md`: none.
+- **Freeze integrity:** `git diff 41508d6 HEAD -- workspaces/05_weft_ribo docs/audit/HANDOFF_05_WEFT_RIBO_AUDIT_1.md` touches only the post-freeze `v0.4` script and JSON, `LAB_NOTEBOOK.md` and `STATUS.md`. All nine SHA256 digests in handoff §1 match the files on disk. `verify_handoff_parity.py` (SHA `0a37ce45…`, not locked in the handoff) returns 29/29.
+- **Read-only.** No pipeline file was edited and no pipeline script was rerun. One auditor script lived outside the repo, ran with `PYTHONDONTWRITEBYTECODE=1`, imported the committed functions unchanged and wrote nothing (E1 below).
+- **No sealed content was opened.** E1 used `DEV` ORF sequences only, through the committed loader; no footprint counts were read.
+
+### Summary
+
+The engineering is clean and the seal holds. The statistics do not yet support the claims.
+
+| # | Finding | Steer |
+|---|---|---|
+| 1 | Three of the eight JSONs predate the engine they are attributed to. | `S1` |
+| 2 | The calibrated test rejects on every real replicate null, and on the track's own Order-3 negative control. | `S2`, `S3` |
+| 3 | Order-3 is not conditioned on full Order-2; the nuisance caps are saturated on yeast. | `S3` |
+| 4 | The headline baseline is restricted to two adjacent pairs. On the same window, the MLP wins 5/5 folds. | `S4` |
+| 5 | In *E. coli*, "non-adjacent" cannot be separated from one-codon misregistration. | `S5` |
+| 6 | The Amari "double dissociation" shares sit on the sampling-noise floor of the table. | `S6` |
+| 7 | Cross-batch replication exists only for the `v0.1` model against its own tier; `8/8` concordance is selected on pooled data. | `S7` |
+| 8 | No `VAL_DEV` pre-registration exists. | `S8` |
+
+### Vault seal — holds
+
+- **Guard placement.** `load_dev_single_exon_orfs` (yeast) and `load_ecoli_dev_orfs` (*E. coli*) reject non-`DEV` IDs before any sequence or count is indexed. Every later script, including both calibrations, receives only the `DEV` list. No second loader exists in the frozen scripts.
+- **Counts.** `2,983 / 6,008` yeast and `2,098 / 4,266` *E. coli* ORFs skipped. E1 re-ran the yeast loader and reproduced `2,983`.
+- **Timing.** `SPLIT_PROTOCOL.md` was first committed at `aabd4ca` (2026-12-04 08:40 UTC). The first data file in `scratch/05_weft_ribo` is dated 11:34 the same day.
+- **Fold hygiene.** Order-1 centring, `rho_hat`, harmonic tables, spike screening and the EB gate are all fitted on training genes only. Test-gene intercepts are profiled identically for every model. No leak found.
+- **One wording point:** the seal is logical, not physical (`S13`).
+
+### Auditor inspection E1 (read-only, `DEV` sequences only)
+
+Question: what 3-way KL shares does a `61×61` P–A table give with no pausing signal at all? Method: the committed `exact_3way_amari_split`, the same `0.5` pseudocount, 30 draws per row.
+
+| Table | `N` | `kl_total` | `G6` | `AA\|G6` | `syn\|AA` |
+|---|---|---|---|---|---|
+| All `DEV` interior sites, no selection | 1,341,544 | 0.0232 | 0.081 | 0.189 | **0.731** |
+| Random real `DEV` sites | 5,964 | 0.163 | 0.017 | 0.122 | 0.861 |
+| Independent row × col draw | 5,964 | 0.149 | 0.009 | 0.112 | 0.879 |
+| **Reported: WT basal pause** | 5,964 | 0.217 | 0.066 | 0.203 | 0.731 |
+| Random real `DEV` sites | 29,017 | 0.072 | 0.030 | 0.127 | 0.843 |
+| Independent row × col draw | 29,017 | 0.053 | 0.007 | 0.097 | 0.896 |
+| **Reported: eIF5A `dd` stall** | 29,017 | 0.126 | 0.102 | 0.382 | 0.515 |
+
+The closed-form chain rule and the committed IPF agree to five decimals (`0.15755`, shares `0.018 / 0.118 / 0.864`).
+
+### Steers
+
+- **[T05-S1] [BLOCKING] Three JSONs were not produced by the locked engine.**
+  - `ribo_v02_harmonic_skat_gate.py` was changed in `9bdbe23` (2026-12-05 18:40): the Ledoit–Wolf-style `Sig_reg` was added inside `eval_harmonic_and_bperp_skat`. Both `scan_o2_harmonic_skat` and `test_o3_triad_harmonic_skat` call it.
+  - `v02_ribo_harmonic_skat_gate.json`, `v02_ribo_yeast_dev.json` and `v02_ribo_ecoli_antibiotics_dev.json` were last committed in `f45801f` (17:53) and have not changed since. The gate JSON still holds the pre-fix `pure_null_o3.qb_harm64 = 0.25`.
+  - `lw_alpha = clip(d / (2·g_eff), 0, 0.35)` is never zero, so every `t_harm` and `p_harm` in those files would change on a rerun. That covers the yeast headline (`526.33`, `408.13`, `17/21`), the yeast replicate null (`106.4`, `88.14`), and all CHL/LZD/ERY/TEL Harmonic statistics. TEL `p = 0.0199` and LZD `p = 0.0066` are close enough to flip. SKAT and CV numbers are unaffected.
+  - The handoff states "all 8 JSON artifacts regenerated by committed scripts" and mixes pre-fix statistics (yeast, antibiotics) with post-fix ones (`Δefp`) in one ledger.
+  - The Order-2 `Harm16` scan has never been calibrated under the locked engine. Its only null is the pre-fix `2/20 = 0.10`.
+  - **Required:** rerun the three scripts at the frozen engine; write the engine SHA256 into every JSON; make `verify_handoff_parity.py` check it; add an `n ≥ 200` Order-2 null under the locked engine.
+- **[T05-S2] [BLOCKING] The test rejects on every real replicate null.**
+
+  | Replicate null (WT rep1 vs rep2) | O2 `Harm16` sig | O2 `SKAT1` sig | O3 `Harm64` p | O3 `SKAT1` p |
+  |---|---|---|---|---|
+  | Yeast `GSE89704`, `v0.1` `G6` scan | `10/21` | — | — | — |
+  | Yeast `GSE89704`, `v0.2` | `8/21` | `7/21` | `0.0266` | `0.0332` |
+  | *E. coli* `Δefp` MOPS | `9/21` | `6/21` | `0.0033` | `0.0100` |
+  | *E. coli* `Δefp` LB | `5/21` | `8/21` | `0.0399` | `0.3488` |
+
+  - In the `v0.1` JSON the full method rejects more pairs than the "oracle-fail" naive method on the same null (`10/21`, `max_T = 117.1` vs `2/21`, `max_T = 60.3`).
+  - `Δefp` MOPS vs WT gives `9/21` `Harm16`, the same count as its own replicate null.
+  - The gene-clustered bootstrap treats the libraries as fixed. It answers "do these libraries differ", not "does the treatment act". The bias that cancels is only the part shared by both libraries; the nulls measure the part that does not.
+  - CHL, LZD, ERY and TEL are one treated library against one control. CHL and LZD share a control, as do ERY and TEL. No replicate null can exist for them. ERY `Harm64 = 104.3` and TEL `86.8` sit inside or just above the replicate-null range (`81–102`).
+  - The handoff reports the null `T` values and omits their rejection counts and p-values. Limitation 1 concedes "non-zero drift" and then rests the discovery claims on `S7`'s evidence.
+  - **Required:**
+    1. An inferential procedure whose replicate nulls pass, with the batch as the unit of replication; or withdrawal of every single-p discovery claim.
+    2. The full CV ladder run on each replicate-null contrast (WT1 vs WT2, d1 vs d2, and the swapped-label contrast d1+WT2 vs WT1+d2), reported beside the real `ΔLL`.
+    3. Unreplicated cohorts reported as descriptive only, with no p-values.
+- **[T05-S3] [BLOCKING] Order-3 is not conditioned on full Order-2.**
+  - **Test.** `test_o3_triad_harmonic_skat` keeps at most 40 screened AA-pair cells per face. Yeast `n_nuis_cols = 588 = 420 + 48 + 120`: all three faces hit the cap. Order-2 `SKAT1` on those faces is `122,589` to `387,413`, so far more than 40 cells are non-null. Tripeptide cells are not projected against the remaining face cells.
+  - **CV.** The spike caps saturate in every yeast fold (`n_v2_spikes_adj_na_o3 = [80, 80, 80]`). The `(-2,0)` face shares one 80-cell budget with 18 other pairs. Tripeptide spikes on `(-2,-1,0)` are free to absorb what was dropped.
+  - **The leakage null does not cover this.** It plants one smooth and one sharp Order-2 term, well under the cap.
+  - **The test does not discriminate.** `Harm64` rejects in all seven cohorts, in all three replicate nulls, and on LZD (`93.11`, `p = 0.0066`; `SKAT1 p = 0.0033`), which the handoff calls "an honest Order-2-only" negative control with `0/5` positive folds.
+  - **Significance without prediction.** ERY (`p = 0.0033`) and TEL (`p = 0.0199`) are reported as Order-3 findings while their held-out Order-3 `ΔLL` is `−28.93` (`0/5`) and `−35.55` (`1/5`).
+  - **Required:** condition on every active AA-pair cell of the three faces, in the test and in CV; a leakage null with dense Order-2 matched to the real `SKAT1` magnitudes; Order-3 claims only where held-out `ΔLL > 0` over that dense baseline and the effect replicates across batches.
+- **[T05-S4] [BLOCKING] The headline baseline cannot see the positions where the gain is.**
+  - `O1 + iXnos-Adj` holds two adjacent AA pairs plus screened adjacent codon pairs. On that tier it beats WEFT's own adjacent tier: yeast `+8,676` vs `+6,388`; CHL `+803` vs `+550`.
+  - The whole `+6,700.68` therefore comes from the 19 pairs the baseline is forbidden to use. `35/35` measures window size, not model structure.
+  - On the same `-6..0` window, `MLP(128,64)` wins `5/5` folds (`+754.05`) with AA-only inputs and one clipped Newton step. `HistGBDT(d6)` wins fold 0. Neither comparator was tuned or run on any *E. coli* cohort.
+  - The "`99.09%` of the nonlinear ceiling" is not a ceiling: the MLP exceeds it (`16,130.99 > 15,518.49`), and in fold 0 adding the GBDT lowers the score (`−4.45`).
+  - **Required:** a dense ridge model over all 21 AA pairs, same window and same `fit_eval`, in every cohort; GBDT and MLP fitted on the logistic loss with a declared tuning budget, in every cohort; the headline restated against the best same-window comparator.
+- **[T05-S5] [BLOCKING] *E. coli* position labels are not identified to one codon.**
+  - Frame periodicity is `0.46` (CHL/LZD), `0.44–0.45` (`Δefp`) and `0.343` (ERY/TEL). Chance is `0.333`.
+  - `GSE61619` is a center-weighted track: each read is spread over many nucleotides, so one event appears at several neighbouring codons.
+  - The CHL shift check moves the top pair from `(-2,0)` to `(-3,-1)` with a 1–2 nt shift. The TEL "`R-R` ruler at `(-2,0)`, `(-3,-1)`, `(-4,-2)`" is what one smeared motif would produce.
+  - The builder's own `v0.4` notebook entry shows the mechanism on yeast disomes: a one-codon offset collapses the gain over `iXnos-Adj` to `+7.85` (`2/5` folds), because non-adjacent pairs become adjacent.
+  - **Required:** `ΔLL` against the `S4` dense baseline at offsets of −1, 0 and +1 codon, for every *E. coli* cohort; position-specific claims restricted to yeast RNase I unless they survive; otherwise *E. coli* results stated at window level and held out of the `AUDIT 2` confirmatory set.
+- **[T05-S6] [BLOCKING] The Amari "2×2 double dissociation" is not supported.**
+  - The reported shares are plug-in KL on sparse tables: `3,721` cells for `5,964` sites, with `1,860` pseudocounts. E1 shows the noise floor alone gives `syn|AA ≈ 0.86` at either `N`.
+  - The WT figure, `0.731`, equals the share in the unselected `DEV` background (`0.7305`). It says nothing specific about pausing.
+  - Subtracting the random-site floor, the excess KL is mostly `G6 + AA` in both conditions (about 66% for WT, about 92% for `dd`). That is an auditor estimate, not a matched null: it shows the raw shares cannot be read.
+  - Sites are selected by a binomial z-score that favours deep, highly expressed genes. Pooling genes with different codon bias creates `syn|AA` dependence by itself.
+  - Motif half: the Gamble pairs give `dd = −3.42`, a significant effect, not an absence. The contrast is not within-AA-pair, so "synonymous decoding" is not isolated. `CGA-CGA` has `n = 1`. `Pro-Pro-Gly` is `−4.31` and `Pro-Pro-Asp` `−1.67` in `dd`.
+  - Gate B item (2) in the brief, the 21-nt vs 28-nt dissociation (`GSE115162`), was never run. The notebook records Gate B as passed.
+  - **Required:** withdraw the claim, or replace it with a tiered held-out `ΔLL` partition (`G6`, `AA|G6`, `syn|AA`) inside the `dd` model with a gene-stratified matched-site null, and run the 21-vs-28 gate or amend the brief.
+- **[T05-S7] [BLOCKING] Cross-batch evidence does not cover the frozen candidate.**
+  - `v01_ribo_gateB_crossbatch.json` tests the `v0.1` sparse-EB model against its own screened adjacent tier. No `B1↔B2` run exists for `v0.3`, `iXnos-Adj`, `HistGBDT` or `MLP`.
+  - Order-3 replication is asymmetric: `+382.16` (`B1→B2`, 69 cells) vs `+69.68` (`B2→B1`, 12 cells).
+  - The `8/8` concordance takes the top eight cells from the pooled `B1 + B2` scan and then tests each batch on the same sites. Selection on the pooled statistic favours agreement. Handoff limitation 1 makes this the anchor for discovery claims.
+  - **Required:** the `B1↔B2` unseen-gene ladder for `v0.3` and every `S4` comparator; cells discovered in one batch and validated in the other, with the replication rate and the cross-batch z correlation over all active cells.
+- **[T05-S8] [BLOCKING] No `VAL_DEV` pre-registration exists.**
+  - The handoff names no claim, metric, threshold or cohort for `AUDIT 2`.
+  - Every hyperparameter was chosen on the same `DEV` folds that report the result: z thresholds, ridge scales, caps, the `86.6` gate, the `lw_alpha` constants.
+  - Paralogs are hashed independently. Near-identical ORFs can sit on both sides of the seal and of the CV folds, and the top 50 genes carry `52.6%` of reads. Multi-mapped reads would make such sites non-independent.
+  - `AUDIT_STATE.md` still lists Track 05 as `TOY_GATE — QUEUED`, `v0.0`.
+  - **Required:** a committed pre-registration naming the confirmatory claims, the comparator, the pass thresholds and the frozen hyperparameters; a paralog rule for `VAL_DEV`, built from annotation or sequence only and explicitly authorised by O.J.R. because it touches sealed ORF sequences; an updated state row.
+- **[T05-S9] [WORDING] Non-commutativity is overstated.**
+  - For a single `61×61` table, nested IPF and plain coarsening are the same thing: the split is the chain rule of mutual information. The gate JSON shows it (`naive_noncommutativity_err_*` between `6e-18` and `2e-16` in all four scenarios), and E1 confirms it.
+  - Brief §1A ("marginalization and discrete IPF do not commute") and the gate docstring ("naive separate coarsened IPF fails Pythagorean additivity") are wrong for the setting used on real data.
+  - `true_nested_61_dd_kl = −7.59e-19` cannot fail: the table was built inside the no-3-way family. `pyth_err ≈ 1e-17` and `0.0` are float precision on an identity.
+  - What is true: a coarsened `2×6×6` table can show a 3-way term the `2×61×61` table lacks. State that, and note that the `v0.1` `G6` scan adjusts only AA-level Order-1 effects.
+- **[T05-S10] [WORDING] "Cancels every bias identically"** holds only for bias shared by the paired libraries. Brief §1B, the handoff and the notebook must say so and cite the `S2` nulls.
+- **[T05-S11] [WORDING] Synthetic calibration claims exceed their sample size.**
+  - `0/25` has a 95% upper bound of `0.137`; `3/50` of `0.165`. `QB+site = 2/25` is not distinguishable from `QB+gene = 0/25`.
+  - `B^perp` SKAT has no oracle-fail: the naive version scores `oracle_skat = 0.0` on the null. The handoff quotes only the Harmonic oracle-fail. Add a null on which a naive SKAT fails.
+  - Omitted from the handoff: Order-3 spike power `spike_skat1 = 0.35` (top-1 recovery `0.45`) and adjacent-pair power `0.40`.
+  - The `Sig_reg` rule is a fixed shrink toward the diagonal chosen after the `0.25` failure, not a Ledoit–Wolf estimator. Credit: it was checked on fresh seeds (`15000+`, `16000+`).
+- **[T05-S12] [WORDING] The cross-kingdom transfer section reports the favourable half.**
+  - The orthologous pair shows no transfer: yeast eIF5A vs `Δefp` `r = +0.063` (`p = 0.67`) in MOPS and `+0.149` (`p = 0.31`) in LB.
+  - Order-3 zero-shot is negative for that pair in all four directions (`−2.70`, `−5.62`, `−1.14`, `−4.20`). The handoff omits these.
+  - TEL `p = 0.0166` is one of twelve uncorrected correlations over non-independent coefficients.
+  - Positive Z is read as "transfer" and negative Z as "flips sign"; either outcome confirms the story. No null transfer was run (for example a replicate-null profile as source).
+  - Reword as exploratory or add that null.
+- **[T05-S13] [WORDING] Further claim discipline.**
+  - "`35/35` folds": folds share training data, two cohort pairs share a control, and the baseline is `S4`'s. Do not present it as 35 trials.
+  - "`iXnos-Adj`": rename; it is a two-pair ridge model, not iXnos.
+  - "within `4.7%` of the MLP": state that the MLP wins `5/5`.
+  - "physically sealed": whole-genome count arrays are loaded and the RPM quantum is taken over all positions; the guard prevents indexing. Say "logically sealed by first-line guard".
+  - "`29/29` parity": it checks handoff text against JSON, not JSON against scripts (`S1`).
+  - The `Δefp` scans are pooled, although the `v0.3` docstring says batch-stratified.
+  - The `v0.3` EB gate changes only LZD; ERY and TEL keep their negative Order-3 `ΔLL`.
+
+### What holds
+
+- The vault seal, the split timing and the fold hygiene (above).
+- The yeast A-site calibration: 3′-end tracks, onset at `+15`, `delta = +12`, stop cliff `1,837 → 126`.
+- The conditional-binomial algebra for shared bias, the Schur-complement fit, and the sign-flip bootstrap as an exact test under gene-score symmetry.
+- The unseen-gene CV design, and the `B1→B2` / `B2→B1` half-split design of the `v0.1` cross-batch run.
+- A real, large same-window predictive signal on yeast: every same-window model (`v0.1`, GBDT, `v0.3`, MLP) gains `+13,000` to `+16,100` over Order-1 on unseen genes.
+- The handoff's own disclosure of the MLP gap and of LZD.
+
+### Scope
+
+- **Read in full:** the handoff; `tracks/05_weft_ribo.md`; `SPLIT_PROTOCOL.md`; `LAB_NOTEBOOK.md`; `STATUS.md`; all nine named scripts; `v01_ribo_gate.json`, `v01_ribo_gateB_yeast_dev.json`, `v01_ribo_gateB_crossbatch.json`, `v02_ribo_harmonic_skat_gate.json`, `v02_ribo_yeast_dev.json`, `v03_ribo_stones_throw.json`.
+- **Read in part:** `v02_ribo_ecoli_antibiotics_dev.json` and `v03_ribo_audit1_polish.json` (all summaries, folds, nulls, calibrations and tests; not every motif list); `docs/META_PLAN.md` (lines 62–89 only); the Track 05 row of `AUDIT_STATE.md`; the head and tail of `AUDIT_LOG.md`; git history of the workspace.
+- **Not read:** `ribo_v04_disome_discovery_dev.py` and its JSON (post-freeze, out of scope; one grep confirmed it uses the `DEV` loader); the `tier2_lab/05_weft_ribo` copies; `README.md`; `docs/DEV_INSIGHTS.md`; `docs/CROSS_FEED_NOTES.md`; `AGENTS.md`; `TRIAGE.md`; the raw GEO tars and annotation files directly.
+- **Not done:** any rerun of a pipeline script. `S1` rests on commit history and the engine diff, not on a recomputed statistic.
+- **Recalled from memory, to be treated as inference:** that iXnos uses a window of roughly −5..+4 codons; that the `GSE61619` center-weighting follows the usual trim-and-spread convention; that the paired GSM accessions reflect two independent yeast batches; that yeast carries highly expressed near-identical single-exon paralogs; and the expected eIF5A-dependent motif list.
+
+### Go / No-Go
+
+**NO-GO on unsealing `VAL_DEV` for `AUDIT 2`.** Gating items: `S1`–`S8`.
+
+Unsealing now would spend a holdout on statistics that the locked code no longer reproduces, tested by a procedure that rejects its own replicate nulls, against a baseline that is not the right comparator.
+
+A narrower candidate looks reachable without spending any holdout: the yeast unseen-gene `ΔLL` of the frozen model against a dense same-window pairwise baseline, replicated `B1↔B2`. Order-3, the *E. coli* position claims, the cross-kingdom transfer and the Amari dissociation are not ready to be confirmatory claims.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 11 (`11_weft_polbar`) — `AUDIT 1`, Pass 2 — 2026-12-06 — Verdict: **NO-GO on unsealing `PCAWG VAL_DEV` + `1000G chr18`** (narrow; gating `T11-S12`, `T11-S14`)
+
+- **Audited:** frozen `e4f34f85` (`v0.3`). `git diff e4f34f8 HEAD` over the track, `LAB_NOTEBOOK.md` and `STATUS.md` is empty; `HEAD` (`f70ea55`) adds only the handoff. Handoff: `HANDOFF_11_WEFT_POLBAR_AUDIT_1_PASS2.md`. All 10 SHA256 digests in handoff §2 and both Opp-cache digests match the files on disk.
+- **Prior steers:** `T11-S1`–`T11-S11` (Pass 1). Waivers in `AUDIT_STATE.md`: none (the board still has no Track 11 row).
+- **Read-only.** No pipeline file was edited. Auditor scripts lived outside the repo, ran with `PYTHONDONTWRITEBYTECODE=1`, imported the committed `v03` functions unchanged, and wrote nothing into the repo. `git status` for the track is unchanged after the run.
+- **No sealed content was opened.** Auditor simulations used the hg19 opportunity cache and synthetic counts only. `chr18`/`chr20` VCFs were `stat`-ed only.
+
+### Summary
+
+`v0.3` is a substantial, honest remediation. Seven of the eleven Pass-1 steers are closed outright, the AUC leak is fixed, and the purity stratification is real evidence against the mixture reading that I did not have at Pass 1. Two things still stop the unseal, and both are `DEV`-only work:
+
+1. **The "double barrier" does not do what it is labelled as doing.** `M_mix2_global` is a submodel of `M3`, and it has no RC-even term. Mixtures in which no component has any RC-odd interaction pass the pre-registered `H1` rule 6/6. The committed oracle that appears to show the barrier failing a mixture is produced by an under-converged `M3` fit, not by identification.
+2. **The pre-registration would pass under outcomes that should fail it.** `H1a`/`H1c` pass under the mixtures above; `H1`/`H2` refit inside `VAL_DEV` and never use the frozen `DEV` vectors, so a sign-flipped barcode passes; several clauses are undefined; no `VAL_DEV` runner is committed.
+
+What carries the anti-mixture case is the purity analysis (`H1b`), not `M_mix2`. On `DEV` it holds up for four arms, and I accept it as the answer to `T11-S1` within the scope stated in `T11-S13`.
+
+### Prior-steer verification
+
+| Steer | Status | Basis |
+|---|---|---|
+| `T11-S1` `[BLOCKING]` | **PARTIALLY RESOLVED → `S12`, `S13`** | Purity strata and single-trinucleotide arms were added and are informative. The `M_mix2` barrier is not a mixture discriminator (E10–E12). |
+| `T11-S2` `[BLOCKING]` | **RESOLVED for `gamma_te`** → `S15` for `Z_te` | `donor_m2_cond_score` fits `M2` on the test donor's own margins and scores only the conditional RC-odd direction. My adversarial zero-odd donors (different margins **and** different RC-even) give AUC ≈ 0.5 (E13). `Z_te` is burden-dependent. |
+| `T11-S3` `[BLOCKING]` | **NOT RESOLVED → `S14`** | Arm lists, thresholds and a hash-locked parameter file now exist. The rules are not failure-discriminating and are incomplete. |
+| `T11-S4` `[BLOCKING]` | **RESOLVED** | `SPLIT_PROTOCOL.md` §6 states plainly that the §1C hash split and `Kucab` exclusions were never implemented and marks `Hwang`/`Kucab`/`Zou` `BURNED`, exploratory-null only. `STATUS.md` and the handoff header agree. |
+| `T11-S5` `[WORDING]` | **RESOLVED** | `K_eff` and top-patient share sit beside the `POLD1` numbers (JSON: `C>A` 1.41 / 0.838; `T>G` 1.75; `T>C` 2.11; `C>T` 3.56). "Germline-genotype contrast" replaces "causal". `DEV`-only status is stated in §6, the pre-registration and the JSON note. |
+| `T11-S6` `[WORDING]` | **RESOLVED for `Robinson`**; recurs elsewhere → `S16` | All 8 LOPO cells per class are in the JSON and the handoff, with `M2`-resampled controls 0.472–0.523. |
+| `T11-S7` `[WORDING]` | **RESOLVED**, residue → `S16` | Scope wording replaced; `T_even_cond` is reported beside `T_odd`. "Crush", "ZERO cross-trinuc mixture" and "burden-invariant `Z_te`" remain. |
+| `T11-S8` `[WORDING]` | **RESOLVED** | Renamed "Exploratory Polarity Correlation"; leads with 15 signatures (`rho = +0.6214`, permutation `p = 0.0154`, LOO 0.534–0.758; non-UV `+0.6434`). Matches the JSON and my Pass-1 figures. |
+| `T11-S9` `[WORDING]` | **RESOLVED** | 300-rep null committed: 0.0333 at `df = 3`, 0.0533 at `df = 1`, agreeing with my Pass-1 0.050 / 0.040. Rank-1 `no_homodimer` cosines replaced by a signed scalar. |
+| `T11-S10` `[WORDING]` | **RESOLVED** | `K_eff < 5` flags are in the JSON; canonical dedup `(donor, chrom, pos1, alt)` is locked in §6 with the Stage A difference explained. |
+| `T11-S11` `[WORDING]` | **RESOLVED**, residue → `S17` | `verify_polbar_integrity.py` is committed; I ran it and all 6 suites pass. Cache SHA256s are checked on load. |
+
+### Vault seal — holds
+
+- **`PCAWG`: PASS.** `v03` L934 keeps only `split == "discovery"` rows, L951 drops non-`DEV` specimens from the posterior table, and L984–986 is the first-statement aliquot guard on the MAF stream. 920 donors, 3,237,312 SNVs, as stated.
+- **`1000G`: PASS.** `v03` reads only the `chr22` VCF and stops the hg38 FASTA at the end of `chr22`. `chr18`/`chr20` access times are still 2026-12-04 19:20 / 20:02, before the track existed (subject to `relatime`).
+- **Experimental clones and `Robinson`:** attested honestly as `BURNED` and `DEV`-only. No confirmatory claim rests on them.
+
+### Auditor experiments (read-only; committed `v03` functions, hg19 `p23_full` opportunity, T-centre block)
+
+- **E10 — `M3` convergence.** `M_mix2_global` has the form `Opp · u_s(a) · v_s(b) · W(a,b)` with one global `W`, so it is a submodel of `M3`. `M3`'s training log-likelihood can never be below it. With `fit_nested_flex` it is: on the builder's E6 data, train `LL(M3) − LL(mixG)` is −29 to −35 nats (70% same-base) and −9 to −11 (50% cross-base). Refitting `M3` by L-BFGS from the builder's own estimate restores +1.7 to +2.3 on train and gives held-out `M3 − mixG` of −1.69, −0.26, −0.90, −1.08, −2.15, +0.27 (mean ≈ −1.0), against the builder's −2.5 to −8.3 on the same draws. `M2` is under-converged too (6–21 nats).
+- **E11 — zero-RC-odd mixtures through the actual `H1` rule** (`run_5fold_mix_cv`, 40 donors × 5,000 SNVs, 6 replicates, pass = both `dLL > 0` with `≥ 4/5` folds):
+
+| Scenario (no component has RC-odd interaction) | `T_odd` | `M3−M2` | `M3−mixG` | `M3−mixStrat` | Rule passes |
+|---|---|---|---|---|---|
+| Single additive process (control) | 2.3 | −1.4 | −0.4 | −0.4 | 0/6 |
+| Single additive + RC-even process (control) | 4.0 | −3.3 | +68.6 | +74.9 | 0/6 |
+| Builder's E6: 70% additive + 30% flat | 657 | +325.7 | −20.0 | −14.0 | 0/6 |
+| 70% (additive + RC-even) + 30% flat | 475 | +227.7 | +30.1 | +35.9 | **6/6** |
+| 90% (additive + RC-even) + 10% flat | 92 | +38.1 | +114.0 | +117.5 | **6/6** |
+| 95% (additive + RC-even) + 5% flat | 30 | +9.3 | +97.6 | +104.8 | **5/6** |
+| Three additive processes, 60/25/15 | 1,565 | +799.8 | +125.5 | +134.4 | **6/6** |
+| Two additive processes, stratum-specific margins, 70/30 | 764 | +372.0 | −6.2 | −500.2 | 0/6 |
+| Single trinucleotide `CTT`: 70% (additive + RC-even) + 30% flat | 533 | +253.9 | +36.9 | n/a | **6/6** |
+| Single trinucleotide `CTT`: three additive processes | 1,826 | +908.7 | +122.3 | n/a | **6/6** |
+
+- **E12 — the `no_homodimer` oracle panel is malformed.** E6 draws counts from the full opportunity table, zeroes the diagonal, and then fits against `opp["p23_nohd"]`. That table has 21 further structural-zero off-diagonal cells (all in the four `NTT` strata, where a further `T` completes a homopolymer). 18.4% of the panel's off-diagonal mass sits in cells with zero opportunity. The reported `nohd` values (`M3−M2` +278 / +576, `M3−mixG` −401 / −836) are artefacts of that: a 1-df `T_odd` of 113 on the training set implies a held-out gain of roughly 14 nats, not 576.
+- **E13 — `gamma_te` leak test.** Two donor classes with different margins and opposite-signed RC-even interaction, no RC-odd anywhere, scored against 6 random `delta` directions, 80 donors per class: AUC 0.459–0.570 at 200 SNVs, 0.374–0.555 at 1,000, 0.386–0.505 at 20,000 (mean 0.45).
+- **E14 — `Z_te` burden test.** One identical process (same `theta_odd`) in both classes, burdens differing: `Z_te` AUC = **1.000** at 20,000 vs 300 SNVs and 0.991 at 5,000 vs 1,000; `gamma_te` AUC = 0.459 and 0.478. Equal burdens: both ≈ 0.47.
+- **E15 — purity scaling.** At 100,000 SNVs, `T_odd` for a mixture mirage falls 138 → 38 → 7 → 0 as the target fraction goes 0.85 → 0.93 → 0.975 → 0.995 (additive target), and 76 → 36 → 4 → 1 (additive + RC-even target). For a genuine RC-odd interaction diluted by the same contaminant it is 304 → 286 → 267 → 260.
+
+### Steers
+
+**[T11-S12] [BLOCKING] — `M_mix2` is not a mixture discriminator, and its oracle test passes for the wrong reason.**
+- **Nesting.** `M_mix2_global ⊂ M3` (E10). Held-out `M3 − mixG` under a stratum-homogeneous two-component mirage is therefore centred near −1 nat once `M3` is fitted properly. The −2.9 to −9.9 the handoff reports comes from `fit_nested_flex` stopping short (4 outer × 8 Newton steps with 10-sweep IPF), which no real-data arm is guaranteed to reproduce. A pre-registered rule of "`> 0`" has no calibrated margin against that null.
+- **No RC-even term.** The builder found that mixture + RC-even spans all 9 df and dropped RC-even from the competitor. The consequence is that any RC-even interaction in the target breaks the `mixG` form, so `M3 − mixG > 0` is nearly automatic on real arms, where `T_even_cond` runs into the thousands (up to 23,072 on `SBS7a C>T m32`). E11 shows the rule passing 6/6 with no RC-odd interaction in any component. Three additive components also pass 6/6, so the claim cannot be worded as covering additive mixtures in general.
+- **Single trinucleotides do not escape this.** They remove cross-stratum mixing only. Signatures still mix within a trinucleotide, and E11 passes 6/6 at `S = 1`.
+- **What the real-data numbers say.** `M2 − mixG = (M3 − mixG) − (M3 − M2)`. For `SBS17b T>G p23` that is −2,338: a 7-parameter additive mixture with no interaction terms recovers 83% of everything `M3` gains over `M2`. For `SBS13 C>G p23` it is 89%, for `SBS17a T>C p23` 94%, and there `mixStrat` beats `M3` outright (−90.9, 0/5 folds). For `SBS7a C>T m32` the sign reverses (`M2` beats `mixG` by 2,249), i.e. the +2,661 is RC-even structure that `mixG` cannot represent. Under `no_homodimer`, `M3 − mixG` lies between −2.0 and +4.8 on every arm but one (`POLD1 C>A`, +11.5, `K_eff` 1.55), including `POLE C>T` where `M3 − M2 = +199.9`. A 7-parameter mixture facing 5 interaction df can essentially always match `M3` there (my inference from the parameter count).
+- **The `nohd` oracle numbers are artefacts** (E12) and should be withdrawn.
+- **Required:**
+  1. Converge `M2`/`M3` and assert train `LL(M3) ≥ LL(mixG)` on every fit. Refreeze `frozen_dev_params_v03.json`, whose `eta_odd` vectors come from the same routine.
+  2. Add the E11 scenarios to the committed oracle panel and run every oracle through `run_5fold_mix_cv` with donor structure and the pre-registered fold rule, reporting pass rates.
+  3. Repair or remove the `nohd` panel (draw from `p23_nohd`).
+  4. Either replace `mixG` with a competitor that contains RC-even and fails the E11 scenarios, or stop describing `M3 − mixG` as an anti-mixture barrier. Its honest reading is "the global `(+2,+3)` interaction is not of two-component rank-one-mixture form".
+- An identifiable parametric competitor is **not** required. Purity stratification is an acceptable discriminator (`S13`).
+
+**[T11-S13] [WORDING] — Purity stratification is the evidence that answers `T11-S1`; state it as such, with its scope.**
+- E15 shows the criterion has teeth: a mirage loses most of its `T_odd` between 0.93 and 0.975 target fraction; a genuine interaction does not.
+- On `DEV`, four arms keep or gain signal while `N` roughly halves: `SBS17b T>G p23` (`T_odd_cr1` 2,573 → 2,896, norm 0.657 → 0.698), `SBS7a C>T m32` (398 → 392, 0.129 → 0.180), `SBS13 C>G p23` (184 → 150, 0.371 → 0.411), `SBS2 C>T p23` (109 → 71, 0.168 → 0.188). I accept this as substantive evidence against contamination by other labelled signatures for these four arms.
+- Limits to state wherever the result is cited:
+  - It addresses contamination between **labelled** signatures only, and rests on the SigProfiler posterior being calibrated per donor × 96-channel (inference). A signature that is itself several sub-processes is untouched.
+  - `P ≥ 0.95` strata are few-donor: `K_eff` 2.85 (`SBS2`, 6 donors), 4.05 (`SBS13`, 10 donors), 5.94 (`SBS7a`). `P ≥ 0.99` is unusable (`K` = 1, 2, 3 on `SBS17b`, `SBS2`, `SBS13`) and should not appear in a monotonicity claim.
+  - `‖theta_odd‖` is biased upward at small `N`. Arms with `T_odd` of 1–3 at `P ≥ 0.99` still show norms of 0.10–0.16, so that is the noise floor at 2,500–6,500 SNVs.
+  - A 39% rise (`SBS7a m32`) is more than dilution by a 5–10% contaminant can explain, so donor or trinucleotide composition is shifting between strata as well.
+- Report all arms, not the four that rise. Of 14 arms with a non-structural `P ≥ 0.95` stratum, 11 have ratio ≥ 1.0 and 3 fall: `SBS7a C>T p23` 0.79, `SBS5 T>A m32` 0.72, `SBS40 C>A p23_nohd` 0.57. `SBS7a C>T p23` is the second-largest headline arm and fails the track's own 0.90 criterion.
+- `SBS17a` has no `P ≥ 0.95` stratum at all, loses to `mixStrat` 0/5, and always co-occurs with `SBS17b`. It is the arm most exposed to the mirage and has no purity defence. Do not carry it in an anti-mixture claim.
+
+**[T11-S14] [BLOCKING] — `VAL_DEV_PREREG.md` is not yet failure-discriminating or complete.**
+- **(a) `H1a` and `H1c` pass under a mirage** (`S12`, E11). Only `H1b`'s purity ratio discriminates. Designate it the mixture discriminator and re-describe the `mixG` leg, or replace the leg per `S12`.
+- **(b) Nothing tests the frozen `DEV` estimate.** `H1` and `H2` refit `eta_odd` and `delta` by cross-validation inside `VAL_DEV`. A `VAL_DEV` barcode pointing the opposite way to `DEV` passes both. `pcawg_prereg_arm_eta_odd` is hash-locked and then unused. Add a zero-parameter transfer statistic per `H1a` arm (frozen `DEV` `eta_odd` on `VAL_DEV`-fitted `M2`, as `H4` already does for `SBS5`), and a `gamma_te` AUC with frozen `DEV` `delta` for `H2`. The frozen file lacks `SBS40 T>G`, which pair 2 needs. If existence-only replication is what is intended, say so in the claim.
+- **(c) Undefined clauses.**
+  - `≥ 4/5 folds` when a stratum has fewer than 5 donors (`run_5fold_mix_cv` silently drops to `K` folds; `DEV` already has 2- and 3-fold arms).
+  - `H1c`'s "provided `K_eff ≥ 2` and `N ≥ 1,500`": state whether a failing arm is dropped from the denominator or counted as a fail.
+  - `H2`'s "DeLong/bootstrap": name one, with the resampling unit.
+  - `H4`'s "`> 0` (`> +5.0` nats)": state one threshold.
+  - `H1b`'s norm ratio has no interval and no small-`N` correction. Computing both strata on the donors present at `P ≥ 0.95` would remove the composition shift noted in `S13`.
+- **(d) `Z_te` in the `H2` pass rule is burden-confounded** (`S15`). Remove it from the rule or pre-register it as descriptive.
+- **(e) No decision map.** State which claim is withdrawn if each of `H1a`, `H1b`, `H1c`, `H2`, `H3`, `H4` fails, and that no arm, pair or threshold changes after unsealing.
+- **(f) No frozen runner** (cf. `T03-S20`, `T04-S14`). The committed scripts refuse `validation` and `chr18` paths, so the `VAL_DEV` code does not exist yet. Commit it, hash-lock it with its imports, and dry-run it on `discovery` to reproduce the `v0.3` numbers before unsealing.
+
+**[T11-S15] [WORDING] — `Z_te` is not burden-invariant.**
+- `Z_te = gamma_te · sqrt(delta' I delta)` and `I` scales with the donor's SNV count. Two classes with the same barcode and different burdens separate perfectly (E14). The zero-odd control cannot see this because under it `Z_te` is centred at zero for any burden.
+- The `DEV` numbers show it: `SBS7a vs SBS5` has `gamma_te` 0.809 and `Z_te` 0.9998; `SBS7a vs SBS2` 0.853 and 0.991. Melanoma burdens are orders of magnitude above `SBS5` donors.
+- Headline `gamma_te` only. Delete "burden-invariant … `Z_te`" from the handoff and the docstring.
+- `gamma_te` at high burden sits slightly under 0.5 in both my E13 (mean 0.45 at 20,000) and the builder's E7 (0.461 at 4,800). It is small against real AUCs of 0.81–0.99, but 60–80 donors per class cannot resolve it. Add replicates at high burden and report the interval.
+
+**[T11-S16] [WORDING] — Selective reporting has moved from the LOPO table to three new places.**
+- **Unseen-donor AUC.** The handoff says "real pairs stay at 0.852–0.986". The JSON has nine `P ≥ 0.70` pairs; four are 0.619–0.722 (`SBS40 vs SBS5` 0.619, `SBS22 vs SBS5` 0.627, `SBS2 vs SBS5` 0.660, `SBS18 vs SBS40` 0.722), and at `P ≥ 0.95` `SBS40 vs SBS5` is 0.598 and `SBS7a vs SBS5` 0.773.
+- **`mixStrat`.** Reported for the four arms where it is positive; omitted for `SBS17a T>C p23` (−90.9, 0/5) and `SBS13 C>G p23` (+2.2, 3/5).
+- **Purity.** "Increases monotonically" names four arms and omits the three that fall (`S13`).
+- **Language.** "Crush BOTH barriers", "ZERO cross-trinuc mixture", "clean double barrier" are not supported after `S12`.
+- Every table the handoff summarises should carry all rows or state the selection rule.
+
+**[T11-S17] [WORDING] — Verifier and small code defects.**
+- Suite 6 asserts thresholds on numbers stored in `v03_polbar_audit1_pass2.json`. That is a regression check on an artefact, not a recomputation, and E10 passes through it untouched. Add the nestedness assertion from `S12`.
+- The handoff's "`‖u_ex‖ = 9.4e-4` under `theta_even = 1.2`" is in no artefact. The verifier uses 1.1 and asserts only `< 1e-2`. Print and store the value.
+- `single_tris_rob` lists `POLD1 T>C TCT m32`; `TCT` has a `C` centre, so the arm has 0 mutations and is skipped silently.
+- `eval_chr22_mix_transfer` verifies the hg38 cache hash and then rebuilds the table from the FASTA without using the cache.
+- Suite 5 counts a "blow-up" only when a list contains a value above 1,000; scalar fields are not checked.
+
+### Verified OK — Credit
+
+- Every ledger number I checked matches the JSON: 300-rep nulls, all E6 / `PURE_M3` / `M2`-null rows, `Robinson` concentration, patient CV and all 32 LOPO cells, purity triples, arm and single-trinucleotide CV, E7, the listed AUC pairs, polarity, and the `chr22` transfer.
+- `donor_m2_cond_score` is correctly built: test-donor margins with no pseudocount, RC-even profiled out by Schur complement, score evaluated at the donor's own `M2` fit. The Pass-1 inversion (`T>G` `nohd` 0.000) is gone, and the builder reports the old score's failure beside the new one.
+- The builder found and disclosed the `M_mix2_even` over-spanning problem rather than reporting a competitor that could not lose. `S12` is the other half of the same identifiability fact.
+- Honest negatives are in the JSON: `SBS36`, `SBS22`, `POLD1 C>T` (`M3 − mixG` 0/6), `T>G p23` on `chr22` (−1.0), and the structural 0 df on `SBS17b p23_nohd` at `P ≥ 0.95`.
+- The seal attestation is now accurate, and the verifier's AST scan for forbidden tokens across all five scripts is a good control.
+- No scope drift.
+
+### Scope
+
+- **Read in full:** the Pass-2 handoff; `VAL_DEV_PREREG.md`; `SPLIT_PROTOCOL.md` §5 tail and §6; `LAB_NOTEBOOK.md` Entry 009; `v03_polbar_audit1_pass2.py`; `verify_polbar_integrity.py`; `frozen_dev_params_v03.json` (all keys; the `SBS5` and `Robinson` vectors by key only); `v03_polbar_audit1_pass2.json` (every block).
+- **Read in part:** `STATUS.md` (the Track 11 diff between `1a42b36` and `e4f34f8`); `AUDIT_LOG.md` (my Pass-1 entry and precedent steers on frozen runners).
+- **Not re-read this pass:** `weft_phys_ref.py`, the two `v01` scripts and `v02` (unchanged since Pass 1; SHA256s match); `SPLIT_PROTOCOL.md` §1–§4; the three earlier results JSONs.
+- **Not read:** `docs/META_PLAN.md`, `docs/DEV_INSIGHTS.md`, `AGENTS.md`, `TRIAGE.md`; Notebook Entries 000–008; the builder's internal review `de9dcb41`; any raw cohort file.
+- **Run:** `verify_polbar_integrity.py` (6/6 pass); auditor experiments E10–E15.
+- **Not done:** no rerun of `v03_polbar_audit1_pass2.py` (it would overwrite the frozen JSONs), so the real-data numbers are verified against the artefact, not regenerated; no measurement of the `M3` convergence gap on real arms (E10 is synthetic; on E6 the gap is conservative for `M3 − M2`); no check of SigProfiler posterior calibration; E11 uses one parameter setting per scenario and 6 replicates, so it is an existence demonstration, not a rate estimate.
+- **Literature recalled from memory = inference:** SigProfiler per-channel posterior semantics; co-occurrence of `SBS17a` with `SBS17b`; melanoma burden relative to `SBS5`-dominated tumours.
+
+### Go / No-Go
+
+**NO-GO on unsealing `PCAWG VAL_DEV` + `1000G chr18` for `AUDIT 2`.** Gating items: `T11-S12` and `T11-S14`. `T11-S1` is closed as a blocker subject to `S12`/`S13`; `T11-S2` and `T11-S4` are closed.
+
+The remaining distance is short. Nothing here asks for new biology or a new cohort: fix the `M2`/`M3` convergence and refreeze, extend the oracle panel and run it through the real rule, rewrite `H1` so that the purity contrast is the named mixture discriminator, add a frozen-direction test, close the undefined clauses, and commit a dry-run-verified `VAL_DEV` runner. With those in place the `DEV` evidence for `SBS17b`, `SBS7a m32`, `SBS13` and `SBS2` supports going to `VAL_DEV`.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 11 (`11_weft_polbar`) — `AUDIT 1`, Pass 3 — 2026-12-06 — Verdict: **GO on unsealing `PCAWG VAL_DEV` (`split == "validation"`) + `1000G chr18` for `AUDIT 2`** (conditions in `T11-S21`; `VAULT_FINAL` stays sealed)
+
+- **Audited:** frozen `e408585f` (`v0.3b`). `HEAD` is `afb9e6e`; `git status` shows no change to any Track 11 file since the freeze (`acb9e99` adds only the handoff, `afb9e6e` is Track 05). Handoff: `HANDOFF_11_WEFT_POLBAR_AUDIT_1_PASS3.md`. All 13 file digests in handoff §2 and both Opp-cache digests match the files on disk. `SPLIT_PROTOCOL.md`, `weft_phys_ref.py`, `v01_*` and `v02_*` are byte-identical to the versions audited in Passes 1–2.
+- **Prior steers:** `T11-S12`–`T11-S17` (Pass 2). Waivers in `AUDIT_STATE.md`: none (the board still has no Track 11 row).
+- **Read-only.** No pipeline file was edited and no committed script that writes results was rerun. Auditor scripts lived outside the repo, ran with `PYTHONDONTWRITEBYTECODE=1`, imported the committed `v03b`/`v02` functions unchanged, and wrote nothing into the repo. Result-JSON digests are unchanged after the audit.
+- **No sealed content was opened.** One auditor script (E19) parsed the PCAWG MAF and the `SigProfiler` probability file with the builder's own first-line `split == "discovery"` guards and reproduced the builder's `DEV` totals exactly (3,237,312 SNVs, 920 donors, 987,263 at `P ≥ 0.95`). Everything else used the hg19 opportunity cache and synthetic counts. The `chr18`/`chr20` VCFs were `stat`-ed only: access times are still `2026-12-04 19:20:23` and `20:02:26`. No `val_dev_audit2_results.json` exists.
+- **`verify_polbar_integrity.py`:** run by the auditor, 6/6 suites pass (4.2 s).
+
+### Summary
+
+`v0.3b` closes both blocking steers. The fits now converge, the oracle panel is complete and reported honestly (including the rows where the old barrier passes a mixture), `M_mix2` is withdrawn as a discriminator, the pre-registration tests frozen `DEV` directions, its undefined clauses are closed, and a hash-locked runner reproduces the `DEV` numbers.
+
+The one question that could still have stopped the unseal was whether the new mixture discriminator can fail. The committed E15 oracle does not answer it, because E15 compares independent pools at different purities, whereas `H1b` compares nested sets on the same donors: for `SBS13` and `SBS2`, 93–94% of the `P ≥ 0.70` mutations are the `P ≥ 0.95` mutations. I therefore measured the real contamination in each bin on `DEV` and ran a zero-RC-odd mixture, calibrated to each arm's measured contamination and observed effect size, through the committed `paired_donor_bootstrap_purity` and the `H1b` rule (E19–E20). The mixture fails: 0/64 for the `SBS17b` and `SBS7a` arms, 5/64 for the two APOBEC arms. A genuine interaction passes 12/12 in every configuration. `H1b` is a check that can fail, with a thinner margin on the APOBEC arms.
+
+The remaining issues are about what may be claimed afterwards and how the single run is conducted. None changes a locked file, so none blocks.
+
+### Prior-steer verification
+
+| Steer | Tag | Status | Evidence |
+|---|---|---|---|
+| `T11-S12` | BLOCKING | **Resolved** | E16: auditor refit of the same objective from two starts agrees with `fit_nested_flex` to ≤ 1.6e-7 nats and ≤ 3e-6 in `eta`, on four panels including a 1.4M-SNV strong-effect case. 961 + 90 nestedness checks, 0 failures, minimum +0.0007 (on a `nohd` panel whose truth lies in `mixG`). The 14-scenario panel runs through `run_5fold_mix_cv`; its E11 rows reproduce my Pass-2 result (zero-odd mixtures pass the old rule 6/6) and are reported. The `nohd` panel is drawn from `p23_nohd`; +576/−836 withdrawn. `M3 − mixG` is descriptive only in the pre-registration and the runner. |
+| `T11-S13` | WORDING | **Resolved, with residue** | Purity is the named discriminator, scoped to labelled-signature contamination; `P ≥ 0.99` excluded; `SBS17a` withdrawn; all 14 non-structural arms reported, the three that fall included. Residue: the benchmark quoted for a mixture (`R_proj` 0.06–0.08) is not the `H1b` statistic → `T11-S18`. |
+| `T11-S14` | BLOCKING | **Resolved** | (a) `H1b` is the discriminator and can fail (E20). (b) `H1a`/`H1b`/`H1c` require a positive held-out gain from the frozen `DEV` `eta_odd`; `H2` scores with frozen `delta_dev`; `SBS40 T>G` is exported. (c) Fold rule, `K ≥ 3`, fixed `H1c` denominator, single CI method, single `H4` threshold: all defined and all implemented as written (runner L219–224, L261–266, L293–298, L347, L389, L518). (d) `Z_te` is in no pass rule. (e) Decision map present. (f) Runner committed, hash-locked, guarded; dry-run parity checked by suite 6 and by me against the `v03b` JSON. Degenerate inputs (empty arm, zero donors, one class) return a FAIL, not a crash (E17). |
+| `T11-S15` | WORDING | **Resolved, with residue** | `gamma_te` only in headlines and in `H2`. E18: my replication of the fixed-direction E13 gives 0.502 ± 0.009 at 20,000 SNVs and 0.504 ± 0.008 at 4,800 (5 cohorts of 240 + 240 each). Residue → `T11-S20`. |
+| `T11-S16` | WORDING | **Largely resolved, residue** | Tables A–D match the JSON row for row. "Zero omission" is overstated → `T11-S20`. |
+| `T11-S17` | WORDING | **Resolved** | Suite 6 recomputes nestedness and `‖u_ex‖` live (9.895e-08, matching the JSON); `POLD1 T>C` arms are `CTT`/`TTT` and match the JSON (−7.06, 4/6; +11.72, 3/6); the chr22 cache is loaded and asserted equal to the FASTA scan. |
+
+### Auditor evidence (E16–E20)
+
+- **E16 — convergence.** As in the table. Caveat: my refit used the committed `ipf_profile_exact` for the inner profile step, with a tighter tolerance; it tests the outer optimiser, not IPF itself.
+- **E17 — degenerate inputs.** `paired_donor_bootstrap_purity` with 0 donors or an empty `P ≥ 0.95` set returns `R_proj = 0`; `run_5fold_mix_cv` on an empty arm returns `skipped`; `_eval_obs_mask` on empty input returns `T = 0`; one-class AUC returns 0.5 with CI [0, 1]. All of these fail the corresponding rule.
+- **E18 — E13 replication.** As in the table.
+- **E19 — measured contamination on `DEV` (mutation-weighted mean of `1 − P`, donors in `D_95`).**
+
+| Arm | `P ≥ 0.95` | `0.70 ≤ P < 0.95` | share of matched set at `P ≥ 0.95` |
+|---|---|---|---|
+| `SBS17b T>G` | 0.025 | 0.140 | 0.63 |
+| `SBS7a C>T` | 0.023 | 0.172 | 0.37 |
+| `SBS13 C>G` | 0.011 | 0.107 | 0.93 |
+| `SBS2 C>T` | 0.017 | 0.140 | 0.94 |
+
+- **E20 — calibrated oracle-fail test of the `H1b` rule.** Two zero-RC-odd mixture families (additive + RC-even target with a flat contaminant; additive target with an oppositely-signed additive contaminant). Component contrast was scaled until the mixture reproduces each arm's observed `‖theta_odd‖` at `P ≥ 0.95` under the E19 contamination. 16 replicates per cell at the arm's donor count and burden, scored with clauses (ii) + (iii) of the rule.
+
+| Arm | Mixture: expected `R_proj` | Mixture passes | `DEV` observed `R_proj` [95% CI] |
+|---|---|---|---|
+| `SBS17b T>G p23` | 0.62–0.66 | 0/32 | 1.052 [1.021, 1.076] |
+| `SBS7a C>T m32` | 0.32–0.36 | 0/32 | 1.168 [0.830, 1.368] |
+| `SBS13 C>G p23` | 0.70–0.72 | 4/32 | 0.984 [0.867, 1.012] |
+| `SBS2 C>T p23` | 0.73–0.74 | 1/32 | 0.973 [0.923, 1.033] |
+
+  A genuine RC-odd interaction with the same contamination structure gives `R_proj` 1.00–1.09 and passes 12/12 in all 32 uncalibrated configurations I ran. Limits: one seed; two mixture families; 16 replicates per cell; it assumes `SigProfiler` posteriors are calibrated, so that `1 − P` is the contamination; and it assumes `VAL_DEV` has a bin structure like `DEV`. In an uncalibrated run with 4% contamination at `P ≥ 0.95` against 7–10% below it, a strong mixture passed in up to 12/12 replicates, so the rule's power depends on the contamination contrast, which is measured here on `DEV` only.
+
+### Steers
+
+**[T11-S18] [WORDING] — State the `H1b` benchmark and power correctly.**
+- Do not cite E15's `R_proj = 0.06–0.08` as what a mixture would give under `H1b` (`VAL_DEV_PREREG.md` H1b, handoff §3A, `LAB_NOTEBOOK.md` Entry 010, `STATUS.md`). E15 compares independent pools; `H1b` compares nested sets on matched donors. The calibrated expectation is 0.32–0.74 by arm (E20).
+- In the `AUDIT 2` handoff, report for each `H1b` arm the share `n_mut_p95_matched / n_mut_p70_matched` (already in the runner output). Describe any arm above 0.90 as lower-power: on `DEV` that is `SBS13 C>G p23` and `SBS2 C>T p23`.
+- Commit a synthetic oracle-fail test of the `H1b` rule that calls `paired_donor_bootstrap_purity` (no real data, no change to any locked file) with the `AUDIT 2` handoff. The committed package has none; E20 is the auditor's.
+- Keep the scope sentence already in the pre-registration: labelled-signature contamination only, resting on `SigProfiler` posterior calibration.
+
+**[T11-S19] [WORDING] — What each hypothesis licenses after `VAL_DEV`.**
+- `H1a` and `H1c` establish replication of a frozen direction above `M2`. They do not establish a genuine RC-odd interaction: the builder's own panel passes zero-odd mixtures 6/6 on class arms and on a single trinucleotide. In the decision map, "cross-trinucleotide mixture-free claim" means free of mixing across trinucleotide strata, and must be worded that way.
+- The anti-mixture claim extends to the four `H1b` arms that pass, and to no other arm.
+- `SBS7a C>T p23` is in `H1a`, in `H1c` (`TCC>T p23`) and in the `H2` `SBS7a_vs_SBS2` direction, and it loses signal with purity on `DEV` (`R_proj` 0.731 [0.576, 0.823]). Wherever it is reported it carries that label. `SBS40 C>A p23` and `SBS1 C>T p23` are in `H1a` with no `H1b` arm; say so.
+- `H2` licenses "frozen directions separate labelled classes in unseen donors". It is not evidence against mixtures.
+
+**[T11-S20] [WORDING] — Residual selective reporting.**
+- The handoff says every row of every table is listed. `single_trinuc_mix2_cv` has 27 rows; the handoff shows the five `H1c` arms. Six of the omitted rows are null or negative (for example `SBS2_TCT>T m32 p95` −4.89, 0/5; `SBS1_TCG>T p23` −1.65; `SBS40_CCA>A p23` −3.35; `SBS17b_CTT>G p23_nohd` 0.0).
+- The frozen `v03b` JSON holds a single-cohort E13 whose CI excludes 0.50 at 20,000 SNVs (0.556 [0.503, 0.607]; 0.540 at 4,800) and an E14 of 0.371 [0.311, 0.433]. The handoff reports only the companion script's more favourable recomputation. E18 says the 0.556 is chance, so the conclusion stands, but both numbers belong in the table.
+- E14's low-burden shift is called conservative. It is conservative only when the higher-burden class is the positive class; with labels reversed the same shift reads as an AUC of about 0.57–0.63. The `H2` thresholds (0.80, lower CI above 0.70) leave margin. State the direction dependence.
+- In the `AUDIT 2` handoff, list every arm, pair and cell the runner emits, passing or not.
+
+**[T11-S21] [WORDING] — Conditions on the single `VAL_DEV` run.**
+- Before the run, record `sha256sum` of the six locked files, of `verify_polbar_integrity.py`, and of both Opp caches in the handoff. The runner checks only the frozen parameter file and the caches; it does not check itself or its imports.
+- Run `run_val_dev_audit2.py --split validation --confirm-audit1-go` once, at a commit where those digests equal the Pass-3 values. Capture stdout. Commit `val_dev_audit2_results.json` unmodified.
+- If the run raises (including the nestedness assertion), do not edit a locked file. Record the traceback, count the affected arm as FAIL, and submit the proposed diff for audit before any rerun. The runner writes its JSON only at the end, so a crash leaves no partial result to select from.
+- `nonPCAWG` and `chr20` stay sealed. Record the `chr20` access time after the run.
+- `verify_sha` in the runner still accepts a `TBD_UPDATE_AFTER_V03B` placeholder. No expected digest equals it today; remove it at the next unlocked revision.
+- `AUDIT_STATE.md` still has no Track 11 row.
+
+### Scope
+
+**Read in full:** `HANDOFF_11_WEFT_POLBAR_AUDIT_1_PASS3.md`; `splits/VAL_DEV_PREREG.md`; `scripts/run_val_dev_audit2.py`; `scripts/verify_polbar_integrity.py`; `scripts/v03b_e13_e14_gamma_calibration.py`; `results/v03b_e13_e14_gamma_calibration.json`; `results/val_dev_runner_discovery_dryrun.json`; `LAB_NOTEBOOK.md` Entry 010 and the `STATUS.md` Track 11 line (as the commit diff).
+
+**Read in part:** `scripts/v03b_polbar_audit1_pass3.py` L80–849 and L1057–1873 (the fitters, CV, scores, bootstraps, Modules 1, 2 and 4, the chr22 transfer and `main`); `results/v03b_polbar_audit1_pass3.json` (nestedness, Modules 1, 2 and 4 in full; Module 3 concentration, the five `POLD1 T>C` rows and the LOPO table); `results/frozen_dev_params_v03b.json` (the `H1a`/`H1b`/`H1c`/`H2` blocks and the frozen lists).
+
+**Not read:** `v03b_polbar_audit1_pass3.py` L1–79 (imports and constants, apart from the two cache digests) and L850–1056 (Module 3, Robinson, `DEV`-only and in no `VAL_DEV` hypothesis); the `pcawg_sbs5_transfer_params` and Robinson blocks of the frozen parameter file; `SPLIT_PROTOCOL.md`, `weft_phys_ref.py`, `v01_*`, `v02_*` (digests unchanged since Passes 1–2, not re-read); the `v03` Pass-2 script and JSONs; the internal review `8ee57e02`; every sealed file.
+
+**Not run:** `v03b_polbar_audit1_pass3.py`, `v03b_e13_e14_gamma_calibration.py` and `run_val_dev_audit2.py` (each overwrites a frozen JSON). Real-data numbers are verified against the committed artefacts, not regenerated. The runner's dry-run parity rests on suite 6 and on my comparison of the two JSONs.
+
+**Literature:** none relied on. That `1 − P` measures contamination is an assumption about `SigProfiler` calibration, not a verified fact.
+
+**Scope drift:** none.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 05 (`05_weft_ribo`) — `AUDIT 1`, Pass 2 — 2026-12-06 — Verdict: **NO-GO on unsealing paralog-purged `VAL_DEV` for `AUDIT 2`** (narrow; gating `T05-S14`, `T05-S15`, `T05-S16`)
+
+- **Audited:** commit `afb9e6e` (`WEFT-Ribo v0.5`), which is `HEAD`. Handoff: `HANDOFF_05_WEFT_RIBO_AUDIT_1_PASS2.md`. All 14 SHA256 digests in handoff §1 match the files on disk; the engine is `0987c5dc…2662c1`.
+- **Prior steers:** `T05-S1`–`T05-S13` (Pass 1). Waivers recorded in the Track 05 row of `AUDIT_STATE.md`: `[WAIVED — O.J.R.]` on the `S4`/`S5` GBDT/MLP and offset sweeps for the excluded *E. coli* cohorts, and on the `S6` 21-vs-28-nt `GSE115162` item. I did not re-litigate them. They were entered in the builder's commit `afb9e6e`; O.J.R. should confirm the row says what was decided.
+- **Read-only.** No pipeline file was edited and no builder script was rerun except `verify_handoff_parity.py`, which only reads. Auditor scripts lived outside the repo, ran with `PYTHONDONTWRITEBYTECODE=1`, imported the committed functions unchanged, and wrote nothing into the repo. `git status` is unchanged after the run.
+- **No sealed content was opened.** Auditor experiments used synthetic cohorts (E2) and `DEV` ORFs through the builder's guarded loader (E3, E4; `sealed_skipped == 2,983` asserted). I did not parse `VAL_DEV`/`VAULT_FINAL` sequences myself.
+
+### Summary
+
+This is a real remediation. Eleven of the thirteen Pass-1 steers are closed, the engine is locked and calibrated, the single-library p-values are withdrawn, the scope is narrowed to one cohort, and the handoff discloses that `v0.3` loses to a dense pairwise ridge. The cross-batch design in Part D is the right experiment and it is run properly.
+
+Three things still stop the unseal. All three are `DEV`-only work.
+
+1. **A trivial tripeptide ridge beats the candidate (`S14`).** The whole margin of `v0.5 Full` over `Dense_All21_AA_Ridge` is its Order-3 block on `(-2,-1,0)`. No comparator in the ladder has a tripeptide term. I added the plain one: every active `(-2,-1,0)` amino-acid triple as a ridge indicator on top of `Dense21`. It gains +1,367.58 to +2,074.02 over `Dense21` on the builder's own folds (5/5 at every ridge tried), against +1,191.90 for `v0.5 Full`. As pre-registered, `P1` would confirm a win over a ladder that omits the obvious baseline.
+2. **The nonlinear comparators are picked at the edge of a 2×2 grid (`S15`).** The MLP takes the largest width in 14/15 folds and the GBDT the largest depth in 15/15. The MLP also sits about 2,170 ΔLL below the tripeptide ridge although it can represent it.
+3. **The pre-registration cannot be executed as written (`S16`).** There is no `VAL_DEV` runner, `S1` and `S2` do not define their statistics, the `d1 vs d2` control is left out, and there are no seeds.
+
+What survives, and is stronger than at Pass 1: an Order-3 signal at the E-P-A triad that is predictive on unseen gene families and across independent batches, above a full all-21-pair Order-2 model. That is the claim worth taking to `VAL_DEV`, once it is stated against the right baseline.
+
+### Prior-steer verification
+
+| Steer | Status | Basis |
+|---|---|---|
+| `T05-S1` `[BLOCKING]` | **RESOLVED** | `engine_sha256` in all 7 post-engine JSONs equals the SHA256 of `ribo_v02_harmonic_skat_gate.py` on disk. File times are consistent: engine 15:02, then each JSON in sequence to 18:38. I ran `verify_handoff_parity.py`: 42/42. `n = 200` O2 null: `Harm16` 9/200, `SKAT1` 5/200, `Omnibus` 6/200. My fresh-seed repeat (E2) gives 5/200, 5/200, 5/200. |
+| `T05-S2` `[BLOCKING]` | **RESOLVED by withdrawal** | Single-library p-values are out of the confirmatory scope; inference rests on held-out ΔLL and `B1↔B2`. Part B gives the null ladder. Residue → `S16c`, `S17`. |
+| `T05-S3` `[BLOCKING]` | **RESOLVED for conditioning**; the test stays non-evidential → `S17` | `test_o3_triad_uncapped_o2` conditions on every active face cell (`n_nuis_cols = 1,616`, faces 398/399/399; tested triples need `cnt ≥ 20`, so every face of a tested cell is in the nuisance set). In CV, Order-3 sits above the full all-21 dense O2 fit: +1,034.44 (5/5), +546.55 and +338.91 cross-batch (5/5 each). The uncapped test still rejects on real nulls (Part C). |
+| `T05-S4` `[BLOCKING]` | **PARTIALLY RESOLVED → `S14`, `S15`** | `Dense_All21_AA_Ridge` is in, inner-tuned on paralog-grouped validation, interior at 200 in 15/15 folds, and the `v0.3` loss (−3,037.93, 0/5) is disclosed. Tripeptide baseline missing; GBDT/MLP at the grid edge. *E. coli* part `[WAIVED — O.J.R.]`. |
+| `T05-S5` `[BLOCKING]` | **CLOSED by exclusion** | All six *E. coli* cohorts are out of `AUDIT 2`; sweeps `[WAIVED — O.J.R.]`. |
+| `T05-S6` `[BLOCKING]` | **CLOSED by withdrawal** | The plug-in Amari 2×2 claim is withdrawn; Part E is labelled descriptive. 21-vs-28-nt `[WAIVED — O.J.R.]`. |
+| `T05-S7` `[BLOCKING]` | **RESOLVED** | Part D.1 runs the whole ladder `B1→B2` and `B2→B1` with train and test disjoint in both gene family and library. Part D.2 fits each batch separately. Residue on how `S1` reuses it → `S16b`. |
+| `T05-S8` `[BLOCKING]` | **PARTIALLY RESOLVED → `S16`** | `VAL_DEV_PREREGISTRATION.md` is committed before any unseal, hyperparameters are listed, the paralog map exists, and the `AUDIT_STATE.md` row is current. The pre-registration is not yet executable. |
+| `T05-S9` `[WORDING]` | **RESOLVED** | Handoff §3B separates the single-table chain rule from the paired-`dd` case. |
+| `T05-S10` `[WORDING]` | **RESOLVED** | "Cancels bias only when shared across paired libraries" is now the stated scope. |
+| `T05-S11` `[WORDING]` | **RESOLVED for O2 `SKAT`**; residue → `S18` | Fisher oracle-fail 30/30 against method 2/30 and 0/30; CIs and the 0.40 / 0.50 powers are stated. |
+| `T05-S12` `[WORDING]` | **RESOLVED** | `r = +0.063` / `+0.149` and the four negative O3 zero-shot Z values are in §3C. |
+| `T05-S13` `[WORDING]` | **RESOLVED**, residue → `S20` | `Two_Pair_Adj_Ridge` rename, "logically sealed", `Δefp` docstring, 35/35 dropped, EB gate note. |
+
+### Vault seal — holds
+
+- `ribo_v05_yeast_pass2.py` loads only through `load_dev_single_exon_orfs` and asserts `sealed_skipped == 2,983`. The four JSON counts (6,008 / 3,025 / 2,983 / 2,806) agree with Pass 1.
+- `ribo_v05_yeast_paralogs.py` opens `sacCer3.fna.gz` and `sacCer3.gff.gz` only. It contains no tarball or wig path. It does read `VAL_DEV` and `VAULT_FINAL` ORF sequences, which is the sequence-only access Pass 1 said needed O.J.R.'s authorisation; the script, the JSON and the handoff all record that authorisation.
+- No script in the workspace can load `VAL_DEV` footprints. That is the seal holding, and also `S16a`.
+- Every CV in `v05_ribo_yeast_pass2.json` is grouped by paralog family with an in-code overlap assertion. All 1,983 `DEV` gene names resolve in the paralog map (E3), so the name fallback in `make_paralog_5fold_split` is never taken.
+- I found no train/test leakage in `run_cv_fold`: Order-1 and pair vocabularies, harmonic tables, QB `rho_hat`, screening and the inner validation split are all computed on training rows.
+
+### Auditor inspections
+
+Scripts in the session scratchpad, outside the repo. E3 and E4 use `DEV` only.
+
+**E2 — fresh-seed O2 pure null, locked engine.** The builder's notebook records that the first `n = 200` run gave 19/200 (`Harm16`) and 0/200 (`SKAT1`), that the engine was then changed (HC2 leverage, `Z_nuis` re-projection, `disp_scale` floor 0.5 → 0.1), and that the committed 9/200 and 5/200 come from the same seeds. With disjoint seeds (`910000+r` / `920000+r`, same call otherwise): `Harm16` 5/200, `SKAT1` 5/200, `Omnibus` 5/200 (0.025, exact 95% CI [0.008, 0.057]). Calibrated, slightly conservative. The calibration is not an artefact of tuning on the panel.
+
+**E3 — `DEV` 5-fold, the builder's paralog split, pooled `eIF5Ad vs WT`.** Reproduces the builder's per-fold `rho_hat` and `dense21_cols` exactly.
+
+| Model (cold start, `max_iter = 3000`) | Fold 0 | Fold 1 | Fold 2 | Fold 3 | Fold 4 | Total |
+|---|---|---|---|---|---|---|
+| `Dense21` vs `O1`, `max_iter = 150` (builder's cap; `success = False` in 5/5) | 3,619.39 | 3,712.49 | 3,651.54 | 3,625.31 | 3,668.18 | 18,276.91 |
+| `Dense21` vs `O1`, converged (1,255–2,148 iterations) | 3,621.80 | 3,719.12 | 3,656.55 | 3,629.08 | 3,670.44 | 18,296.99 |
+| `Dense21 + DenseTri(-2,-1,0)` over `Dense21`, ridge 400 | 173.88 | 184.23 | 173.94 | 178.17 | 185.29 | 895.51 |
+| … ridge 200 | 265.39 | 281.51 | 264.41 | 273.37 | 282.90 | 1,367.58 |
+| … ridge 100 | 351.87 | 374.72 | 348.41 | 365.88 | 375.86 | 1,816.74 |
+| … ridge 50 | 399.82 | 429.60 | 392.34 | 422.33 | 429.93 | 2,074.02 |
+| Builder: `Uncapped_O2_Plus_O3` over `Dense21+Syn` | 195.45 | 236.22 | 189.37 | 182.76 | 230.64 | 1,034.44 |
+| Builder: `v0.5 Full` over `Dense21` | 213.03 | 264.25 | 229.09 | 219.09 | 266.44 | 1,191.90 |
+
+`DenseTri` is 3,205–3,257 indicator columns: every `(-2,-1,0)` amino-acid triple with `cnt ≥ 15` in the training folds, one reference dropped, one ridge value. Nothing else.
+
+- *Convergence:* the builder's `Dense21` fit stops at the iteration cap in every fold, but converging it moves held-out ΔLL by 2 to 7 per fold (+20 in total). The comparison is not driven by optimisation budget. That concern is closed.
+- *Tripeptide baseline:* at ridge 200, 100 and 50 the plain tripeptide ridge beats the builder's Order-3 block in every fold, and beats the full `v0.5` margin over `Dense21` in every fold. Against `O1`, `Dense21 + DenseTri` reaches about 19,665 / 20,114 / 20,371 at ridge 200 / 100 / 50, against 19,508.05 for `v0.5 Full`.
+- *Limits of E3:* the gain is still rising at ridge 50, so the grid has no interior optimum and the best value is not established. I did not tune the ridge on inner validation. The totals come from my cold-start fits, the builder's from warm-started ones, so cross-pipeline differences of a few tens of ΔLL are noise (my `Dense21` total is 19 below the builder's). I ran the pooled contrast only, not `B1↔B2`, and no null contrasts. The 5-fold totals carry no uncertainty estimate.
+
+**E4 — what the paralog rule leaves split, inside `DEV`.** Rules B and C need exact shared nucleotide k-mers (28 nt; codon-aligned 15 nt). Rule A adds 15 edges. Among the 2,806 `DEV` ORFs I counted pairs by shared amino-acid 7-mers (the model's window), containment relative to the shorter protein:
+
+| AA 7-mer containment | Pairs in the same family | Pairs split across families | Genes in split pairs |
+|---|---|---|---|
+| ≥ 0.10 | 288 | 78 | 128 |
+| ≥ 0.20 | 246 | 29 | 48 |
+| ≥ 0.40 | 239 | 7 | 12 |
+
+Split pairs include `SSA3`/`SSA4` (0.56), `PRS4`/`PRS2` (0.52), `SSA1`/`SSA4`, `YPT31`/`YPT32`, `THI20`/`THI21`, `ITR1`/`ITR2`, `ADE16`/`ADE17`. The rule removes read multi-mapping. It does not remove protein-level homology. The same proportion presumably holds between `DEV` and `VAL_DEV`, which I did not check because that needs sealed-split sequences.
+
+### Steers
+
+**`T05-S14` `[BLOCKING]` — The comparator ladder has no tripeptide baseline, and the plain one beats `v0.5 Full`.**
+Evidence: E3. `v0.5 Full − Dense21 = +1,191.90`; of that, `Hybrid − Dense21+Syn = +201.52` and the Order-3 block (`Harm64` at ridge 140 plus at most 80 screened `B^perp` spikes) carries the rest. `Dense21 + DenseTri` gains +1,367.58 / +1,816.74 / +2,074.02 at ridge 200 / 100 / 50, 5/5 folds each. `P1` and `P3` compare the candidate only with models that have no explicit term at the order where the candidate's whole margin lives.
+Required before unseal:
+1. Add `Dense21 + DenseTri(-2,-1,0)_AA_Ridge` to `run_cv_fold`, with the tripeptide ridge tuned on the same inner paralog-family validation split and the grid extended until the optimum is interior (E3 says below 50).
+2. Report it in Part A, in both directions of Part D.1, and on the three Part B null contrasts.
+3. Add it to `P1` and `P3` as a named comparator with its own threshold and bootstrap CI, or withdraw the method-superiority reading of `P1` and state `P2` as the primary claim ("Order-3 at E-P-A improves held-out ΔLL above full all-21 Order-2"), tested with whichever Order-3 parameterisation wins on `DEV`.
+4. If the candidate is changed in response, it is a new version: refreeze, regenerate, and report the old `v0.5` numbers beside it.
+
+**`T05-S15` `[BLOCKING]` — `LogLoss_MLP` and `LogLoss_GBDT` are selected at the boundary of a 2×2 grid.**
+Evidence: `tuned_mlp_cfg` is `(256, 128)`, the largest width offered, in 14 of 15 folds (Part A 5/5, `B1→B2` 4/5, `B2→B1` 5/5). `tuned_gbdt_cfg` has `max_depth = 6`, the largest offered, in 15/15, with `l2 = 5.0`, the smallest offered, in 9/15. Trees per round (60), rounds (4), learning rate and MLP epochs are not tuned. `fit_eval_logloss_mlp` early-stops on a random 10% of training *sites*, so validation shares genes with training and cannot see gene-level overfitting. The MLP totals 18,199.33, below `Dense21` (18,316.16) and about 2,170 below the E3 tripeptide ridge at ridge 50, although a 256-wide network on one-hot amino acids can represent both. The handoff's own standard for the ridge comparator is an interior optimum; the nonlinear comparators do not meet it. `P1` passes on a margin of +100 over the MLP.
+Required before unseal: extend each grid until the selected configuration is interior on inner paralog-family validation (MLP width, weight decay, epochs; GBDT depth, rounds or trees, `l2`); early-stop the MLP on held-out families; save the inner-validation score of every configuration in the JSON; freeze the winners in the pre-registration. If a tuned comparator overtakes the candidate on `DEV`, say so.
+
+**`T05-S16` `[BLOCKING]` — `VAL_DEV_PREREGISTRATION.md` is not executable as written.**
+- **a. No runner.** No committed script fits on all of `DEV` and scores `VAL_DEV`. `run_cv_fold` is a fold evaluator and the only loader is `DEV`-only. Required: a SHA-pinned one-shot runner whose loader admits exactly `split == "VAL_DEV"` (and the purge flag for the primary set), never `VAULT_FINAL`; a dry run on `DEV` with one family-fold standing in for `VAL_DEV`, committed with its output; the handoff names the runner's digest.
+- **b. `S1` is undefined across disjoint genes.** Part D.2 compares cell z-scores from two libraries over the *same* sites. `S1` asks for `DEV` against `VAL_DEV`, which share no genes, and does not say how the `VAL_DEV` residual is formed (refit, or `DEV` offsets with profiled intercepts) or which z it is. The 0.60 / 0.50 bars were read off the same-site `B1↔B2` values (0.7619 / 0.6778), which are a different quantity. Required: define it in code inside the runner, and report the exact statistic on `DEV` (one family-fold against the rest) so the bar is set from the thing it gates.
+- **c. `S2` omits the control that is not null, and does not say what is fitted.** On `DEV`, `d1 vs d2` gives `v0.5 Full = +1,161.62` (5/5) and `Dense21 = +1,348.77` (5/5); `S2` lists only `WT1 vs WT2` and the swapped contrast. State whether each control is fitted on the `DEV` control contrast and scored on `VAL_DEV`. Add `d1 vs d2` with a bar. Add the control that actually bears on `P1`/`P2`: the *increment* of the candidate over `Dense21` on each null contrast. On `DEV` that increment is −158.44, −187.15 and +32.29 against +1,191.90 on the real contrast, which is the best negative control in the packet and is not pre-registered.
+- **d. Bootstrap.** Unit (resample paralog families, not ORFs: 23 `VAL_DEV` ORFs in multigene families survive the purge), interval type, seed, and the fact that only test genes are resampled.
+- **e. Stochastic comparators.** No seed or seed-averaging rule for the MLP or GBDT, and no record of the interpreter or the TensorFlow / scikit-learn versions that produced the frozen numbers. I could not find a TensorFlow install in the three environments I tried (`chimera`, `bench`, `spliceai`), so I did not reproduce any MLP number.
+- **f. Purge definition.** E4. Either add a protein-level rule (sequence-only, so it needs O.J.R.'s authorisation again, and it changes the `DEV` family folds), or keep the rule, name the set for what it is ("multi-mapping purge"), and pre-register a sensitivity analysis that also drops `VAL_DEV` ORFs above a stated amino-acid containment to any `DEV` ORF. Either is acceptable. It cannot be changed after the unseal.
+- **g. Decision rule.** Say what is concluded if the primary 1,330-ORF set and the full 1,415-ORF set disagree, and that no hyperparameter, cell threshold, offset or read filter is re-estimated on `VAL_DEV`.
+
+**`T05-S17` `[WORDING]` — Part C is in the JSON and absent from the handoff.**
+`partC_uncapped_o3_tests` on real contrasts: `WT1 vs WT2` `Harm64` p = 0.0831, `SKAT1` p = 0.0399; `d1 vs d2` p = 0.0033 / 0.0166; swapped p = 0.0033 / 0.0033 (`Harm64 = 220.11`). The uncapped test still rejects at the bootstrap floor on two of three real nulls. Handoff §2 cites `partC` as evidence for `S3`, and §3 ("All Numbers Verified") never reports it. Required: report these five rows; state that the `eIF5Ad` Order-3 p-values (0.0025, also the floor) carry no weight; state that the held-out increments on the same nulls are what show the CV criterion is robust where the test is not.
+
+**`T05-S18` `[WORDING]` — Calibration claims.**
+(i) The committed null panels reuse the seeds on which the miscalibration was found and fixed (19/200 → 9/200; 13/100 → 1/100). Say so. E2 confirms O2 on fresh seeds; the Order-3 leakage panel has no fresh-seed check. (ii) The "capped oracle" does not fail the dense-leakage panel (1/30, 2/30). The panel therefore does not reproduce the real-data failure of the capped test, and "calibrates cleanly" shows only that the uncapped test is not anti-conservative on it. Do not call the capped run an oracle. (iii) The `disp_scale` floor moved from 0.5 to 0.1 after `SKAT1` gave 0/200; record it as a tuned constant.
+
+**`T05-S19` `[WORDING]` — Attribute the gain to what produces it.**
+The harmonic prior adds +201.52 pooled (5/5) and −37.88 (1/5) and −76.72 (1/5) cross-batch. The handoff says this once in a parenthesis; the candidate is still named "Hybrid Harmonics" and the notebook says the harmonic prior "jumps" the model. No pre-registered claim isolates the harmonics, so a `P1` pass will not license a statement about them. Part A.2 "sample efficiency" keeps the alphabetically first families (so mostly the first chromosomes), saves neither per-fold rows nor the tuned ridge, compares against `Dense21` on a grid that may bind at 800 with a quarter of the data, and is not replicated cross-batch; label it exploratory.
+
+**`T05-S20` `[WORDING]` — Smaller claim-discipline items.**
+- §3C is headed "Zero P-Values" and lists four (`p = 0.669`, `0.312`, `0.0166`, `0.348`).
+- "All Numbers Verified Against JSONs": the verifier matches a subset through `.*` wildcards, and its own digest (`dd55cf4c…`) is not in the §1 table. I checked the unmatched Part B and Part D.1 numbers by hand; they agree.
+- "Paralog-clean" → see `S16f`.
+- "`6.8x` below real" compares totals against `O1`. Give the `d1 vs d2` and swapped rows with the overdispersion beside them (`rho_hat` 0.082 for `d1 vs d2`, 0.024 for `WT1 vs WT2`, 0.078 for the real contrast): the two `eIF5Ad` libraries differ from each other in a sequence-dependent way that transfers to unseen genes.
+- Record `nit` and `success` for every L-BFGS fit; `Dense21` stops at the cap in 5/5 folds (harmless here, E3).
+- `tracks/05_weft_ribo.md` has not changed since the scaffold commit and still carries the original brief.
+
+### What holds
+
+- Engine lock, digests and the 42-check verifier.
+- O2 calibration under the locked engine, on the builder's seeds and on mine. The HC2 leverage formula is the correct diagonal of the ridge-plus-fixed-effect hat matrix, and the sparse and dense projectors agree to 1e-15.
+- A real oracle-fail for `SKAT` (30/30).
+- Order-3 at `(-2,-1,0)` above a full all-21-pair Order-2 model: positive in 5/5 folds pooled with either parameterisation (the builder's or the plain ridge), and 5/5 in each cross-batch direction with the builder's.
+- On the three null contrasts the candidate's increment over `Dense21` is ≤ +32.29.
+- The honest reporting of the `v0.3` loss, of the cross-batch harmonic deficit, and of the unfavourable cross-kingdom numbers.
+
+### Scope
+
+- **Read in full:** `HANDOFF_05_WEFT_RIBO_AUDIT_1_PASS2.md`; `VAL_DEV_PREREGISTRATION.md`; `ribo_v05_synth_cal_pass2.py`; `ribo_v05_yeast_pass2.py`; `ribo_v05_yeast_paralogs.py`; `verify_handoff_parity.py`; the full `git diff 41508d6 afb9e6e` of `ribo_v02_harmonic_skat_gate.py` and of the four `v02`/`v03` scripts (docstring and `engine_sha256` lines only); `v05_ribo_synth_cal_pass2.json`; `v02_ribo_harmonic_skat_gate.json`; the Track 05 row of `AUDIT_STATE.md` and its diff; `STATUS.md`.
+- **Read in part:** `v05_ribo_yeast_pass2.json` (all summaries; every fold row of Parts A, B, D.1; Part C without the motif lists; Part D.2 top-10 lists; Part E totals); `yeast_paralog_clusters.json` (policy, rules, summary, split and purge counts over all 5,577 entries; not each entry); `v05_yeast_paralog_audit.json` (summary, start of the family list); `LAB_NOTEBOOK.md` (Pass-2 section and Entry 005, long lines truncated); `ribo_v01_gateB_yeast_dev.py` (loader, dataset return); `ribo_v03_audit1_polish.py` (`eval_qll_given_offset`, `calibrate_additive_offset_on_train`); `ribo_v01_gate.py` (`estimate_qb_weights`).
+- **Not read in this pass:** the unchanged body of the engine (read at Pass 1); the regenerated `v02_ribo_yeast_dev.json`, `v02_ribo_ecoli_antibiotics_dev.json`, `v03_*.json` beyond their `engine_sha256` and what the verifier matches; `build_gbdt_features` / `build_mlp_features` (read at Pass 1); `tracks/05_weft_ribo.md` and `SPLIT_PROTOCOL.md` (unchanged since Pass 1 by `git log`); all `v04` files; `scratch/`.
+- **Run:** `verify_handoff_parity.py` (42/42); E2, E3, E4.
+- **Not done:** no rerun of any builder benchmark; no MLP or GBDT number reproduced; no fresh-seed check of the Order-3 panels; E3 not run cross-batch or on null contrasts; no `DEV`-to-`VAL_DEV` homology count.
+- **Literature recalled from memory = inference:** that yeast retains several hundred ohnolog pairs from the whole-genome duplication, most not named `A`/`B`; that `SSA1`–`SSA4` are the cytosolic HSP70 family; that tripeptide-level stalling motifs under eIF5A depletion (polyproline and others) are reported for this dataset's source study, which would make an E-P-A Order-3 term expected, not surprising.
+
+### Go / No-Go
+
+**NO-GO on unsealing paralog-purged `VAL_DEV` for `AUDIT 2`.** Gating items: `T05-S14`, `T05-S15`, `T05-S16`. `T05-S1`, `S2`, `S3`, `S5`, `S6`, `S7` are closed; `S4` and `S8` are closed subject to the three new steers.
+
+The distance is short and none of it needs holdout. Add the tripeptide ridge and tune it; widen the MLP and GBDT grids until the choice is interior; decide whether the confirmatory claim is "this method beats these baselines" or "Order-3 at E-P-A is real and predictive", and write `P1`/`P2` accordingly; define `S1` and `S2` in a committed runner and dry-run it on `DEV`. The Order-3 result looks robust enough on `DEV` to survive that, in whichever parameterisation wins. The method-superiority claim in its current form does not.
+
+Pass 3 can be diff-only.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 11 (`11_weft_polbar`) — `AUDIT 2` (`VAL_DEV` replication) — 2026-12-06 — Verdict: **GO (`VAL_DEV` replication confirmed as pre-registered: `H1a`, `H1b`, `H1c`, `H2`, `H4` pass; `H3` fails and is withdrawn)**; **NO-GO on opening `VAULT_FINAL` today** — it stays sealed pending a pre-unseal check of a locked vault pre-registration and runner (`T11-S22`)
+
+- **Audited:** `f1a53dd6` (results, oracle, track logs) and handoff `HANDOFF_11_WEFT_POLBAR_AUDIT_2.md` (`994a86f`, which is `HEAD`). Between `e408585f` and `HEAD` the only Track 11 changes are three new files (`val_dev_audit2_results.json`, `v03b_h1b_nested_oracle_fail.py`, `v03b_h1b_nested_oracle_fail.json`), `LAB_NOTEBOOK.md` Entry 011 and the `STATUS.md` line. All eight Pass-3 locked files, both Opp caches and the three new files match the handoff §1 digests on disk.
+- **Prior steers:** `T11-S18`–`T11-S21` (Pass 3, all `[WORDING]`). Waivers in `AUDIT_STATE.md`: none (the board still has no Track 11 row).
+- **Read-only.** No repo file was edited except this log. Auditor scripts lived outside the repo and ran with `PYTHONDONTWRITEBYTECODE=1`. Digests of every Track 11 result JSON, the runner and the pre-registration are unchanged after the audit.
+- **What was opened.** `PCAWG` `split == "validation"` and `1000G chr18`, both unsealed by the Pass-3 GO, were read by two auditor scripts (E21, E22). `nonPCAWG` and `chr20` were not opened, listed or hashed; `chr20` was `stat`-ed only.
+- **`verify_polbar_integrity.py`:** run by the auditor, 6/6 suites pass.
+
+### Summary
+
+The single `VAL_DEV` run is what the handoff says it is. I re-executed the locked runner with its output path redirected outside the repo, and the result is identical to the committed `val_dev_audit2_results.json` in every field except `elapsed_sec` (E21). An independent parse of the validation split reproduces the cohort totals and the `H1b` matched-set counts exactly (E22). Every pass/fail in the JSON follows from the locked rule, and every handoff table matches the JSON.
+
+The outcome is a real replication, and it is not uniform. `SBS17b T>G p23` is the one arm where a labelled-signature mixture is excluded with margin on both splits. `SBS13 C>G p23` and `SBS2 C>T p23` pass the rule, but on 7 and 4 matched donors with one donor holding 66% and 74% of the mutations, and a calibrated mixture passes the same rule 4–13% of the time at that geometry (E24). `SBS7a C>T m32` fails, and the builder has withdrawn it. `H3` fails and is withdrawn as the decision map requires.
+
+`VAULT_FINAL` cannot be opened on this packet, because nothing in it can run on the vault. The locked runner refuses `nonpcawg` and `chr20` by design, there is no vault pre-registration, and `nonPCAWG` does not have the per-mutation inputs the `PCAWG` hypotheses use. That is a missing artefact, not a defect in the work audited here. Track 03 went through the same step (`VAULT_FINAL` Pre-Unseal Check, this log L1699). `T11-S22` lists what the pre-unseal packet needs.
+
+### Prior-steer verification
+
+| Steer | Tag | Status | Evidence |
+|---|---|---|---|
+| `T11-S18` | WORDING | **Resolved, with residue** | Matched share reported per arm; the `DEV` arms above 0.90 are flagged; a synthetic oracle-fail test that calls `paired_donor_bootstrap_purity` is committed and its JSON matches the handoff table value for value; the E15 benchmark is superseded. Residue: the handoff's description of the oracle does not match the committed script, and the oracle was run at `DEV` geometry only → `T11-S24`. |
+| `T11-S19` | WORDING | **Resolved, with residue** | `SBS7a C>T m32` withdrawn after failing; `SBS7a C>T p23` carries its purity-loss label in `H1a`, `H1c` and `H2`; `SBS40`/`SBS1` marked as having no `H1b` arm. Residue: `H2` rows are labelled "double-validated (`H1b` PASS)", two `H1c` arms are listed as anti-mixture evidence, and the strength of the two APOBEC passes is overstated → `T11-S23`. |
+| `T11-S20` | WORDING | **Resolved** | All 27 `single_trinuc_mix2_cv` rows are in the handoff and match the `v03b` JSON (auditor script: 0 mismatches over `N`, `K`, `K_eff`, top share, both `dLL` values and both fold counts). The single-cohort E13 (0.556 [0.503, 0.607]) and E14 (0.371) are reported beside the six-cohort values, and the direction dependence is stated. Every arm, pair and cell the runner emits is listed. |
+| `T11-S21` | WORDING | **Resolved, with residue** | Locked files byte-identical (git and digests; file modification times all precede the run). `chr20` access time unchanged. The JSON is the unmodified runner output (E21). Residue: stdout and the pre-run digests are quoted in the handoff, not committed as a log; `AUDIT_STATE.md` still has no Track 11 row → `T11-S25`. |
+
+### Auditor evidence (E21–E24)
+
+- **E21 — reproduction of the locked run.** A wrapper imported `run_val_dev_audit2`, pointed `RESULTS_DIR` at a directory outside the repo and called `main()` with `--split validation --confirm-audit1-go`. The output equals the committed JSON after removing `elapsed_sec` (178.0 s here, 165.1 s there). The committed file is therefore the deterministic output of the locked code on the locked inputs, and whether the builder ran it once or more than once cannot change it.
+- **E22 — independent parse of the validation split** (my Pass-3 script with the split filter changed; it shares the builder's loaders' filters but none of the runner's code). Totals: 2,545,548 SNVs at `P ≥ 0.70`, 910 donors, 610,568 at `P ≥ 0.95`, all equal to the JSON. `H1b` matched sets equal the JSON for all four arms (`n_p95`, share, donor count). Mutation-weighted contamination (`1 − P`) on matched donors:
+
+| Arm | `P ≥ 0.95` | `0.70 ≤ P < 0.95` | matched share at `P ≥ 0.95` | matched donors |
+|---|---|---|---|---|
+| `SBS17b T>G` | 0.025 | 0.145 | 0.640 | 27 |
+| `SBS7a C>T` | 0.017 | 0.184 | 0.272 | 23 |
+| `SBS13 C>G` | 0.012 | 0.101 | 0.863 | 7 |
+| `SBS2 C>T` | 0.021 | 0.104 | 0.840 | 4 |
+
+  The contamination contrast between bins is the same as on `DEV` (E19), so the Pass-3 assumption that `VAL_DEV` would have a bin structure like `DEV` holds. The script also gives `SBS40 C>A` = 114,163 at `P ≥ 0.70`, which confirms that the equality between that count and the `chr18` `T>G p23` `n_test` (also 114,163) is a coincidence: the two numbers come from separate functions and separate files.
+- **E23 — seals and timeline.** The filesystem is mounted `relatime`. `chr18`'s access time moved from `2026-12-04 19:20:23` to `2026-12-06 20:48:41`, 16 s before the result file was written (`20:48:57`), and did not move again when I read it. So `chr18` was first read at the end of the committed run and not before. `chr20` is still at `2026-12-04 20:02:26`, before and after my reproduction; under `relatime` any read today would have moved it. The oracle script was last modified at `20:46:44`, before the validation results existed; its JSON was written at `21:12:41`.
+- **E24 — the builder's oracle function at `VAL_DEV` geometry.** `_calibrate_and_sample_arm` from the committed oracle script, called unchanged with each arm's `VAL_DEV` donor count, burden, matched share and `‖theta_odd‖` at `P ≥ 0.95` (from the result JSON) and the E22 contamination.
+
+| Arm | Mixture: expected `R_proj` | Mixture passes | Genuine passes | `VAL_DEV` observed `R_proj` [95% CI] |
+|---|---|---|---|---|
+| `SBS17b T>G p23` | 0.69–0.70 | 0/16 | 8/8 | 1.049 [1.022, 1.079] |
+| `SBS7a C>T m32` | 0.27–0.28 | 0/8 | 4/4 | 0.709 [0.536, 0.892] |
+| `SBS13 C>G p23` | 0.64 | 2/48 | 24/24 | 0.994 [0.882, 1.061] |
+| `SBS2 C>T p23` | 0.69 | 6/48 | 23/24 | 0.962 [0.615, 1.037] |
+
+  Limits: one seed; the builder's two mixture families; equal-sized synthetic donors, whereas the real APOBEC arms are dominated by one donor; it assumes `SigProfiler` posteriors are calibrated. The largest mixture `R_proj` in any replicate was 0.82 for `SBS17b`, 0.91 for `SBS13` and 1.00 for `SBS2`.
+
+### What the `VAL_DEV` result supports
+
+- **`H1a` 7/7, `H1c` 5/5, `H4` 5/5.** Frozen `DEV` directions give positive held-out gains on unseen donors and on `chr18`, with cosines to the `DEV` vectors of 0.977–1.000. This is replication of a direction above `M2`. As in `T11-S19`, it is not evidence against mixtures.
+- **`H1b` 3/4.** The family passes, and it could not have passed under a labelled-mixture null: it needs `SBS17b`, and a mixture passes that arm 0/32 (builder) and 0/16 (E24). By arm:
+  - `SBS17b T>G p23`: retained on both splits (1.052, 1.049), CI lower bound 1.02 against a mixture ceiling of 0.82. Clean.
+  - `SBS13 C>G p23`: 0.994 on 7 donors, `K_eff` 2.1, top donor 66%. A mixture passes 2/48 at this geometry and 4/32 at `DEV` geometry.
+  - `SBS2 C>T p23`: 0.962 on 4 donors, `K_eff` 1.7, top donor 74%, CI lower bound 0.61. A mixture passes 6/48 at this geometry and 5/32 at `DEV` geometry. A donor bootstrap over 4 donors is not a 95% interval.
+  - `SBS7a C>T m32`: fails. The norm ratio is 0.979 while the projection ratio is 0.709, so at high purity the vector keeps its length and turns away from the `DEV` direction (cosine about 0.72). The observed value sits between the mixture expectation (0.27–0.28) and full retention. It is neither shown to be a mixture nor shown to be genuine.
+- **`H2` 4/4.** AUC 0.836–0.933, lower bounds 0.758–0.892, zero-odd controls 0.484–0.527. The classifier claim replicates. `SBS7a_vs_SBS2` rests on a direction that failed or lost signal under purity.
+- **`H3` fails** (`rho` 0.325, one-sided `p` 0.113; non-UV 0.273 against a 0.30 floor). `DEV` gave 0.621. Withdrawn, correctly.
+
+### Steers
+
+**[T11-S22] [BLOCKING] — Lock a vault pre-registration and runner, and submit them for a pre-unseal check, before any `VAULT_FINAL` I/O.**
+- No committed file can run on the vault. `run_val_dev_audit2.py` raises on `nonpcawg` and `chr20`, accepts only `discovery`/`validation`, and its `PCAWG` loader depends on the `PCAWG` MAF and the per-sample, per-channel `SigProfiler` probability file. "Using frozen `run_val_dev_audit2.py`" is not an available option.
+- By the Track 03 pre-unseal handoff, `nonPCAWG` has sample-level exposures and reference profiles, no per-mutation posterior, no MAF filter flags, and its unit is the sample, not the donor. I have not opened `nonPCAWG` and cannot verify this; the Track 11 packet does not describe the cohort at all. `H1a`, `H1b`, `H1c` and `H2` all select mutations by `P ≥ 0.70`, and `H1b` is defined by the `P ≥ 0.95` stratum. The vault pipeline must therefore define an emulated posterior and filter set, and show on `DEV` and `VAL_DEV`, with zero vault I/O, what they do: run the vault code path on `PCAWG` with the emulated inputs and report `H1a`/`H1b`/`H1c`/`H2` beside the official results, arm by arm, including whether `SBS7a C>T m32` still fails on `VAL_DEV` and what the contamination in each emulated purity bin is (E22). If the emulated `P ≥ 0.95` stratum does not reproduce the official `H1b` results, `H1b` is not interpretable on the vault and must be dropped before the run, not after.
+- The pre-registration must fix, before the run: the hypotheses carried forward (statistics, frozen parameter file `bc814878…`, thresholds, fold rule, CI methods and seeds unchanged from `VAL_DEV_PREREG.md`); `H3` not run; each family's arm list and fixed denominator with fail-not-drop; for `H1b`, which arms carry a claim, the family rule for that number of arms, whether `SBS7a C>T m32` is run as a reported non-claim arm or omitted, and a minimum donor count and `K_eff` below which an arm counts as FAIL; the cluster unit; the decision map.
+- Power. The audit-stage table in `docs/META_PLAN.md` lists power certificates under `AUDIT 2`; the handoff has none. From `DEV` and `VAL_DEV` only, by donor subsampling, state for each arm and pair the donor count and burden at which the rule passes in at least 80% of draws, so that a vault FAIL can be read as non-replication or as an under-sized arm before the result is seen.
+- Calibrated `H1b` null. Have the runner call the committed oracle function at each arm's observed vault geometry and print the mixture-expected `R_proj` beside the observed value. I recommend, and do not require, adding "CI lower bound above the mixture expectation" to the vault rule for the APOBEC arms; without it a single APOBEC pass carries a false-pass rate of roughly 4–16%.
+- Runner mechanics, as Track 03 did: `--split discovery` and `--split validation` reproduce the two committed JSONs with zero differences other than `elapsed_sec`; the vault mode refuses without an explicit pre-unseal flag; no-overwrite guard on the vault JSON; input digests recorded at run time; the `TBD_UPDATE_AFTER_V03B` placeholder removed. The `T11-S21` crash protocol applies unchanged.
+- Any file derived from `nonPCAWG` or `chr20`, including another track's cache or result, counts as vault content for Track 11. Track 03's earlier use of the same data does not burn Track 11's vault, but the pre-registration must state what the builder already knows about the cohort from that work (for example the sample count) and that no Track 03 vault result informed the arm list.
+- `chr20`: the `H4` change is one chromosome name and needs no bridge. Label it as the same individuals as `chr22` and `chr18` on an independent chromosome.
+
+**[T11-S23] [WORDING] — State the strength of each `H1b` pass, and keep `H2` and `H1c` out of the anti-mixture evidence.**
+- Replace "double-validated" for `SBS13 C>G p23` and `SBS2 C>T p23` with what was shown: the arm passed the pre-registered rule on both splits; on `VAL_DEV` it rests on 7 (or 4) matched donors with `K_eff` 2.1 (or 1.7); a calibrated labelled mixture passes the same rule in about 4–16% of draws. Report matched donors, `K_eff` and top-donor share for every `H1b` arm; they are in the JSON and not in the handoff table.
+- `SBS17b T>G p23` is the arm where a labelled mixture is excluded with margin. Say that, and do not lend its margin to the other two.
+- Remove "double-validated (`H1b` PASS)" from the `H2` rows. `H2` is not anti-mixture evidence (`T11-S19`).
+- Handoff §3 item 1 adds single-trinucleotide `SBS17b CTT>G` and `SBS13 TCA>G` to the designated anti-mixture evidence. They are `H1c` arms and have no `R_proj`. The anti-mixture claim covers the `H1b` arms that pass and no other arm.
+- Describe `SBS7a C>T m32` as "not retained in direction at high purity (`R_proj` 0.709, norm ratio 0.979)", not as a demonstrated mixture.
+
+**[T11-S24] [WORDING] — Make the oracle description match the committed script.**
+- The handoff describes families `mix1_additive_plus_flat` (`theta_u = +0.55`, `theta_v = −0.55`) and `mix2_add_plus_rceven` (`theta_even = +0.40`), and a genuine component "scaled by [0.55, 0.35]". None of these names or constants is in `v03b_h1b_nested_oracle_fail.py`. The script's families are `mix_add_rceven_vs_flat` and `mix_opposite_additive`, with the amplitude solved by `brentq` to match each arm's `‖theta_odd‖`. The handoff's column headed "add + flat" holds the `add + RC-even vs flat` results, and the column headed "add + RC-even" holds the opposite-additive results.
+- "16 seeds" is one generator seed and 16 replicates.
+- The arm constants (`c95`, `c70_95`, `share95`, `n_per_donor_p70`, `target_norm95`) are literals. The first three are copied from E19 in this log; the last two have no committed generator. Cite the source of each in the script or generate them.
+- The table's "`VAL` share95" column is not simulated; the oracle ran at `DEV` geometry only. E24 covers `VAL_DEV` geometry and may be cited as the auditor's.
+- The locked pre-registration still quotes `0.06–0.08`. It cannot be edited; do not quote that figure in any new document.
+
+**[T11-S25] [WORDING] — Record-keeping.**
+- Add a Track 11 row to `AUDIT_STATE.md`. It is where `[WAIVED — O.J.R.]` tags and the seal state live, and its absence was already noted in Pass 3.
+- For the vault run, commit the captured stdout and the pre-run digest listing as files, not as quotations in the handoff.
+- `H4` is a cross-cohort transfer in its parameters (`PCAWG` to `1000G`), but `chr18` and `chr22` are the same individuals. Say so where `H4` is reported.
+- Wherever the `DEV` polarity correlation (`rho` 0.621) is mentioned, give the `VAL_DEV` value (0.325, `p` 0.113) and "withdrawn" beside it.
+
+### Scope
+
+**Read in full:** `HANDOFF_11_WEFT_POLBAR_AUDIT_2.md`; `results/val_dev_audit2_results.json`; `scripts/v03b_h1b_nested_oracle_fail.py`; `results/v03b_h1b_nested_oracle_fail.json`; `splits/VAL_DEV_PREREG.md`; `splits/SPLIT_PROTOCOL.md`; `results/v03b_e13_e14_gamma_calibration.json`; `LAB_NOTEBOOK.md` Entry 011 and the `STATUS.md` Track 11 line (as the commit diff).
+
+**Read in part:** `scripts/run_val_dev_audit2.py` L400–578 (the `H4` evaluator and `main`; the rest was read in Pass 3 and the digest is unchanged); `results/v03b_polbar_audit1_pass3.json` (`single_trinuc_mix2_cv` and the single-cohort E13/E14 values, by script); `HANDOFF_03_WEFT_REPAIR_VAULT_PREUNSEAL.md` L1–48 (precedent, and my only source for the `nonPCAWG` schema); `docs/META_PLAN.md` and `AGENTS.md` (the audit-stage lines, by search).
+
+**Not read:** internal review `da09e277`; `v03b_polbar_audit1_pass3.py`, `v02_*`, `v01_*`, `weft_phys_ref.py`, `verify_polbar_integrity.py`, `frozen_dev_params_v03b.json` (digests unchanged since Pass 3, not re-read); every file under `nonpcawg/`; the `chr20` VCF.
+
+**Run:** the locked runner through a wrapper with its output redirected outside the repo (E21); `verify_polbar_integrity.py`; the committed oracle function with other arguments (E24); a validation-split parse (E22). **Not run:** `v03b_h1b_nested_oracle_fail.py` as committed (it overwrites its JSON; its table was checked against the JSON, not regenerated).
+
+**Literature:** none relied on. The `nonPCAWG` schema statement is second-hand from the Track 03 handoff. That `1 − P` measures contamination remains an assumption about `SigProfiler` calibration.
+
+**Scope drift:** none.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
