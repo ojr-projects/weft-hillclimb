@@ -556,13 +556,13 @@ def conditional_subspace_test(
     I_mat: np.ndarray,
     B: np.ndarray,
 ) -> Dict[str, float]:
-    """Compute exact CONDITIONAL (profile / Wald) subspace test of H_0: B^T theta = 0
+    """Compute exact CONDITIONAL (profile / Schur-complement) subspace test of H_0: theta in span(B_perp)
     while allowing arbitrary nonzero components in the orthogonal complement B_perp:
-        T_{B | B_perp} = (B^T theta_hat)^T (B^T I^+ B)^+ (B^T theta_hat)  ~  chi^2_d,
-    where theta_hat = I^+ U. When I_mat is invertible and [B, B_perp] is orthogonal,
-    this satisfies the exact identity:
-        T_{B | B_perp} + T_{B_perp} = T_9,
-    eliminating non-identity Fisher leakage from B_perp into B!
+        I_cond = I_BB - I_{B,perp} I_{perp,perp}^+ I_{perp,B},
+        U_cond = (B_orth - B_perp I_{perp,perp}^+ I_{perp,B})^T U,
+        T_{B | B_perp} = U_cond^T I_cond^+ U_cond  ~  chi^2_{rank(I_cond)}.
+    Using the exact Schur complement (rather than B^T I^+ B) prevents B_perp -> B leakage
+    even when I_mat is rank-deficient with nullspace vectors straddling B and B_perp.
     """
     B = np.asarray(B, dtype=np.float64)
     if B.ndim == 1:
@@ -572,23 +572,49 @@ def conditional_subspace_test(
     ev_I = np.linalg.eigvalsh(I_sym)
     if ev_I[-1] <= MIN_EIG_FLOOR:
         return {"T": 0.0, "df": 0, "p": 1.0, "Z": 0.0, "p_one_sided_pos": 0.5, "alpha": 0.0, "se": float("inf")}
-    I_pinv = np.linalg.pinv(I_sym, rcond=PINV_RCOND)
-    theta_hat = I_pinv @ U
-    alpha_hat = B.T @ theta_hat              # (d,)
-    cov_alpha = B.T @ I_pinv @ B             # (d, d)
-    cov_alpha = 0.5 * (cov_alpha + cov_alpha.T)
-    ev = np.linalg.eigvalsh(cov_alpha)
-    if ev[-1] <= MIN_EIG_FLOOR:
+
+    if d == 1:
+        bn = float(np.linalg.norm(B[:, 0]))
+        if bn <= 1e-12:
+            return {"T": 0.0, "df": 0, "p": 1.0, "Z": 0.0, "p_one_sided_pos": 0.5, "alpha": 0.0, "se": float("inf")}
+        B_orth = (B[:, 0] / bn)[:, None]
+        _, _, Vt = np.linalg.svd(B_orth.T, full_matrices=True)
+        B_perp = Vt[1:].T
+        r = 1
+    else:
+        Ub, sb, _ = np.linalg.svd(B, full_matrices=True)
+        r = int(np.sum(sb > 1e-10 * sb[0])) if len(sb) > 0 and sb[0] > 0 else 0
+        if r == 0:
+            return {"T": 0.0, "df": 0, "p": 1.0, "Z": 0.0, "p_one_sided_pos": 0.5, "alpha": 0.0, "se": float("inf")}
+        B_orth = Ub[:, :r]
+        B_perp = Ub[:, r:]
+
+    I_oo = B_orth.T @ I_sym @ B_orth
+    if B_perp.shape[1] > 0:
+        I_oe = B_orth.T @ I_sym @ B_perp
+        I_ee = B_perp.T @ I_sym @ B_perp
+        I_ee = 0.5 * (I_ee + I_ee.T)
+        I_ee_inv = np.linalg.pinv(I_ee, rcond=1e-9)
+        I_cond = I_oo - I_oe @ I_ee_inv @ I_oe.T
+        U_cond = (B_orth - B_perp @ (I_ee_inv @ I_oe.T)).T @ U
+    else:
+        I_cond = I_oo
+        U_cond = B_orth.T @ U
+
+    I_cond = 0.5 * (I_cond + I_cond.T)
+    ev = np.linalg.eigvalsh(I_cond)
+    if ev[-1] <= max(MIN_EIG_FLOOR, 1e-6 * float(ev_I[-1])):
         return {"T": 0.0, "df": 0, "p": 1.0, "Z": 0.0, "p_one_sided_pos": 0.5, "alpha": 0.0, "se": float("inf")}
     rank = int(np.sum(ev > PINV_RCOND * ev[-1]))
-    cov_pinv = np.linalg.pinv(cov_alpha, rcond=PINV_RCOND)
-    T_val = float(max(0.0, alpha_hat @ cov_pinv @ alpha_hat))
+    I_cond_pinv = np.linalg.pinv(I_cond, rcond=PINV_RCOND)
+    alpha_hat = I_cond_pinv @ U_cond
+    T_val = float(max(0.0, U_cond @ alpha_hat))
     p_val = float(chi2.sf(T_val, df=rank))
 
     out = {"T": T_val, "df": rank, "p": p_val}
     if d == 1 and rank == 1:
-        se = math.sqrt(float(cov_alpha[0, 0]))
-        z = float(alpha_hat[0]) / se
+        se = 1.0 / math.sqrt(float(I_cond[0, 0]))
+        z = float(U_cond[0]) * se
         out["Z"] = z
         out["p_one_sided_pos"] = float(norm.sf(z))
         out["alpha"] = float(alpha_hat[0])
@@ -599,6 +625,19 @@ def conditional_subspace_test(
         out["alpha"] = float(np.linalg.norm(alpha_hat))
         out["se"] = float("nan")
     return out
+
+
+def pinv_schur(I_cond: np.ndarray, I_oo: np.ndarray, rcond: float = 1e-6) -> np.ndarray:
+    """Symmetric spectral pseudoinverse of Schur complement I_cond, zeroing eigenvalues
+    <= max(1e-9, rcond * eigmax(I_oo)) so identically-zero (rounding-noise) Schur blocks
+    map cleanly to zero rather than blowing up to O(1e7).
+    """
+    sym = 0.5 * (I_cond + I_cond.T)
+    oo_max = float(np.max(np.linalg.eigvalsh(0.5 * (I_oo + I_oo.T))))
+    thr = max(1e-9, rcond * max(oo_max, 0.0))
+    ev, evec = np.linalg.eigh(sym)
+    inv_ev = np.where(ev > thr, 1.0 / np.maximum(ev, thr), 0.0)
+    return (evec * inv_ev) @ evec.T
 
 
 # ---------------------------------------------------------------------------

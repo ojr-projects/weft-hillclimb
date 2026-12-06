@@ -302,12 +302,12 @@ def analyze_obs_vs_opp(
     I_oo = B_RC_ODD.T @ I_mat @ B_RC_ODD
     I_oe = B_RC_ODD.T @ I_mat @ B_RC_EVEN
     I_ee = B_RC_EVEN.T @ I_mat @ B_RC_EVEN
-    I_ee_inv = np.linalg.pinv(I_ee, rcond=1e-6)
-    I_cond = I_oo - I_oe @ I_ee_inv @ I_oe.T
+    I_ee_inv = np.linalg.pinv(0.5 * (I_ee + I_ee.T), rcond=1e-9)
+    I_cond = 0.5 * ((I_oo - I_oe @ I_ee_inv @ I_oe.T) + (I_oo - I_oe @ I_ee_inv @ I_oe.T).T)
     A_cond = B_RC_ODD - B_RC_EVEN @ (I_ee_inv @ I_oe.T)  # (9, 3)
-    U_cond = A_cond.T @ U                                # (3,), satisfies U_cond^T I_cond^{-1} U_cond == c_odd["T"]!
+    U_cond = A_cond.T @ U                                # (3,), satisfies U_cond^T I_cond^+ U_cond == c_odd["T"]!
     theta_odd_marg = B_RC_ODD.T @ theta_9                # direct 3D projection of full 9D fit
-    theta_odd_cond = np.linalg.solve(I_cond + 1e-12 * np.eye(3), U_cond)
+    theta_odd_cond = wp.pinv_schur(I_cond, I_oo, rcond=1e-6) @ U_cond
 
     n_tot = int(t1.sum())
     t9 = float(res["T9_score"])
@@ -370,15 +370,22 @@ def analyze_obs_vs_opp(
             V_cr1 = (K / (K - 1.0)) * (u_c.T @ u_c)
             # Conservative covariance: larger of model I_cond and empirical donor sandwich V_cr1
             ev_diff, evec_diff = np.linalg.eigh(V_cr1 - I_cond)
-            V_cons = I_cond + evec_diff @ np.diag(np.maximum(ev_diff, 0.0)) @ evec_diff.T
-            T_cr1 = float(U_sum @ np.linalg.pinv(V_cons, rcond=1e-6) @ U_sum)
-            T_cr1_raw = float(U_sum @ np.linalg.pinv(V_cr1, rcond=1e-6) @ U_sum)
+            V_cons = 0.5 * (
+                (I_cond + evec_diff @ np.diag(np.maximum(ev_diff, 0.0)) @ evec_diff.T)
+                + (I_cond + evec_diff @ np.diag(np.maximum(ev_diff, 0.0)) @ evec_diff.T).T
+            )
+            ev_vc = np.linalg.eigvalsh(V_cons)
+            df_cr1 = int(np.sum(ev_vc > 1e-6 * max(float(ev_vc[-1]), 0.0))) if ev_vc[-1] > 1e-12 else 0
+            T_cr1 = float(U_sum @ np.linalg.pinv(V_cons, rcond=1e-6) @ U_sum) if df_cr1 > 0 else 0.0
+            T_cr1_raw = float(U_sum @ np.linalg.pinv(V_cr1, rcond=1e-6) @ U_sum) if df_cr1 > 0 else 0.0
+            p_cr1_val = float(chi2.sf(T_cr1, df=df_cr1)) if df_cr1 > 0 else 1.0
             out.update({
                 "K_donors": K,
                 "K_eff_donors": round(k_eff, 1),
                 "top_donor_share": round(float(d_cnt.max() / d_cnt.sum()), 4),
                 "T_odd_cr1": round(T_cr1, 2),
-                "p_odd_cr1": float(f"{chi2.sf(T_cr1, df=3):.3e}"),
+                "df_odd_cr1": df_cr1,
+                "p_odd_cr1": float(f"{p_cr1_val:.3e}"),
                 "T_odd_cr1_raw": round(T_cr1_raw, 2),
                 "inflation_cr1_vs_model": round(float(c_odd["T"] / max(T_cr1, 1e-9)), 3),
             })
@@ -392,10 +399,11 @@ def analyze_obs_vs_opp(
                 c_lo = wp.conditional_subspace_test(r_lo["U"], r_lo["I"], B_RC_ODD)
                 I_oo_l = B_RC_ODD.T @ r_lo["I"] @ B_RC_ODD
                 I_oe_l = B_RC_ODD.T @ r_lo["I"] @ B_RC_EVEN
-                I_ee_inv_l = np.linalg.pinv(B_RC_EVEN.T @ r_lo["I"] @ B_RC_EVEN, rcond=1e-6)
-                I_c_l = I_oo_l - I_oe_l @ I_ee_inv_l @ I_oe_l.T
+                I_ee_l = B_RC_EVEN.T @ r_lo["I"] @ B_RC_EVEN
+                I_ee_inv_l = np.linalg.pinv(0.5 * (I_ee_l + I_ee_l.T), rcond=1e-9)
+                I_c_l = 0.5 * ((I_oo_l - I_oe_l @ I_ee_inv_l @ I_oe_l.T) + (I_oo_l - I_oe_l @ I_ee_inv_l @ I_oe_l.T).T)
                 A_c_l = B_RC_ODD - B_RC_EVEN @ (I_ee_inv_l @ I_oe_l.T)
-                th_lo = np.linalg.solve(I_c_l + 1e-12 * np.eye(3), A_c_l.T @ r_lo["U"])
+                th_lo = wp.pinv_schur(I_c_l, I_oo_l, rcond=1e-6) @ (A_c_l.T @ r_lo["U"])
                 cos_lo = float(np.dot(th_lo, theta_odd_cond) / max(np.linalg.norm(th_lo) * np.linalg.norm(theta_odd_cond), 1e-12))
                 out["leave_top1_donor_out"] = {"T_odd_cond": round(c_lo["T"], 2), "cos_with_all": round(cos_lo, 4)}
     return out

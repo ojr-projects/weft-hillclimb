@@ -54,3 +54,24 @@ c1dd87068c254eb53d944f71e51d1311964fce8de24d6fc0effc9c61c01527d4  /home/oliver/d
 - **Locked:** 2026-12-06 (prior to Stage A / Stage B execution)
 - **`VAL_DEV` Status:** `SEALED`
 - **`VAULT_FINAL` Status:** `SEALED`
+
+
+---
+
+## 5. `v0.2` Addendum — Robinson 2021 (`POLE`/`POLD1`), GENCODE v19, & OK-Seq RFD (2026-12-06)
+
+- **Deduplication & Clustering Unit for `Robinson 2021` (`hg19`):**
+  - Only samples verified in `Extended_Data_Table2.xlsx` (`197` WGS crypt/gland samples across `14` individuals: `8` `POLE L424V` + `6` `POLD1` across `S478N` [`4` pts], `D316N` [`1` pt], `L474P` [`1` pt]) are included; unmatched duplex/NanoSeq samples are excluded, and scientific-notation rounded `pos` entries (`not pos.isdigit()`, `2` rows) are excluded.
+  - Primary unit of inference is **patient-unique autosomal SNVs** `(patient_id, chrom, pos, ref, alt)` (preventing clonal inflation across sibling crypts of the same individual) clustered at the **patient (`individual`) level**.
+  - **Out-of-sample generalization protocols (frozen prior to `v0.2` run):**
+    1. *Within-patient-held-out `ΔLL` CV:* Leave-one-patient-out (LOPO) across all `14` patients (`6` `POLD1`, `8` `POLE`) for strictly held-out `RC-odd` log-likelihood ratio classification and `ΔLL(M3 vs M2)` evaluation above `SBS96 + O1 + RC-even`.
+    2. *Zero-peeking cross-allele transfer:* Freeze `POLD1 S478N` (`4` patients) `RC-odd` direction → test on disjoint `POLD1 D316N + L474P` (`2` patients); split `POLE L424V` patients `4` vs `4` (`['PD44580','PD44586','PD44587','PD44589']` vs `['PD44591','PD44592','PD44593','PD44594']`).
+    3. *Zero-peeking cross-cohort transfer:* PCAWG `DEV` `SBS10a`/`SBS10b`/`SBS14`/`SBS20` and `SBS5`/`SBS40` evaluated against frozen `Robinson 2021 POLE`/`POLD1` vectors; `1000G chr22 DEV` (`hg38`) evaluated with frozen `PCAWG DEV SBS5` `M3 vs M2` model.
+- **`v0.2` Reference Checksums (SHA256):**
+```text
+843c17d467dc89fbf81f30ed4878f63366b163c695c7cf66c506743a21476797  scratch/tier2_lab/11_weft_polbar/robinson2021_pole_pold1/DNAPolymerase_NG_somatic_SBS_ID_combined.txt.zip
+b564aeea0c2086394376de6e61e988f6ece42b2a583effefadbcab97fd65f50d  scratch/tier2_lab/11_weft_polbar/robinson2021_pole_pold1/Extended_Data_Table2.xlsx
+8bb2adf047c3394aac3b0620aefa821139b283a6d22c1a8f9125828ef013f132  scratch/tier2_lab/11_weft_polbar/gencode_v19/wgEncodeGencodeBasicV19.txt.gz
+573ea12e703df874840c606b90a766a7b5e4efa5037a28065be41aa2b6fe653c  scratch/03_weft_repair/okseq_rfd/HeLa_S3_RFD.bw
+0667f01947619063409a61f34157299a639034aa43772ab6e3994c92edde0ec2  scratch/03_weft_repair/okseq_rfd/GM06990_RFD.bw
+```

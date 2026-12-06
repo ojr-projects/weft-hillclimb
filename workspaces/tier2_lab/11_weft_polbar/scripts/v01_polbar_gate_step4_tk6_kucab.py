@@ -360,11 +360,11 @@ def compute_arm_fit_matrices(
     I_oo = B_RC_ODD.T @ I_mat @ B_RC_ODD
     I_oe = B_RC_ODD.T @ I_mat @ B_RC_EVEN
     I_ee = B_RC_EVEN.T @ I_mat @ B_RC_EVEN
-    I_ee_inv = np.linalg.pinv(I_ee, rcond=1e-6)
-    I_cond = I_oo - I_oe @ I_ee_inv @ I_oe.T
+    I_ee_inv = np.linalg.pinv(0.5 * (I_ee + I_ee.T), rcond=1e-9)
+    I_cond = 0.5 * ((I_oo - I_oe @ I_ee_inv @ I_oe.T) + (I_oo - I_oe @ I_ee_inv @ I_oe.T).T)
     A_cond = B_RC_ODD - B_RC_EVEN @ (I_ee_inv @ I_oe.T)
     U_cond = A_cond.T @ U
-    I_cond_inv = np.linalg.pinv(I_cond, rcond=1e-6)
+    I_cond_inv = wp.pinv_schur(I_cond, I_oo, rcond=1e-6)
     theta_odd_cond = I_cond_inv @ U_cond
 
     Sigma_theta = I_cond_inv.copy()
@@ -418,10 +418,11 @@ def _fast_theta_odd_cond(t0_16: np.ndarray, t1_16: np.ndarray) -> Tuple[np.ndarr
     U, I_mat = res["U"], res["I"]
     I_oo = B_RC_ODD.T @ I_mat @ B_RC_ODD
     I_oe = B_RC_ODD.T @ I_mat @ B_RC_EVEN
-    I_ee_inv = np.linalg.pinv(B_RC_EVEN.T @ I_mat @ B_RC_EVEN, rcond=1e-6)
-    I_cond = I_oo - I_oe @ I_ee_inv @ I_oe.T
+    I_ee = B_RC_EVEN.T @ I_mat @ B_RC_EVEN
+    I_ee_inv = np.linalg.pinv(0.5 * (I_ee + I_ee.T), rcond=1e-9)
+    I_cond = 0.5 * ((I_oo - I_oe @ I_ee_inv @ I_oe.T) + (I_oo - I_oe @ I_ee_inv @ I_oe.T).T)
     A_cond = B_RC_ODD - B_RC_EVEN @ (I_ee_inv @ I_oe.T)
-    th = np.linalg.solve(I_cond + 1e-12 * np.eye(3), A_cond.T @ U)
+    th = wp.pinv_schur(I_cond, I_oo, rcond=1e-6) @ (A_cond.T @ U)
     return th, I_cond
 
 
@@ -460,9 +461,11 @@ def compare_two_arms_causal(
     fb = compute_arm_fit_matrices(obs_b, opp_32, pyr_id, cb, tb, pb)
 
     delta = fa["theta"] - fb["theta"]
-    Sigma_diff = fa["Sigma_theta"] + fb["Sigma_theta"]
-    T_cr1_3df = float(delta @ np.linalg.pinv(Sigma_diff, rcond=1e-6) @ delta)
-    p_cr1_3df = float(chi2.sf(T_cr1_3df, df=3))
+    Sigma_diff = 0.5 * ((fa["Sigma_theta"] + fb["Sigma_theta"]) + (fa["Sigma_theta"] + fb["Sigma_theta"]).T)
+    ev_sd = np.linalg.eigvalsh(Sigma_diff)
+    df_cr1 = int(np.sum(ev_sd > 1e-6 * max(float(ev_sd[-1]), 0.0))) if ev_sd[-1] > 1e-12 else 0
+    T_cr1_3df = float(delta @ np.linalg.pinv(Sigma_diff, rcond=1e-6) @ delta) if df_cr1 > 0 else 0.0
+    p_cr1_3df = float(chi2.sf(T_cr1_3df, df=df_cr1)) if df_cr1 > 0 else 1.0
 
     I_pair = np.linalg.pinv(
         np.linalg.pinv(fa["I_cond"], rcond=1e-6) + np.linalg.pinv(fb["I_cond"], rcond=1e-6),
@@ -612,6 +615,7 @@ def compare_two_arms_causal(
         "delta_norm": round(norm_obs, 5),
         "cos_a_b": round(stA.vec_cos(fa["theta"].tolist(), fb["theta"].tolist()), 4),
         "T_diff_cr1_3df": round(T_cr1_3df, 2),
+        "df_diff_cr1": df_cr1,
         "p_diff_cr1_3df": float(f"{p_cr1_3df:.3e}"),
         "T_diff_model_3df": round(T_model_obs, 2),
         "perm_mode": perm_mode,
@@ -624,6 +628,7 @@ def compare_two_arms_causal(
 
 
 def load_hwang_meta() -> Dict[str, Dict]:
+    stA.guard_path(HWANG_T2_XLSX)
     ns = {
         "s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
         "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
@@ -956,6 +961,7 @@ def run_hwang_part(opp_hg38: Dict[str, np.ndarray], frozen_targets: Dict[str, np
 
 
 def parse_kucab_decode() -> Dict[str, str]:
+    stA.guard_path(KUCAB_README)
     decode = {}
     in_tbl = False
     with KUCAB_README.open("r", encoding="utf-8", errors="replace") as f:
