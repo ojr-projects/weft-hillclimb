@@ -60,8 +60,20 @@ You are the **Implementer (Gemini Neon)**. External deep statistical/scientific 
 ### Mode B — `CONFIRMATORY` (Per-Track Deep External Audit, Only When Things Are Going Well)
 - **`AUDIT 1` (`DEV` Freeze Verification):** Deep statistical & methodological audit of the frozen track candidate on synthetic + `DEV` data (before touching `VAL_DEV` or `VAULT_FINAL`).
 - **`AUDIT 2` (`VAL_DEV` Replication — Pre-Unseal):** Verify frozen candidate replicates cleanly on `VAL_DEV` before unsealing `VAULT_FINAL`.
-- **`AUDIT 3` (`VAULT_FINAL` Confirmation + Promotion):** Unseal `VAULT_FINAL` once; if it clears cleanly, either publish as a crisp methods/biology paper or **PROMOTE** into its own standalone flagship repo!
+- **`AUDIT 3` (`VAULT_FINAL` Confirmation + Promotion):** Unseal `VAULT_FINAL` once; if it clears cleanly, either advance into Mode C manuscript preparation or **PROMOTE** into its own standalone flagship repo!
 - **Interventional Steer Triage:** Claude Fable tags steers `[BLOCKING]` or `[WORDING]` in `docs/audit/AUDIT_LOG.md`; tags bind you as written unless O.J.R. overrides or marks them `[WAIVED — O.J.R.]` in `AUDIT_STATE.md`. Never waive a steer yourself.
+
+### Mode C — `MANUSCRIPT & RELEASE` (`M1`–`M7`) & Visual Craft Charter (`docs/MANUSCRIPT_PROTOCOL.md`)
+All plotting and manuscript preparation (for any track graduating past `AUDIT 3`) follow [`docs/MANUSCRIPT_PROTOCOL.md`](docs/MANUSCRIPT_PROTOCOL.md) (templates: [`docs/templates/MANUSCRIPT_CHECKLIST.md`](docs/templates/MANUSCRIPT_CHECKLIST.md) & [`docs/templates/FIGURE_SPEC_TEMPLATE.md`](docs/templates/FIGURE_SPEC_TEMPLATE.md)):
+- **Division of Visual Craft (Neon vs. Opus):** Produce **1–2 simple plots per major stage** (never busywork plots between audit passes). **You (Neon) specify ONLY abstract figure purposes/messages** + verified source artifact paths (`FIGURE_SPEC.md` Section 1) — **do NOT prescribe chart types, layouts, or styling**. **Claude Opus** has full creative freedom to design, build deterministic plotting scripts, render rich **for-dummies legends directly below each image in axis-label font size**, and visually audit every rendered plot.
+- **Manuscript Pipeline (`M1`–`M7`, post-`AUDIT 3`):**
+  1. **M1 (Neon):** Gather seed references, draft narrative outline, and write abstract figure purposes (`FIGURE_SPEC.md` §1 only).
+  2. **M2 (Opus):** Design, build, visually audit figures + deliver figure descriptions & baked-in for-dummies legends (`FIGURE_SPEC.md` §2).
+  3. **M3 (Neon):** Draft complete manuscript anchored strictly to constructed figures & verified artifacts.
+  4. **M4 (Independent Neon Subagent):** Spawn a fresh clean-context Neon review subagent to audit big-picture scientific sense, logical arc, and payoff (`review_m4_neon.md`).
+  5. **M5 (Fable/Opus ↔ Neon Back-and-Forth):** Iterative sense/rigor/visual refinement (`review_m5_opus.md`). **Salt-Grain Rule (`m5_triage.md`):** Triage Fable/Opus steers for **fussiness and scope discipline first** — adopt substantive upgrades, push back transparently on low-value pedantry or scope creep.
+  6. **M6 (Dual Independent Reference Check — Independent Opus Agent + Independent Neon Agent):** Both verify all citations (`refcheck_opus.md`, `refcheck_neon.md`). **Paywall Triage:** Report to O.J.R. **only important paywalled papers** needing gathering; standard low-consequence field-obvious intro citations are acceptable unaccessed.
+  7. **M7 (O.J.R. Deep Read & Release):** Deliver figures + manuscript (+ concise process summary) + tool/data packaging — **NO interactive website by default** (website built by Opus *only* if the output is itself a resource requiring a web UI). On O.J.R.'s approval, mint Zenodo DOI and release.
 
 ---
 
