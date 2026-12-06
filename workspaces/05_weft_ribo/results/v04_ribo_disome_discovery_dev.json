@@ -1,0 +1,1577 @@
+{
+  "elapsed_sec": 1717.2,
+  "orf_counts": {
+    "total_nuclear_orfs": 6008,
+    "dev_orfs_checked": 3025,
+    "sealed_skipped": 2983,
+    "dev_valid_single_exon": 2806
+  },
+  "library_quanta": {
+    "wt_m1": {
+      "reads": 6429766,
+      "q_plus": 0.155399,
+      "q_minus": 0.155399
+    },
+    "wt_m2": {
+      "reads": 8479028,
+      "q_plus": 0.11783,
+      "q_minus": 0.11783
+    },
+    "wt_d1": {
+      "reads": 2532052,
+      "q_plus": 0.318917,
+      "q_minus": 0.318917
+    },
+    "wt_d2": {
+      "reads": 631067,
+      "q_plus": 1.150234,
+      "q_minus": 1.150234
+    },
+    "hel2_d1": {
+      "reads": 1316174,
+      "q_plus": 0.596108,
+      "q_minus": 0.596108
+    },
+    "hel2_d2": {
+      "reads": 3129317,
+      "q_plus": 0.2523,
+      "q_minus": 0.2523
+    },
+    "slh1_d1": {
+      "reads": 1709452,
+      "q_plus": 0.422273,
+      "q_minus": 0.422273
+    },
+    "slh1_d2": {
+      "reads": 1052460,
+      "q_plus": 0.87731,
+      "q_minus": 0.87731
+    }
+  },
+  "cal_wt_mono": {
+    "start_onset_cliff_nt": 15,
+    "stop_at_asite_delta": 394,
+    "stop_after_asite_delta": 48,
+    "frame_totals": [
+      2374828,
+      106165,
+      305791
+    ],
+    "dominant_frame": 0,
+    "frame_periodicity": 0.8522,
+    "calibrated_asite_delta_nt": 12
+  },
+  "cal_wt_diso": {
+    "start_onset_cliff_nt": 15,
+    "stop_at_asite_delta": 814,
+    "stop_after_asite_delta": 81,
+    "frame_totals": [
+      1001376,
+      27453,
+      126088
+    ],
+    "dominant_frame": 0,
+    "frame_periodicity": 0.8671,
+    "calibrated_asite_delta_nt": 12
+  },
+  "replicate_nulls": {
+    "WT_diso_rep1_vs_rep2": {
+      "n_dev_sites": 18180,
+      "n_dev_genes": 430,
+      "o2_max_harm16": 33.71,
+      "o2_n_sig_harm16": 0,
+      "o2_max_skat1": 368.84,
+      "o2_n_sig_skat1": 0,
+      "o3_harm64": 56.77,
+      "o3_p_harm64": 0.392,
+      "o3_skat1": 24.84,
+      "o3_p_skat1": 0.6179
+    },
+    "WT_mono_rep1_vs_rep2": {
+      "n_dev_sites": 86107,
+      "n_dev_genes": 934,
+      "o2_max_harm16": 56.2,
+      "o2_n_sig_harm16": 7,
+      "o2_max_skat1": 1491.91,
+      "o2_n_sig_skat1": 4,
+      "o3_harm64": 78.54,
+      "o3_p_harm64": 0.0465,
+      "o3_skat1": 1756.54,
+      "o3_p_skat1": 0.0033
+    }
+  },
+  "WT_Disome_vs_WT_Monosome": {
+    "n_dev_sites": 68386,
+    "n_dev_genes": 806,
+    "top50_gene_read_share": 0.6897,
+    "o2_scan": {
+      "rho_hat": 0.1291,
+      "n_sig_harm16": 12,
+      "n_sig_skat1": 7,
+      "top_pairs": [
+        {
+          "pair": "(-2,-1)",
+          "t_harm_16df": 130.19,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 3597.74,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "G-I(+7.1)",
+            "W-P(+4.2)",
+            "G-T(+3.9)",
+            "G-E(-3.5)"
+          ]
+        },
+        {
+          "pair": "(-2,0)",
+          "t_harm_16df": 117.32,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 1977.08,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "R-K(+5.3)",
+            "G-T(+4.3)",
+            "K-R(-3.6)",
+            "R-T(-3.5)"
+          ]
+        },
+        {
+          "pair": "(-3,-1)",
+          "t_harm_16df": 90.41,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 1442.96,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "K-K(+4.6)",
+            "L-R(+3.9)",
+            "L-G(-3.8)",
+            "A-Q(+3.5)"
+          ]
+        },
+        {
+          "pair": "(-1,0)",
+          "t_harm_16df": 74.64,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 1022.64,
+          "p_fwer_skat": 0.0166,
+          "top_bperp_spikes": [
+            "G-T(+4.8)",
+            "K-K(+3.6)",
+            "Y-R(-3.0)",
+            "R-V(+2.9)"
+          ]
+        },
+        {
+          "pair": "(-4,-2)",
+          "t_harm_16df": 71.84,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 568.61,
+          "p_fwer_skat": 0.4917,
+          "top_bperp_spikes": [
+            "L-P(+3.1)",
+            "V-H(+3.1)",
+            "G-K(-2.9)",
+            "G-H(+2.9)"
+          ]
+        },
+        {
+          "pair": "(-4,-3)",
+          "t_harm_16df": 69.19,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 497.11,
+          "p_fwer_skat": 0.7442,
+          "top_bperp_spikes": [
+            "T-P(-3.3)",
+            "D-G(-3.1)",
+            "S-A(-3.0)",
+            "D-T(+2.9)"
+          ]
+        },
+        {
+          "pair": "(-5,-3)",
+          "t_harm_16df": 61.42,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 438.05,
+          "p_fwer_skat": 0.9003,
+          "top_bperp_spikes": [
+            "A-S(+3.1)",
+            "Y-Y(+3.0)",
+            "K-K(+2.8)",
+            "Q-G(+2.8)"
+          ]
+        },
+        {
+          "pair": "(-3,-2)",
+          "t_harm_16df": 60.45,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 2300.79,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "G-V(+5.6)",
+            "P-D(+4.5)",
+            "D-G(-3.9)",
+            "G-I(+3.8)"
+          ]
+        }
+      ]
+    },
+    "o2_b1_b2_concordance": [
+      {
+        "motif": "(-2,-1):G-I",
+        "n_dev_sites": 356,
+        "z_B1": 5.97,
+        "n_B1": 347,
+        "z_B2": 3.16,
+        "n_B2": 332,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-2,-1):W-P",
+        "n_dev_sites": 37,
+        "z_B1": 3.13,
+        "n_B1": 37,
+        "z_B2": 1.87,
+        "n_B2": 32,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-2,0):R-K",
+        "n_dev_sites": 450,
+        "z_B1": 6.41,
+        "n_B1": 435,
+        "z_B2": 5.2,
+        "n_B2": 405,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-2,0):G-T",
+        "n_dev_sites": 376,
+        "z_B1": 3.57,
+        "n_B1": 362,
+        "z_B2": 2.52,
+        "n_B2": 351,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-3,-1):K-K",
+        "n_dev_sites": 422,
+        "z_B1": 5.15,
+        "n_B1": 411,
+        "z_B2": 4.09,
+        "n_B2": 380,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-3,-1):L-R",
+        "n_dev_sites": 268,
+        "z_B1": 3.3,
+        "n_B1": 262,
+        "z_B2": 2.45,
+        "n_B2": 260,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-1,0):G-T",
+        "n_dev_sites": 381,
+        "z_B1": 4.34,
+        "n_B1": 368,
+        "z_B2": 2.02,
+        "n_B2": 369,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-1,0):K-K",
+        "n_dev_sites": 573,
+        "z_B1": 2.95,
+        "n_B1": 559,
+        "z_B2": 3.71,
+        "n_B2": 532,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-4,-2):L-P",
+        "n_dev_sites": 367,
+        "z_B1": 2.9,
+        "n_B1": 346,
+        "z_B2": 1.08,
+        "n_B2": 350,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-4,-2):V-H",
+        "n_dev_sites": 94,
+        "z_B1": 1.72,
+        "n_B1": 87,
+        "z_B2": 1.6,
+        "n_B2": 87,
+        "concordant_sign": false
+      }
+    ],
+    "o3_epa": {
+      "triad": [
+        -2,
+        -1,
+        0
+      ],
+      "rho_hat": 0.12909226525141657,
+      "n_nuis_cols": 570,
+      "n_active_tri_cells": 3197,
+      "t_harm_64df": 101.79,
+      "p_harm_64df": 0.0033,
+      "t_skat_1df": 4881.15,
+      "p_skat_1df": 0.3688,
+      "p_omnibus": 0.0066,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "P-F-K",
+          "z_gene": 4.68,
+          "z2": 21.93
+        },
+        {
+          "motif": "P-Q-A",
+          "z_gene": 4.44,
+          "z2": 19.73
+        },
+        {
+          "motif": "D-T-F",
+          "z_gene": 4.09,
+          "z2": 16.71
+        },
+        {
+          "motif": "V-A-N",
+          "z_gene": 4.03,
+          "z2": 16.27
+        },
+        {
+          "motif": "I-K-A",
+          "z_gene": 3.99,
+          "z2": 15.96
+        },
+        {
+          "motif": "P-E-K",
+          "z_gene": 3.82,
+          "z2": 14.57
+        },
+        {
+          "motif": "F-K-V",
+          "z_gene": 3.7,
+          "z2": 13.72
+        },
+        {
+          "motif": "F-D-L",
+          "z_gene": 3.69,
+          "z2": 13.63
+        }
+      ]
+    },
+    "o3_b1_b2_concordance": [
+      {
+        "motif": "P-F-K",
+        "n_dev_sites": 15,
+        "z_B1": 1.55,
+        "n_B1": 14,
+        "z_B2": 2.03,
+        "n_B2": 14,
+        "concordant_sign": false
+      },
+      {
+        "motif": "P-Q-A",
+        "n_dev_sites": 11,
+        "z_B1": 2.28,
+        "n_B1": 11,
+        "z_B2": 1.7,
+        "n_B2": 11,
+        "concordant_sign": false
+      },
+      {
+        "motif": "D-T-F",
+        "n_dev_sites": 12,
+        "z_B1": 1.91,
+        "n_B1": 10,
+        "z_B2": 1.5,
+        "n_B2": 12,
+        "concordant_sign": false
+      },
+      {
+        "motif": "V-A-N",
+        "n_dev_sites": 15,
+        "z_B1": 1.88,
+        "n_B1": 15,
+        "z_B2": 1.63,
+        "n_B2": 15,
+        "concordant_sign": false
+      },
+      {
+        "motif": "I-K-A",
+        "n_dev_sites": 23,
+        "z_B1": 1.48,
+        "n_B1": 22,
+        "z_B2": 1.38,
+        "n_B2": 23,
+        "concordant_sign": false
+      },
+      {
+        "motif": "P-E-K",
+        "n_dev_sites": 25,
+        "z_B1": 2.4,
+        "n_B1": 24,
+        "z_B2": 1.84,
+        "n_B2": 23,
+        "concordant_sign": false
+      },
+      {
+        "motif": "F-K-V",
+        "n_dev_sites": 10,
+        "z_B1": 2.29,
+        "n_B1": 10,
+        "z_B2": 1.59,
+        "n_B2": 9,
+        "concordant_sign": false
+      },
+      {
+        "motif": "F-D-L",
+        "n_dev_sites": 19,
+        "z_B1": 2.01,
+        "n_B1": 17,
+        "z_B2": 1.31,
+        "n_B2": 18,
+        "concordant_sign": false
+      }
+    ],
+    "cv_5fold_eb_o3": {
+      "folds": [
+        {
+          "fold": 0,
+          "o3_tr_z2": 133.7,
+          "eb_tau": 0.722,
+          "dLL_ixnos_vs_o1": 15.21,
+          "dLL_o2_vs_o1": 80.91,
+          "dLL_v2_o3_vs_o2": -22.16,
+          "dLL_v3_o3_vs_o2": -22.05,
+          "dLL_v2_full_vs_o1": 58.75,
+          "dLL_v3_full_vs_o1": 58.85,
+          "dLL_v3_vs_ixnos": 43.65
+        },
+        {
+          "fold": 1,
+          "o3_tr_z2": 111.3,
+          "eb_tau": 0.652,
+          "dLL_ixnos_vs_o1": 74.8,
+          "dLL_o2_vs_o1": 112.07,
+          "dLL_v2_o3_vs_o2": 3.55,
+          "dLL_v3_o3_vs_o2": 3.61,
+          "dLL_v2_full_vs_o1": 115.62,
+          "dLL_v3_full_vs_o1": 115.68,
+          "dLL_v3_vs_ixnos": 40.88
+        },
+        {
+          "fold": 2,
+          "o3_tr_z2": 109.3,
+          "eb_tau": 0.644,
+          "dLL_ixnos_vs_o1": 69.91,
+          "dLL_o2_vs_o1": 50.33,
+          "dLL_v2_o3_vs_o2": -2.71,
+          "dLL_v3_o3_vs_o2": -2.58,
+          "dLL_v2_full_vs_o1": 47.62,
+          "dLL_v3_full_vs_o1": 47.75,
+          "dLL_v3_vs_ixnos": -22.16
+        },
+        {
+          "fold": 3,
+          "o3_tr_z2": 112.5,
+          "eb_tau": 0.657,
+          "dLL_ixnos_vs_o1": 43.11,
+          "dLL_o2_vs_o1": 111.25,
+          "dLL_v2_o3_vs_o2": 0.93,
+          "dLL_v3_o3_vs_o2": 1.0,
+          "dLL_v2_full_vs_o1": 112.18,
+          "dLL_v3_full_vs_o1": 112.25,
+          "dLL_v3_vs_ixnos": 69.15
+        },
+        {
+          "fold": 4,
+          "o3_tr_z2": 105.1,
+          "eb_tau": 0.625,
+          "dLL_ixnos_vs_o1": 91.02,
+          "dLL_o2_vs_o1": 161.06,
+          "dLL_v2_o3_vs_o2": 5.3,
+          "dLL_v3_o3_vs_o2": 5.35,
+          "dLL_v2_full_vs_o1": 166.36,
+          "dLL_v3_full_vs_o1": 166.41,
+          "dLL_v3_vs_ixnos": 75.39
+        }
+      ],
+      "summary": {
+        "total_dLL_ixnos_vs_o1": 294.05,
+        "total_dLL_o2_vs_o1": 515.62,
+        "total_dLL_v2_o3_vs_o2": -15.09,
+        "total_dLL_v3_o3_vs_o2": -14.67,
+        "total_dLL_v2_full_vs_o1": 500.53,
+        "total_dLL_v3_full_vs_o1": 500.94,
+        "total_dLL_v3_vs_ixnos": 206.91,
+        "mean_o3_tr_z2": 114.4,
+        "folds_v3_beats_ixnos": 4,
+        "folds_v3_o3_pos": 3
+      }
+    },
+    "o3_eep": {
+      "triad": [
+        -3,
+        -2,
+        -1
+      ],
+      "rho_hat": 0.12909226525141657,
+      "n_nuis_cols": 576,
+      "n_active_tri_cells": 3228,
+      "t_harm_64df": 103.03,
+      "p_harm_64df": 0.0033,
+      "t_skat_1df": 6809.01,
+      "p_skat_1df": 0.0698,
+      "p_omnibus": 0.0066,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "P-F-K",
+          "z_gene": 4.78,
+          "z2": 22.87
+        },
+        {
+          "motif": "G-Y-G",
+          "z_gene": 4.39,
+          "z2": 19.27
+        },
+        {
+          "motif": "A-D-K",
+          "z_gene": 4.33,
+          "z2": 18.75
+        },
+        {
+          "motif": "G-V-K",
+          "z_gene": 4.32,
+          "z2": 18.66
+        },
+        {
+          "motif": "K-R-T",
+          "z_gene": 4.31,
+          "z2": 18.6
+        },
+        {
+          "motif": "A-N-R",
+          "z_gene": 4.29,
+          "z2": 18.42
+        },
+        {
+          "motif": "P-Q-A",
+          "z_gene": 4.27,
+          "z2": 18.26
+        },
+        {
+          "motif": "V-F-E",
+          "z_gene": 4.23,
+          "z2": 17.93
+        }
+      ]
+    },
+    "amari_3way_dissociation": {
+      "n_ctrl_hi": 1196,
+      "n_dd_hi": 8925,
+      "amari_3way_ctrl_pause": {
+        "kl_total": 0.18561,
+        "g6_share": 0.102,
+        "aa_given_g6_share": 0.218,
+        "syn_given_aa_share": 0.681,
+        "pyth_err": 0.0
+      },
+      "amari_3way_dd_stall": {
+        "kl_total": 0.16589,
+        "g6_share": 0.048,
+        "aa_given_g6_share": 0.147,
+        "syn_given_aa_share": 0.805,
+        "pyth_err": 0.0
+      }
+    },
+    "cross_batch_b1_b2": {
+      "train_B1_test_B2_unseen_genes": {
+        "n_tr_sites": 33623,
+        "n_te_sites": 30917,
+        "dLL_ixnos_vs_o1": 15.94,
+        "dLL_v3_o2_vs_o1": 50.46,
+        "dLL_v3_o2_vs_ixnos": 34.52
+      },
+      "train_B2_test_B1_unseen_genes": {
+        "n_tr_sites": 30917,
+        "n_te_sites": 33623,
+        "dLL_ixnos_vs_o1": -41.39,
+        "dLL_v3_o2_vs_o1": -493.89,
+        "dLL_v3_o2_vs_ixnos": -452.5
+      }
+    }
+  },
+  "offset_sensitivity_diso15_vs_mono12": {
+    "n_dev_sites": 69105,
+    "o2_n_sig_harm16": 10,
+    "o2_top_pairs": [
+      {
+        "pair": "(-1,0)",
+        "t_harm_16df": 132.29,
+        "t_skat_1df": 10734.65
+      },
+      {
+        "pair": "(-3,-2)",
+        "t_harm_16df": 94.27,
+        "t_skat_1df": 524.13
+      },
+      {
+        "pair": "(-2,-1)",
+        "t_harm_16df": 84.92,
+        "t_skat_1df": 1909.49
+      },
+      {
+        "pair": "(-2,0)",
+        "t_harm_16df": 80.25,
+        "t_skat_1df": 2943.98
+      }
+    ],
+    "cv_5fold_summary": {
+      "total_dLL_ixnos_vs_o1": 482.7,
+      "total_dLL_o2_vs_o1": 476.39,
+      "total_dLL_v2_o3_vs_o2": 13.78,
+      "total_dLL_v3_o3_vs_o2": 14.15,
+      "total_dLL_v2_full_vs_o1": 490.16,
+      "total_dLL_v3_full_vs_o1": 490.55,
+      "total_dLL_v3_vs_ixnos": 7.85,
+      "mean_o3_tr_z2": 152.9,
+      "folds_v3_beats_ixnos": 2,
+      "folds_v3_o3_pos": 4
+    }
+  },
+  "hel2d_Disome_vs_WT_Disome": {
+    "n_dev_sites": 36631,
+    "n_dev_genes": 647,
+    "top50_gene_read_share": 0.7248,
+    "o2_scan": {
+      "rho_hat": 0.0294,
+      "n_sig_harm16": 7,
+      "n_sig_skat1": 4,
+      "top_pairs": [
+        {
+          "pair": "(-2,0)",
+          "t_harm_16df": 107.36,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 2066.38,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "K-K(-5.2)",
+            "K-Y(+3.9)",
+            "R-K(-3.9)",
+            "G-T(-3.8)"
+          ]
+        },
+        {
+          "pair": "(-1,0)",
+          "t_harm_16df": 77.89,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 1578.09,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "K-K(-5.5)",
+            "M-F(+3.9)",
+            "K-Y(+3.1)",
+            "K-T(+3.0)"
+          ]
+        },
+        {
+          "pair": "(-2,-1)",
+          "t_harm_16df": 77.51,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 891.78,
+          "p_fwer_skat": 0.0199,
+          "top_bperp_spikes": [
+            "V-V(-3.4)",
+            "G-I(-3.4)",
+            "Q-K(+3.3)",
+            "G-F(+3.2)"
+          ]
+        },
+        {
+          "pair": "(-4,-3)",
+          "t_harm_16df": 43.26,
+          "p_fwer_harm": 0.0066,
+          "t_skat_1df": 428.7,
+          "p_fwer_skat": 0.9402,
+          "top_bperp_spikes": [
+            "L-G(-3.1)",
+            "I-T(+3.0)",
+            "T-P(+3.0)",
+            "V-M(+2.8)"
+          ]
+        },
+        {
+          "pair": "(-3,-1)",
+          "t_harm_16df": 42.73,
+          "p_fwer_harm": 0.0066,
+          "t_skat_1df": 612.15,
+          "p_fwer_skat": 0.2625,
+          "top_bperp_spikes": [
+            "L-T(-3.8)",
+            "V-F(+3.2)",
+            "P-T(+3.1)",
+            "Q-S(+2.7)"
+          ]
+        },
+        {
+          "pair": "(-3,0)",
+          "t_harm_16df": 37.58,
+          "p_fwer_harm": 0.01,
+          "t_skat_1df": 849.21,
+          "p_fwer_skat": 0.0266,
+          "top_bperp_spikes": [
+            "L-I(-4.7)",
+            "S-I(+3.3)",
+            "D-Q(-3.3)",
+            "V-D(-2.9)"
+          ]
+        },
+        {
+          "pair": "(-6,-3)",
+          "t_harm_16df": 33.36,
+          "p_fwer_harm": 0.0399,
+          "t_skat_1df": 314.83,
+          "p_fwer_skat": 1.0,
+          "top_bperp_spikes": [
+            "F-W(-2.8)",
+            "F-Q(+2.8)",
+            "V-I(+2.6)",
+            "A-M(+2.6)"
+          ]
+        },
+        {
+          "pair": "(-6,-5)",
+          "t_harm_16df": 31.77,
+          "p_fwer_harm": 0.0631,
+          "t_skat_1df": 184.63,
+          "p_fwer_skat": 1.0,
+          "top_bperp_spikes": [
+            "I-P(+2.5)",
+            "L-F(-2.5)",
+            "H-D(+2.5)",
+            "G-M(+2.4)"
+          ]
+        }
+      ]
+    },
+    "o2_b1_b2_concordance": [
+      {
+        "motif": "(-2,0):K-K",
+        "n_dev_sites": 452,
+        "z_B1": -5.24,
+        "n_B1": 433,
+        "z_B2": -4.37,
+        "n_B2": 392,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-2,0):K-Y",
+        "n_dev_sites": 114,
+        "z_B1": 2.8,
+        "n_B1": 102,
+        "z_B2": 2.64,
+        "n_B2": 110,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-1,0):K-K",
+        "n_dev_sites": 348,
+        "z_B1": -3.97,
+        "n_B1": 336,
+        "z_B2": -3.11,
+        "n_B2": 317,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-1,0):M-F",
+        "n_dev_sites": 14,
+        "z_B1": 1.96,
+        "n_B1": 11,
+        "z_B2": 1.96,
+        "n_B2": 12,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-2,-1):V-V",
+        "n_dev_sites": 153,
+        "z_B1": -2.75,
+        "n_B1": 138,
+        "z_B2": -2.08,
+        "n_B2": 132,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-2,-1):G-I",
+        "n_dev_sites": 263,
+        "z_B1": -2.22,
+        "n_B1": 254,
+        "z_B2": -2.46,
+        "n_B2": 219,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-4,-3):L-G",
+        "n_dev_sites": 239,
+        "z_B1": -1.8,
+        "n_B1": 216,
+        "z_B2": -1.26,
+        "n_B2": 211,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-4,-3):I-T",
+        "n_dev_sites": 137,
+        "z_B1": 2.07,
+        "n_B1": 120,
+        "z_B2": 1.9,
+        "n_B2": 124,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-3,-1):L-T",
+        "n_dev_sites": 179,
+        "z_B1": -3.37,
+        "n_B1": 154,
+        "z_B2": -1.4,
+        "n_B2": 170,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-3,-1):V-F",
+        "n_dev_sites": 83,
+        "z_B1": 2.12,
+        "n_B1": 72,
+        "z_B2": 3.17,
+        "n_B2": 75,
+        "concordant_sign": true
+      }
+    ],
+    "o3_epa": {
+      "triad": [
+        -2,
+        -1,
+        0
+      ],
+      "rho_hat": 0.029382626108419834,
+      "n_nuis_cols": 518,
+      "n_active_tri_cells": 1496,
+      "t_harm_64df": 97.09,
+      "p_harm_64df": 0.0033,
+      "t_skat_1df": 1592.94,
+      "p_skat_1df": 0.0233,
+      "p_omnibus": 0.0066,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "T-V-F",
+          "z_gene": 4.14,
+          "z2": 17.14
+        },
+        {
+          "motif": "L-R-K",
+          "z_gene": -4.02,
+          "z2": 16.14
+        },
+        {
+          "motif": "V-A-N",
+          "z_gene": -3.7,
+          "z2": 13.67
+        },
+        {
+          "motif": "T-D-T",
+          "z_gene": -3.4,
+          "z2": 11.53
+        },
+        {
+          "motif": "K-K-V",
+          "z_gene": 3.36,
+          "z2": 11.32
+        },
+        {
+          "motif": "A-N-K",
+          "z_gene": -3.16,
+          "z2": 9.96
+        },
+        {
+          "motif": "K-L-K",
+          "z_gene": -3.15,
+          "z2": 9.89
+        },
+        {
+          "motif": "R-M-K",
+          "z_gene": -3.04,
+          "z2": 9.26
+        }
+      ]
+    },
+    "o3_b1_b2_concordance": [
+      {
+        "motif": "T-V-F",
+        "n_dev_sites": 9,
+        "z_B1": 2.14,
+        "n_B1": 8,
+        "z_B2": 1.19,
+        "n_B2": 9,
+        "concordant_sign": false
+      },
+      {
+        "motif": "L-R-K",
+        "n_dev_sites": 17,
+        "z_B1": -2.38,
+        "n_B1": 16,
+        "z_B2": -1.66,
+        "n_B2": 16,
+        "concordant_sign": false
+      },
+      {
+        "motif": "V-A-N",
+        "n_dev_sites": 11,
+        "z_B1": -1.67,
+        "n_B1": 10,
+        "z_B2": -1.62,
+        "n_B2": 10,
+        "concordant_sign": false
+      },
+      {
+        "motif": "T-D-T",
+        "n_dev_sites": 12,
+        "z_B1": -2.64,
+        "n_B1": 11,
+        "z_B2": -0.97,
+        "n_B2": 10,
+        "concordant_sign": false
+      },
+      {
+        "motif": "K-K-V",
+        "n_dev_sites": 17,
+        "z_B1": 2.37,
+        "n_B1": 14,
+        "z_B2": 2.06,
+        "n_B2": 16,
+        "concordant_sign": true
+      },
+      {
+        "motif": "A-N-K",
+        "n_dev_sites": 17,
+        "z_B1": -2.04,
+        "n_B1": 17,
+        "z_B2": -1.36,
+        "n_B2": 16,
+        "concordant_sign": false
+      },
+      {
+        "motif": "K-L-K",
+        "n_dev_sites": 41,
+        "z_B1": -3.03,
+        "n_B1": 41,
+        "z_B2": -1.61,
+        "n_B2": 35,
+        "concordant_sign": false
+      },
+      {
+        "motif": "R-M-K",
+        "n_dev_sites": 8,
+        "z_B1": -1.81,
+        "n_B1": 8,
+        "z_B2": -1.55,
+        "n_B2": 7,
+        "concordant_sign": false
+      }
+    ],
+    "cv_5fold_eb_o3": {
+      "folds": [
+        {
+          "fold": 0,
+          "o3_tr_z2": 123.9,
+          "eb_tau": 0.695,
+          "dLL_ixnos_vs_o1": 50.19,
+          "dLL_o2_vs_o1": 84.89,
+          "dLL_v2_o3_vs_o2": -7.74,
+          "dLL_v3_o3_vs_o2": -7.69,
+          "dLL_v2_full_vs_o1": 77.14,
+          "dLL_v3_full_vs_o1": 77.2,
+          "dLL_v3_vs_ixnos": 27.01
+        },
+        {
+          "fold": 1,
+          "o3_tr_z2": 116.5,
+          "eb_tau": 0.671,
+          "dLL_ixnos_vs_o1": -1.41,
+          "dLL_o2_vs_o1": 69.99,
+          "dLL_v2_o3_vs_o2": 8.58,
+          "dLL_v3_o3_vs_o2": 8.58,
+          "dLL_v2_full_vs_o1": 78.57,
+          "dLL_v3_full_vs_o1": 78.57,
+          "dLL_v3_vs_ixnos": 79.98
+        },
+        {
+          "fold": 2,
+          "o3_tr_z2": 114.2,
+          "eb_tau": 0.663,
+          "dLL_ixnos_vs_o1": 22.11,
+          "dLL_o2_vs_o1": 46.99,
+          "dLL_v2_o3_vs_o2": 4.29,
+          "dLL_v3_o3_vs_o2": 4.34,
+          "dLL_v2_full_vs_o1": 51.28,
+          "dLL_v3_full_vs_o1": 51.32,
+          "dLL_v3_vs_ixnos": 29.22
+        },
+        {
+          "fold": 3,
+          "o3_tr_z2": 103.0,
+          "eb_tau": 0.615,
+          "dLL_ixnos_vs_o1": 47.75,
+          "dLL_o2_vs_o1": 121.58,
+          "dLL_v2_o3_vs_o2": 9.91,
+          "dLL_v3_o3_vs_o2": 9.92,
+          "dLL_v2_full_vs_o1": 131.49,
+          "dLL_v3_full_vs_o1": 131.5,
+          "dLL_v3_vs_ixnos": 83.75
+        },
+        {
+          "fold": 4,
+          "o3_tr_z2": 131.0,
+          "eb_tau": 0.715,
+          "dLL_ixnos_vs_o1": -9.04,
+          "dLL_o2_vs_o1": 10.47,
+          "dLL_v2_o3_vs_o2": -5.95,
+          "dLL_v3_o3_vs_o2": -5.92,
+          "dLL_v2_full_vs_o1": 4.51,
+          "dLL_v3_full_vs_o1": 4.54,
+          "dLL_v3_vs_ixnos": 13.59
+        }
+      ],
+      "summary": {
+        "total_dLL_ixnos_vs_o1": 109.6,
+        "total_dLL_o2_vs_o1": 333.92,
+        "total_dLL_v2_o3_vs_o2": 9.09,
+        "total_dLL_v3_o3_vs_o2": 9.23,
+        "total_dLL_v2_full_vs_o1": 342.99,
+        "total_dLL_v3_full_vs_o1": 343.13,
+        "total_dLL_v3_vs_ixnos": 233.55,
+        "mean_o3_tr_z2": 117.7,
+        "folds_v3_beats_ixnos": 5,
+        "folds_v3_o3_pos": 3
+      }
+    }
+  },
+  "slh1d_Disome_vs_WT_Disome": {
+    "n_dev_sites": 27732,
+    "n_dev_genes": 576,
+    "top50_gene_read_share": 0.7259,
+    "o2_scan": {
+      "rho_hat": 0.0467,
+      "n_sig_harm16": 3,
+      "n_sig_skat1": 1,
+      "top_pairs": [
+        {
+          "pair": "(-2,0)",
+          "t_harm_16df": 69.65,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 1227.42,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "K-K(-4.1)",
+            "E-R(-3.6)",
+            "D-R(-3.5)",
+            "G-Y(+3.3)"
+          ]
+        },
+        {
+          "pair": "(-1,0)",
+          "t_harm_16df": 48.16,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 260.79,
+          "p_fwer_skat": 1.0,
+          "top_bperp_spikes": [
+            "G-F(-3.0)",
+            "R-V(-2.8)",
+            "P-N(-2.6)",
+            "F-F(+2.6)"
+          ]
+        },
+        {
+          "pair": "(-2,-1)",
+          "t_harm_16df": 44.62,
+          "p_fwer_harm": 0.0066,
+          "t_skat_1df": 369.2,
+          "p_fwer_skat": 0.9701,
+          "top_bperp_spikes": [
+            "T-D(-3.1)",
+            "G-I(-3.0)",
+            "A-Q(+3.0)",
+            "S-V(+2.7)"
+          ]
+        },
+        {
+          "pair": "(-3,-2)",
+          "t_harm_16df": 26.97,
+          "p_fwer_harm": 0.4219,
+          "t_skat_1df": 228.3,
+          "p_fwer_skat": 1.0,
+          "top_bperp_spikes": [
+            "N-E(+3.0)",
+            "P-Q(-2.8)",
+            "A-Q(+2.6)",
+            "A-D(-2.5)"
+          ]
+        },
+        {
+          "pair": "(-3,0)",
+          "t_harm_16df": 23.95,
+          "p_fwer_harm": 0.7807,
+          "t_skat_1df": 377.17,
+          "p_fwer_skat": 0.9568,
+          "top_bperp_spikes": [
+            "V-D(-3.6)",
+            "L-K(+3.2)",
+            "L-Q(-2.8)",
+            "Y-F(-2.7)"
+          ]
+        },
+        {
+          "pair": "(-4,-2)",
+          "t_harm_16df": 23.94,
+          "p_fwer_harm": 0.7807,
+          "t_skat_1df": 178.91,
+          "p_fwer_skat": 1.0,
+          "top_bperp_spikes": [
+            "R-T(+3.1)",
+            "P-Q(-2.7)",
+            "N-S(+2.6)",
+            "N-A(-2.6)"
+          ]
+        },
+        {
+          "pair": "(-4,-3)",
+          "t_harm_16df": 23.1,
+          "p_fwer_harm": 0.8372,
+          "t_skat_1df": 197.88,
+          "p_fwer_skat": 1.0,
+          "top_bperp_spikes": [
+            "R-D(-3.0)",
+            "T-G(-3.0)",
+            "V-G(-2.6)",
+            "H-V(-2.5)"
+          ]
+        },
+        {
+          "pair": "(-4,-1)",
+          "t_harm_16df": 21.81,
+          "p_fwer_harm": 0.9269,
+          "t_skat_1df": 165.93,
+          "p_fwer_skat": 1.0,
+          "top_bperp_spikes": [
+            "F-G(-2.7)",
+            "H-I(-2.7)",
+            "F-R(-2.6)",
+            "H-L(+2.4)"
+          ]
+        }
+      ]
+    },
+    "o2_b1_b2_concordance": [
+      {
+        "motif": "(-2,0):K-K",
+        "n_dev_sites": 400,
+        "z_B1": -3.75,
+        "n_B1": 397,
+        "z_B2": -4.33,
+        "n_B2": 267,
+        "concordant_sign": true
+      },
+      {
+        "motif": "(-2,0):E-R",
+        "n_dev_sites": 76,
+        "z_B1": -0.95,
+        "n_B1": 75,
+        "z_B2": -1.19,
+        "n_B2": 48,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-1,0):G-F",
+        "n_dev_sites": 85,
+        "z_B1": -1.16,
+        "n_B1": 85,
+        "z_B2": -1.83,
+        "n_B2": 50,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-1,0):R-V",
+        "n_dev_sites": 77,
+        "z_B1": -0.65,
+        "n_B1": 77,
+        "z_B2": -2.34,
+        "n_B2": 49,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-2,-1):T-D",
+        "n_dev_sites": 103,
+        "z_B1": -3.14,
+        "n_B1": 102,
+        "z_B2": 0.5,
+        "n_B2": 67,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-2,-1):G-I",
+        "n_dev_sites": 225,
+        "z_B1": -3.17,
+        "n_B1": 225,
+        "z_B2": -1.01,
+        "n_B2": 145,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-3,-2):N-E",
+        "n_dev_sites": 59,
+        "z_B1": 2.7,
+        "n_B1": 59,
+        "z_B2": 0.78,
+        "n_B2": 39,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-3,-2):P-Q",
+        "n_dev_sites": 52,
+        "z_B1": -2.25,
+        "n_B1": 52,
+        "z_B2": -0.65,
+        "n_B2": 30,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-3,0):V-D",
+        "n_dev_sites": 98,
+        "z_B1": -0.07,
+        "n_B1": 97,
+        "z_B2": -3.86,
+        "n_B2": 79,
+        "concordant_sign": false
+      },
+      {
+        "motif": "(-3,0):L-K",
+        "n_dev_sites": 214,
+        "z_B1": 2.76,
+        "n_B1": 213,
+        "z_B2": 0.95,
+        "n_B2": 122,
+        "concordant_sign": false
+      }
+    ],
+    "o3_epa": {
+      "triad": [
+        -2,
+        -1,
+        0
+      ],
+      "rho_hat": 0.04674118576244899,
+      "n_nuis_cols": 489,
+      "n_active_tri_cells": 752,
+      "t_harm_64df": 62.8,
+      "p_harm_64df": 0.2658,
+      "t_skat_1df": 534.87,
+      "p_skat_1df": 0.4319,
+      "p_omnibus": 0.5316,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "P-F-D",
+          "z_gene": -3.58,
+          "z2": 12.84
+        },
+        {
+          "motif": "T-K-K",
+          "z_gene": 3.03,
+          "z2": 9.21
+        },
+        {
+          "motif": "V-A-L",
+          "z_gene": -2.99,
+          "z2": 8.97
+        },
+        {
+          "motif": "T-V-F",
+          "z_gene": 2.96,
+          "z2": 8.74
+        },
+        {
+          "motif": "A-N-K",
+          "z_gene": -2.96,
+          "z2": 8.74
+        },
+        {
+          "motif": "D-G-Q",
+          "z_gene": 2.91,
+          "z2": 8.47
+        },
+        {
+          "motif": "L-L-K",
+          "z_gene": 2.88,
+          "z2": 8.28
+        },
+        {
+          "motif": "K-E-E",
+          "z_gene": -2.82,
+          "z2": 7.98
+        }
+      ]
+    },
+    "o3_b1_b2_concordance": [
+      {
+        "motif": "P-F-D",
+        "n_dev_sites": 11,
+        "z_B1": -2.67,
+        "n_B1": 11,
+        "z_B2": 0.54,
+        "n_B2": 5,
+        "concordant_sign": false
+      },
+      {
+        "motif": "T-K-K",
+        "n_dev_sites": 17,
+        "z_B1": 2.05,
+        "n_B1": 17,
+        "z_B2": 2.19,
+        "n_B2": 13,
+        "concordant_sign": true
+      },
+      {
+        "motif": "V-A-L",
+        "n_dev_sites": 8,
+        "z_B1": -2.39,
+        "n_B1": 8,
+        "z_B2": -1.55,
+        "n_B2": 8,
+        "concordant_sign": false
+      },
+      {
+        "motif": "T-V-F",
+        "n_dev_sites": 8,
+        "z_B1": 1.27,
+        "n_B1": 8,
+        "z_B2": 1.45,
+        "n_B2": 7,
+        "concordant_sign": false
+      },
+      {
+        "motif": "A-N-K",
+        "n_dev_sites": 14,
+        "z_B1": -1.47,
+        "n_B1": 14,
+        "z_B2": -1.42,
+        "n_B2": 7,
+        "concordant_sign": false
+      },
+      {
+        "motif": "D-G-Q",
+        "n_dev_sites": 21,
+        "z_B1": 1.43,
+        "n_B1": 21,
+        "z_B2": 1.18,
+        "n_B2": 16,
+        "concordant_sign": false
+      },
+      {
+        "motif": "L-L-K",
+        "n_dev_sites": 16,
+        "z_B1": 2.02,
+        "n_B1": 16,
+        "z_B2": 1.08,
+        "n_B2": 9,
+        "concordant_sign": false
+      },
+      {
+        "motif": "K-E-E",
+        "n_dev_sites": 11,
+        "z_B1": -1.95,
+        "n_B1": 11,
+        "z_B2": -1.47,
+        "n_B2": 7,
+        "concordant_sign": false
+      }
+    ],
+    "cv_5fold_eb_o3": {
+      "folds": [
+        {
+          "fold": 0,
+          "o3_tr_z2": 65.8,
+          "eb_tau": 0.0,
+          "dLL_ixnos_vs_o1": -46.12,
+          "dLL_o2_vs_o1": -4.84,
+          "dLL_v2_o3_vs_o2": -1.19,
+          "dLL_v3_o3_vs_o2": 0.0,
+          "dLL_v2_full_vs_o1": -6.03,
+          "dLL_v3_full_vs_o1": -4.84,
+          "dLL_v3_vs_ixnos": 41.28
+        },
+        {
+          "fold": 1,
+          "o3_tr_z2": 75.7,
+          "eb_tau": 0.0,
+          "dLL_ixnos_vs_o1": -19.94,
+          "dLL_o2_vs_o1": -31.84,
+          "dLL_v2_o3_vs_o2": -5.23,
+          "dLL_v3_o3_vs_o2": 0.0,
+          "dLL_v2_full_vs_o1": -37.07,
+          "dLL_v3_full_vs_o1": -31.84,
+          "dLL_v3_vs_ixnos": -11.9
+        },
+        {
+          "fold": 2,
+          "o3_tr_z2": 73.3,
+          "eb_tau": 0.0,
+          "dLL_ixnos_vs_o1": -48.05,
+          "dLL_o2_vs_o1": -0.35,
+          "dLL_v2_o3_vs_o2": -1.45,
+          "dLL_v3_o3_vs_o2": 0.0,
+          "dLL_v2_full_vs_o1": -1.8,
+          "dLL_v3_full_vs_o1": -0.35,
+          "dLL_v3_vs_ixnos": 47.7
+        },
+        {
+          "fold": 3,
+          "o3_tr_z2": 90.7,
+          "eb_tau": 0.542,
+          "dLL_ixnos_vs_o1": -25.3,
+          "dLL_o2_vs_o1": 6.35,
+          "dLL_v2_o3_vs_o2": -11.82,
+          "dLL_v3_o3_vs_o2": -11.72,
+          "dLL_v2_full_vs_o1": -5.46,
+          "dLL_v3_full_vs_o1": -5.37,
+          "dLL_v3_vs_ixnos": 19.94
+        },
+        {
+          "fold": 4,
+          "o3_tr_z2": 78.8,
+          "eb_tau": 0.0,
+          "dLL_ixnos_vs_o1": -25.13,
+          "dLL_o2_vs_o1": -26.2,
+          "dLL_v2_o3_vs_o2": -7.68,
+          "dLL_v3_o3_vs_o2": 0.0,
+          "dLL_v2_full_vs_o1": -33.88,
+          "dLL_v3_full_vs_o1": -26.2,
+          "dLL_v3_vs_ixnos": -1.06
+        }
+      ],
+      "summary": {
+        "total_dLL_ixnos_vs_o1": -164.54,
+        "total_dLL_o2_vs_o1": -56.88,
+        "total_dLL_v2_o3_vs_o2": -27.37,
+        "total_dLL_v3_o3_vs_o2": -11.72,
+        "total_dLL_v2_full_vs_o1": -84.24,
+        "total_dLL_v3_full_vs_o1": -68.6,
+        "total_dLL_v3_vs_ixnos": 95.96,
+        "mean_o3_tr_z2": 76.9,
+        "folds_v3_beats_ixnos": 3,
+        "folds_v3_o3_pos": 0
+      }
+    }
+  },
+  "cross_mechanism_specificity": {
+    "WT_Diso_vs_Mono": {
+      "vs_eIF5A_o2_48_r": 0.3861,
+      "vs_eIF5A_o2_48_p": 0.00672,
+      "vs_eIF5A_o3_64_r": 0.0306,
+      "vs_eIF5A_o3_64_p": 0.81,
+      "zeroshot_eIF5A_to_target": {
+        "zeroshot_o2_gene_z": 8.62,
+        "zeroshot_o3_gene_z": -1.47
+      },
+      "zeroshot_target_to_eIF5A": {
+        "zeroshot_o2_gene_z": 21.02,
+        "zeroshot_o3_gene_z": -3.69
+      }
+    },
+    "hel2d_vs_WT_Diso": {
+      "vs_eIF5A_o2_48_r": -0.2523,
+      "vs_eIF5A_o2_48_p": 0.0836,
+      "vs_eIF5A_o3_64_r": 0.1381,
+      "vs_eIF5A_o3_64_p": 0.276,
+      "zeroshot_eIF5A_to_target": {
+        "zeroshot_o2_gene_z": -8.09,
+        "zeroshot_o3_gene_z": 4.05
+      },
+      "zeroshot_target_to_eIF5A": {
+        "zeroshot_o2_gene_z": -20.0,
+        "zeroshot_o3_gene_z": 10.82
+      }
+    },
+    "slh1d_vs_WT_Diso": {
+      "vs_eIF5A_o2_48_r": -0.3483,
+      "vs_eIF5A_o2_48_p": 0.0153,
+      "vs_eIF5A_o3_64_r": -0.0017,
+      "vs_eIF5A_o3_64_p": 0.99,
+      "zeroshot_eIF5A_to_target": {
+        "zeroshot_o2_gene_z": -6.15,
+        "zeroshot_o3_gene_z": 2.03
+      },
+      "zeroshot_target_to_eIF5A": {
+        "zeroshot_o2_gene_z": -20.52,
+        "zeroshot_o3_gene_z": 6.73
+      }
+    },
+    "hel2d_vs_slh1d_RQC_concordance": {
+      "o2_48_r": 0.8127,
+      "o2_48_p": 2.31e-12,
+      "o3_64_r": 0.5487,
+      "o3_64_p": 2.68e-06,
+      "top_motif_z_comparison": [
+        {
+          "motif": "(-2,0):K-K",
+          "hel2_z_B1": -5.24,
+          "hel2_z_B2": -4.37,
+          "slh1_z": -4.71
+        },
+        {
+          "motif": "(-2,0):K-Y",
+          "hel2_z_B1": 2.8,
+          "hel2_z_B2": 2.64,
+          "slh1_z": 1.61
+        },
+        {
+          "motif": "(-1,0):K-K",
+          "hel2_z_B1": -3.97,
+          "hel2_z_B2": -3.11,
+          "slh1_z": -3.27
+        },
+        {
+          "motif": "(-1,0):M-F",
+          "hel2_z_B1": 1.96,
+          "hel2_z_B2": 1.96,
+          "slh1_z": 1.84
+        },
+        {
+          "motif": "(-2,-1):V-V",
+          "hel2_z_B1": -2.75,
+          "hel2_z_B2": -2.08,
+          "slh1_z": -2.02
+        },
+        {
+          "motif": "(-2,-1):G-I",
+          "hel2_z_B1": -2.22,
+          "hel2_z_B2": -2.46,
+          "slh1_z": -3.16
+        },
+        {
+          "motif": "(-4,-3):L-G",
+          "hel2_z_B1": -1.8,
+          "hel2_z_B2": -1.26,
+          "slh1_z": -1.25
+        },
+        {
+          "motif": "(-4,-3):I-T",
+          "hel2_z_B1": 2.07,
+          "hel2_z_B2": 1.9,
+          "slh1_z": -0.43
+        }
+      ]
+    }
+  }
+}
