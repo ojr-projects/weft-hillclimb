@@ -1,0 +1,169 @@
+{
+  "track": "11_weft_polbar (v0.3b T11-S15 companion calibration)",
+  "elapsed_sec": 105.46,
+  "e13_exact_expectation": {
+    "gamma_exact_expectation_A": -1.243e-15,
+    "gamma_exact_expectation_B": -1.743e-16
+  },
+  "e13_multi_direction_null": {
+    "N_200": {
+      "n_directions": 6,
+      "n_donors_per_arm_per_dir": 240,
+      "n_independent_donors_per_arm": 1440,
+      "per_dir_AUCs": [
+        0.4901,
+        0.5365,
+        0.4973,
+        0.4939,
+        0.5412,
+        0.5208
+      ],
+      "mean_dir_AUC": 0.5133,
+      "mean_dir_AUC_ci95": [
+        0.4921,
+        0.5349
+      ]
+    },
+    "N_1000": {
+      "n_directions": 6,
+      "n_donors_per_arm_per_dir": 240,
+      "n_independent_donors_per_arm": 1440,
+      "per_dir_AUCs": [
+        0.4978,
+        0.5041,
+        0.4575,
+        0.4934,
+        0.501,
+        0.5913
+      ],
+      "mean_dir_AUC": 0.5075,
+      "mean_dir_AUC_ci95": [
+        0.4871,
+        0.5283
+      ]
+    },
+    "N_4800": {
+      "n_directions": 6,
+      "n_donors_per_arm_per_dir": 240,
+      "n_independent_donors_per_arm": 1440,
+      "per_dir_AUCs": [
+        0.5158,
+        0.5024,
+        0.465,
+        0.502,
+        0.5222,
+        0.4711
+      ],
+      "mean_dir_AUC": 0.4964,
+      "mean_dir_AUC_ci95": [
+        0.4745,
+        0.5186
+      ]
+    },
+    "N_20000": {
+      "n_directions": 6,
+      "n_donors_per_arm_per_dir": 240,
+      "n_independent_donors_per_arm": 1440,
+      "per_dir_AUCs": [
+        0.493,
+        0.4806,
+        0.4841,
+        0.5293,
+        0.4956,
+        0.4306
+      ],
+      "mean_dir_AUC": 0.4855,
+      "mean_dir_AUC_ci95": [
+        0.4654,
+        0.5067
+      ]
+    }
+  },
+  "e14_burden_contrast_calibration": {
+    "strong_norm044__20000_vs_300": {
+      "n_donors_per_arm": 240,
+      "hi_burden": 20000,
+      "lo_burden": 300,
+      "gamma_hi_mean_med_sd": [
+        0.9987,
+        0.9946,
+        0.059
+      ],
+      "gamma_lo_mean_med_sd": [
+        1.0678,
+        1.0619,
+        0.5909
+      ],
+      "gamma_te_AUC": 0.4317,
+      "gamma_te_ci95": [
+        0.3756,
+        0.4877
+      ],
+      "Z_te_oracle_fail_AUC": 1.0
+    },
+    "strong_norm044__5000_vs_1000": {
+      "n_donors_per_arm": 240,
+      "hi_burden": 5000,
+      "lo_burden": 1000,
+      "gamma_hi_mean_med_sd": [
+        0.9858,
+        0.9838,
+        0.13
+      ],
+      "gamma_lo_mean_med_sd": [
+        1.0015,
+        1.0209,
+        0.274
+      ],
+      "gamma_te_AUC": 0.4596,
+      "gamma_te_ci95": [
+        0.4096,
+        0.5123
+      ],
+      "Z_te_oracle_fail_AUC": 0.9985
+    },
+    "bio_norm015__20000_vs_300": {
+      "n_donors_per_arm": 240,
+      "hi_burden": 20000,
+      "lo_burden": 300,
+      "gamma_hi_mean_med_sd": [
+        0.9938,
+        0.9926,
+        0.1868
+      ],
+      "gamma_lo_mean_med_sd": [
+        1.1215,
+        1.0864,
+        1.6409
+      ],
+      "gamma_te_AUC": 0.4774,
+      "gamma_te_ci95": [
+        0.4192,
+        0.5366
+      ],
+      "Z_te_oracle_fail_AUC": 0.9996
+    },
+    "bio_norm015__5000_vs_1000": {
+      "n_donors_per_arm": 240,
+      "hi_burden": 5000,
+      "lo_burden": 1000,
+      "gamma_hi_mean_med_sd": [
+        1.021,
+        1.0513,
+        0.3985
+      ],
+      "gamma_lo_mean_med_sd": [
+        0.9138,
+        0.9861,
+        0.9595
+      ],
+      "gamma_te_AUC": 0.518,
+      "gamma_te_ci95": [
+        0.4652,
+        0.5674
+      ],
+      "Z_te_oracle_fail_AUC": 0.8581
+    }
+  },
+  "note_on_small_N_gamma_te": "At nonzero RC-odd signal and very low donor burden (N=300), estimating unsmoothed I_cond inflates 1/(delta' I_cond delta) by ~10%, nudging gamma_te AUC slightly BELOW 0.50 when the higher-burden arm is positive (conservative, in stark contrast to Z_te's false-positive AUC=1.000)."
+}
