@@ -174,3 +174,37 @@
   - Not a WEFT primitive; conflates `DAF-seq` natural-UMI PCR copies (already published by Stergachis et al. *Nat Biotech* 2025), discrete `PSERM` jackpots (`DiMSum`/`Rosace`), and multi-month `05_weft_ribo` batch drift.
   - Sanov/Gilbert–Varshamov boundary ($L_{\text{eff}} D_{\text{KL}} \gtrless \ln N$) shows open `DAF-seq` is a trivial $9\sigma$ chasm (`33.9 >> 6.91`, where majority-vote consensus beats Kish weighting) while closed chromatin (`2.75 << 7.60`), short-amplicon SMF, and 8% ONT collapse with state-dependent merge bias. Single-replicate UMI-free discrete libraries (`PSERM` $6^8$) are provably non-identifiable, and neighborhood-smoothness filtering both destroys `B^perp SKAT` epistasis and misses real Hamming-1 jackpot halos (`FGRRTAAY`/`YGRRTAAY`).
   - Held deferred per O.J.R. — do not build helper code right now.
+
+---
+
+## Entry 007 — 2026-12-06 — `[11_weft_polbar]` (`F01`) `v0.1` — Stage A Strong Pass / Stage B Causal Inconclusive (`PARKED`)
+
+- **Hypothesis (`IDEATION_INTAKE_2026-12-05_FABLE.md` §`F01`):** Whether the 3-df reverse-complement-odd (`RC-odd`) downstream `(+2,+3)` pair interaction (`B_RC_ODD`, strictly orthogonal to all double-stranded B-DNA stacking/shape properties) is a genuine, caller-invariant, opportunity-normalized, multi-cluster polymerase barcode that separates TLS polymerases (`REV3L`/`REV7`, `REV1`, `POLH`, `POLK`, etc.) in human tumors and isogenic knockouts.
+- **Vault Governance (`11_weft_polbar/splits/SPLIT_PROTOCOL.md`, SHA256-locked before real data):**
+  - PCAWG `split == "discovery"` (`919` active `DEV` donors, `3,082,872` uppercase 11-mer autosomal SNVs); `validation` (`VAL_DEV`) and `nonPCAWG` (`VAULT_FINAL`) physically sealed.
+  - `1000G 30x` `chr22` (`DEV`) only; `chr18` (`VAL_DEV`) and `chr20` (`VAULT_FINAL`) untouched.
+- **Scripts & Regenerated Artifacts (Post-Review `d94f6814`):**
+  - `workspaces/tier2_lab/11_weft_polbar/scripts/weft_phys_ref.py` (added scale-invariant relative convergence check in `ipf_2x4x4_null`, verified `< 2e-10` relative error vs 400 iters)
+  - `workspaces/tier2_lab/11_weft_polbar/scripts/v01_polbar_gate_steps1to3.py` -> `results/v01_polbar_gate_steps1to3.json` (`98.6s`)
+  - `workspaces/tier2_lab/11_weft_polbar/scripts/v01_polbar_gate_step4_tk6_kucab.py` -> `results/v01_polbar_gate_step4_tk6_kucab.json` (`268.5s`)
+- **Stage A Results (Opportunity, Simulated Null, Caller/Filter Guillotine, Multi-Cohort Replication — STRONG PASS):**
+  - **Simulated Trinucleotide Null + Oracle-Fail (`20 reps x 50,000` SNVs in exact `hg19` callable mask):**
+    - `sim_SBS5_T_rates`: Unnormalized Oracle-Fail `FWER = 0.85 (meanT = 14.42)` -> Opp-Norm **`FWER = 0.00 (meanT = 2.53)`**.
+    - `sim_SBS13_C_rates`: Unnormalized Oracle-Fail `FWER = 0.95 (meanT = 20.14)` -> Opp-Norm **`FWER = 0.05 (meanT = 2.86)`**.
+  - **PCAWG `DEV` Multi-Signature Atlas (`919` donors):**
+    - **`22` signature x substitution arms** clear donor-clustered CR1 `T_odd_cr1 >= 16.27` (`p < 1e-3`; **`20` non-APOBEC**), and **`13` arms clear `cos >= 0.85` across BOTH `4-caller unanimous` AND `2-3-caller` strata**: led by `SBS17b T>G` (`T_cr1 = 2298.6, nohp = 697.0, cos_nh = +0.916, 4cal/2-3cal = 1.000/1.000`), `SBS7a C>T` (`800.1, nohp = 425.6, cos_nh = +0.976`), `SBS17a T>C` (`406.1, nohp = 53.9`), `SBS13 C>G` (`183.8, nohp = 106.3, cos_nh = +0.994`), `SBS40 C>A` (`111.8, nohp = 20.5`), `SBS2 C>T` (`110.5, nohp = 37.1, cos_nh = +0.993`), `SBS5 T>G` (`86.6, nohp = 14.3`), `SBS40 T>G` (`83.6, nohp = 9.6`), `SBS18 C>A` (`35.3, nohp = 10.3, cos_nh = +0.996`), `SBS3 T>A` (`29.1`), and `SBS22 T>A` (`16.8, nohp = 9.6`).
+    - *Homopolymer caveats (honest):* `SBS1 C>T` (`T_cr1 = 107.0`) flips sign under `nohp` (`cos_nh = -0.836`), and `SBS5 C>G` (`39.2 -> 2.5, cos = +0.029`) / `SBS5 C>A` (`28.1 -> 3.2, cos = +0.105`) collapse under `nohp`.
+    - *Universal-artifact falsification:* `median |cos| = 0.619`, `min |cos| = 0.010` across distinct tumor signatures in `R^3`.
+  - **Independent-Caller Cross-Cohort Replication:**
+    - `1000G chr22 DEV` (`GATK`, `hg38`) replicates `PCAWG DEV SBS5` on `T>G` (`N=44,305, T=95.55, cos=+0.935`), `C>G` (`78,129, T=74.33, cos=+0.992`), `C>A` (`73,907, T=93.22, cos=+0.907`), and `C>T` (`346,896, T=48.73`).
+    - `Petljak 2022` (`Caveman`, `hg19`) replicates `PCAWG DEV SBS13 C>G` on `TCN C>G` (`N=12,345, T=42.68, cos=+0.971`) and `TCN C>T` (`38,178, T=68.75`).
+- **Stage B Results (Causal KO & Mutagen Attribution — INCONCLUSIVE / PARTIAL-NULL):**
+  - **100.0000% Genome-Build Reference Match:** `Hwang 2025` vs `hg38` (`4,558,372 / 4,558,372` SNVs across `425` Table-S2-verified clones, `2,205,570` callable), `Kucab 2019` vs `hg19` (`358,490 / 358,490`), `Zou 2021` vs `hg19` (`74,837 / 74,837`).
+  - **Power Wall in Single-KO & Mutagen Clones:** Typical `PCAWG DEV` barcodes have `||theta_odd|| ~ 0.13–0.17`, needing `N >= 10k–25k` callable SNVs/class. Hwang `2025` excludes `REV3`/`REV3L` from Supplementary Table S2, leaving `REV7`, `REV1`, `POLHKI`, `POLH`, `POLK`, `POLI`, `RAD18` at only `N = 144–850` callable SNVs/class in `p10`/`nodrug` (and `Zou 2021` at `700–3,441`); all single-KO contrasts and `Zou` contrasts (`p_perm_wald >= 0.052`) are underpowered nulls.
+  - **Kucab 2019 (`hg19`):** Only 2 pooled agent arms pass `T_cr1 > 20`: `AGENT:Control_All C>A` (`N=2,360`, `T_cond=24.58`, `T_cr1=22.33`, `T_nh=5.47`, `cos_nh=+0.971`, matching culture 8-oxoG/`SBS18`/`SBS5`) and `AGENT:BPDE C>A` (`N=3,615`, `T_cond=41.54`, `T_cr1=37.93`, but dropping to **`T_nh=2.39`** under homopolymer masking). Other potent agents (`6-Nitrochrysene T>A` `9.67`, `SSR C>T` `8.59`, `PhIP C>A` `7.65`, `AAI T>A` `4.14`) sit below threshold (`n_agent_arms = 2`), failing to demonstrate multi-mutagen separation.
+  - **High-Power `Hwang 2025` `MSH2 + TMZ C>T` (`N = 40,740–233,614` callable SNVs/arm):**
+    - `MSH2 + TMZ C>T` exhibits a consistent, dose-invariant (`160uM vs 500uM`: `T_cr1 = 1.51, p = 0.681`) `RC-odd` vector (`||theta|| ~ 0.04–0.07`, reaching `T_cr1 = 33.52` in `FANCD2_MSH2 500uM` and `33.50` in `MSH2_p53 500uM`).
+    - Yet under exact dose-stratified permutation (`400` perms, `K=6 vs 6` clones), **all tested `160+500uM` double KOs are null vs `MSH2`**: `MSH2_REV1` (`p_perm_wald = 0.430, T_cr1 = 2.17`), `MSH2_RAD18` (`0.375, 3.26`), `FANCD2_MSH2` (`0.620, 1.50`), `MSH2_MPG` (`0.520, 2.44`), `MSH2_p53` (`0.235, 3.56`). Dose-matched `160uM` `MSH2_REV7` vs `MSH2` (`50,801` vs `51,340`) is likewise not significant (`T_cr1 = 5.87, p = 0.118`, exact `p_perm = 0.100`). Mechanistically consistent with replicative Pol delta/epsilon (rather than Pol zeta/REV1) writing TMZ `O6meG:T` `C>T` in `MSH2-` cells.
+- **Internal Code & Math Integrity Review (`d94f6814`):**
+  - Caught & fixed 2 P1 bugs: (1) PCAWG parser mask parity (filtering `chr1..22` autosomes + uppercase raw `ctx[5:16]` to match `hg19 Opp`), and (2) removing non-exchangeable cross-dose `MSH2_REV7` (`80/160uM`) vs `MSH2` (`160/500uM`) pool and converting `160+500uM` pooled tests to `exact_dose_stratified` permutations (`400` exact perms) + adding `guard_path` on all inputs. Both Stage A and Stage B scripts were cleanly re-run post-fix.
+- **Verdict:** **`PARKED — STAGE A PASS / STAGE B CAUSAL INCONCLUSIVE`** (do NOT promote without high-`N` causal evidence; awaiting O.J.R. decision to (a) fold the confirmed Stage A phenomenon into `03_weft_repair`, (b) test a `>= 10k/class` polymerase dataset such as `POLE`/`POLD1` or UV/cisplatin-treated TLS KOs, or (c) drop).

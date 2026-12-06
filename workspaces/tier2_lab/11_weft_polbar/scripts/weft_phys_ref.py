@@ -294,13 +294,9 @@ def ipf_2x4x4_null(n0: np.ndarray, n1: np.ndarray, max_iter: int = 400, tol: flo
         mu0 *= h
         mu1 *= h
 
-        err = max(
-            float(np.max(np.abs(mu0.sum(axis=1) - r0))),
-            float(np.max(np.abs(mu0.sum(axis=0) - c0))),
-            float(np.max(np.abs(mu1.sum(axis=1) - r1))),
-            float(np.max(np.abs(mu1.sum(axis=0) - c1))),
-        )
-        if err < tol:
+        err0 = max(float(np.max(np.abs(mu0.sum(axis=1) - r0))), float(np.max(np.abs(mu0.sum(axis=0) - c0))))
+        err1 = max(float(np.max(np.abs(mu1.sum(axis=1) - r1))), float(np.max(np.abs(mu1.sum(axis=0) - c1))))
+        if err0 <= tol * max(1.0, tot0) and err1 <= tol * max(1.0, tot1):
             break
 
     return mu0, mu1
