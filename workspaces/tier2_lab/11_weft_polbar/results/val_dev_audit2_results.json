@@ -1,0 +1,545 @@
+{
+  "track": "11_weft_polbar (v0.3b)",
+  "split": "validation",
+  "frozen_dev_params_sha256": "bc814878b4871eda2d0547885a9ec65615405801c01be3c7b75f2767971d2a54",
+  "elapsed_sec": 165.1,
+  "nestedness_audit": {
+    "n_checks": 89,
+    "min_train_nobs_dLL_M3_vs_mixG": 3.089837,
+    "min_train_raw_dLL_M3_vs_mixG": 3.112714,
+    "failures": 0
+  },
+  "pcawg": {
+    "n_donors": 910,
+    "n_snvs_p70": 2545548,
+    "n_snvs_p95": 610568,
+    "H1a_class_arms": {
+      "pass_count": 7,
+      "total": 7,
+      "pass": true,
+      "arms": {
+        "SBS17b T>G__p23": {
+          "n_mut": 198124,
+          "K": 96,
+          "K_eff": 28.52,
+          "top_cluster_share": 0.0811,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 362.75703,
+          "dLL_M3_vs_M2": 2594.55,
+          "pos_dLL_M3_vs_M2": 5,
+          "folds_dLL_M3_vs_M2": "5/5",
+          "dLL_M3_vs_mixG": 477.53,
+          "pos_dLL_M3_vs_mixG": 5,
+          "folds_dLL_M3_vs_mixG": "5/5",
+          "dLL_frozen_tx_M3_vs_M2": 2584.5,
+          "pos_dLL_frozen_tx_M3_vs_M2": 5,
+          "folds_dLL_frozen_tx_M3_vs_M2": "5/5",
+          "cos_vs_frozen_dev": 1.0,
+          "pass": true
+        },
+        "SBS7a C>T__p23": {
+          "n_mut": 722318,
+          "K": 24,
+          "K_eff": 12.95,
+          "top_cluster_share": 0.1422,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 228.51742,
+          "dLL_M3_vs_M2": 302.33,
+          "pos_dLL_M3_vs_M2": 5,
+          "folds_dLL_M3_vs_M2": "5/5",
+          "dLL_M3_vs_mixG": 344.97,
+          "pos_dLL_M3_vs_mixG": 5,
+          "folds_dLL_M3_vs_mixG": "5/5",
+          "dLL_frozen_tx_M3_vs_M2": 229.94,
+          "pos_dLL_frozen_tx_M3_vs_M2": 5,
+          "folds_dLL_frozen_tx_M3_vs_M2": "5/5",
+          "cos_vs_frozen_dev": 0.9912,
+          "pass": true
+        },
+        "SBS7a C>T__m32": {
+          "n_mut": 722318,
+          "K": 24,
+          "K_eff": 12.95,
+          "top_cluster_share": 0.1422,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 1105.81664,
+          "dLL_M3_vs_M2": 478.59,
+          "pos_dLL_M3_vs_M2": 5,
+          "folds_dLL_M3_vs_M2": "5/5",
+          "dLL_M3_vs_mixG": 1691.95,
+          "pos_dLL_M3_vs_mixG": 5,
+          "folds_dLL_M3_vs_mixG": "5/5",
+          "dLL_frozen_tx_M3_vs_M2": 395.6,
+          "pos_dLL_frozen_tx_M3_vs_M2": 5,
+          "folds_dLL_frozen_tx_M3_vs_M2": "5/5",
+          "cos_vs_frozen_dev": 0.9771,
+          "pass": true
+        },
+        "SBS13 C>G__p23": {
+          "n_mut": 39520,
+          "K": 63,
+          "K_eff": 8.77,
+          "top_cluster_share": 0.3012,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 9.28506,
+          "dLL_M3_vs_M2": 115.24,
+          "pos_dLL_M3_vs_M2": 5,
+          "folds_dLL_M3_vs_M2": "5/5",
+          "dLL_M3_vs_mixG": 15.68,
+          "pos_dLL_M3_vs_mixG": 4,
+          "folds_dLL_M3_vs_mixG": "4/5",
+          "dLL_frozen_tx_M3_vs_M2": 108.74,
+          "pos_dLL_frozen_tx_M3_vs_M2": 5,
+          "folds_dLL_frozen_tx_M3_vs_M2": "5/5",
+          "cos_vs_frozen_dev": 0.9959,
+          "pass": true
+        },
+        "SBS2 C>T__p23": {
+          "n_mut": 46620,
+          "K": 66,
+          "K_eff": 7.99,
+          "top_cluster_share": 0.3228,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 19.83055,
+          "dLL_M3_vs_M2": 62.7,
+          "pos_dLL_M3_vs_M2": 4,
+          "folds_dLL_M3_vs_M2": "4/5",
+          "dLL_M3_vs_mixG": 31.01,
+          "pos_dLL_M3_vs_mixG": 4,
+          "folds_dLL_M3_vs_mixG": "4/5",
+          "dLL_frozen_tx_M3_vs_M2": 63.62,
+          "pos_dLL_frozen_tx_M3_vs_M2": 4,
+          "folds_dLL_frozen_tx_M3_vs_M2": "4/5",
+          "cos_vs_frozen_dev": 0.9973,
+          "pass": true
+        },
+        "SBS40 C>A__p23": {
+          "n_mut": 114163,
+          "K": 336,
+          "K_eff": 146.46,
+          "top_cluster_share": 0.0223,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 32.04821,
+          "dLL_M3_vs_M2": 47.72,
+          "pos_dLL_M3_vs_M2": 5,
+          "folds_dLL_M3_vs_M2": "5/5",
+          "dLL_M3_vs_mixG": 39.66,
+          "pos_dLL_M3_vs_mixG": 5,
+          "folds_dLL_M3_vs_mixG": "5/5",
+          "dLL_frozen_tx_M3_vs_M2": 47.98,
+          "pos_dLL_frozen_tx_M3_vs_M2": 5,
+          "folds_dLL_frozen_tx_M3_vs_M2": "5/5",
+          "cos_vs_frozen_dev": 0.9984,
+          "pass": true
+        },
+        "SBS1 C>T__p23": {
+          "n_mut": 169244,
+          "K": 753,
+          "K_eff": 243.75,
+          "top_cluster_share": 0.0237,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 99.97368,
+          "dLL_M3_vs_M2": 81.66,
+          "pos_dLL_M3_vs_M2": 5,
+          "folds_dLL_M3_vs_M2": "5/5",
+          "dLL_M3_vs_mixG": 127.24,
+          "pos_dLL_M3_vs_mixG": 5,
+          "folds_dLL_M3_vs_mixG": "5/5",
+          "dLL_frozen_tx_M3_vs_M2": 83.21,
+          "pos_dLL_frozen_tx_M3_vs_M2": 5,
+          "folds_dLL_frozen_tx_M3_vs_M2": "5/5",
+          "cos_vs_frozen_dev": 0.9924,
+          "pass": true
+        }
+      }
+    },
+    "H1b_purity_arms": {
+      "pass_count": 3,
+      "total": 4,
+      "pass": true,
+      "arms": {
+        "SBS17b T>G__p23": {
+          "cv_p95": {
+            "n_mut": 88674,
+            "K": 27,
+            "K_eff": 15.1,
+            "top_cluster_share": 0.1566,
+            "n_folds": 5,
+            "req_pos_folds": 4,
+            "min_fold_train_nobs_dLL_M3_vs_mixG": 206.4404,
+            "dLL_M3_vs_M2": 1347.23,
+            "pos_dLL_M3_vs_M2": 5,
+            "folds_dLL_M3_vs_M2": "5/5",
+            "dLL_M3_vs_mixG": 282.6,
+            "pos_dLL_M3_vs_mixG": 5,
+            "folds_dLL_M3_vs_mixG": "5/5",
+            "dLL_frozen_tx_M3_vs_M2": 1334.8,
+            "pos_dLL_frozen_tx_M3_vs_M2": 5,
+            "folds_dLL_frozen_tx_M3_vs_M2": "5/5"
+          },
+          "matched_D95_purity": {
+            "n_matched_donors": 27,
+            "n_mut_p70_matched": 138471,
+            "n_mut_p95_matched": 88674,
+            "alpha_proj_p70_matched": 0.65298,
+            "alpha_proj_p95_matched": 0.68484,
+            "alpha_proj_p95_ci95": [
+              0.648,
+              0.72
+            ],
+            "R_proj_matched": 1.0488,
+            "R_proj_matched_ci95": [
+              1.0218,
+              1.0794
+            ],
+            "norm_theta_p70_matched": 0.6532,
+            "norm_theta_p95_matched": 0.6851,
+            "norm_ratio_matched": 1.0488
+          },
+          "tx_ok": true,
+          "purity_ok": true,
+          "pass": true
+        },
+        "SBS7a C>T__m32": {
+          "cv_p95": {
+            "n_mut": 195876,
+            "K": 23,
+            "K_eff": 12.82,
+            "top_cluster_share": 0.1499,
+            "n_folds": 5,
+            "req_pos_folds": 4,
+            "min_fold_train_nobs_dLL_M3_vs_mixG": 440.20384,
+            "dLL_M3_vs_M2": 58.61,
+            "pos_dLL_M3_vs_M2": 5,
+            "folds_dLL_M3_vs_M2": "5/5",
+            "dLL_M3_vs_mixG": 598.19,
+            "pos_dLL_M3_vs_mixG": 5,
+            "folds_dLL_M3_vs_mixG": "5/5",
+            "dLL_frozen_tx_M3_vs_M2": 40.66,
+            "pos_dLL_frozen_tx_M3_vs_M2": 4,
+            "folds_dLL_frozen_tx_M3_vs_M2": "4/5"
+          },
+          "matched_D95_purity": {
+            "n_matched_donors": 23,
+            "n_mut_p70_matched": 721397,
+            "n_mut_p95_matched": 195876,
+            "alpha_proj_p70_matched": 0.16193,
+            "alpha_proj_p95_matched": 0.11484,
+            "alpha_proj_p95_ci95": [
+              0.0877,
+              0.1442
+            ],
+            "R_proj_matched": 0.7092,
+            "R_proj_matched_ci95": [
+              0.5364,
+              0.8922
+            ],
+            "norm_theta_p70_matched": 0.1668,
+            "norm_theta_p95_matched": 0.1633,
+            "norm_ratio_matched": 0.979
+          },
+          "tx_ok": true,
+          "purity_ok": false,
+          "pass": false
+        },
+        "SBS13 C>G__p23": {
+          "cv_p95": {
+            "n_mut": 17763,
+            "K": 7,
+            "K_eff": 2.1,
+            "top_cluster_share": 0.6613,
+            "n_folds": 5,
+            "req_pos_folds": 4,
+            "min_fold_train_nobs_dLL_M3_vs_mixG": 3.08984,
+            "dLL_M3_vs_M2": 71.81,
+            "pos_dLL_M3_vs_M2": 4,
+            "folds_dLL_M3_vs_M2": "4/5",
+            "dLL_M3_vs_mixG": -1.38,
+            "pos_dLL_M3_vs_mixG": 2,
+            "folds_dLL_M3_vs_mixG": "2/5",
+            "dLL_frozen_tx_M3_vs_M2": 69.1,
+            "pos_dLL_frozen_tx_M3_vs_M2": 4,
+            "folds_dLL_frozen_tx_M3_vs_M2": "4/5"
+          },
+          "matched_D95_purity": {
+            "n_matched_donors": 7,
+            "n_mut_p70_matched": 20582,
+            "n_mut_p95_matched": 17763,
+            "alpha_proj_p70_matched": 0.38314,
+            "alpha_proj_p95_matched": 0.38089,
+            "alpha_proj_p95_ci95": [
+              0.3003,
+              0.4597
+            ],
+            "R_proj_matched": 0.9941,
+            "R_proj_matched_ci95": [
+              0.8821,
+              1.0612
+            ],
+            "norm_theta_p70_matched": 0.3897,
+            "norm_theta_p95_matched": 0.3942,
+            "norm_ratio_matched": 1.0114
+          },
+          "tx_ok": true,
+          "purity_ok": true,
+          "pass": true
+        },
+        "SBS2 C>T__p23": {
+          "cv_p95": {
+            "n_mut": 18598,
+            "K": 4,
+            "K_eff": 1.72,
+            "top_cluster_share": 0.7414,
+            "n_folds": 4,
+            "req_pos_folds": 4,
+            "min_fold_train_nobs_dLL_M3_vs_mixG": 5.49206,
+            "dLL_M3_vs_M2": 22.66,
+            "pos_dLL_M3_vs_M2": 4,
+            "folds_dLL_M3_vs_M2": "4/4",
+            "dLL_M3_vs_mixG": 12.31,
+            "pos_dLL_M3_vs_mixG": 4,
+            "folds_dLL_M3_vs_mixG": "4/4",
+            "dLL_frozen_tx_M3_vs_M2": 22.86,
+            "pos_dLL_frozen_tx_M3_vs_M2": 4,
+            "folds_dLL_frozen_tx_M3_vs_M2": "4/4"
+          },
+          "matched_D95_purity": {
+            "n_matched_donors": 4,
+            "n_mut_p70_matched": 22131,
+            "n_mut_p95_matched": 18598,
+            "alpha_proj_p70_matched": 0.19991,
+            "alpha_proj_p95_matched": 0.19234,
+            "alpha_proj_p95_ci95": [
+              0.1327,
+              0.2884
+            ],
+            "R_proj_matched": 0.9621,
+            "R_proj_matched_ci95": [
+              0.6148,
+              1.0371
+            ],
+            "norm_theta_p70_matched": 0.2021,
+            "norm_theta_p95_matched": 0.1943,
+            "norm_ratio_matched": 0.9612
+          },
+          "tx_ok": true,
+          "purity_ok": true,
+          "pass": true
+        }
+      }
+    },
+    "H1c_single_trinuc_arms": {
+      "pass_count": 5,
+      "total": 5,
+      "pass": true,
+      "arms": {
+        "SBS17b_CTT>G__p23__p70": {
+          "n_mut": 124674,
+          "K": 96,
+          "K_eff": 30.97,
+          "top_cluster_share": 0.0802,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 285.51277,
+          "dLL_M3_vs_M2": 1677.09,
+          "pos_dLL_M3_vs_M2": 5,
+          "folds_dLL_M3_vs_M2": "5/5",
+          "dLL_M3_vs_mixG": 376.56,
+          "pos_dLL_M3_vs_mixG": 5,
+          "folds_dLL_M3_vs_mixG": "5/5",
+          "dLL_frozen_tx_M3_vs_M2": 1668.69,
+          "pos_dLL_frozen_tx_M3_vs_M2": 5,
+          "folds_dLL_frozen_tx_M3_vs_M2": "5/5",
+          "eligible": true,
+          "pass": true
+        },
+        "SBS17b_CTT>G__p23__p95": {
+          "n_mut": 78244,
+          "K": 27,
+          "K_eff": 17.28,
+          "top_cluster_share": 0.1239,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 201.85283,
+          "dLL_M3_vs_M2": 1188.44,
+          "pos_dLL_M3_vs_M2": 5,
+          "folds_dLL_M3_vs_M2": "5/5",
+          "dLL_M3_vs_mixG": 273.21,
+          "pos_dLL_M3_vs_mixG": 5,
+          "folds_dLL_M3_vs_mixG": "5/5",
+          "dLL_frozen_tx_M3_vs_M2": 1176.26,
+          "pos_dLL_frozen_tx_M3_vs_M2": 5,
+          "folds_dLL_frozen_tx_M3_vs_M2": "5/5",
+          "eligible": true,
+          "pass": true
+        },
+        "SBS7a_TCC>T__p23__p70": {
+          "n_mut": 360743,
+          "K": 24,
+          "K_eff": 12.33,
+          "top_cluster_share": 0.1684,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 222.61505,
+          "dLL_M3_vs_M2": 233.21,
+          "pos_dLL_M3_vs_M2": 5,
+          "folds_dLL_M3_vs_M2": "5/5",
+          "dLL_M3_vs_mixG": 346.0,
+          "pos_dLL_M3_vs_mixG": 5,
+          "folds_dLL_M3_vs_mixG": "5/5",
+          "dLL_frozen_tx_M3_vs_M2": 76.64,
+          "pos_dLL_frozen_tx_M3_vs_M2": 5,
+          "folds_dLL_frozen_tx_M3_vs_M2": "5/5",
+          "eligible": true,
+          "pass": true
+        },
+        "SBS7a_TCC>T__m32__p70": {
+          "n_mut": 360743,
+          "K": 24,
+          "K_eff": 12.33,
+          "top_cluster_share": 0.1684,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 433.40337,
+          "dLL_M3_vs_M2": 440.21,
+          "pos_dLL_M3_vs_M2": 5,
+          "folds_dLL_M3_vs_M2": "5/5",
+          "dLL_M3_vs_mixG": 671.97,
+          "pos_dLL_M3_vs_mixG": 5,
+          "folds_dLL_M3_vs_mixG": "5/5",
+          "dLL_frozen_tx_M3_vs_M2": 374.9,
+          "pos_dLL_frozen_tx_M3_vs_M2": 5,
+          "folds_dLL_frozen_tx_M3_vs_M2": "5/5",
+          "eligible": true,
+          "pass": true
+        },
+        "SBS13_TCA>G__p23__p70": {
+          "n_mut": 17630,
+          "K": 63,
+          "K_eff": 11.22,
+          "top_cluster_share": 0.259,
+          "n_folds": 5,
+          "req_pos_folds": 4,
+          "min_fold_train_nobs_dLL_M3_vs_mixG": 12.42852,
+          "dLL_M3_vs_M2": 92.92,
+          "pos_dLL_M3_vs_M2": 5,
+          "folds_dLL_M3_vs_M2": "5/5",
+          "dLL_M3_vs_mixG": 18.45,
+          "pos_dLL_M3_vs_mixG": 5,
+          "folds_dLL_M3_vs_mixG": "5/5",
+          "dLL_frozen_tx_M3_vs_M2": 71.35,
+          "pos_dLL_frozen_tx_M3_vs_M2": 5,
+          "folds_dLL_frozen_tx_M3_vs_M2": "5/5",
+          "eligible": true,
+          "pass": true
+        }
+      }
+    },
+    "H2_unseen_donor_gamma_te": {
+      "pass_count": 4,
+      "total": 4,
+      "pass": true,
+      "pairs": {
+        "SBS17b_vs_SBS5__T>G": {
+          "nA": 74,
+          "nB": 111,
+          "gamma_te_AUC_frozen_dev_delta": 0.9329,
+          "gamma_te_ci95": [
+            0.8919,
+            0.9687
+          ],
+          "m2_zero_odd_ctrl_mean_AUC": 0.497,
+          "pass": true
+        },
+        "SBS17b_vs_SBS40__T>G": {
+          "nA": 74,
+          "nB": 77,
+          "gamma_te_AUC_frozen_dev_delta": 0.9086,
+          "gamma_te_ci95": [
+            0.8564,
+            0.9524
+          ],
+          "m2_zero_odd_ctrl_mean_AUC": 0.5272,
+          "pass": true
+        },
+        "SBS13_vs_SBS5__C>G": {
+          "nA": 32,
+          "nB": 124,
+          "gamma_te_AUC_frozen_dev_delta": 0.8357,
+          "gamma_te_ci95": [
+            0.7575,
+            0.9032
+          ],
+          "m2_zero_odd_ctrl_mean_AUC": 0.4838,
+          "pass": true
+        },
+        "SBS7a_vs_SBS2__C>T": {
+          "nA": 24,
+          "nB": 36,
+          "gamma_te_AUC_frozen_dev_delta": 0.9074,
+          "gamma_te_ci95": [
+            0.8148,
+            0.9792
+          ],
+          "m2_zero_odd_ctrl_mean_AUC": 0.5141,
+          "pass": true
+        }
+      }
+    },
+    "H3_polarity_correlation": {
+      "n_signatures": 15,
+      "spearman_rho": 0.325,
+      "p_one_perm_5000": 0.11338,
+      "p_two_perm_5000": 0.22875,
+      "non_uv_n": 12,
+      "non_uv_spearman_rho": 0.2727,
+      "non_uv_p_two": 0.3911,
+      "pass": false
+    }
+  },
+  "H4_1000g_sbs5_transfer": {
+    "chrom": "chr18",
+    "pass_count": 5,
+    "total": 5,
+    "pass": true,
+    "cells": {
+      "C>G__p23": {
+        "n_test": 116297,
+        "reanch_dLL_M3_vs_M2": 38.63,
+        "descriptive_reanch_dLL_M3tx_vs_mixG": 62.51,
+        "pass": true
+      },
+      "C>T__p23": {
+        "n_test": 523410,
+        "reanch_dLL_M3_vs_M2": 32.11,
+        "descriptive_reanch_dLL_M3tx_vs_mixG": 61.17,
+        "pass": true
+      },
+      "C>A__p23": {
+        "n_test": 136686,
+        "reanch_dLL_M3_vs_M2": 91.67,
+        "descriptive_reanch_dLL_M3tx_vs_mixG": 232.73,
+        "pass": true
+      },
+      "T>A__m32": {
+        "n_test": 105206,
+        "reanch_dLL_M3_vs_M2": 123.61,
+        "descriptive_reanch_dLL_M3tx_vs_mixG": 25.33,
+        "pass": true
+      },
+      "T>G__p23": {
+        "n_test": 114163,
+        "reanch_dLL_M3_vs_M2": 94.7,
+        "descriptive_reanch_dLL_M3tx_vs_mixG": 2.82,
+        "pass": true
+      }
+    }
+  }
+}
