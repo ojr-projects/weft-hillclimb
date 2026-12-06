@@ -75,3 +75,23 @@ b564aeea0c2086394376de6e61e988f6ece42b2a583effefadbcab97fd65f50d  scratch/tier2_
 573ea12e703df874840c606b90a766a7b5e4efa5037a28065be41aa2b6fe653c  scratch/03_weft_repair/okseq_rfd/HeLa_S3_RFD.bw
 0667f01947619063409a61f34157299a639034aa43772ab6e3994c92edde0ec2  scratch/03_weft_repair/okseq_rfd/GM06990_RFD.bw
 ```
+
+
+---
+
+## 6. `v0.3` Audit-Driven Seal Attestation & Protocol Amendments (`AUDIT 1` Pass 2, 2026-12-06)
+
+- **Experimental Clones (`Hwang 2025`, `Kucab 2019`, `Zou 2021`) — HONEST `BURNED` ATTESTATION (`T11-S4`):**
+  - `v01_polbar_gate_step4_tk6_kucab.py` did **NOT** implement the §1C `h < 60` SHA256 clone-hash split and did **NOT** filter out specific `Kucab 2019` treatments (`run_kucab_part` registers every `Sample.Name` arm in Table S1).
+  - Accordingly, the clone-level `VAL_DEV` / `VAULT_FINAL` partitions of `Hwang 2025`, `Kucab 2019`, and `Zou 2021` are **PERMANENTLY BURNED** (`exploratory-null only`). **Zero confirmatory claims** rest on `Hwang`, `Kucab`, or `Zou`.
+- **Robinson 2021 (`POLE` vs `POLD1`) — `DEV`-Only Status (`T11-S5`):**
+  - All `14` Robinson 2021 individuals (`8 POLE L424V`, `6 POLD1`) were analyzed on `DEV`; **there is no sealed `VAL_DEV`/`VAULT_FINAL` replication cohort for Pillar 1 (`Robinson 2021`)**.
+  - Note also that `POLD1` SNV counts are heavily concentrated in patient/allele `S478N` (`K_eff = 1.4` for `C>A`, `1.8` `T>G`, `2.1` `T>C`, `3.6` `C>T`), so Robinson separates those 14 patients robustly as a **germline-genotype contrast** rather than proving a single allele-invariant `POLD1` signature.
+- **Canonical PCAWG Deduplication (`T11-S10`):**
+  - Canonical dedup for all `v0.2+` and `v0.3+` PCAWG analyses is **within-donor `(donor, chrom, pos1, alt)`** (`3,237,312` uppercase-11mer autosomal SNVs across `920` `DEV` donors at `P >= 0.70`; `987,263` at `P >= 0.95`; `308,536` at `P >= 0.99`). Stage A (`v01_polbar_gate_steps1to3.py`) used cross-donor site dedup `(chrom, pos1, alt)` (`3,082,872` SNVs across `919` donors) for unique-locus caller stress tests.
+- **Opportunity Cache SHA256 Integrity (`T11-S11`):**
+  ```text
+  ee39a6b076446c7675436f25a9147de692e5cc33b3ccd066ddb3f645bf41a9cf  scratch/tier2_lab/11_weft_polbar/hg19_bilateral_opp_cache.npz
+  759af83170878cf69888df31991dd86ca66de0962af9be699ddb3d0488b3c96c  scratch/tier2_lab/11_weft_polbar/hg38_chr22_opp_cache.npz
+  ```
+- **Frozen `VAL_DEV` Pre-Registration (`T11-S3`):** Exact `VAL_DEV` hypotheses, frozen parameters, arm lists, test statistics, one-sidedness, and failure-capable anti-mixture criteria are SHA256-locked in `splits/VAL_DEV_PREREG.md` and `results/frozen_dev_params_v03.json`.
