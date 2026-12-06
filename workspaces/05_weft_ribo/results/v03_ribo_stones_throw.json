@@ -1,7 +1,8 @@
 {
-  "elapsed_sec": 2327.8,
+  "engine_sha256": "0987c5dc831de868964374b574aff3c6320c915d5c4c95a260061fed6e2662c1",
+  "elapsed_sec": 2309.8,
   "part1_o3_null50_lw_sandwich": {
-    "elapsed_sec": 151.4,
+    "elapsed_sec": 160.2,
     "pure_null_o3": {
       "harm64": {
         "rate": 0.02,
@@ -13,12 +14,12 @@
         ]
       },
       "skat1": {
-        "rate": 0.04,
-        "k": 2,
+        "rate": 0.08,
+        "k": 4,
         "n": 50,
         "ci95": [
-          0.005,
-          0.137
+          0.022,
+          0.192
         ]
       },
       "omni": {
@@ -33,21 +34,21 @@
     },
     "o2_to_o3_leakage_null": {
       "harm64": {
-        "rate": 0.06,
-        "k": 3,
+        "rate": 0.02,
+        "k": 1,
         "n": 50,
         "ci95": [
-          0.013,
-          0.165
+          0.001,
+          0.106
         ]
       },
       "skat1": {
-        "rate": 0.0,
-        "k": 0,
+        "rate": 0.02,
+        "k": 1,
         "n": 50,
         "ci95": [
-          0.0,
-          0.071
+          0.001,
+          0.106
         ]
       },
       "omni": {
@@ -77,14 +78,14 @@
     "n_dev_sites": 115300,
     "n_dev_genes": 1304,
     "wt1_vs_wt2_null": {
-      "o2_max_harm16": 202.8,
+      "o2_max_harm16": 199.45,
       "o2_n_sig_harm16": 9,
-      "o2_max_skat1": 2983.65,
-      "o2_n_sig_skat1": 6,
-      "o3_harm64": 102.15,
+      "o2_max_skat1": 4405.69,
+      "o2_n_sig_skat1": 7,
+      "o3_harm64": 100.01,
       "o3_p_harm64": 0.0033,
-      "o3_skat1": 1506.73,
-      "o3_p_skat1": 0.01
+      "o3_skat1": 1938.63,
+      "o3_p_skat1": 0.0033
     },
     "o2_scan": {
       "rho_hat": 0.0351,
@@ -93,80 +94,80 @@
       "top_pairs": [
         {
           "pair": "(-2,-1)",
-          "t_harm_16df": 342.49,
+          "t_harm_16df": 336.48,
           "p_fwer_harm": 0.0033,
-          "t_skat_1df": 48649.13,
+          "t_skat_1df": 66349.94,
           "p_fwer_skat": 0.0033,
           "top_bperp_spikes": [
-            "I-V(-10.4)",
-            "I-I(+10.3)",
-            "P-P(+9.4)",
-            "G-P(-8.6)"
+            "I-V(-11.2)",
+            "I-I(+11.1)",
+            "P-P(+10.2)",
+            "G-P(-9.3)"
           ]
         },
         {
           "pair": "(-3,-2)",
-          "t_harm_16df": 201.22,
+          "t_harm_16df": 197.72,
           "p_fwer_harm": 0.0033,
-          "t_skat_1df": 5747.7,
+          "t_skat_1df": 8003.51,
           "p_fwer_skat": 0.0033,
           "top_bperp_spikes": [
-            "P-N(+6.0)",
-            "P-P(+5.4)",
-            "I-I(+5.0)",
-            "D-P(+4.8)"
+            "P-N(+6.5)",
+            "P-P(+5.8)",
+            "I-I(+5.4)",
+            "D-P(+5.2)"
           ]
         },
         {
           "pair": "(-1,0)",
-          "t_harm_16df": 172.72,
+          "t_harm_16df": 169.56,
           "p_fwer_harm": 0.0033,
-          "t_skat_1df": 319856.87,
+          "t_skat_1df": 435731.53,
           "p_fwer_skat": 0.0033,
           "top_bperp_spikes": [
-            "I-I(+22.8)",
-            "I-V(-13.0)",
-            "V-I(-11.4)",
-            "P-P(+8.2)"
+            "I-I(+24.6)",
+            "I-V(-14.1)",
+            "V-I(-12.3)",
+            "P-P(+8.8)"
           ]
         },
         {
           "pair": "(-2,0)",
-          "t_harm_16df": 140.63,
+          "t_harm_16df": 138.64,
           "p_fwer_harm": 0.0033,
-          "t_skat_1df": 89656.08,
+          "t_skat_1df": 120335.73,
           "p_fwer_skat": 0.0033,
           "top_bperp_spikes": [
-            "I-I(+15.6)",
-            "V-I(-11.6)",
-            "I-V(-9.8)",
-            "A-V(+6.7)"
-          ]
-        },
-        {
-          "pair": "(-4,-3)",
-          "t_harm_16df": 72.84,
-          "p_fwer_harm": 0.0033,
-          "t_skat_1df": 1161.34,
-          "p_fwer_skat": 0.0033,
-          "top_bperp_spikes": [
-            "S-P(+4.5)",
-            "A-I(+3.9)",
-            "P-P(+3.8)",
-            "G-P(-3.2)"
+            "I-I(+16.7)",
+            "V-I(-12.4)",
+            "I-V(-10.6)",
+            "A-V(+7.2)"
           ]
         },
         {
           "pair": "(-3,-1)",
-          "t_harm_16df": 72.81,
+          "t_harm_16df": 71.66,
           "p_fwer_harm": 0.0033,
-          "t_skat_1df": 19541.22,
+          "t_skat_1df": 25564.19,
           "p_fwer_skat": 0.0033,
           "top_bperp_spikes": [
-            "I-I(+11.2)",
-            "I-V(-7.1)",
-            "G-I(+4.9)",
-            "P-W(+4.1)"
+            "I-I(+11.9)",
+            "I-V(-7.6)",
+            "G-I(+5.2)",
+            "P-W(+4.4)"
+          ]
+        },
+        {
+          "pair": "(-4,-3)",
+          "t_harm_16df": 71.51,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 1728.07,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "S-P(+4.9)",
+            "A-I(+4.2)",
+            "P-P(+4.1)",
+            "G-P(-3.4)"
           ]
         }
       ]
@@ -180,51 +181,51 @@
       "rho_hat": 0.035108151928793005,
       "n_nuis_cols": 563,
       "n_active_tri_cells": 2651,
-      "t_harm_64df": 160.5,
+      "t_harm_64df": 156.99,
       "p_harm_64df": 0.0033,
-      "t_skat_1df": 3245.25,
+      "t_skat_1df": 3945.45,
       "p_skat_1df": 0.0033,
       "p_omnibus": 0.0066,
       "top_bperp_tripeptides": [
         {
           "motif": "T-P-P",
-          "z_gene": -5.18,
-          "z2": 26.88
+          "z_gene": -5.35,
+          "z2": 28.64
         },
         {
           "motif": "A-P-P",
-          "z_gene": 4.52,
-          "z2": 20.45
+          "z_gene": 4.67,
+          "z2": 21.79
         },
         {
           "motif": "K-E-V",
-          "z_gene": -3.86,
-          "z2": 14.91
+          "z_gene": -3.99,
+          "z2": 15.89
         },
         {
           "motif": "Q-D-V",
-          "z_gene": 3.69,
-          "z2": 13.59
+          "z_gene": 3.81,
+          "z2": 14.48
         },
         {
           "motif": "V-G-K",
-          "z_gene": 3.65,
-          "z2": 13.34
+          "z_gene": 3.77,
+          "z2": 14.22
         },
         {
           "motif": "S-P-G",
-          "z_gene": 3.62,
-          "z2": 13.11
+          "z_gene": 3.74,
+          "z2": 13.97
         },
         {
           "motif": "T-V-T",
-          "z_gene": 3.54,
-          "z2": 12.55
+          "z_gene": 3.66,
+          "z2": 13.38
         },
         {
           "motif": "V-P-G",
-          "z_gene": -3.48,
-          "z2": 12.11
+          "z_gene": -3.59,
+          "z2": 12.91
         }
       ]
     },

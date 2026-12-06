@@ -37,16 +37,18 @@ Writes:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import time
 from itertools import combinations
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
 from scipy import sparse
-from scipy.linalg import cho_factor, cho_solve
+from scipy.linalg import cho_factor, cho_solve, solve_triangular
+from scipy.optimize import minimize
 from scipy.special import expit
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -63,6 +65,11 @@ from ribo_v01_gate import (  # noqa: E402
 
 RESULTS_DIR = SCRIPT_DIR.parent / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def engine_sha256() -> str:
+    """Return exact SHA256 hex digest of this locked engine file on disk."""
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
 # =============================================================================
@@ -187,6 +194,36 @@ class NuisanceProjector:
         coef = cho_solve(self.cho, rhs)
         return Hc - self.Z0_c @ coef
 
+    def compute_hc2_leverage(self) -> np.ndarray:
+        """Exact diagonal hat-matrix leverage h_i = v_i z_i^T M^{-1} z_i + v_i / v_g."""
+        L = self.cho[0]
+        LinvZ = solve_triangular(L, self.Z0_c.T, lower=True)
+        h_i = self.v * np.sum(LinvZ * LinvZ, axis=0) + self.v / self.vg[self.fe_id]
+        return np.clip(h_i, 0.0, 0.85)
+
+    def compute_z_boot_coefs(
+        self, r_boot: np.ndarray, cluster_id: np.ndarray, n_clusters: int, xi: np.ndarray
+    ) -> np.ndarray:
+        """Return (P x B) bootstrap nuisance parameter perturbations M^{-1} Z_c^T diag(r_boot) xi."""
+        N = len(r_boot)
+        S_cl = sparse.csr_matrix(
+            (np.ones(N, dtype=np.float64), (cluster_id, np.arange(N, dtype=np.int32))),
+            shape=(n_clusters, N),
+        )
+        Sz_g = S_cl @ (self.Z0_c * r_boot[:, None])
+        return cho_solve(self.cho, Sz_g.T @ xi)
+
+    def cell_z_projection(
+        self,
+        C_agg: sparse.csr_matrix,
+        cid_keep: np.ndarray,
+        fe_keep: np.ndarray,
+        v_keep: np.ndarray,
+        n_active: int,
+    ) -> np.ndarray:
+        """Return (n_active x P) cell-summed v * Z0_c matrix."""
+        return C_agg @ self.Z0_c
+
 
 def eval_harmonic_and_bperp_skat(
     H_orth: np.ndarray,
@@ -201,30 +238,35 @@ def eval_harmonic_and_bperp_skat(
     z2_thresh: float = 2.0,
     harm_ridge: float = 10.0,
     compute_skat: bool = True,
+    r_boot_resid: Optional[np.ndarray] = None,
+    proj: Optional[object] = None,
+    Bz_boot: Optional[np.ndarray] = None,
+    fe_id: Optional[np.ndarray] = None,
 ) -> Dict:
     """Evaluate:
-      1. d-df Biophysical Harmonic gene-clustered sandwich Wald statistic + wild bootstrap
+      1. d-df Biophysical Harmonic gene-clustered sandwich Wald statistic + HC2 wild bootstrap
       2. Exact post-harmonic orthogonalized 1-df gene-clustered B^perp SKAT + wild bootstrap
-         (using sparse cluster x cell aggregation + exact analytical harmonic re-projection!)
+         with exact analytical Z_nuis + H_orth re-projection and median bootstrap-dispersion scaling.
 
     Note: `cluster_id` is ALWAYS gene_id (even in batch-stratified fits where `fe_id` is gene x batch),
     so all sites & batches within the same gene share one Rademacher sign xi[g, b]!
     """
     N, d = H_orth.shape
     n_boot = xi.shape[1]
+    r_b = r_resid if r_boot_resid is None else r_boot_resid
 
     # 1. d-df Harmonic gene-clustered sandwich Wald
-    #    S_gene (n_clusters x d): sum of H_orth * r_resid per gene
     S_cl = sparse.csr_matrix(
         (np.ones(N, dtype=np.float64), (cluster_id, np.arange(N, dtype=np.int32))),
         shape=(n_clusters, N),
     )
-    S_gene = S_cl @ (H_orth * r_resid[:, None])  # (G, d)
-    U_obs = S_gene.sum(axis=0)  # (d,)
-    Sig = S_gene.T @ S_gene  # (d, d)
-    # Effective gene count under Zipf dominance -> mild Ledoit-Wolf diagonal shrinkage
+    S_gene_obs = S_cl @ (H_orth * r_resid[:, None])  # (G, d)
+    U_obs = S_gene_obs.sum(axis=0)  # (d,)
+    S_gene_b = S_cl @ (H_orth * r_b[:, None])  # (G, d)
+    Sig = S_gene_b.T @ S_gene_b  # (d, d)
+    # Effective gene count under Zipf dominance -> fixed empirical diagonal shrinkage toward diag(Sig)
     # prevents Wishart eigenvalue collapse at d=64 without hurting calibration (identical Sig_reg in boot!)
-    g_norm2 = np.sum(S_gene * S_gene, axis=1)
+    g_norm2 = np.sum(S_gene_b * S_gene_b, axis=1)
     g_eff = float((np.sum(g_norm2) ** 2) / max(float(np.sum(g_norm2 * g_norm2)), 1e-12))
     lw_alpha = float(np.clip(d / max(2.0 * g_eff, 1.0), 0.0, 0.35))
     tr_d = float(np.trace(Sig)) / max(d, 1)
@@ -232,7 +274,7 @@ def eval_harmonic_and_bperp_skat(
     cho_sig = cho_factor(Sig_reg, lower=True)
     t_harm = float(U_obs @ cho_solve(cho_sig, U_obs))
 
-    U_boot = S_gene.T @ xi  # (d, B)
+    U_boot = S_gene_b.T @ xi  # (d, B)
     W_boot = cho_solve(cho_sig, U_boot)  # (d, B)
     tb_harm = np.sum(U_boot * W_boot, axis=0)  # (B,)
 
@@ -246,8 +288,8 @@ def eval_harmonic_and_bperp_skat(
         HvH = H_orth.T @ (v[:, None] * H_orth)
         HvH.flat[:: d + 1] += harm_ridge
         cho_h = cho_factor(HvH, lower=True)
-        beta_h = cho_solve(cho_h, H_orth.T @ r_resid)
-        r_perp = r_resid - v * (H_orth @ beta_h)
+        r_perp = r_resid - v * (H_orth @ cho_solve(cho_h, H_orth.T @ r_resid))
+        r_perp_b = r_b - v * (H_orth @ cho_solve(cho_h, H_orth.T @ r_b))
 
         # Active cells with count >= min_cell_n
         cnts = np.bincount(cell_codes, minlength=n_cells_total)
@@ -260,18 +302,35 @@ def eval_harmonic_and_bperp_skat(
             cid = remap[cell_codes]
             keep = cid >= 0
 
-            # Sparse (n_active x G) matrix of gene-level cell score sums s_{c, g}
-            S_cg = sparse.csr_matrix(
+            S_cg_obs = sparse.csr_matrix(
                 (r_perp[keep], (cid[keep], cluster_id[keep])),
                 shape=(n_active, n_clusters),
             )
-            u_obs = np.asarray(S_cg.sum(axis=1)).ravel()  # (C,)
-            # Null QB Fisher variance per cell (does NOT self-studentize away alternative spikes!),
-            # scaled by the median empirical gene-cluster dispersion ratio across active cells.
-            v_emp = np.asarray(S_cg.multiply(S_cg).sum(axis=1)).ravel()  # (C,)
+            u_obs = np.asarray(S_cg_obs.sum(axis=1)).ravel()  # (C,)
+
+            S_cg_b = sparse.csr_matrix(
+                (r_perp_b[keep], (cid[keep], cluster_id[keep])),
+                shape=(n_active, n_clusters),
+            )
+            U_raw = S_cg_b @ xi  # (C, B)
+            S_gene_perp = S_cl @ (H_orth * r_perp_b[:, None])  # (G, d)
+            A_boot = S_gene_perp.T @ xi  # (d, B)
+            C_agg = sparse.csr_matrix(
+                (v[keep], (cid[keep], np.arange(N, dtype=np.int32)[keep])),
+                shape=(n_active, N),
+            )
+            M_cell = C_agg @ H_orth  # (C, d)
+            U_corr = U_raw - M_cell @ cho_solve(cho_h, A_boot)  # (C, B)
+            if proj is not None and Bz_boot is not None:
+                fe_arr = proj.fe_id if fe_id is None else fe_id
+                M_cell_z = proj.cell_z_projection(C_agg, cid[keep], fe_arr[keep], v[keep], n_active)
+                U_corr = U_corr - M_cell_z @ Bz_boot
+
+            # Non-self-studentizing null variance scaled by median post-(Z+H) bootstrap dispersion ratio!
+            v_boot = np.var(U_corr, axis=1)
             v_fisher = np.bincount(cid[keep], weights=v[keep], minlength=n_active)
-            pos_m = (v_fisher > 1e-8) & (v_emp > 1e-8)
-            disp_scale = float(np.clip(np.median(v_emp[pos_m] / v_fisher[pos_m]), 0.5, 6.0)) if np.any(pos_m) else 1.0
+            pos_m = (v_fisher > 1e-8) & (v_boot > 1e-8)
+            disp_scale = float(np.clip(np.median(v_boot[pos_m] / v_fisher[pos_m]), 0.1, 6.0)) if np.any(pos_m) else 1.0
             v_null = v_fisher * disp_scale
             med_v = float(np.median(v_null[v_null > 0])) if np.any(v_null > 0) else 1.0
             v_floor = max(0.05 * med_v, 1e-8)
@@ -286,21 +345,6 @@ def eval_harmonic_and_bperp_skat(
                     z_signed = float(u_obs[idx] / np.sqrt(denom[idx]))
                     top_cells.append((int(active[idx]), round(z_signed, 2), round(float(z2_obs[idx]), 2)))
 
-            # Exact wild bootstrap with analytical post-harmonic re-projection!
-            #   U_boot_raw = S_cg @ xi  (C x B)
-            #   A_boot = (S_cl @ (H_orth * r_perp[:, None])).T @ xi  (d x B)
-            #   M_cell = (cell-sum of v * H_orth)  (C x d)
-            #   U_boot = U_boot_raw - M_cell @ (HvH^{-1} @ A_boot)
-            U_raw = S_cg @ xi  # (C, B)
-            S_gene_perp = S_cl @ (H_orth * r_perp[:, None])  # (G, d)
-            A_boot = S_gene_perp.T @ xi  # (d, B)
-            # Sparse cell aggregator for v * H_orth
-            C_agg = sparse.csr_matrix(
-                (v[keep], (cid[keep], np.arange(N, dtype=np.int32)[keep])),
-                shape=(n_active, N),
-            )
-            M_cell = C_agg @ H_orth  # (C, d)
-            U_corr = U_raw - M_cell @ cho_solve(cho_h, A_boot)  # (C, B)
             Z2_boot = (U_corr * U_corr) / denom[:, None]
             tb_skat = np.sum(np.maximum(0.0, Z2_boot - z2_thresh) ** 2, axis=0)
 
@@ -357,6 +401,9 @@ def scan_o2_harmonic_skat(
         cl_id = np.arange(N, dtype=np.int32)
         n_cl = N
     xi = rng.choice(np.array([-1.0, 1.0]), size=(n_cl, n_boot))
+    h_i = proj.compute_hc2_leverage()
+    r_boot_resid = r_resid / np.sqrt(1.0 - h_i)
+    Bz_boot = proj.compute_z_boot_coefs(r_boot_resid, cl_id, n_cl, xi)
 
     pairs = list(combinations(range(7), 2))
     P = len(pairs)
@@ -373,6 +420,7 @@ def scan_o2_harmonic_skat(
         res = eval_harmonic_and_bperp_skat(
             H_orth, codes, 400, r_resid, v, cl_id, n_cl, xi,
             min_cell_n=min_cell_n, z2_thresh=2.0, harm_ridge=10.0, compute_skat=True,
+            r_boot_resid=r_boot_resid, proj=proj, Bz_boot=Bz_boot, fe_id=fe_id,
         )
         t_harm[idx] = res["t_harm"]
         tb_harm[idx] = res["tb_harm"]
@@ -484,11 +532,15 @@ def test_o3_triad_harmonic_skat(
     else:
         cl_id, n_cl = np.arange(N, dtype=np.int32), N
     xi = rng.choice(np.array([-1.0, 1.0]), size=(n_cl, n_boot))
+    h_i = proj.compute_hc2_leverage()
+    r_boot_resid = r_resid / np.sqrt(1.0 - h_i)
+    Bz_boot = proj.compute_z_boot_coefs(r_boot_resid, cl_id, n_cl, xi)
 
     tri_codes = Xa[:, i] * 400 + Xa[:, j] * 20 + Xa[:, k]
     res = eval_harmonic_and_bperp_skat(
         H3_orth, tri_codes, 8000, r_resid, v, cl_id, n_cl, xi,
         min_cell_n=min_cell_n, z2_thresh=z2_thresh, harm_ridge=15.0, compute_skat=True,
+        r_boot_resid=r_boot_resid, proj=proj, Bz_boot=Bz_boot, fe_id=fe_id,
     )
     p_harm = float((1.0 + np.sum(res["tb_harm"] >= res["t_harm"])) / (n_boot + 1.0))
     p_skat = float((1.0 + np.sum(res["tb_skat"] >= res["t_skat"])) / (n_boot + 1.0))
@@ -503,6 +555,292 @@ def test_o3_triad_harmonic_skat(
         "triad": (i - 6, j - 6, k - 6),
         "rho_hat": float(rho_hat),
         "n_nuis_cols": int(Z_nuis.shape[1]),
+        "n_active_tri_cells": res["n_active_cells"],
+        "t_harm_64df": round(res["t_harm"], 2),
+        "p_harm_64df": round(p_harm, 4),
+        "t_skat_1df": round(res["t_skat"], 2),
+        "p_skat_1df": round(p_skat, 4),
+        "p_omnibus": round(p_omnibus, 4),
+        "top_bperp_tripeptides": top_named,
+    }
+
+
+def build_sparse_indicator_matrix(
+    codes: np.ndarray,
+    active_ids: np.ndarray,
+    dtype: np.dtype = np.float64,
+) -> sparse.csr_matrix:
+    """Build sparse CSR one-hot indicator matrix (N x len(active_ids)) for active discrete codes."""
+    n = len(codes)
+    p = len(active_ids)
+    if p == 0:
+        return sparse.csr_matrix((n, 0), dtype=dtype)
+    max_code = max(int(np.max(codes)), int(np.max(active_ids))) + 1
+    remap = np.full(max_code, -1, dtype=np.int32)
+    remap[active_ids] = np.arange(p, dtype=np.int32)
+    col = remap[codes]
+    keep = col >= 0
+    rows = np.flatnonzero(keep).astype(np.int32)
+    cols = col[keep].astype(np.int32)
+    data = np.ones(len(rows), dtype=dtype)
+    return sparse.csr_matrix((data, (rows, cols)), shape=(n, p), dtype=dtype)
+
+
+def build_sparse_o1_csr(X: np.ndarray, tr_mask: Optional[np.ndarray] = None) -> sparse.csr_matrix:
+    """Build sparse CSR Order-1 codon design (dropping codon 0 at each of 7 positions, cnt >= 5)."""
+    n, L = X.shape
+    blocks = []
+    for j in range(L):
+        col_vals = X[:, j]
+        cnt = np.bincount(col_vals[tr_mask] if tr_mask is not None else col_vals, minlength=61)
+        act = np.flatnonzero((np.arange(61) >= 1) & (cnt >= 5))
+        blocks.append(build_sparse_indicator_matrix(col_vals, act))
+    return sparse.hstack(blocks, format="csr")
+
+
+def fit_cond_binomial_sparse_lbfgs(
+    Z_csr: sparse.csr_matrix,
+    k_treat: np.ndarray,
+    n_tot: np.ndarray,
+    fe_id: np.ndarray,
+    n_fe: int,
+    w_site: np.ndarray,
+    ridge_vec: Union[float, np.ndarray] = 20.0,
+    max_iter: int = 180,
+    alpha_ridge: float = 1e-4,
+) -> Dict:
+    """Fit weighted QB conditional-binomial logistic model on sparse Z_csr with exact per-FE intercepts via L-BFGS-B."""
+    N, P = Z_csr.shape
+    y_rate = k_treat / np.maximum(n_tot, 1.0)
+    r_vec = (
+        np.full(P, float(ridge_vec), dtype=np.float64)
+        if np.ndim(ridge_vec) == 0
+        else np.asarray(ridge_vec, dtype=np.float64)
+    )
+    w_g = np.bincount(fe_id, weights=w_site, minlength=n_fe)
+    wy_g = np.bincount(fe_id, weights=w_site * y_rate, minlength=n_fe)
+    p0 = np.clip((wy_g + 0.5) / (w_g + 1.0), 0.02, 0.98)
+    alpha0 = np.log(p0 / (1.0 - p0))
+    theta0 = np.concatenate([alpha0, np.zeros(P, dtype=np.float64)])
+    Zt = Z_csr.T.tocsr()
+
+    def loss_and_grad(theta: np.ndarray) -> Tuple[float, np.ndarray]:
+        a = theta[:n_fe]
+        b = theta[n_fe:]
+        eta = np.clip(a[fe_id] + Z_csr.dot(b), -25.0, 25.0)
+        p = expit(eta)
+        loss = (
+            float(np.sum(w_site * (np.logaddexp(0.0, eta) - y_rate * eta)))
+            + 0.5 * float(np.sum(r_vec * (b * b)))
+            + 0.5 * alpha_ridge * float(np.sum(a * a))
+        )
+        rw = w_site * (p - y_rate)
+        g_a = np.bincount(fe_id, weights=rw, minlength=n_fe) + alpha_ridge * a
+        g_b = Zt.dot(rw) + r_vec * b
+        return loss, np.concatenate([g_a, g_b])
+
+    res = minimize(
+        loss_and_grad,
+        theta0,
+        method="L-BFGS-B",
+        jac=True,
+        options={"maxiter": max_iter, "ftol": 1e-12, "gtol": 1e-6},
+    )
+    a_hat = res.x[:n_fe]
+    b_hat = res.x[n_fe:]
+    eta_hat = np.clip(a_hat[fe_id] + Z_csr.dot(b_hat), -12.0, 12.0)
+    p_hat = expit(eta_hat)
+    return {
+        "beta": b_hat,
+        "alpha_g": a_hat,
+        "p": p_hat,
+        "eta": eta_hat,
+        "nit": int(res.nit),
+        "success": bool(res.success),
+    }
+
+
+class SparseNuisanceProjector:
+    """Exact Schur-complement nuisance projector for sparse Z_csr (N x P) without materializing dense (N x P)."""
+
+    def __init__(
+        self,
+        Z_csr: sparse.csr_matrix,
+        v: np.ndarray,
+        fe_id: np.ndarray,
+        n_fe: int,
+        ridge_vec: Union[float, np.ndarray] = 20.0,
+    ) -> None:
+        N, P = Z_csr.shape
+        self.Z_csr = Z_csr
+        self.Zt = Z_csr.T.tocsr()
+        self.v = v
+        self.fe_id = fe_id
+        self.n_fe = n_fe
+        self.vg = np.maximum(np.bincount(fe_id, weights=v, minlength=n_fe), 1e-12)
+        self.S_fe = sparse.csr_matrix(
+            (v, (fe_id, np.arange(N, dtype=np.int32))),
+            shape=(n_fe, N),
+        )
+        self.G_z = (self.S_fe @ Z_csr).toarray()  # (n_fe, P)
+        ZtVZ = (self.Zt @ sparse.diags(v) @ Z_csr).toarray()  # (P, P)
+        M = ZtVZ - self.G_z.T @ (self.G_z / self.vg[:, None])
+        r_vec = (
+            np.full(P, float(ridge_vec), dtype=np.float64)
+            if np.ndim(ridge_vec) == 0
+            else np.asarray(ridge_vec, dtype=np.float64)
+        )
+        M.flat[:: P + 1] += r_vec
+        self.cho = cho_factor(M, lower=True)
+
+    def project(self, H: np.ndarray) -> np.ndarray:
+        """Project dense H (N x d) orthogonal to FE intercepts and Z_csr in Fisher metric V."""
+        Hc = H - ((self.S_fe @ H) / self.vg[:, None])[self.fe_id]
+        rhs = self.Zt.dot(self.v[:, None] * Hc)
+        coef = cho_solve(self.cho, rhs)
+        Zc_coef = self.Z_csr.dot(coef) - ((self.G_z @ coef) / self.vg[:, None])[self.fe_id]
+        return Hc - Zc_coef
+
+    def compute_hc2_leverage(self, block_size: int = 5000) -> np.ndarray:
+        """Exact diagonal hat-matrix leverage h_i computed in blocks without full dense (N x P)."""
+        N = self.Z_csr.shape[0]
+        L = self.cho[0]
+        Z_mean = self.G_z / self.vg[:, None]
+        h_i = np.empty(N, dtype=np.float64)
+        for s0 in range(0, N, block_size):
+            s1 = min(N, s0 + block_size)
+            Zc = self.Z_csr[s0:s1].toarray() - Z_mean[self.fe_id[s0:s1]]
+            LinvZ = solve_triangular(L, Zc.T, lower=True)
+            h_i[s0:s1] = self.v[s0:s1] * np.sum(LinvZ * LinvZ, axis=0) + self.v[s0:s1] / self.vg[self.fe_id[s0:s1]]
+        return np.clip(h_i, 0.0, 0.85)
+
+    def compute_z_boot_coefs(
+        self, r_boot: np.ndarray, cluster_id: np.ndarray, n_clusters: int, xi: np.ndarray
+    ) -> np.ndarray:
+        """Return (P x B) bootstrap nuisance parameter perturbations without dense (N x P)."""
+        N = len(r_boot)
+        Z_mean = self.G_z / self.vg[:, None]
+        if n_clusters <= 20000:
+            S_cl_rb = sparse.csr_matrix((r_boot, (cluster_id, np.arange(N, dtype=np.int32))), shape=(n_clusters, N))
+            S_cl_fe_rb = sparse.csr_matrix((r_boot, (cluster_id, self.fe_id)), shape=(n_clusters, self.n_fe))
+            Sz_g = (S_cl_rb @ self.Z_csr).toarray() - S_cl_fe_rb.dot(Z_mean)
+            return cho_solve(self.cho, Sz_g.T @ xi)
+        xi_site = xi[cluster_id] * r_boot[:, None]
+        S_fe_1 = sparse.csr_matrix(
+            (np.ones(N, dtype=np.float64), (self.fe_id, np.arange(N, dtype=np.int32))),
+            shape=(self.n_fe, N),
+        )
+        rhs = self.Zt.dot(xi_site) - Z_mean.T @ (S_fe_1 @ xi_site)
+        return cho_solve(self.cho, rhs)
+
+    def cell_z_projection(
+        self,
+        C_agg: sparse.csr_matrix,
+        cid_keep: np.ndarray,
+        fe_keep: np.ndarray,
+        v_keep: np.ndarray,
+        n_active: int,
+    ) -> np.ndarray:
+        """Return (n_active x P) cell-summed v * Z_c matrix without dense (N x P)."""
+        Z_mean = self.G_z / self.vg[:, None]
+        C_agg_fe = sparse.csr_matrix((v_keep, (cid_keep, fe_keep)), shape=(n_active, self.n_fe))
+        return (C_agg @ self.Z_csr).toarray() - (C_agg_fe @ Z_mean)
+
+
+def test_o3_triad_uncapped_o2(
+    X: np.ndarray,
+    k_t: np.ndarray,
+    n_tot: np.ndarray,
+    fe_id: np.ndarray,
+    n_fe: int,
+    cluster_id: np.ndarray,
+    n_clusters: int,
+    triad: Tuple[int, int, int] = (4, 5, 6),
+    use_qb_cap: bool = True,
+    gene_clustered_boot: bool = True,
+    n_boot: int = 400,
+    min_cell_n: int = 10,
+    z2_thresh: float = 3.0,
+    seed: int = 0,
+) -> Dict:
+    """Test Order-3 triad (i, j, k) conditioning on Order-1 codons PLUS EVERY active AA-pair cell
+    on all 3 faces (i,j), (j,k), (i,k) via sparse Schur-complement & L-BFGS-B (ZERO 40-cell cap!)."""
+    N = len(X)
+    i, j, k = triad
+    Xa = CODON_TO_AA[X]
+    Z1 = encode_order1_design(X, mode="codon")
+
+    if use_qb_cap:
+        m0 = fit_cond_binomial_with_gene_fe(Z1, k_t, n_tot, fe_id, n_fe, np.minimum(n_tot, 25.0), ridge=20.0, max_iter=6)
+        w, rho_hat = estimate_qb_weights(k_t, n_tot, m0["p"])
+    else:
+        w = n_tot.astype(np.float64)
+        rho_hat = 0.0
+
+    tables = fit_site_harmonic_tables(Xa, weights=w)
+
+    # Sparse nuisance design: O1 codons (ridge=20) + ALL active AA pairs on all 3 faces (ridge=4)
+    Z1_csr = build_sparse_o1_csr(X)
+    o1_p = Z1_csr.shape[1]
+    blocks = [Z1_csr]
+    ridge_parts = [np.full(o1_p, 20.0, dtype=np.float64)]
+    face_cell_counts = []
+    for a, b in [(i, j), (j, k), (i, k)]:
+        codes_ab = Xa[:, a] * 20 + Xa[:, b]
+        cnt_ab = np.bincount(codes_ab, minlength=400)
+        act = np.flatnonzero(cnt_ab >= min_cell_n)
+        if len(act) > 1:
+            ref_c = act[int(np.argmax(cnt_ab[act]))]
+            act = act[act != ref_c]
+            blocks.append(build_sparse_indicator_matrix(codes_ab, act))
+            ridge_parts.append(np.full(len(act), 4.0, dtype=np.float64))
+            face_cell_counts.append(int(len(act)))
+        else:
+            face_cell_counts.append(0)
+
+    Z_nuis_csr = sparse.hstack(blocks, format="csr")
+    ridge_vec = np.concatenate(ridge_parts)
+    m_null = fit_cond_binomial_sparse_lbfgs(
+        Z_nuis_csr, k_t, n_tot, fe_id, n_fe, w, ridge_vec=ridge_vec, max_iter=200, alpha_ridge=1e-6,
+    )
+    p_hat = m_null["p"]
+    v = w * np.maximum(p_hat * (1.0 - p_hat), 1e-5)
+    r_resid = w * (k_t / np.maximum(n_tot, 1.0) - p_hat)
+
+    proj = SparseNuisanceProjector(Z_nuis_csr, v, fe_id, n_fe, ridge_vec=ridge_vec)
+    H3 = eval_harmonic_triad_design(Xa, tables, i, j, k)
+    H3_orth = proj.project(H3)
+
+    rng = np.random.default_rng(seed)
+    if gene_clustered_boot:
+        cl_id, n_cl = cluster_id, n_clusters
+    else:
+        cl_id, n_cl = np.arange(N, dtype=np.int32), N
+    xi = rng.choice(np.array([-1.0, 1.0]), size=(n_cl, n_boot))
+    h_i = proj.compute_hc2_leverage()
+    r_boot_resid = r_resid / np.sqrt(1.0 - h_i)
+    Bz_boot = proj.compute_z_boot_coefs(r_boot_resid, cl_id, n_cl, xi)
+
+    tri_codes = Xa[:, i] * 400 + Xa[:, j] * 20 + Xa[:, k]
+    res = eval_harmonic_and_bperp_skat(
+        H3_orth, tri_codes, 8000, r_resid, v, cl_id, n_cl, xi,
+        min_cell_n=min_cell_n, z2_thresh=z2_thresh, harm_ridge=15.0, compute_skat=True,
+        r_boot_resid=r_boot_resid, proj=proj, Bz_boot=Bz_boot, fe_id=fe_id,
+    )
+    p_harm = float((1.0 + np.sum(res["tb_harm"] >= res["t_harm"])) / (n_boot + 1.0))
+    p_skat = float((1.0 + np.sum(res["tb_skat"] >= res["t_skat"])) / (n_boot + 1.0))
+    p_omnibus = min(1.0, 2.0 * min(p_harm, p_skat))
+
+    top_named = []
+    for cid, zs, z2 in res["top_cells"]:
+        tri_str = f"{AA_20[cid // 400]}-{AA_20[(cid % 400) // 20]}-{AA_20[cid % 20]}"
+        top_named.append({"motif": tri_str, "z_gene": zs, "z2": z2})
+
+    return {
+        "triad": (i - 6, j - 6, k - 6),
+        "rho_hat": float(rho_hat),
+        "n_nuis_cols": int(Z_nuis_csr.shape[1]),
+        "n_face_cells_per_face": face_cell_counts,
         "n_active_tri_cells": res["n_active_cells"],
         "t_harm_64df": round(res["t_harm"], 2),
         "p_harm_64df": round(p_harm, 4),
@@ -766,6 +1104,7 @@ def run_v02_synthetic_gate(n_reps: int = 20) -> Dict:
     )
 
     out = {
+        "engine_sha256": engine_sha256(),
         "elapsed_sec": round(time.time() - t0, 1),
         "n_reps": n_reps,
         "pure_null": {k: round(v / (10 if k.startswith("oracle") else n_reps), 3) for k, v in o2_null.items()},

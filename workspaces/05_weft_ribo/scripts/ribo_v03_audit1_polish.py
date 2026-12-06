@@ -4,7 +4,7 @@
 STRICT VAULT GOVERNANCE (workspaces/05_weft_ribo/splits/SPLIT_PROTOCOL.md):
   - Uses locked DEV-only loaders (load_dev_single_exon_orfs, load_ecoli_dev_orfs) with
     MANDATORY FIRST-LINE PARSER GUARD rejecting all ORFs with ribo_gene_split(orf_id) != 'DEV'.
-  - VAL_DEV and VAULT_FINAL remain 100% physically SEALED.
+  - VAL_DEV and VAULT_FINAL remain logically sealed by first-line parser guard.
 
 Part A — Strong Black-Box Nonlinear Comparators on Yeast GSE89704 (Exact Same 5-Fold Unseen-Gene DEV Split):
   Compares on identical unseen-gene QB quasi-log-likelihood (profiling unseen-gene intercepts a_te identically!):
@@ -59,6 +59,7 @@ from ribo_v01_gateB_yeast_dev import (  # noqa: E402
 )
 from ribo_v02_harmonic_skat_gate import (  # noqa: E402
     AA_TUNNEL_RAW,
+    engine_sha256,
     eval_harmonic_pair_design,
     eval_harmonic_triad_design,
     fit_site_harmonic_tables,
@@ -524,6 +525,7 @@ def main() -> None:
     part_b = run_partB_ecoli_defp_lb(ds_yeast_std)
 
     out = {
+        "engine_sha256": engine_sha256(),
         "elapsed_sec": round(time.time() - t0, 1),
         "yeast_orf_counts": y_orf_counts,
         "partA_yeast_blackbox_comparators": part_a,

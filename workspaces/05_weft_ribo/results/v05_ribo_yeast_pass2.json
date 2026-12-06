@@ -1,0 +1,2332 @@
+{
+  "engine_sha256": "0987c5dc831de868964374b574aff3c6320c915d5c4c95a260061fed6e2662c1",
+  "elapsed_sec": 3190.5,
+  "orf_counts": {
+    "total_nuclear_orfs": 6008,
+    "dev_orfs_checked": 3025,
+    "sealed_skipped": 2983,
+    "dev_valid_single_exon": 2806
+  },
+  "paralog_split": {
+    "n_dev_sites": 173239,
+    "n_dev_genes": 1983,
+    "n_dev_families": 1937
+  },
+  "partA_yeast_5fold_paralog_cv": {
+    "folds": [
+      {
+        "fold": 0,
+        "rho_hat": 0.0784,
+        "n_tr_sites": 138927,
+        "n_te_sites": 34312,
+        "dense21_cols": 8363,
+        "tuned_ridge_o2": 200.0,
+        "dLL_two_pair_adj_vs_o1": 1601.7,
+        "dLL_dense21_aa_vs_o1": 3626.1,
+        "dLL_v3_o2_vs_o1": 2730.37,
+        "dLL_v3_full_vs_o1": 3009.44,
+        "dLL_v3_full_vs_two_pair_adj": 1407.74,
+        "dLL_v3_full_vs_dense21_aa": -616.66,
+        "dLL_v3_o2_vs_dense21_aa": -895.73,
+        "dLL_dense21_syn_vs_o1": 3619.38,
+        "dLL_v3_full_vs_dense21_syn": -609.93,
+        "n_uncapped_o3_bperp_spikes": 67,
+        "dLL_uncapped_o3harm_over_uncapped_o2": 109.8,
+        "dLL_uncapped_o3bperp_over_o3harm": 85.66,
+        "dLL_uncapped_o3total_over_uncapped_o2": 195.45,
+        "dLL_hybrid_harm_plus_dense21_vs_o1": 3662.98,
+        "dLL_v5_o2_hybrid_vs_o1": 3662.98,
+        "dLL_hybrid_vs_dense21_syn": 43.61,
+        "n_v5_o3_bperp_spikes": 58,
+        "dLL_v5_full_vs_o1": 3839.13,
+        "dLL_v5_full_vs_dense21_aa": 213.03,
+        "dLL_v5_full_vs_dense21_syn": 219.75,
+        "dLL_v5_full_vs_v3_full": 829.68,
+        "tuned_gbdt_cfg": [
+          6,
+          20.0
+        ],
+        "dLL_logloss_gbdt_vs_o1": 2360.92,
+        "dLL_v3_full_vs_logloss_gbdt": 648.52,
+        "dLL_v5_full_vs_logloss_gbdt": 1478.21,
+        "tuned_mlp_cfg": [
+          [
+            256,
+            128
+          ],
+          0.001
+        ],
+        "dLL_logloss_mlp_vs_o1": 3649.0,
+        "dLL_v3_full_vs_logloss_mlp": -639.56,
+        "dLL_v5_full_vs_logloss_mlp": 190.12,
+        "tier_partition": {
+          "dLL_o1_g6": 7256.69,
+          "dLL_o1_aa_given_g6": 5180.23,
+          "dLL_o1_syn_given_aa": 1432.11,
+          "dLL_o2_g6_all21": 1271.52,
+          "dLL_o2_aa_given_g6_all21": 2354.58,
+          "dLL_o2_syn_adj_given_o2aa": -6.72
+        },
+        "sec": 180.7
+      },
+      {
+        "fold": 1,
+        "rho_hat": 0.0765,
+        "n_tr_sites": 138680,
+        "n_te_sites": 34559,
+        "dense21_cols": 8361,
+        "tuned_ridge_o2": 200.0,
+        "dLL_two_pair_adj_vs_o1": 1806.56,
+        "dLL_dense21_aa_vs_o1": 3725.51,
+        "dLL_v3_o2_vs_o1": 2758.85,
+        "dLL_v3_full_vs_o1": 3081.87,
+        "dLL_v3_full_vs_two_pair_adj": 1275.31,
+        "dLL_v3_full_vs_dense21_aa": -643.63,
+        "dLL_v3_o2_vs_dense21_aa": -966.66,
+        "dLL_dense21_syn_vs_o1": 3722.39,
+        "dLL_v3_full_vs_dense21_syn": -640.52,
+        "n_uncapped_o3_bperp_spikes": 64,
+        "dLL_uncapped_o3harm_over_uncapped_o2": 117.57,
+        "dLL_uncapped_o3bperp_over_o3harm": 118.65,
+        "dLL_uncapped_o3total_over_uncapped_o2": 236.22,
+        "dLL_hybrid_harm_plus_dense21_vs_o1": 3755.38,
+        "dLL_v5_o2_hybrid_vs_o1": 3755.38,
+        "dLL_hybrid_vs_dense21_syn": 32.99,
+        "n_v5_o3_bperp_spikes": 54,
+        "dLL_v5_full_vs_o1": 3989.75,
+        "dLL_v5_full_vs_dense21_aa": 264.25,
+        "dLL_v5_full_vs_dense21_syn": 267.36,
+        "dLL_v5_full_vs_v3_full": 907.88,
+        "tuned_gbdt_cfg": [
+          6,
+          5.0
+        ],
+        "dLL_logloss_gbdt_vs_o1": 2658.87,
+        "dLL_v3_full_vs_logloss_gbdt": 423.0,
+        "dLL_v5_full_vs_logloss_gbdt": 1330.88,
+        "tuned_mlp_cfg": [
+          [
+            256,
+            128
+          ],
+          0.001
+        ],
+        "dLL_logloss_mlp_vs_o1": 3663.85,
+        "dLL_v3_full_vs_logloss_mlp": -581.98,
+        "dLL_v5_full_vs_logloss_mlp": 325.9,
+        "tier_partition": {
+          "dLL_o1_g6": 7316.67,
+          "dLL_o1_aa_given_g6": 5205.91,
+          "dLL_o1_syn_given_aa": 1408.8,
+          "dLL_o2_g6_all21": 1203.42,
+          "dLL_o2_aa_given_g6_all21": 2522.09,
+          "dLL_o2_syn_adj_given_o2aa": -3.12
+        },
+        "sec": 166.8
+      },
+      {
+        "fold": 2,
+        "rho_hat": 0.077,
+        "n_tr_sites": 138801,
+        "n_te_sites": 34438,
+        "dense21_cols": 8363,
+        "tuned_ridge_o2": 200.0,
+        "dLL_two_pair_adj_vs_o1": 1785.56,
+        "dLL_dense21_aa_vs_o1": 3657.43,
+        "dLL_v3_o2_vs_o1": 2763.95,
+        "dLL_v3_full_vs_o1": 3040.72,
+        "dLL_v3_full_vs_two_pair_adj": 1255.16,
+        "dLL_v3_full_vs_dense21_aa": -616.72,
+        "dLL_v3_o2_vs_dense21_aa": -893.49,
+        "dLL_dense21_syn_vs_o1": 3658.13,
+        "dLL_v3_full_vs_dense21_syn": -617.41,
+        "n_uncapped_o3_bperp_spikes": 61,
+        "dLL_uncapped_o3harm_over_uncapped_o2": 85.05,
+        "dLL_uncapped_o3bperp_over_o3harm": 104.32,
+        "dLL_uncapped_o3total_over_uncapped_o2": 189.37,
+        "dLL_hybrid_harm_plus_dense21_vs_o1": 3714.03,
+        "dLL_v5_o2_hybrid_vs_o1": 3714.03,
+        "dLL_hybrid_vs_dense21_syn": 55.9,
+        "n_v5_o3_bperp_spikes": 56,
+        "dLL_v5_full_vs_o1": 3886.52,
+        "dLL_v5_full_vs_dense21_aa": 229.09,
+        "dLL_v5_full_vs_dense21_syn": 228.4,
+        "dLL_v5_full_vs_v3_full": 845.8,
+        "tuned_gbdt_cfg": [
+          6,
+          5.0
+        ],
+        "dLL_logloss_gbdt_vs_o1": 2603.22,
+        "dLL_v3_full_vs_logloss_gbdt": 437.5,
+        "dLL_v5_full_vs_logloss_gbdt": 1283.3,
+        "tuned_mlp_cfg": [
+          [
+            256,
+            128
+          ],
+          0.0001
+        ],
+        "dLL_logloss_mlp_vs_o1": 3449.54,
+        "dLL_v3_full_vs_logloss_mlp": -408.82,
+        "dLL_v5_full_vs_logloss_mlp": 436.98,
+        "tier_partition": {
+          "dLL_o1_g6": 7265.87,
+          "dLL_o1_aa_given_g6": 5155.51,
+          "dLL_o1_syn_given_aa": 1532.73,
+          "dLL_o2_g6_all21": 1162.29,
+          "dLL_o2_aa_given_g6_all21": 2495.15,
+          "dLL_o2_syn_adj_given_o2aa": 0.69
+        },
+        "sec": 187.5
+      },
+      {
+        "fold": 3,
+        "rho_hat": 0.0784,
+        "n_tr_sites": 137989,
+        "n_te_sites": 35250,
+        "dense21_cols": 8358,
+        "tuned_ridge_o2": 200.0,
+        "dLL_two_pair_adj_vs_o1": 1643.78,
+        "dLL_dense21_aa_vs_o1": 3630.96,
+        "dLL_v3_o2_vs_o1": 2741.28,
+        "dLL_v3_full_vs_o1": 3024.56,
+        "dLL_v3_full_vs_two_pair_adj": 1380.79,
+        "dLL_v3_full_vs_dense21_aa": -606.39,
+        "dLL_v3_o2_vs_dense21_aa": -889.68,
+        "dLL_dense21_syn_vs_o1": 3618.26,
+        "dLL_v3_full_vs_dense21_syn": -593.7,
+        "n_uncapped_o3_bperp_spikes": 59,
+        "dLL_uncapped_o3harm_over_uncapped_o2": 84.04,
+        "dLL_uncapped_o3bperp_over_o3harm": 98.72,
+        "dLL_uncapped_o3total_over_uncapped_o2": 182.76,
+        "dLL_hybrid_harm_plus_dense21_vs_o1": 3668.7,
+        "dLL_v5_o2_hybrid_vs_o1": 3668.7,
+        "dLL_hybrid_vs_dense21_syn": 50.43,
+        "n_v5_o3_bperp_spikes": 54,
+        "dLL_v5_full_vs_o1": 3850.05,
+        "dLL_v5_full_vs_dense21_aa": 219.09,
+        "dLL_v5_full_vs_dense21_syn": 231.78,
+        "dLL_v5_full_vs_v3_full": 825.48,
+        "tuned_gbdt_cfg": [
+          6,
+          20.0
+        ],
+        "dLL_logloss_gbdt_vs_o1": 2547.43,
+        "dLL_v3_full_vs_logloss_gbdt": 477.13,
+        "dLL_v5_full_vs_logloss_gbdt": 1302.62,
+        "tuned_mlp_cfg": [
+          [
+            256,
+            128
+          ],
+          0.001
+        ],
+        "dLL_logloss_mlp_vs_o1": 3637.62,
+        "dLL_v3_full_vs_logloss_mlp": -613.06,
+        "dLL_v5_full_vs_logloss_mlp": 212.42,
+        "tier_partition": {
+          "dLL_o1_g6": 7125.96,
+          "dLL_o1_aa_given_g6": 5130.61,
+          "dLL_o1_syn_given_aa": 1401.92,
+          "dLL_o2_g6_all21": 1151.15,
+          "dLL_o2_aa_given_g6_all21": 2479.81,
+          "dLL_o2_syn_adj_given_o2aa": -12.69
+        },
+        "sec": 165.0
+      },
+      {
+        "fold": 4,
+        "rho_hat": 0.0774,
+        "n_tr_sites": 138559,
+        "n_te_sites": 34680,
+        "dense21_cols": 8360,
+        "tuned_ridge_o2": 200.0,
+        "dLL_two_pair_adj_vs_o1": 1817.77,
+        "dLL_dense21_aa_vs_o1": 3676.16,
+        "dLL_v3_o2_vs_o1": 2790.32,
+        "dLL_v3_full_vs_o1": 3121.63,
+        "dLL_v3_full_vs_two_pair_adj": 1303.86,
+        "dLL_v3_full_vs_dense21_aa": -554.53,
+        "dLL_v3_o2_vs_dense21_aa": -885.84,
+        "dLL_dense21_syn_vs_o1": 3678.57,
+        "dLL_v3_full_vs_dense21_syn": -556.94,
+        "n_uncapped_o3_bperp_spikes": 60,
+        "dLL_uncapped_o3harm_over_uncapped_o2": 130.86,
+        "dLL_uncapped_o3bperp_over_o3harm": 99.79,
+        "dLL_uncapped_o3total_over_uncapped_o2": 230.64,
+        "dLL_hybrid_harm_plus_dense21_vs_o1": 3697.16,
+        "dLL_v5_o2_hybrid_vs_o1": 3697.16,
+        "dLL_hybrid_vs_dense21_syn": 18.59,
+        "n_v5_o3_bperp_spikes": 55,
+        "dLL_v5_full_vs_o1": 3942.6,
+        "dLL_v5_full_vs_dense21_aa": 266.44,
+        "dLL_v5_full_vs_dense21_syn": 264.03,
+        "dLL_v5_full_vs_v3_full": 820.97,
+        "tuned_gbdt_cfg": [
+          6,
+          5.0
+        ],
+        "dLL_logloss_gbdt_vs_o1": 2533.13,
+        "dLL_v3_full_vs_logloss_gbdt": 588.5,
+        "dLL_v5_full_vs_logloss_gbdt": 1409.47,
+        "tuned_mlp_cfg": [
+          [
+            256,
+            128
+          ],
+          0.001
+        ],
+        "dLL_logloss_mlp_vs_o1": 3799.32,
+        "dLL_v3_full_vs_logloss_mlp": -677.69,
+        "dLL_v5_full_vs_logloss_mlp": 143.28,
+        "tier_partition": {
+          "dLL_o1_g6": 7838.06,
+          "dLL_o1_aa_given_g6": 5161.09,
+          "dLL_o1_syn_given_aa": 1504.15,
+          "dLL_o2_g6_all21": 1157.08,
+          "dLL_o2_aa_given_g6_all21": 2519.08,
+          "dLL_o2_syn_adj_given_o2aa": 2.41
+        },
+        "sec": 166.0
+      }
+    ],
+    "summary": {
+      "total_dLL_two_pair_adj_vs_o1": 8655.37,
+      "pos_folds_dLL_two_pair_adj_vs_o1": 5,
+      "total_dLL_dense21_aa_vs_o1": 18316.16,
+      "pos_folds_dLL_dense21_aa_vs_o1": 5,
+      "total_dLL_dense21_syn_vs_o1": 18296.73,
+      "pos_folds_dLL_dense21_syn_vs_o1": 5,
+      "total_dLL_v3_o2_vs_o1": 13784.77,
+      "pos_folds_dLL_v3_o2_vs_o1": 5,
+      "total_dLL_v3_full_vs_o1": 15278.22,
+      "pos_folds_dLL_v3_full_vs_o1": 5,
+      "total_dLL_v3_full_vs_two_pair_adj": 6622.86,
+      "pos_folds_dLL_v3_full_vs_two_pair_adj": 5,
+      "total_dLL_v3_full_vs_dense21_aa": -3037.93,
+      "pos_folds_dLL_v3_full_vs_dense21_aa": 0,
+      "total_dLL_v3_o2_vs_dense21_aa": -4531.4,
+      "pos_folds_dLL_v3_o2_vs_dense21_aa": 0,
+      "total_dLL_v3_full_vs_dense21_syn": -3018.5,
+      "pos_folds_dLL_v3_full_vs_dense21_syn": 0,
+      "total_dLL_uncapped_o3harm_over_uncapped_o2": 527.32,
+      "pos_folds_dLL_uncapped_o3harm_over_uncapped_o2": 5,
+      "total_dLL_uncapped_o3bperp_over_o3harm": 507.14,
+      "pos_folds_dLL_uncapped_o3bperp_over_o3harm": 5,
+      "total_dLL_uncapped_o3total_over_uncapped_o2": 1034.44,
+      "pos_folds_dLL_uncapped_o3total_over_uncapped_o2": 5,
+      "total_dLL_hybrid_harm_plus_dense21_vs_o1": 18498.25,
+      "pos_folds_dLL_hybrid_harm_plus_dense21_vs_o1": 5,
+      "total_dLL_v5_o2_hybrid_vs_o1": 18498.25,
+      "pos_folds_dLL_v5_o2_hybrid_vs_o1": 5,
+      "total_dLL_hybrid_vs_dense21_syn": 201.52,
+      "pos_folds_dLL_hybrid_vs_dense21_syn": 5,
+      "total_dLL_v5_full_vs_o1": 19508.05,
+      "pos_folds_dLL_v5_full_vs_o1": 5,
+      "total_dLL_v5_full_vs_dense21_aa": 1191.9,
+      "pos_folds_dLL_v5_full_vs_dense21_aa": 5,
+      "total_dLL_v5_full_vs_dense21_syn": 1211.32,
+      "pos_folds_dLL_v5_full_vs_dense21_syn": 5,
+      "total_dLL_v5_full_vs_v3_full": 4229.81,
+      "pos_folds_dLL_v5_full_vs_v3_full": 5,
+      "total_dLL_v5_full_vs_logloss_gbdt": 6804.48,
+      "pos_folds_dLL_v5_full_vs_logloss_gbdt": 5,
+      "total_dLL_v5_full_vs_logloss_mlp": 1308.7,
+      "pos_folds_dLL_v5_full_vs_logloss_mlp": 5,
+      "total_dLL_logloss_gbdt_vs_o1": 12703.57,
+      "pos_folds_dLL_logloss_gbdt_vs_o1": 5,
+      "total_dLL_v3_full_vs_logloss_gbdt": 2574.65,
+      "pos_folds_dLL_v3_full_vs_logloss_gbdt": 5,
+      "total_dLL_logloss_mlp_vs_o1": 18199.33,
+      "pos_folds_dLL_logloss_mlp_vs_o1": 5,
+      "total_dLL_v3_full_vs_logloss_mlp": -2921.11,
+      "pos_folds_dLL_v3_full_vs_logloss_mlp": 0
+    }
+  },
+  "partA2_sample_efficiency": {
+    "25pct": {
+      "total_dLL_two_pair_adj": 7605.85,
+      "pos_folds_dLL_two_pair_adj": 5,
+      "total_dLL_dense21": 12280.0,
+      "pos_folds_dLL_dense21": 5,
+      "total_dLL_v3_o2": 9978.06,
+      "pos_folds_dLL_v3_o2": 5,
+      "total_dLL_hybrid": 13148.26,
+      "pos_folds_dLL_hybrid": 5,
+      "total_dLL_v3_o2_vs_dense21": -2301.94,
+      "pos_folds_dLL_v3_o2_vs_dense21": 0,
+      "total_dLL_hybrid_vs_dense21": 868.26,
+      "pos_folds_dLL_hybrid_vs_dense21": 5
+    },
+    "50pct": {
+      "total_dLL_two_pair_adj": 8436.04,
+      "pos_folds_dLL_two_pair_adj": 5,
+      "total_dLL_dense21": 16077.78,
+      "pos_folds_dLL_dense21": 5,
+      "total_dLL_v3_o2": 13600.26,
+      "pos_folds_dLL_v3_o2": 5,
+      "total_dLL_hybrid": 16602.71,
+      "pos_folds_dLL_hybrid": 5,
+      "total_dLL_v3_o2_vs_dense21": -2477.51,
+      "pos_folds_dLL_v3_o2_vs_dense21": 0,
+      "total_dLL_hybrid_vs_dense21": 524.92,
+      "pos_folds_dLL_hybrid_vs_dense21": 5
+    }
+  },
+  "partB_replicate_null_cv": {
+    "WT1_vs_WT2": {
+      "n_sites": 133208,
+      "folds": [
+        {
+          "fold": 0,
+          "rho_hat": 0.0236,
+          "n_tr_sites": 106956,
+          "n_te_sites": 26252,
+          "dense21_cols": 8339,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 121.7,
+          "dLL_dense21_aa_vs_o1": -59.71,
+          "dLL_v3_o2_vs_o1": 98.03,
+          "dLL_v3_full_vs_o1": 98.2,
+          "dLL_v3_full_vs_two_pair_adj": -23.5,
+          "dLL_v3_full_vs_dense21_aa": 157.91,
+          "dLL_v3_o2_vs_dense21_aa": 157.74,
+          "dLL_dense21_syn_vs_o1": -63.61,
+          "dLL_v3_full_vs_dense21_syn": 161.81,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": -73.6,
+          "dLL_v5_o2_hybrid_vs_o1": -73.6,
+          "dLL_hybrid_vs_dense21_syn": -10.0,
+          "n_v5_o3_bperp_spikes": 0,
+          "dLL_v5_full_vs_o1": -83.24,
+          "dLL_v5_full_vs_dense21_aa": -23.53,
+          "dLL_v5_full_vs_dense21_syn": -19.63,
+          "dLL_v5_full_vs_v3_full": -181.44,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": -13.5,
+          "dLL_v3_full_vs_logloss_gbdt": 111.7,
+          "dLL_v5_full_vs_logloss_gbdt": -69.73,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": -190.29,
+          "dLL_v3_full_vs_logloss_mlp": 288.49,
+          "dLL_v5_full_vs_logloss_mlp": 107.05,
+          "sec": 55.8
+        },
+        {
+          "fold": 1,
+          "rho_hat": 0.0241,
+          "n_tr_sites": 106912,
+          "n_te_sites": 26296,
+          "dense21_cols": 8339,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 103.46,
+          "dLL_dense21_aa_vs_o1": -58.64,
+          "dLL_v3_o2_vs_o1": 87.79,
+          "dLL_v3_full_vs_o1": 61.52,
+          "dLL_v3_full_vs_two_pair_adj": -41.94,
+          "dLL_v3_full_vs_dense21_aa": 120.16,
+          "dLL_v3_o2_vs_dense21_aa": 146.43,
+          "dLL_dense21_syn_vs_o1": -59.09,
+          "dLL_v3_full_vs_dense21_syn": 120.61,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": -76.11,
+          "dLL_v5_o2_hybrid_vs_o1": -76.11,
+          "dLL_hybrid_vs_dense21_syn": -17.02,
+          "n_v5_o3_bperp_spikes": 1,
+          "dLL_v5_full_vs_o1": -100.2,
+          "dLL_v5_full_vs_dense21_aa": -41.56,
+          "dLL_v5_full_vs_dense21_syn": -41.11,
+          "dLL_v5_full_vs_v3_full": -161.72,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": -10.38,
+          "dLL_v3_full_vs_logloss_gbdt": 71.89,
+          "dLL_v5_full_vs_logloss_gbdt": -89.82,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": -351.71,
+          "dLL_v3_full_vs_logloss_mlp": 413.22,
+          "dLL_v5_full_vs_logloss_mlp": 251.5,
+          "sec": 58.5
+        },
+        {
+          "fold": 2,
+          "rho_hat": 0.0239,
+          "n_tr_sites": 106622,
+          "n_te_sites": 26586,
+          "dense21_cols": 8336,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 23.87,
+          "dLL_dense21_aa_vs_o1": -114.66,
+          "dLL_v3_o2_vs_o1": 96.43,
+          "dLL_v3_full_vs_o1": 96.47,
+          "dLL_v3_full_vs_two_pair_adj": 72.6,
+          "dLL_v3_full_vs_dense21_aa": 211.13,
+          "dLL_v3_o2_vs_dense21_aa": 211.09,
+          "dLL_dense21_syn_vs_o1": -114.56,
+          "dLL_v3_full_vs_dense21_syn": 211.03,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": -136.42,
+          "dLL_v5_o2_hybrid_vs_o1": -136.42,
+          "dLL_hybrid_vs_dense21_syn": -21.85,
+          "n_v5_o3_bperp_spikes": 0,
+          "dLL_v5_full_vs_o1": -147.47,
+          "dLL_v5_full_vs_dense21_aa": -32.81,
+          "dLL_v5_full_vs_dense21_syn": -32.91,
+          "dLL_v5_full_vs_v3_full": -243.94,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": -5.25,
+          "dLL_v3_full_vs_logloss_gbdt": 101.72,
+          "dLL_v5_full_vs_logloss_gbdt": -142.22,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": -252.35,
+          "dLL_v3_full_vs_logloss_mlp": 348.82,
+          "dLL_v5_full_vs_logloss_mlp": 104.88,
+          "sec": 41.6
+        },
+        {
+          "fold": 3,
+          "rho_hat": 0.0247,
+          "n_tr_sites": 105533,
+          "n_te_sites": 27675,
+          "dense21_cols": 8332,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": -16.79,
+          "dLL_dense21_aa_vs_o1": -103.34,
+          "dLL_v3_o2_vs_o1": 54.05,
+          "dLL_v3_full_vs_o1": 50.84,
+          "dLL_v3_full_vs_two_pair_adj": 67.62,
+          "dLL_v3_full_vs_dense21_aa": 154.17,
+          "dLL_v3_o2_vs_dense21_aa": 157.39,
+          "dLL_dense21_syn_vs_o1": -108.92,
+          "dLL_v3_full_vs_dense21_syn": 159.75,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": -126.35,
+          "dLL_v5_o2_hybrid_vs_o1": -126.35,
+          "dLL_hybrid_vs_dense21_syn": -17.44,
+          "n_v5_o3_bperp_spikes": 0,
+          "dLL_v5_full_vs_o1": -137.88,
+          "dLL_v5_full_vs_dense21_aa": -34.54,
+          "dLL_v5_full_vs_dense21_syn": -28.96,
+          "dLL_v5_full_vs_v3_full": -188.71,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": -10.1,
+          "dLL_v3_full_vs_logloss_gbdt": 60.93,
+          "dLL_v5_full_vs_logloss_gbdt": -127.78,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": -243.36,
+          "dLL_v3_full_vs_logloss_mlp": 294.19,
+          "dLL_v5_full_vs_logloss_mlp": 105.48,
+          "sec": 74.3
+        },
+        {
+          "fold": 4,
+          "rho_hat": 0.024,
+          "n_tr_sites": 106809,
+          "n_te_sites": 26399,
+          "dense21_cols": 8344,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 58.34,
+          "dLL_dense21_aa_vs_o1": -48.03,
+          "dLL_v3_o2_vs_o1": 92.84,
+          "dLL_v3_full_vs_o1": 88.98,
+          "dLL_v3_full_vs_two_pair_adj": 30.63,
+          "dLL_v3_full_vs_dense21_aa": 137.01,
+          "dLL_v3_o2_vs_dense21_aa": 140.87,
+          "dLL_dense21_syn_vs_o1": -49.92,
+          "dLL_v3_full_vs_dense21_syn": 138.9,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": -68.9,
+          "dLL_v5_o2_hybrid_vs_o1": -68.9,
+          "dLL_hybrid_vs_dense21_syn": -18.98,
+          "n_v5_o3_bperp_spikes": 0,
+          "dLL_v5_full_vs_o1": -74.03,
+          "dLL_v5_full_vs_dense21_aa": -26.0,
+          "dLL_v5_full_vs_dense21_syn": -24.11,
+          "dLL_v5_full_vs_v3_full": -163.01,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": -20.63,
+          "dLL_v3_full_vs_logloss_gbdt": 109.61,
+          "dLL_v5_full_vs_logloss_gbdt": -53.4,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": -241.64,
+          "dLL_v3_full_vs_logloss_mlp": 330.62,
+          "dLL_v5_full_vs_logloss_mlp": 167.61,
+          "sec": 42.0
+        }
+      ],
+      "summary": {
+        "total_dLL_two_pair_adj_vs_o1": 290.58,
+        "pos_folds_dLL_two_pair_adj_vs_o1": 4,
+        "total_dLL_dense21_aa_vs_o1": -384.38,
+        "pos_folds_dLL_dense21_aa_vs_o1": 0,
+        "total_dLL_dense21_syn_vs_o1": -396.1,
+        "pos_folds_dLL_dense21_syn_vs_o1": 0,
+        "total_dLL_v3_o2_vs_o1": 429.14,
+        "pos_folds_dLL_v3_o2_vs_o1": 5,
+        "total_dLL_v3_full_vs_o1": 396.01,
+        "pos_folds_dLL_v3_full_vs_o1": 5,
+        "total_dLL_v5_o2_hybrid_vs_o1": -481.38,
+        "pos_folds_dLL_v5_o2_hybrid_vs_o1": 0,
+        "total_dLL_v5_full_vs_o1": -542.82,
+        "pos_folds_dLL_v5_full_vs_o1": 0,
+        "total_dLL_logloss_gbdt_vs_o1": -59.86,
+        "pos_folds_dLL_logloss_gbdt_vs_o1": 0,
+        "total_dLL_logloss_mlp_vs_o1": -1279.35,
+        "pos_folds_dLL_logloss_mlp_vs_o1": 0
+      }
+    },
+    "d1_vs_d2": {
+      "n_sites": 142625,
+      "folds": [
+        {
+          "fold": 0,
+          "rho_hat": 0.0818,
+          "n_tr_sites": 114481,
+          "n_te_sites": 28144,
+          "dense21_cols": 8316,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 86.49,
+          "dLL_dense21_aa_vs_o1": 312.1,
+          "dLL_v3_o2_vs_o1": 217.08,
+          "dLL_v3_full_vs_o1": 224.44,
+          "dLL_v3_full_vs_two_pair_adj": 137.95,
+          "dLL_v3_full_vs_dense21_aa": -87.66,
+          "dLL_v3_o2_vs_dense21_aa": -95.02,
+          "dLL_dense21_syn_vs_o1": 302.85,
+          "dLL_v3_full_vs_dense21_syn": -78.4,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 297.07,
+          "dLL_v5_o2_hybrid_vs_o1": 297.07,
+          "dLL_hybrid_vs_dense21_syn": -5.78,
+          "n_v5_o3_bperp_spikes": 2,
+          "dLL_v5_full_vs_o1": 301.14,
+          "dLL_v5_full_vs_dense21_aa": -10.96,
+          "dLL_v5_full_vs_dense21_syn": -1.7,
+          "dLL_v5_full_vs_v3_full": 76.7,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 11.8,
+          "dLL_v3_full_vs_logloss_gbdt": 212.64,
+          "dLL_v5_full_vs_logloss_gbdt": 289.34,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 91.6,
+          "dLL_v3_full_vs_logloss_mlp": 132.85,
+          "dLL_v5_full_vs_logloss_mlp": 209.55,
+          "sec": 55.1
+        },
+        {
+          "fold": 1,
+          "rho_hat": 0.0819,
+          "n_tr_sites": 113527,
+          "n_te_sites": 29098,
+          "dense21_cols": 8311,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 128.8,
+          "dLL_dense21_aa_vs_o1": 272.79,
+          "dLL_v3_o2_vs_o1": 159.65,
+          "dLL_v3_full_vs_o1": 163.33,
+          "dLL_v3_full_vs_two_pair_adj": 34.53,
+          "dLL_v3_full_vs_dense21_aa": -109.46,
+          "dLL_v3_o2_vs_dense21_aa": -113.14,
+          "dLL_dense21_syn_vs_o1": 263.68,
+          "dLL_v3_full_vs_dense21_syn": -100.35,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 236.39,
+          "dLL_v5_o2_hybrid_vs_o1": 236.39,
+          "dLL_hybrid_vs_dense21_syn": -27.29,
+          "n_v5_o3_bperp_spikes": 1,
+          "dLL_v5_full_vs_o1": 233.73,
+          "dLL_v5_full_vs_dense21_aa": -39.06,
+          "dLL_v5_full_vs_dense21_syn": -29.95,
+          "dLL_v5_full_vs_v3_full": 70.4,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 18.59,
+          "dLL_v3_full_vs_logloss_gbdt": 144.74,
+          "dLL_v5_full_vs_logloss_gbdt": 215.14,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 35.81,
+          "dLL_v3_full_vs_logloss_mlp": 127.52,
+          "dLL_v5_full_vs_logloss_mlp": 197.92,
+          "sec": 61.6
+        },
+        {
+          "fold": 2,
+          "rho_hat": 0.0823,
+          "n_tr_sites": 114456,
+          "n_te_sites": 28169,
+          "dense21_cols": 8311,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 107.76,
+          "dLL_dense21_aa_vs_o1": 233.41,
+          "dLL_v3_o2_vs_o1": 138.58,
+          "dLL_v3_full_vs_o1": 124.78,
+          "dLL_v3_full_vs_two_pair_adj": 17.02,
+          "dLL_v3_full_vs_dense21_aa": -108.63,
+          "dLL_v3_o2_vs_dense21_aa": -94.83,
+          "dLL_dense21_syn_vs_o1": 222.12,
+          "dLL_v3_full_vs_dense21_syn": -97.34,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 196.59,
+          "dLL_v5_o2_hybrid_vs_o1": 196.59,
+          "dLL_hybrid_vs_dense21_syn": -25.53,
+          "n_v5_o3_bperp_spikes": 0,
+          "dLL_v5_full_vs_o1": 188.91,
+          "dLL_v5_full_vs_dense21_aa": -44.5,
+          "dLL_v5_full_vs_dense21_syn": -33.21,
+          "dLL_v5_full_vs_v3_full": 64.13,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 17.38,
+          "dLL_v3_full_vs_logloss_gbdt": 107.4,
+          "dLL_v5_full_vs_logloss_gbdt": 171.53,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": -35.33,
+          "dLL_v3_full_vs_logloss_mlp": 160.11,
+          "dLL_v5_full_vs_logloss_mlp": 224.24,
+          "sec": 71.0
+        },
+        {
+          "fold": 3,
+          "rho_hat": 0.0825,
+          "n_tr_sites": 113766,
+          "n_te_sites": 28859,
+          "dense21_cols": 8310,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 108.68,
+          "dLL_dense21_aa_vs_o1": 274.79,
+          "dLL_v3_o2_vs_o1": 161.64,
+          "dLL_v3_full_vs_o1": 158.06,
+          "dLL_v3_full_vs_two_pair_adj": 49.39,
+          "dLL_v3_full_vs_dense21_aa": -116.73,
+          "dLL_v3_o2_vs_dense21_aa": -113.15,
+          "dLL_dense21_syn_vs_o1": 260.05,
+          "dLL_v3_full_vs_dense21_syn": -101.98,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 223.31,
+          "dLL_v5_o2_hybrid_vs_o1": 223.31,
+          "dLL_hybrid_vs_dense21_syn": -36.73,
+          "n_v5_o3_bperp_spikes": 2,
+          "dLL_v5_full_vs_o1": 215.8,
+          "dLL_v5_full_vs_dense21_aa": -59.0,
+          "dLL_v5_full_vs_dense21_syn": -44.25,
+          "dLL_v5_full_vs_v3_full": 57.73,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 14.04,
+          "dLL_v3_full_vs_logloss_gbdt": 144.02,
+          "dLL_v5_full_vs_logloss_gbdt": 201.76,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": -77.42,
+          "dLL_v3_full_vs_logloss_mlp": 235.49,
+          "dLL_v5_full_vs_logloss_mlp": 293.22,
+          "sec": 63.9
+        },
+        {
+          "fold": 4,
+          "rho_hat": 0.0815,
+          "n_tr_sites": 114270,
+          "n_te_sites": 28355,
+          "dense21_cols": 8310,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 163.31,
+          "dLL_dense21_aa_vs_o1": 255.68,
+          "dLL_v3_o2_vs_o1": 174.19,
+          "dLL_v3_full_vs_o1": 163.51,
+          "dLL_v3_full_vs_two_pair_adj": 0.2,
+          "dLL_v3_full_vs_dense21_aa": -92.18,
+          "dLL_v3_o2_vs_dense21_aa": -81.5,
+          "dLL_dense21_syn_vs_o1": 258.04,
+          "dLL_v3_full_vs_dense21_syn": -94.53,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 241.34,
+          "dLL_v5_o2_hybrid_vs_o1": 241.34,
+          "dLL_hybrid_vs_dense21_syn": -16.69,
+          "n_v5_o3_bperp_spikes": 0,
+          "dLL_v5_full_vs_o1": 222.04,
+          "dLL_v5_full_vs_dense21_aa": -33.64,
+          "dLL_v5_full_vs_dense21_syn": -36.0,
+          "dLL_v5_full_vs_v3_full": 58.53,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 9.79,
+          "dLL_v3_full_vs_logloss_gbdt": 153.72,
+          "dLL_v5_full_vs_logloss_gbdt": 212.25,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 48.86,
+          "dLL_v3_full_vs_logloss_mlp": 114.64,
+          "dLL_v5_full_vs_logloss_mlp": 173.18,
+          "sec": 61.9
+        }
+      ],
+      "summary": {
+        "total_dLL_two_pair_adj_vs_o1": 595.04,
+        "pos_folds_dLL_two_pair_adj_vs_o1": 5,
+        "total_dLL_dense21_aa_vs_o1": 1348.77,
+        "pos_folds_dLL_dense21_aa_vs_o1": 5,
+        "total_dLL_dense21_syn_vs_o1": 1306.74,
+        "pos_folds_dLL_dense21_syn_vs_o1": 5,
+        "total_dLL_v3_o2_vs_o1": 851.14,
+        "pos_folds_dLL_v3_o2_vs_o1": 5,
+        "total_dLL_v3_full_vs_o1": 834.12,
+        "pos_folds_dLL_v3_full_vs_o1": 5,
+        "total_dLL_v5_o2_hybrid_vs_o1": 1194.7,
+        "pos_folds_dLL_v5_o2_hybrid_vs_o1": 5,
+        "total_dLL_v5_full_vs_o1": 1161.62,
+        "pos_folds_dLL_v5_full_vs_o1": 5,
+        "total_dLL_logloss_gbdt_vs_o1": 71.6,
+        "pos_folds_dLL_logloss_gbdt_vs_o1": 5,
+        "total_dLL_logloss_mlp_vs_o1": 63.52,
+        "pos_folds_dLL_logloss_mlp_vs_o1": 3
+      }
+    },
+    "Swapped_d1WT2_vs_WT1d2": {
+      "n_sites": 173239,
+      "folds": [
+        {
+          "fold": 0,
+          "rho_hat": 0.0366,
+          "n_tr_sites": 138927,
+          "n_te_sites": 34312,
+          "dense21_cols": 8363,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 328.03,
+          "dLL_dense21_aa_vs_o1": 644.64,
+          "dLL_v3_o2_vs_o1": 490.03,
+          "dLL_v3_full_vs_o1": 517.55,
+          "dLL_v3_full_vs_two_pair_adj": 189.51,
+          "dLL_v3_full_vs_dense21_aa": -127.09,
+          "dLL_v3_o2_vs_dense21_aa": -154.61,
+          "dLL_dense21_syn_vs_o1": 641.96,
+          "dLL_v3_full_vs_dense21_syn": -124.41,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 646.96,
+          "dLL_v5_o2_hybrid_vs_o1": 646.96,
+          "dLL_hybrid_vs_dense21_syn": 5.0,
+          "n_v5_o3_bperp_spikes": 6,
+          "dLL_v5_full_vs_o1": 669.25,
+          "dLL_v5_full_vs_dense21_aa": 24.61,
+          "dLL_v5_full_vs_dense21_syn": 27.29,
+          "dLL_v5_full_vs_v3_full": 151.71,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 167.53,
+          "dLL_v3_full_vs_logloss_gbdt": 350.02,
+          "dLL_v5_full_vs_logloss_gbdt": 501.73,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 389.39,
+          "dLL_v3_full_vs_logloss_mlp": 128.16,
+          "dLL_v5_full_vs_logloss_mlp": 279.86,
+          "sec": 73.5
+        },
+        {
+          "fold": 1,
+          "rho_hat": 0.0369,
+          "n_tr_sites": 138680,
+          "n_te_sites": 34559,
+          "dense21_cols": 8361,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 309.49,
+          "dLL_dense21_aa_vs_o1": 557.6,
+          "dLL_v3_o2_vs_o1": 422.41,
+          "dLL_v3_full_vs_o1": 462.55,
+          "dLL_v3_full_vs_two_pair_adj": 153.06,
+          "dLL_v3_full_vs_dense21_aa": -95.06,
+          "dLL_v3_o2_vs_dense21_aa": -135.19,
+          "dLL_dense21_syn_vs_o1": 550.35,
+          "dLL_v3_full_vs_dense21_syn": -87.8,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 534.85,
+          "dLL_v5_o2_hybrid_vs_o1": 534.85,
+          "dLL_hybrid_vs_dense21_syn": -15.5,
+          "n_v5_o3_bperp_spikes": 4,
+          "dLL_v5_full_vs_o1": 557.95,
+          "dLL_v5_full_vs_dense21_aa": 0.35,
+          "dLL_v5_full_vs_dense21_syn": 7.61,
+          "dLL_v5_full_vs_v3_full": 95.4,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 178.2,
+          "dLL_v3_full_vs_logloss_gbdt": 284.35,
+          "dLL_v5_full_vs_logloss_gbdt": 379.75,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 313.36,
+          "dLL_v3_full_vs_logloss_mlp": 149.18,
+          "dLL_v5_full_vs_logloss_mlp": 244.59,
+          "sec": 91.9
+        },
+        {
+          "fold": 2,
+          "rho_hat": 0.0375,
+          "n_tr_sites": 138801,
+          "n_te_sites": 34438,
+          "dense21_cols": 8363,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 281.45,
+          "dLL_dense21_aa_vs_o1": 497.89,
+          "dLL_v3_o2_vs_o1": 396.75,
+          "dLL_v3_full_vs_o1": 408.92,
+          "dLL_v3_full_vs_two_pair_adj": 127.47,
+          "dLL_v3_full_vs_dense21_aa": -88.97,
+          "dLL_v3_o2_vs_dense21_aa": -101.14,
+          "dLL_dense21_syn_vs_o1": 500.93,
+          "dLL_v3_full_vs_dense21_syn": -92.01,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 496.19,
+          "dLL_v5_o2_hybrid_vs_o1": 496.19,
+          "dLL_hybrid_vs_dense21_syn": -4.74,
+          "n_v5_o3_bperp_spikes": 3,
+          "dLL_v5_full_vs_o1": 517.84,
+          "dLL_v5_full_vs_dense21_aa": 19.95,
+          "dLL_v5_full_vs_dense21_syn": 16.91,
+          "dLL_v5_full_vs_v3_full": 108.92,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 87.19,
+          "dLL_v3_full_vs_logloss_gbdt": 321.72,
+          "dLL_v5_full_vs_logloss_gbdt": 430.65,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 206.76,
+          "dLL_v3_full_vs_logloss_mlp": 202.16,
+          "dLL_v5_full_vs_logloss_mlp": 311.08,
+          "sec": 95.4
+        },
+        {
+          "fold": 3,
+          "rho_hat": 0.0375,
+          "n_tr_sites": 137989,
+          "n_te_sites": 35250,
+          "dense21_cols": 8358,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 281.71,
+          "dLL_dense21_aa_vs_o1": 591.9,
+          "dLL_v3_o2_vs_o1": 457.32,
+          "dLL_v3_full_vs_o1": 470.61,
+          "dLL_v3_full_vs_two_pair_adj": 188.9,
+          "dLL_v3_full_vs_dense21_aa": -121.29,
+          "dLL_v3_o2_vs_dense21_aa": -134.58,
+          "dLL_dense21_syn_vs_o1": 576.11,
+          "dLL_v3_full_vs_dense21_syn": -105.5,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 574.21,
+          "dLL_v5_o2_hybrid_vs_o1": 574.21,
+          "dLL_hybrid_vs_dense21_syn": -1.9,
+          "n_v5_o3_bperp_spikes": 4,
+          "dLL_v5_full_vs_o1": 590.71,
+          "dLL_v5_full_vs_dense21_aa": -1.19,
+          "dLL_v5_full_vs_dense21_syn": 14.59,
+          "dLL_v5_full_vs_v3_full": 120.09,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 154.9,
+          "dLL_v3_full_vs_logloss_gbdt": 315.71,
+          "dLL_v5_full_vs_logloss_gbdt": 435.81,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 241.29,
+          "dLL_v3_full_vs_logloss_mlp": 229.33,
+          "dLL_v5_full_vs_logloss_mlp": 349.42,
+          "sec": 85.7
+        },
+        {
+          "fold": 4,
+          "rho_hat": 0.0366,
+          "n_tr_sites": 138559,
+          "n_te_sites": 34680,
+          "dense21_cols": 8360,
+          "tuned_ridge_o2": 400.0,
+          "dLL_two_pair_adj_vs_o1": 345.35,
+          "dLL_dense21_aa_vs_o1": 546.35,
+          "dLL_v3_o2_vs_o1": 446.81,
+          "dLL_v3_full_vs_o1": 481.69,
+          "dLL_v3_full_vs_two_pair_adj": 136.33,
+          "dLL_v3_full_vs_dense21_aa": -64.67,
+          "dLL_v3_o2_vs_dense21_aa": -99.54,
+          "dLL_dense21_syn_vs_o1": 540.03,
+          "dLL_v3_full_vs_dense21_syn": -58.34,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 520.98,
+          "dLL_v5_o2_hybrid_vs_o1": 520.98,
+          "dLL_hybrid_vs_dense21_syn": -19.05,
+          "n_v5_o3_bperp_spikes": 4,
+          "dLL_v5_full_vs_o1": 534.92,
+          "dLL_v5_full_vs_dense21_aa": -11.43,
+          "dLL_v5_full_vs_dense21_syn": -5.11,
+          "dLL_v5_full_vs_v3_full": 53.23,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 107.51,
+          "dLL_v3_full_vs_logloss_gbdt": 374.18,
+          "dLL_v5_full_vs_logloss_gbdt": 427.41,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 278.16,
+          "dLL_v3_full_vs_logloss_mlp": 203.52,
+          "dLL_v5_full_vs_logloss_mlp": 256.76,
+          "sec": 81.7
+        }
+      ],
+      "summary": {
+        "total_dLL_two_pair_adj_vs_o1": 1546.03,
+        "pos_folds_dLL_two_pair_adj_vs_o1": 5,
+        "total_dLL_dense21_aa_vs_o1": 2838.38,
+        "pos_folds_dLL_dense21_aa_vs_o1": 5,
+        "total_dLL_dense21_syn_vs_o1": 2809.38,
+        "pos_folds_dLL_dense21_syn_vs_o1": 5,
+        "total_dLL_v3_o2_vs_o1": 2213.32,
+        "pos_folds_dLL_v3_o2_vs_o1": 5,
+        "total_dLL_v3_full_vs_o1": 2341.32,
+        "pos_folds_dLL_v3_full_vs_o1": 5,
+        "total_dLL_v5_o2_hybrid_vs_o1": 2773.19,
+        "pos_folds_dLL_v5_o2_hybrid_vs_o1": 5,
+        "total_dLL_v5_full_vs_o1": 2870.67,
+        "pos_folds_dLL_v5_full_vs_o1": 5,
+        "total_dLL_logloss_gbdt_vs_o1": 695.33,
+        "pos_folds_dLL_logloss_gbdt_vs_o1": 5,
+        "total_dLL_logloss_mlp_vs_o1": 1428.96,
+        "pos_folds_dLL_logloss_mlp_vs_o1": 5
+      }
+    }
+  },
+  "partC_uncapped_o3_tests": {
+    "eIF5Ad_vs_WT_EPA": {
+      "triad": [
+        -2,
+        -1,
+        0
+      ],
+      "rho_hat": 0.09447253871284261,
+      "n_nuis_cols": 1616,
+      "n_face_cells_per_face": [
+        398,
+        399,
+        399
+      ],
+      "n_active_tri_cells": 4410,
+      "t_harm_64df": 413.14,
+      "p_harm_64df": 0.0025,
+      "t_skat_1df": 48072.36,
+      "p_skat_1df": 0.0025,
+      "p_omnibus": 0.005,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "G-D-L",
+          "z_gene": 7.29,
+          "z2": 53.18
+        },
+        {
+          "motif": "L-P-G",
+          "z_gene": 6.99,
+          "z2": 48.83
+        },
+        {
+          "motif": "D-S-K",
+          "z_gene": 6.5,
+          "z2": 42.19
+        },
+        {
+          "motif": "V-P-T",
+          "z_gene": -6.4,
+          "z2": 40.93
+        },
+        {
+          "motif": "D-P-P",
+          "z_gene": -6.3,
+          "z2": 39.72
+        },
+        {
+          "motif": "K-K-G",
+          "z_gene": 5.95,
+          "z2": 35.42
+        },
+        {
+          "motif": "G-D-T",
+          "z_gene": -5.95,
+          "z2": 35.42
+        },
+        {
+          "motif": "L-P-A",
+          "z_gene": 5.79,
+          "z2": 33.55
+        }
+      ]
+    },
+    "eIF5Ad_vs_WT_EEP": {
+      "triad": [
+        -3,
+        -2,
+        -1
+      ],
+      "rho_hat": 0.09447253871284261,
+      "n_nuis_cols": 1616,
+      "n_face_cells_per_face": [
+        399,
+        398,
+        399
+      ],
+      "n_active_tri_cells": 4440,
+      "t_harm_64df": 311.95,
+      "p_harm_64df": 0.0025,
+      "t_skat_1df": 11466.43,
+      "p_skat_1df": 0.0025,
+      "p_omnibus": 0.005,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "K-P-G",
+          "z_gene": -6.41,
+          "z2": 41.1
+        },
+        {
+          "motif": "D-P-D",
+          "z_gene": -6.16,
+          "z2": 37.97
+        },
+        {
+          "motif": "D-P-G",
+          "z_gene": -5.2,
+          "z2": 27.0
+        },
+        {
+          "motif": "I-P-G",
+          "z_gene": 4.96,
+          "z2": 24.63
+        },
+        {
+          "motif": "R-K-F",
+          "z_gene": 4.18,
+          "z2": 17.51
+        },
+        {
+          "motif": "T-H-P",
+          "z_gene": 4.18,
+          "z2": 17.48
+        },
+        {
+          "motif": "E-P-D",
+          "z_gene": -4.11,
+          "z2": 16.85
+        },
+        {
+          "motif": "L-P-D",
+          "z_gene": 3.99,
+          "z2": 15.94
+        }
+      ]
+    },
+    "null_WT1_vs_WT2_EPA": {
+      "triad": [
+        -2,
+        -1,
+        0
+      ],
+      "rho_hat": 0.024096010004979497,
+      "n_nuis_cols": 1610,
+      "n_face_cells_per_face": [
+        396,
+        396,
+        398
+      ],
+      "n_active_tri_cells": 3293,
+      "t_harm_64df": 77.6,
+      "p_harm_64df": 0.0831,
+      "t_skat_1df": 2139.51,
+      "p_skat_1df": 0.0399,
+      "p_omnibus": 0.0797,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "L-E-V",
+          "z_gene": -4.09,
+          "z2": 16.72
+        },
+        {
+          "motif": "A-K-N",
+          "z_gene": -3.76,
+          "z2": 14.1
+        },
+        {
+          "motif": "S-G-L",
+          "z_gene": 3.63,
+          "z2": 13.17
+        },
+        {
+          "motif": "K-R-S",
+          "z_gene": -3.62,
+          "z2": 13.07
+        },
+        {
+          "motif": "Y-G-D",
+          "z_gene": 3.4,
+          "z2": 11.56
+        },
+        {
+          "motif": "E-V-R",
+          "z_gene": 3.32,
+          "z2": 10.99
+        },
+        {
+          "motif": "A-A-R",
+          "z_gene": -3.3,
+          "z2": 10.91
+        },
+        {
+          "motif": "A-G-S",
+          "z_gene": -3.19,
+          "z2": 10.19
+        }
+      ]
+    },
+    "null_d1_vs_d2_EPA": {
+      "triad": [
+        -2,
+        -1,
+        0
+      ],
+      "rho_hat": 0.08194736700293102,
+      "n_nuis_cols": 1604,
+      "n_face_cells_per_face": [
+        395,
+        392,
+        397
+      ],
+      "n_active_tri_cells": 3072,
+      "t_harm_64df": 107.02,
+      "p_harm_64df": 0.0033,
+      "t_skat_1df": 2512.18,
+      "p_skat_1df": 0.0166,
+      "p_omnibus": 0.0066,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "D-A-D",
+          "z_gene": -4.31,
+          "z2": 18.58
+        },
+        {
+          "motif": "P-P-D",
+          "z_gene": 4.18,
+          "z2": 17.48
+        },
+        {
+          "motif": "N-D-K",
+          "z_gene": 3.54,
+          "z2": 12.53
+        },
+        {
+          "motif": "T-L-K",
+          "z_gene": -3.54,
+          "z2": 12.52
+        },
+        {
+          "motif": "S-A-G",
+          "z_gene": 3.51,
+          "z2": 12.34
+        },
+        {
+          "motif": "T-T-P",
+          "z_gene": -3.34,
+          "z2": 11.18
+        },
+        {
+          "motif": "T-Y-S",
+          "z_gene": -3.26,
+          "z2": 10.63
+        },
+        {
+          "motif": "D-R-G",
+          "z_gene": -3.26,
+          "z2": 10.6
+        }
+      ]
+    },
+    "null_Swapped_d1WT2_vs_WT1d2_EPA": {
+      "triad": [
+        -2,
+        -1,
+        0
+      ],
+      "rho_hat": 0.0369142650460066,
+      "n_nuis_cols": 1614,
+      "n_face_cells_per_face": [
+        397,
+        399,
+        398
+      ],
+      "n_active_tri_cells": 3745,
+      "t_harm_64df": 220.11,
+      "p_harm_64df": 0.0033,
+      "t_skat_1df": 8399.61,
+      "p_skat_1df": 0.0033,
+      "p_omnibus": 0.0066,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "R-I-N",
+          "z_gene": -5.06,
+          "z2": 25.65
+        },
+        {
+          "motif": "D-F-P",
+          "z_gene": 4.84,
+          "z2": 23.39
+        },
+        {
+          "motif": "G-F-L",
+          "z_gene": 4.74,
+          "z2": 22.43
+        },
+        {
+          "motif": "G-D-L",
+          "z_gene": 4.52,
+          "z2": 20.45
+        },
+        {
+          "motif": "D-A-D",
+          "z_gene": -4.3,
+          "z2": 18.49
+        },
+        {
+          "motif": "K-F-E",
+          "z_gene": 4.24,
+          "z2": 18.0
+        },
+        {
+          "motif": "P-D-D",
+          "z_gene": -4.22,
+          "z2": 17.81
+        },
+        {
+          "motif": "V-P-K",
+          "z_gene": 4.15,
+          "z2": 17.26
+        }
+      ]
+    }
+  },
+  "partD1_cross_batch_cv": {
+    "B1_to_B2": {
+      "folds": [
+        {
+          "fold": 0,
+          "rho_hat": 0.0786,
+          "n_tr_sites": 137148,
+          "n_te_sites": 27092,
+          "dense21_cols": 8362,
+          "tuned_ridge_o2": 200.0,
+          "dLL_two_pair_adj_vs_o1": 922.6,
+          "dLL_dense21_aa_vs_o1": 1880.39,
+          "dLL_v3_o2_vs_o1": 1512.12,
+          "dLL_v3_full_vs_o1": 1676.88,
+          "dLL_v3_full_vs_two_pair_adj": 754.29,
+          "dLL_v3_full_vs_dense21_aa": -203.5,
+          "dLL_v3_o2_vs_dense21_aa": -368.27,
+          "dLL_dense21_syn_vs_o1": 1880.07,
+          "dLL_v3_full_vs_dense21_syn": -203.19,
+          "n_uncapped_o3_bperp_spikes": 42,
+          "dLL_uncapped_o3harm_over_uncapped_o2": 76.91,
+          "dLL_uncapped_o3bperp_over_o3harm": -10.58,
+          "dLL_uncapped_o3total_over_uncapped_o2": 66.33,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 1870.06,
+          "dLL_v5_o2_hybrid_vs_o1": 1870.06,
+          "dLL_hybrid_vs_dense21_syn": -10.01,
+          "n_v5_o3_bperp_spikes": 37,
+          "dLL_v5_full_vs_o1": 1944.03,
+          "dLL_v5_full_vs_dense21_aa": 63.64,
+          "dLL_v5_full_vs_dense21_syn": 63.96,
+          "dLL_v5_full_vs_v3_full": 267.15,
+          "tuned_gbdt_cfg": [
+            6,
+            5.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 1216.16,
+          "dLL_v3_full_vs_logloss_gbdt": 460.73,
+          "dLL_v5_full_vs_logloss_gbdt": 727.87,
+          "tuned_mlp_cfg": [
+            [
+              256,
+              128
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 1902.6,
+          "dLL_v3_full_vs_logloss_mlp": -225.71,
+          "dLL_v5_full_vs_logloss_mlp": 41.43,
+          "sec": 120.0
+        },
+        {
+          "fold": 1,
+          "rho_hat": 0.0776,
+          "n_tr_sites": 136935,
+          "n_te_sites": 27972,
+          "dense21_cols": 8358,
+          "tuned_ridge_o2": 200.0,
+          "dLL_two_pair_adj_vs_o1": 1096.61,
+          "dLL_dense21_aa_vs_o1": 2083.77,
+          "dLL_v3_o2_vs_o1": 1676.14,
+          "dLL_v3_full_vs_o1": 1906.78,
+          "dLL_v3_full_vs_two_pair_adj": 810.17,
+          "dLL_v3_full_vs_dense21_aa": -176.99,
+          "dLL_v3_o2_vs_dense21_aa": -407.63,
+          "dLL_dense21_syn_vs_o1": 2077.51,
+          "dLL_v3_full_vs_dense21_syn": -170.73,
+          "n_uncapped_o3_bperp_spikes": 46,
+          "dLL_uncapped_o3harm_over_uncapped_o2": 110.34,
+          "dLL_uncapped_o3bperp_over_o3harm": 42.63,
+          "dLL_uncapped_o3total_over_uncapped_o2": 152.97,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 2048.93,
+          "dLL_v5_o2_hybrid_vs_o1": 2048.93,
+          "dLL_hybrid_vs_dense21_syn": -28.58,
+          "n_v5_o3_bperp_spikes": 42,
+          "dLL_v5_full_vs_o1": 2200.37,
+          "dLL_v5_full_vs_dense21_aa": 116.6,
+          "dLL_v5_full_vs_dense21_syn": 122.87,
+          "dLL_v5_full_vs_v3_full": 293.59,
+          "tuned_gbdt_cfg": [
+            6,
+            5.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 1421.01,
+          "dLL_v3_full_vs_logloss_gbdt": 485.77,
+          "dLL_v5_full_vs_logloss_gbdt": 779.36,
+          "tuned_mlp_cfg": [
+            [
+              128,
+              64
+            ],
+            0.0001
+          ],
+          "dLL_logloss_mlp_vs_o1": 1957.05,
+          "dLL_v3_full_vs_logloss_mlp": -50.27,
+          "dLL_v5_full_vs_logloss_mlp": 243.33,
+          "sec": 91.0
+        },
+        {
+          "fold": 2,
+          "rho_hat": 0.0778,
+          "n_tr_sites": 137048,
+          "n_te_sites": 27875,
+          "dense21_cols": 8362,
+          "tuned_ridge_o2": 200.0,
+          "dLL_two_pair_adj_vs_o1": 1092.34,
+          "dLL_dense21_aa_vs_o1": 2050.02,
+          "dLL_v3_o2_vs_o1": 1567.33,
+          "dLL_v3_full_vs_o1": 1743.96,
+          "dLL_v3_full_vs_two_pair_adj": 651.61,
+          "dLL_v3_full_vs_dense21_aa": -306.06,
+          "dLL_v3_o2_vs_dense21_aa": -482.69,
+          "dLL_dense21_syn_vs_o1": 2025.21,
+          "dLL_v3_full_vs_dense21_syn": -281.25,
+          "n_uncapped_o3_bperp_spikes": 48,
+          "dLL_uncapped_o3harm_over_uncapped_o2": 41.4,
+          "dLL_uncapped_o3bperp_over_o3harm": 41.21,
+          "dLL_uncapped_o3total_over_uncapped_o2": 82.61,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 2014.65,
+          "dLL_v5_o2_hybrid_vs_o1": 2014.65,
+          "dLL_hybrid_vs_dense21_syn": -10.55,
+          "n_v5_o3_bperp_spikes": 41,
+          "dLL_v5_full_vs_o1": 2080.91,
+          "dLL_v5_full_vs_dense21_aa": 30.9,
+          "dLL_v5_full_vs_dense21_syn": 55.71,
+          "dLL_v5_full_vs_v3_full": 336.96,
+          "tuned_gbdt_cfg": [
+            6,
+            5.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 1338.58,
+          "dLL_v3_full_vs_logloss_gbdt": 405.38,
+          "dLL_v5_full_vs_logloss_gbdt": 742.33,
+          "tuned_mlp_cfg": [
+            [
+              256,
+              128
+            ],
+            0.0001
+          ],
+          "dLL_logloss_mlp_vs_o1": 2009.2,
+          "dLL_v3_full_vs_logloss_mlp": -265.24,
+          "dLL_v5_full_vs_logloss_mlp": 71.72,
+          "sec": 115.4
+        },
+        {
+          "fold": 3,
+          "rho_hat": 0.0793,
+          "n_tr_sites": 136261,
+          "n_te_sites": 28601,
+          "dense21_cols": 8357,
+          "tuned_ridge_o2": 200.0,
+          "dLL_two_pair_adj_vs_o1": 1022.8,
+          "dLL_dense21_aa_vs_o1": 2011.96,
+          "dLL_v3_o2_vs_o1": 1610.28,
+          "dLL_v3_full_vs_o1": 1805.85,
+          "dLL_v3_full_vs_two_pair_adj": 783.05,
+          "dLL_v3_full_vs_dense21_aa": -206.11,
+          "dLL_v3_o2_vs_dense21_aa": -401.68,
+          "dLL_dense21_syn_vs_o1": 2008.79,
+          "dLL_v3_full_vs_dense21_syn": -202.94,
+          "n_uncapped_o3_bperp_spikes": 47,
+          "dLL_uncapped_o3harm_over_uncapped_o2": 35.89,
+          "dLL_uncapped_o3bperp_over_o3harm": 54.61,
+          "dLL_uncapped_o3total_over_uncapped_o2": 90.5,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 2028.93,
+          "dLL_v5_o2_hybrid_vs_o1": 2028.93,
+          "dLL_hybrid_vs_dense21_syn": 20.14,
+          "n_v5_o3_bperp_spikes": 40,
+          "dLL_v5_full_vs_o1": 2115.71,
+          "dLL_v5_full_vs_dense21_aa": 103.75,
+          "dLL_v5_full_vs_dense21_syn": 106.92,
+          "dLL_v5_full_vs_v3_full": 309.86,
+          "tuned_gbdt_cfg": [
+            6,
+            5.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 1322.76,
+          "dLL_v3_full_vs_logloss_gbdt": 483.08,
+          "dLL_v5_full_vs_logloss_gbdt": 792.95,
+          "tuned_mlp_cfg": [
+            [
+              256,
+              128
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 1700.56,
+          "dLL_v3_full_vs_logloss_mlp": 105.29,
+          "dLL_v5_full_vs_logloss_mlp": 415.15,
+          "sec": 114.1
+        },
+        {
+          "fold": 4,
+          "rho_hat": 0.0782,
+          "n_tr_sites": 136804,
+          "n_te_sites": 27203,
+          "dense21_cols": 8358,
+          "tuned_ridge_o2": 200.0,
+          "dLL_two_pair_adj_vs_o1": 1076.35,
+          "dLL_dense21_aa_vs_o1": 1987.38,
+          "dLL_v3_o2_vs_o1": 1623.39,
+          "dLL_v3_full_vs_o1": 1882.98,
+          "dLL_v3_full_vs_two_pair_adj": 806.62,
+          "dLL_v3_full_vs_dense21_aa": -104.4,
+          "dLL_v3_o2_vs_dense21_aa": -363.99,
+          "dLL_dense21_syn_vs_o1": 1980.61,
+          "dLL_v3_full_vs_dense21_syn": -97.63,
+          "n_uncapped_o3_bperp_spikes": 38,
+          "dLL_uncapped_o3harm_over_uncapped_o2": 88.53,
+          "dLL_uncapped_o3bperp_over_o3harm": 65.61,
+          "dLL_uncapped_o3total_over_uncapped_o2": 154.14,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 1971.73,
+          "dLL_v5_o2_hybrid_vs_o1": 1971.73,
+          "dLL_hybrid_vs_dense21_syn": -8.88,
+          "n_v5_o3_bperp_spikes": 33,
+          "dLL_v5_full_vs_o1": 2112.48,
+          "dLL_v5_full_vs_dense21_aa": 125.11,
+          "dLL_v5_full_vs_dense21_syn": 131.87,
+          "dLL_v5_full_vs_v3_full": 229.51,
+          "tuned_gbdt_cfg": [
+            6,
+            5.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 1462.3,
+          "dLL_v3_full_vs_logloss_gbdt": 420.68,
+          "dLL_v5_full_vs_logloss_gbdt": 650.18,
+          "tuned_mlp_cfg": [
+            [
+              256,
+              128
+            ],
+            0.0001
+          ],
+          "dLL_logloss_mlp_vs_o1": 2044.85,
+          "dLL_v3_full_vs_logloss_mlp": -161.87,
+          "dLL_v5_full_vs_logloss_mlp": 67.64,
+          "sec": 110.9
+        }
+      ],
+      "summary": {
+        "total_dLL_two_pair_adj_vs_o1": 5210.7,
+        "pos_folds_dLL_two_pair_adj_vs_o1": 5,
+        "total_dLL_dense21_aa_vs_o1": 10013.52,
+        "pos_folds_dLL_dense21_aa_vs_o1": 5,
+        "total_dLL_dense21_syn_vs_o1": 9972.19,
+        "pos_folds_dLL_dense21_syn_vs_o1": 5,
+        "total_dLL_v3_o2_vs_o1": 7989.26,
+        "pos_folds_dLL_v3_o2_vs_o1": 5,
+        "total_dLL_v3_full_vs_o1": 9016.45,
+        "pos_folds_dLL_v3_full_vs_o1": 5,
+        "total_dLL_v3_full_vs_two_pair_adj": 3805.74,
+        "pos_folds_dLL_v3_full_vs_two_pair_adj": 5,
+        "total_dLL_v3_full_vs_dense21_aa": -997.06,
+        "pos_folds_dLL_v3_full_vs_dense21_aa": 0,
+        "total_dLL_v3_o2_vs_dense21_aa": -2024.26,
+        "pos_folds_dLL_v3_o2_vs_dense21_aa": 0,
+        "total_dLL_v3_full_vs_dense21_syn": -955.74,
+        "pos_folds_dLL_v3_full_vs_dense21_syn": 0,
+        "total_dLL_uncapped_o3harm_over_uncapped_o2": 353.07,
+        "pos_folds_dLL_uncapped_o3harm_over_uncapped_o2": 5,
+        "total_dLL_uncapped_o3bperp_over_o3harm": 193.48,
+        "pos_folds_dLL_uncapped_o3bperp_over_o3harm": 4,
+        "total_dLL_uncapped_o3total_over_uncapped_o2": 546.55,
+        "pos_folds_dLL_uncapped_o3total_over_uncapped_o2": 5,
+        "total_dLL_hybrid_harm_plus_dense21_vs_o1": 9934.3,
+        "pos_folds_dLL_hybrid_harm_plus_dense21_vs_o1": 5,
+        "total_dLL_v5_o2_hybrid_vs_o1": 9934.3,
+        "pos_folds_dLL_v5_o2_hybrid_vs_o1": 5,
+        "total_dLL_hybrid_vs_dense21_syn": -37.88,
+        "pos_folds_dLL_hybrid_vs_dense21_syn": 1,
+        "total_dLL_v5_full_vs_o1": 10453.5,
+        "pos_folds_dLL_v5_full_vs_o1": 5,
+        "total_dLL_v5_full_vs_dense21_aa": 440.0,
+        "pos_folds_dLL_v5_full_vs_dense21_aa": 5,
+        "total_dLL_v5_full_vs_dense21_syn": 481.33,
+        "pos_folds_dLL_v5_full_vs_dense21_syn": 5,
+        "total_dLL_v5_full_vs_v3_full": 1437.07,
+        "pos_folds_dLL_v5_full_vs_v3_full": 5,
+        "total_dLL_v5_full_vs_logloss_gbdt": 3692.69,
+        "pos_folds_dLL_v5_full_vs_logloss_gbdt": 5,
+        "total_dLL_v5_full_vs_logloss_mlp": 839.27,
+        "pos_folds_dLL_v5_full_vs_logloss_mlp": 5,
+        "total_dLL_logloss_gbdt_vs_o1": 6760.81,
+        "pos_folds_dLL_logloss_gbdt_vs_o1": 5,
+        "total_dLL_v3_full_vs_logloss_gbdt": 2255.64,
+        "pos_folds_dLL_v3_full_vs_logloss_gbdt": 5,
+        "total_dLL_logloss_mlp_vs_o1": 9614.26,
+        "pos_folds_dLL_logloss_mlp_vs_o1": 5,
+        "total_dLL_v3_full_vs_logloss_mlp": -597.8,
+        "pos_folds_dLL_v3_full_vs_logloss_mlp": 1
+      }
+    },
+    "B2_to_B1": {
+      "folds": [
+        {
+          "fold": 0,
+          "rho_hat": 0.1194,
+          "n_tr_sites": 111651,
+          "n_te_sites": 33901,
+          "dense21_cols": 8339,
+          "tuned_ridge_o2": 200.0,
+          "dLL_two_pair_adj_vs_o1": 817.1,
+          "dLL_dense21_aa_vs_o1": 1682.03,
+          "dLL_v3_o2_vs_o1": 1378.53,
+          "dLL_v3_full_vs_o1": 1485.92,
+          "dLL_v3_full_vs_two_pair_adj": 668.83,
+          "dLL_v3_full_vs_dense21_aa": -196.11,
+          "dLL_v3_o2_vs_dense21_aa": -303.5,
+          "dLL_dense21_syn_vs_o1": 1666.53,
+          "dLL_v3_full_vs_dense21_syn": -180.61,
+          "n_uncapped_o3_bperp_spikes": 28,
+          "dLL_uncapped_o3harm_over_uncapped_o2": 38.46,
+          "dLL_uncapped_o3bperp_over_o3harm": 32.92,
+          "dLL_uncapped_o3total_over_uncapped_o2": 71.38,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 1648.05,
+          "dLL_v5_o2_hybrid_vs_o1": 1648.05,
+          "dLL_hybrid_vs_dense21_syn": -18.48,
+          "n_v5_o3_bperp_spikes": 21,
+          "dLL_v5_full_vs_o1": 1718.25,
+          "dLL_v5_full_vs_dense21_aa": 36.22,
+          "dLL_v5_full_vs_dense21_syn": 51.72,
+          "dLL_v5_full_vs_v3_full": 232.33,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 765.83,
+          "dLL_v3_full_vs_logloss_gbdt": 720.09,
+          "dLL_v5_full_vs_logloss_gbdt": 952.42,
+          "tuned_mlp_cfg": [
+            [
+              256,
+              128
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 1252.72,
+          "dLL_v3_full_vs_logloss_mlp": 233.2,
+          "dLL_v5_full_vs_logloss_mlp": 465.53,
+          "sec": 78.7
+        },
+        {
+          "fold": 1,
+          "rho_hat": 0.1164,
+          "n_tr_sites": 110771,
+          "n_te_sites": 34114,
+          "dense21_cols": 8326,
+          "tuned_ridge_o2": 200.0,
+          "dLL_two_pair_adj_vs_o1": 930.04,
+          "dLL_dense21_aa_vs_o1": 1624.63,
+          "dLL_v3_o2_vs_o1": 1233.02,
+          "dLL_v3_full_vs_o1": 1353.35,
+          "dLL_v3_full_vs_two_pair_adj": 423.31,
+          "dLL_v3_full_vs_dense21_aa": -271.28,
+          "dLL_v3_o2_vs_dense21_aa": -391.61,
+          "dLL_dense21_syn_vs_o1": 1623.62,
+          "dLL_v3_full_vs_dense21_syn": -270.27,
+          "n_uncapped_o3_bperp_spikes": 28,
+          "dLL_uncapped_o3harm_over_uncapped_o2": 35.37,
+          "dLL_uncapped_o3bperp_over_o3harm": 26.42,
+          "dLL_uncapped_o3total_over_uncapped_o2": 61.79,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 1610.87,
+          "dLL_v5_o2_hybrid_vs_o1": 1610.87,
+          "dLL_hybrid_vs_dense21_syn": -12.75,
+          "n_v5_o3_bperp_spikes": 25,
+          "dLL_v5_full_vs_o1": 1674.17,
+          "dLL_v5_full_vs_dense21_aa": 49.54,
+          "dLL_v5_full_vs_dense21_syn": 50.55,
+          "dLL_v5_full_vs_v3_full": 320.82,
+          "tuned_gbdt_cfg": [
+            6,
+            5.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 857.66,
+          "dLL_v3_full_vs_logloss_gbdt": 495.69,
+          "dLL_v5_full_vs_logloss_gbdt": 816.51,
+          "tuned_mlp_cfg": [
+            [
+              256,
+              128
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 1166.25,
+          "dLL_v3_full_vs_logloss_mlp": 187.1,
+          "dLL_v5_full_vs_logloss_mlp": 507.92,
+          "sec": 68.9
+        },
+        {
+          "fold": 2,
+          "rho_hat": 0.1166,
+          "n_tr_sites": 110868,
+          "n_te_sites": 34001,
+          "dense21_cols": 8323,
+          "tuned_ridge_o2": 200.0,
+          "dLL_two_pair_adj_vs_o1": 904.92,
+          "dLL_dense21_aa_vs_o1": 1665.99,
+          "dLL_v3_o2_vs_o1": 1407.02,
+          "dLL_v3_full_vs_o1": 1519.78,
+          "dLL_v3_full_vs_two_pair_adj": 614.86,
+          "dLL_v3_full_vs_dense21_aa": -146.21,
+          "dLL_v3_o2_vs_dense21_aa": -258.97,
+          "dLL_dense21_syn_vs_o1": 1656.79,
+          "dLL_v3_full_vs_dense21_syn": -137.01,
+          "n_uncapped_o3_bperp_spikes": 30,
+          "dLL_uncapped_o3harm_over_uncapped_o2": 38.0,
+          "dLL_uncapped_o3bperp_over_o3harm": 22.3,
+          "dLL_uncapped_o3total_over_uncapped_o2": 60.3,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 1669.86,
+          "dLL_v5_o2_hybrid_vs_o1": 1669.86,
+          "dLL_hybrid_vs_dense21_syn": 13.07,
+          "n_v5_o3_bperp_spikes": 23,
+          "dLL_v5_full_vs_o1": 1728.74,
+          "dLL_v5_full_vs_dense21_aa": 62.75,
+          "dLL_v5_full_vs_dense21_syn": 71.95,
+          "dLL_v5_full_vs_v3_full": 208.96,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 887.57,
+          "dLL_v3_full_vs_logloss_gbdt": 632.21,
+          "dLL_v5_full_vs_logloss_gbdt": 841.17,
+          "tuned_mlp_cfg": [
+            [
+              256,
+              128
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 1405.25,
+          "dLL_v3_full_vs_logloss_mlp": 114.53,
+          "dLL_v5_full_vs_logloss_mlp": 323.49,
+          "sec": 88.1
+        },
+        {
+          "fold": 3,
+          "rho_hat": 0.1194,
+          "n_tr_sites": 110142,
+          "n_te_sites": 34788,
+          "dense21_cols": 8328,
+          "tuned_ridge_o2": 200.0,
+          "dLL_two_pair_adj_vs_o1": 810.21,
+          "dLL_dense21_aa_vs_o1": 1571.33,
+          "dLL_v3_o2_vs_o1": 1265.52,
+          "dLL_v3_full_vs_o1": 1400.41,
+          "dLL_v3_full_vs_two_pair_adj": 590.2,
+          "dLL_v3_full_vs_dense21_aa": -170.92,
+          "dLL_v3_o2_vs_dense21_aa": -305.81,
+          "dLL_dense21_syn_vs_o1": 1556.82,
+          "dLL_v3_full_vs_dense21_syn": -156.41,
+          "n_uncapped_o3_bperp_spikes": 35,
+          "dLL_uncapped_o3harm_over_uncapped_o2": 50.99,
+          "dLL_uncapped_o3bperp_over_o3harm": 31.45,
+          "dLL_uncapped_o3total_over_uncapped_o2": 82.44,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 1546.31,
+          "dLL_v5_o2_hybrid_vs_o1": 1546.31,
+          "dLL_hybrid_vs_dense21_syn": -10.51,
+          "n_v5_o3_bperp_spikes": 25,
+          "dLL_v5_full_vs_o1": 1634.25,
+          "dLL_v5_full_vs_dense21_aa": 62.93,
+          "dLL_v5_full_vs_dense21_syn": 77.44,
+          "dLL_v5_full_vs_v3_full": 233.84,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 644.27,
+          "dLL_v3_full_vs_logloss_gbdt": 756.13,
+          "dLL_v5_full_vs_logloss_gbdt": 989.98,
+          "tuned_mlp_cfg": [
+            [
+              256,
+              128
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 1386.81,
+          "dLL_v3_full_vs_logloss_mlp": 13.6,
+          "dLL_v5_full_vs_logloss_mlp": 247.45,
+          "sec": 92.5
+        },
+        {
+          "fold": 4,
+          "rho_hat": 0.1177,
+          "n_tr_sites": 111540,
+          "n_te_sites": 34245,
+          "dense21_cols": 8330,
+          "tuned_ridge_o2": 200.0,
+          "dLL_two_pair_adj_vs_o1": 938.46,
+          "dLL_dense21_aa_vs_o1": 1605.09,
+          "dLL_v3_o2_vs_o1": 1264.63,
+          "dLL_v3_full_vs_o1": 1377.36,
+          "dLL_v3_full_vs_two_pair_adj": 438.9,
+          "dLL_v3_full_vs_dense21_aa": -227.74,
+          "dLL_v3_o2_vs_dense21_aa": -340.47,
+          "dLL_dense21_syn_vs_o1": 1583.79,
+          "dLL_v3_full_vs_dense21_syn": -206.43,
+          "n_uncapped_o3_bperp_spikes": 34,
+          "dLL_uncapped_o3harm_over_uncapped_o2": 68.45,
+          "dLL_uncapped_o3bperp_over_o3harm": -5.44,
+          "dLL_uncapped_o3total_over_uncapped_o2": 63.0,
+          "dLL_hybrid_harm_plus_dense21_vs_o1": 1535.74,
+          "dLL_v5_o2_hybrid_vs_o1": 1535.74,
+          "dLL_hybrid_vs_dense21_syn": -48.05,
+          "n_v5_o3_bperp_spikes": 25,
+          "dLL_v5_full_vs_o1": 1608.08,
+          "dLL_v5_full_vs_dense21_aa": 2.99,
+          "dLL_v5_full_vs_dense21_syn": 24.29,
+          "dLL_v5_full_vs_v3_full": 230.72,
+          "tuned_gbdt_cfg": [
+            6,
+            20.0
+          ],
+          "dLL_logloss_gbdt_vs_o1": 846.6,
+          "dLL_v3_full_vs_logloss_gbdt": 530.76,
+          "dLL_v5_full_vs_logloss_gbdt": 761.48,
+          "tuned_mlp_cfg": [
+            [
+              256,
+              128
+            ],
+            0.001
+          ],
+          "dLL_logloss_mlp_vs_o1": 1246.02,
+          "dLL_v3_full_vs_logloss_mlp": 131.34,
+          "dLL_v5_full_vs_logloss_mlp": 362.06,
+          "sec": 76.0
+        }
+      ],
+      "summary": {
+        "total_dLL_two_pair_adj_vs_o1": 4400.73,
+        "pos_folds_dLL_two_pair_adj_vs_o1": 5,
+        "total_dLL_dense21_aa_vs_o1": 8149.07,
+        "pos_folds_dLL_dense21_aa_vs_o1": 5,
+        "total_dLL_dense21_syn_vs_o1": 8087.55,
+        "pos_folds_dLL_dense21_syn_vs_o1": 5,
+        "total_dLL_v3_o2_vs_o1": 6548.72,
+        "pos_folds_dLL_v3_o2_vs_o1": 5,
+        "total_dLL_v3_full_vs_o1": 7136.82,
+        "pos_folds_dLL_v3_full_vs_o1": 5,
+        "total_dLL_v3_full_vs_two_pair_adj": 2736.1,
+        "pos_folds_dLL_v3_full_vs_two_pair_adj": 5,
+        "total_dLL_v3_full_vs_dense21_aa": -1012.26,
+        "pos_folds_dLL_v3_full_vs_dense21_aa": 0,
+        "total_dLL_v3_o2_vs_dense21_aa": -1600.36,
+        "pos_folds_dLL_v3_o2_vs_dense21_aa": 0,
+        "total_dLL_v3_full_vs_dense21_syn": -950.73,
+        "pos_folds_dLL_v3_full_vs_dense21_syn": 0,
+        "total_dLL_uncapped_o3harm_over_uncapped_o2": 231.27,
+        "pos_folds_dLL_uncapped_o3harm_over_uncapped_o2": 5,
+        "total_dLL_uncapped_o3bperp_over_o3harm": 107.65,
+        "pos_folds_dLL_uncapped_o3bperp_over_o3harm": 4,
+        "total_dLL_uncapped_o3total_over_uncapped_o2": 338.91,
+        "pos_folds_dLL_uncapped_o3total_over_uncapped_o2": 5,
+        "total_dLL_hybrid_harm_plus_dense21_vs_o1": 8010.83,
+        "pos_folds_dLL_hybrid_harm_plus_dense21_vs_o1": 5,
+        "total_dLL_v5_o2_hybrid_vs_o1": 8010.83,
+        "pos_folds_dLL_v5_o2_hybrid_vs_o1": 5,
+        "total_dLL_hybrid_vs_dense21_syn": -76.72,
+        "pos_folds_dLL_hybrid_vs_dense21_syn": 1,
+        "total_dLL_v5_full_vs_o1": 8363.49,
+        "pos_folds_dLL_v5_full_vs_o1": 5,
+        "total_dLL_v5_full_vs_dense21_aa": 214.43,
+        "pos_folds_dLL_v5_full_vs_dense21_aa": 5,
+        "total_dLL_v5_full_vs_dense21_syn": 275.95,
+        "pos_folds_dLL_v5_full_vs_dense21_syn": 5,
+        "total_dLL_v5_full_vs_v3_full": 1226.67,
+        "pos_folds_dLL_v5_full_vs_v3_full": 5,
+        "total_dLL_v5_full_vs_logloss_gbdt": 4361.56,
+        "pos_folds_dLL_v5_full_vs_logloss_gbdt": 5,
+        "total_dLL_v5_full_vs_logloss_mlp": 1906.45,
+        "pos_folds_dLL_v5_full_vs_logloss_mlp": 5,
+        "total_dLL_logloss_gbdt_vs_o1": 4001.93,
+        "pos_folds_dLL_logloss_gbdt_vs_o1": 5,
+        "total_dLL_v3_full_vs_logloss_gbdt": 3134.88,
+        "pos_folds_dLL_v3_full_vs_logloss_gbdt": 5,
+        "total_dLL_logloss_mlp_vs_o1": 6457.05,
+        "pos_folds_dLL_logloss_mlp_vs_o1": 5,
+        "total_dLL_v3_full_vs_logloss_mlp": 679.77,
+        "pos_folds_dLL_v3_full_vs_logloss_mlp": 5
+      }
+    }
+  },
+  "partD2_out_of_sample_concordance": {
+    "order2_all21_post_o1": {
+      "level": "Order-2_All21_PostO1",
+      "n_active_cells_both_batches": 8342,
+      "all_cells_pearson_r": 0.7619,
+      "all_cells_pearson_p": 0.0,
+      "all_cells_spearman_rho": 0.6086,
+      "all_cells_spearman_p": 0.0,
+      "null_wt1vsWT2_vs_d1vsd2_n": 8363,
+      "null_wt1vsWT2_vs_d1vsd2_r": 0.1239,
+      "null_wt1vsWT2_vs_d1vsd2_p": 5.47e-30,
+      "discover_B1_validate_B2": {
+        "top10": {
+          "same_sign": "10/10",
+          "same_sign_and_abs_z_ge_2": "10/10",
+          "motifs": [
+            {
+              "cell": "(-2,0):D-P",
+              "z_B1": 15.25,
+              "z_B2": 14.48
+            },
+            {
+              "cell": "(-3,-1):L-D",
+              "z_B1": -13.54,
+              "z_B2": -10.65
+            },
+            {
+              "cell": "(-1,0):V-G",
+              "z_B1": 13.36,
+              "z_B2": 11.86
+            },
+            {
+              "cell": "(-1,0):S-G",
+              "z_B1": 13.04,
+              "z_B2": 8.52
+            },
+            {
+              "cell": "(-2,-1):P-G",
+              "z_B1": 12.88,
+              "z_B2": 9.64
+            },
+            {
+              "cell": "(-2,0):K-G",
+              "z_B1": -12.6,
+              "z_B2": -9.2
+            },
+            {
+              "cell": "(-2,0):R-R",
+              "z_B1": 11.83,
+              "z_B2": 7.0
+            },
+            {
+              "cell": "(-2,0):E-G",
+              "z_B1": 11.66,
+              "z_B2": 9.7
+            },
+            {
+              "cell": "(-1,0):P-G",
+              "z_B1": -11.44,
+              "z_B2": -9.63
+            },
+            {
+              "cell": "(-2,0):P-T",
+              "z_B1": -11.43,
+              "z_B2": -9.59
+            }
+          ]
+        },
+        "top20": {
+          "same_sign": "20/20",
+          "same_sign_and_abs_z_ge_2": "20/20",
+          "motifs": null
+        }
+      },
+      "discover_B2_validate_B1": {
+        "top10": {
+          "same_sign": "10/10",
+          "same_sign_and_abs_z_ge_2": "10/10",
+          "motifs": [
+            {
+              "cell": "(-2,0):D-P",
+              "z_B2": 14.48,
+              "z_B1": 15.25
+            },
+            {
+              "cell": "(-1,0):V-G",
+              "z_B2": 11.86,
+              "z_B1": 13.36
+            },
+            {
+              "cell": "(-2,-1):G-D",
+              "z_B2": 11.28,
+              "z_B1": 10.36
+            },
+            {
+              "cell": "(-1,0):K-G",
+              "z_B2": -10.97,
+              "z_B1": -11.1
+            },
+            {
+              "cell": "(-1,0):I-G",
+              "z_B2": 10.66,
+              "z_B1": 10.73
+            },
+            {
+              "cell": "(-3,-1):L-D",
+              "z_B2": -10.65,
+              "z_B1": -13.54
+            },
+            {
+              "cell": "(-1,0):V-T",
+              "z_B2": 10.1,
+              "z_B1": 10.99
+            },
+            {
+              "cell": "(-1,0):I-T",
+              "z_B2": 10.09,
+              "z_B1": 10.97
+            },
+            {
+              "cell": "(-1,0):N-E",
+              "z_B2": 9.83,
+              "z_B1": 9.39
+            },
+            {
+              "cell": "(-1,0):P-P",
+              "z_B2": 9.74,
+              "z_B1": 11.23
+            }
+          ]
+        },
+        "top20": {
+          "same_sign": "20/20",
+          "same_sign_and_abs_z_ge_2": "20/20",
+          "motifs": null
+        }
+      }
+    },
+    "order3_epa_post_uncapped_o2": {
+      "level": "Order-3_EPA_PostUncappedO2",
+      "n_active_cells_both_batches": 3179,
+      "all_cells_pearson_r": 0.6778,
+      "all_cells_pearson_p": 0.0,
+      "all_cells_spearman_rho": 0.6359,
+      "all_cells_spearman_p": 0.0,
+      "null_wt1vsWT2_vs_d1vsd2_n": 3810,
+      "null_wt1vsWT2_vs_d1vsd2_r": 0.1155,
+      "null_wt1vsWT2_vs_d1vsd2_p": 8.43e-13,
+      "discover_B1_validate_B2": {
+        "top10": {
+          "same_sign": "10/10",
+          "same_sign_and_abs_z_ge_2": "10/10",
+          "motifs": [
+            {
+              "cell": "(-2,-1,0):K-K-K",
+              "z_B1": -5.83,
+              "z_B2": -6.63
+            },
+            {
+              "cell": "(-2,-1,0):G-D-L",
+              "z_B1": 5.68,
+              "z_B2": 4.68
+            },
+            {
+              "cell": "(-2,-1,0):P-P-P",
+              "z_B1": -5.17,
+              "z_B2": -4.55
+            },
+            {
+              "cell": "(-2,-1,0):P-P-A",
+              "z_B1": 4.99,
+              "z_B2": 3.25
+            },
+            {
+              "cell": "(-2,-1,0):K-D-K",
+              "z_B1": 4.89,
+              "z_B2": 5.02
+            },
+            {
+              "cell": "(-2,-1,0):S-P-S",
+              "z_B1": 4.79,
+              "z_B2": 3.55
+            },
+            {
+              "cell": "(-2,-1,0):P-P-R",
+              "z_B1": 4.68,
+              "z_B2": 2.63
+            },
+            {
+              "cell": "(-2,-1,0):V-P-Y",
+              "z_B1": 4.68,
+              "z_B2": 3.13
+            },
+            {
+              "cell": "(-2,-1,0):V-P-T",
+              "z_B1": -4.64,
+              "z_B2": -2.93
+            },
+            {
+              "cell": "(-2,-1,0):K-P-P",
+              "z_B1": 4.63,
+              "z_B2": 2.73
+            }
+          ]
+        },
+        "top20": {
+          "same_sign": "20/20",
+          "same_sign_and_abs_z_ge_2": "20/20",
+          "motifs": null
+        }
+      },
+      "discover_B2_validate_B1": {
+        "top10": {
+          "same_sign": "10/10",
+          "same_sign_and_abs_z_ge_2": "10/10",
+          "motifs": [
+            {
+              "cell": "(-2,-1,0):K-K-K",
+              "z_B2": -6.63,
+              "z_B1": -5.83
+            },
+            {
+              "cell": "(-2,-1,0):K-D-K",
+              "z_B2": 5.02,
+              "z_B1": 4.89
+            },
+            {
+              "cell": "(-2,-1,0):N-D-P",
+              "z_B2": 4.7,
+              "z_B1": 4.6
+            },
+            {
+              "cell": "(-2,-1,0):G-D-L",
+              "z_B2": 4.68,
+              "z_B1": 5.68
+            },
+            {
+              "cell": "(-2,-1,0):R-D-K",
+              "z_B2": 4.66,
+              "z_B1": 3.83
+            },
+            {
+              "cell": "(-2,-1,0):P-P-P",
+              "z_B2": -4.55,
+              "z_B1": -5.17
+            },
+            {
+              "cell": "(-2,-1,0):G-G-S",
+              "z_B2": 4.27,
+              "z_B1": 4.36
+            },
+            {
+              "cell": "(-2,-1,0):G-A-T",
+              "z_B2": 4.24,
+              "z_B1": 4.03
+            },
+            {
+              "cell": "(-2,-1,0):R-R-K",
+              "z_B2": -4.0,
+              "z_B1": -3.32
+            },
+            {
+              "cell": "(-2,-1,0):F-D-T",
+              "z_B2": 4.0,
+              "z_B1": 3.47
+            }
+          ]
+        },
+        "top20": {
+          "same_sign": "20/20",
+          "same_sign_and_abs_z_ge_2": "18/20",
+          "motifs": null
+        }
+      }
+    }
+  },
+  "partE_heldout_tier_partition": {
+    "folds": [
+      {
+        "dLL_o1_g6": 7256.69,
+        "dLL_o1_aa_given_g6": 5180.23,
+        "dLL_o1_syn_given_aa": 1432.11,
+        "dLL_o2_g6_all21": 1271.52,
+        "dLL_o2_aa_given_g6_all21": 2354.58,
+        "dLL_o2_syn_adj_given_o2aa": -6.72
+      },
+      {
+        "dLL_o1_g6": 7316.67,
+        "dLL_o1_aa_given_g6": 5205.91,
+        "dLL_o1_syn_given_aa": 1408.8,
+        "dLL_o2_g6_all21": 1203.42,
+        "dLL_o2_aa_given_g6_all21": 2522.09,
+        "dLL_o2_syn_adj_given_o2aa": -3.12
+      },
+      {
+        "dLL_o1_g6": 7265.87,
+        "dLL_o1_aa_given_g6": 5155.51,
+        "dLL_o1_syn_given_aa": 1532.73,
+        "dLL_o2_g6_all21": 1162.29,
+        "dLL_o2_aa_given_g6_all21": 2495.15,
+        "dLL_o2_syn_adj_given_o2aa": 0.69
+      },
+      {
+        "dLL_o1_g6": 7125.96,
+        "dLL_o1_aa_given_g6": 5130.61,
+        "dLL_o1_syn_given_aa": 1401.92,
+        "dLL_o2_g6_all21": 1151.15,
+        "dLL_o2_aa_given_g6_all21": 2479.81,
+        "dLL_o2_syn_adj_given_o2aa": -12.69
+      },
+      {
+        "dLL_o1_g6": 7838.06,
+        "dLL_o1_aa_given_g6": 5161.09,
+        "dLL_o1_syn_given_aa": 1504.15,
+        "dLL_o2_g6_all21": 1157.08,
+        "dLL_o2_aa_given_g6_all21": 2519.08,
+        "dLL_o2_syn_adj_given_o2aa": 2.41
+      }
+    ],
+    "summary": {
+      "total_dLL_o1_g6": 36803.25,
+      "total_dLL_o1_aa_given_g6": 25833.35,
+      "total_dLL_o1_syn_given_aa": 7279.71,
+      "total_dLL_o2_g6_all21": 5945.46,
+      "total_dLL_o2_aa_given_g6_all21": 12370.71,
+      "total_dLL_o2_syn_adj_given_o2aa": -19.43
+    },
+    "o1_shares": {
+      "dLL_o1_g6": 0.5264,
+      "dLL_o1_aa_given_g6": 0.3695,
+      "dLL_o1_syn_given_aa": 0.1041
+    },
+    "o2_shares": {
+      "dLL_o2_g6_all21": 0.3249,
+      "dLL_o2_aa_given_g6_all21": 0.6761,
+      "dLL_o2_syn_adj_given_o2aa": -0.0011
+    }
+  }
+}

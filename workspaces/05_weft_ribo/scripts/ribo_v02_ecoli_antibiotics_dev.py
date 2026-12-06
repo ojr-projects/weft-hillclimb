@@ -4,7 +4,7 @@
 STRICT VAULT GOVERNANCE (workspaces/05_weft_ribo/splits/SPLIT_PROTOCOL.md):
   - Deterministic gene-level SHA256 hash on E. coli MG1655 locus_tag (b0001..):
       if ribo_gene_split(locus_tag) != "DEV": continue
-  - VAL_DEV and VAULT_FINAL remain physically SEALED.
+  - VAL_DEV and VAULT_FINAL remain logically sealed by first-line parser guard.
 
 Tests Fatal-Flaw Fences #1 (Order-1+Adj Saturation) & #3 (MNase +-1..2 nt Frame Uncertainty):
   1. Auto-calibrates A-site offset delta* on DEV START/STOP metagene profiles and measures
@@ -52,6 +52,7 @@ from ribo_v01_gateB_yeast_dev import (  # noqa: E402
     ribo_gene_split,
 )
 from ribo_v02_harmonic_skat_gate import (  # noqa: E402
+    engine_sha256,
     eval_harmonic_pair_design,
     eval_harmonic_triad_design,
     fit_site_harmonic_tables,
@@ -610,6 +611,7 @@ def main() -> None:
     res_tel = run_drug_analysis("GSE61619_TEL", dev_orfs, tel_f, tel_r, non_f, non_r, cal_61619["calibrated_delta_nt"], run_mnase_shift_check=False)
 
     out = {
+        "engine_sha256": engine_sha256(),
         "elapsed_sec": round(time.time() - t0, 1),
         "orf_counts": orf_counts,
         "cal_gse86536": cal_86536,

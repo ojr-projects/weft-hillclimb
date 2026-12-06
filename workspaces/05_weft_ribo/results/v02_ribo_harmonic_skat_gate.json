@@ -1,15 +1,16 @@
 {
-  "elapsed_sec": 310.2,
+  "engine_sha256": "0987c5dc831de868964374b574aff3c6320c915d5c4c95a260061fed6e2662c1",
+  "elapsed_sec": 196.3,
   "n_reps": 20,
   "pure_null": {
-    "oracle_harm": 1.0,
-    "oracle_skat": 0.0,
-    "qb_harm": 0.1,
+    "oracle_harm": 0.1,
+    "oracle_skat": 0.6,
+    "qb_harm": 0.0,
     "qb_skat": 0.0,
     "qb_omni": 0.0
   },
   "pure_null_o3": {
-    "qb_harm64": 0.25,
+    "qb_harm64": 0.1,
     "qb_skat1": 0.0,
     "qb_omni": 0.1
   },
@@ -28,9 +29,9 @@
   },
   "o3_disentangle_power": {
     "smooth_harm64": 1.0,
-    "smooth_skat1": 0.1,
-    "spike_harm64": 0.15,
-    "spike_skat1": 0.35,
+    "smooth_skat1": 0.2,
+    "spike_harm64": 0.1,
+    "spike_skat1": 0.5,
     "spike_top1_dap": 0.45
   }
 }

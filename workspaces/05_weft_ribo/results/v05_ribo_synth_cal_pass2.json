@@ -1,0 +1,115 @@
+{
+  "engine_sha256": "0987c5dc831de868964374b574aff3c6320c915d5c4c95a260061fed6e2662c1",
+  "elapsed_sec": 729.9,
+  "unit_tests": {
+    "qll_diff_lbfgs_vs_irls": 0.00020973400387447327,
+    "p_max_diff_lbfgs_vs_irls": 3.985077508983359e-06,
+    "proj_max_abs_diff": 2.220446049250313e-15,
+    "hc2_max_abs_diff": 8.326672684688674e-17,
+    "bz_boot_max_abs_diff": 4.3021142204224816e-16,
+    "passed": true
+  },
+  "o2_pure_null_200": {
+    "n_reps": 200,
+    "elapsed_sec": 478.7,
+    "harm16": {
+      "rej": 9,
+      "rate": 0.045,
+      "ci95": [
+        0.0208,
+        0.0837
+      ]
+    },
+    "skat1": {
+      "rej": 5,
+      "rate": 0.025,
+      "ci95": [
+        0.0082,
+        0.0574
+      ]
+    },
+    "omnibus": {
+      "rej": 6,
+      "rate": 0.03,
+      "ci95": [
+        0.0111,
+        0.0642
+      ]
+    }
+  },
+  "naive_skat_oracle_fail_30": {
+    "n_reps": 30,
+    "elapsed_sec": 81.6,
+    "oracle_fail_naive_skat": {
+      "rej": 30,
+      "rate": 1.0,
+      "ci95": [
+        0.8843,
+        1.0
+      ]
+    },
+    "method_qb_gene_harm16": {
+      "rej": 2,
+      "rate": 0.0667,
+      "ci95": [
+        0.0082,
+        0.2207
+      ]
+    },
+    "method_qb_gene_skat1": {
+      "rej": 0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.1157
+      ]
+    }
+  },
+  "dense_o2_to_o3_leakage_100": {
+    "n_reps_uncapped": 100,
+    "n_reps_capped_oracle": 30,
+    "elapsed_sec": 169.1,
+    "mean_nuis_cols_capped": 562.4,
+    "mean_nuis_cols_uncapped": 1366.7,
+    "capped_oracle_harm64": {
+      "rej": 1,
+      "rate": 0.0333,
+      "ci95": [
+        0.0008,
+        0.1722
+      ]
+    },
+    "capped_oracle_skat1": {
+      "rej": 2,
+      "rate": 0.0667,
+      "ci95": [
+        0.0082,
+        0.2207
+      ]
+    },
+    "uncapped_harm64": {
+      "rej": 1,
+      "rate": 0.01,
+      "ci95": [
+        0.0003,
+        0.0545
+      ]
+    },
+    "uncapped_skat1": {
+      "rej": 3,
+      "rate": 0.03,
+      "ci95": [
+        0.0062,
+        0.0852
+      ]
+    },
+    "uncapped_omnibus": {
+      "rej": 1,
+      "rate": 0.01,
+      "ci95": [
+        0.0003,
+        0.0545
+      ]
+    }
+  }
+}

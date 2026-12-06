@@ -6,7 +6,7 @@ Three focused upgrades before freezing DEV for AUDIT 1:
   2. Cross-Kingdom Evolutionary Ortholog Discovery — E. coli Δefp (GSE64488, MOPS rep1 & rep2,
      exact U00096.2 NC_000913.2, exact integer reads v2/v1=2.0) vs Yeast eIF5A (GSE89704):
        - Built-in real replicate null (wt_mops_rep1 vs wt_mops_rep2).
-       - Batch-stratified Δefp vs WT O2 (16-df Harmonic + 1-df B^perp SKAT) & O3 E-P-A (64-df + 1-df SKAT).
+       - Pooled across replicates Δefp vs WT O2 (16-df Harmonic + 1-df B^perp SKAT) & O3 E-P-A (64-df + 1-df SKAT).
        - Independent B1 vs B2 replicate concordance on top Δefp E-P-A tripeptide spikes.
        - 5-Fold unseen-gene CV dLL ablation (O1 vs iXnos-Adj vs v0.3 Adaptive-EB Harmonic + B^perp).
   3. Zero-Shot Cross-Kingdom Biophysical Harmonic Transfer (~3 Billion Years Apart!):
@@ -52,6 +52,7 @@ from ribo_v01_gateB_yeast_dev import (  # noqa: E402
 )
 from ribo_v02_harmonic_skat_gate import (  # noqa: E402
     AA_TUNNEL_RAW,
+    engine_sha256,
     eval_harmonic_pair_design,
     eval_harmonic_triad_design,
     fit_site_harmonic_tables,
@@ -572,6 +573,7 @@ def main() -> None:
         )
 
     out = {
+        "engine_sha256": engine_sha256(),
         "elapsed_sec": round(time.time() - t0, 1),
         "part1_o3_null50_lw_sandwich": p1,
         "part2_ecoli_defp_dev": {

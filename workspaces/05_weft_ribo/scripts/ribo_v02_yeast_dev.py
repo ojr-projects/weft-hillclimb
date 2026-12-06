@@ -21,7 +21,7 @@ Upgrades over v0.1:
 STRICT VAULT GOVERNANCE:
   - Uses load_dev_single_exon_orfs() from ribo_v01_gateB_yeast_dev.py (MANDATORY FIRST-LINE
     PARSER VAULT GUARD: rejects all ORFs with ribo_gene_split(orf_id) != 'DEV').
-  - VAL_DEV and VAULT_FINAL remain physically SEALED.
+  - VAL_DEV and VAULT_FINAL remain logically sealed by first-line parser guard.
 
 Writes:
   workspaces/05_weft_ribo/results/v02_ribo_yeast_dev.json
@@ -59,6 +59,7 @@ from ribo_v01_gateB_yeast_dev import (  # noqa: E402
 )
 from ribo_v02_harmonic_skat_gate import (  # noqa: E402
     TUNNEL_AXIS_NAMES,
+    engine_sha256,
     eval_harmonic_pair_design,
     eval_harmonic_triad_design,
     fit_site_harmonic_tables,
@@ -533,6 +534,7 @@ def main() -> None:
     print(f"  [5-Fold Ablation Summary] {cv_ablation['summary']}", flush=True)
 
     out = {
+        "engine_sha256": engine_sha256(),
         "elapsed_sec": round(time.time() - t0, 1),
         "orf_counts": orf_counts,
         "batch_stratified_o2_scan": {

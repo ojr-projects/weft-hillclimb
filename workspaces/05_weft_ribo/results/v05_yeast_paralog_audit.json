@@ -1,0 +1,876 @@
+{
+  "summary": {
+    "elapsed_sec": 30.56,
+    "orf_counts": {
+      "total_nuclear_orfs": 6008,
+      "valid_single_exon_total": 5577,
+      "DEV_valid": 2806,
+      "VAL_DEV_valid": 1415,
+      "VAULT_FINAL_valid": 1356
+    },
+    "edge_counts": {
+      "rule_a_ab_ohnologs": 15,
+      "rule_b_shared_28mer_ge5": 1375,
+      "rule_c_codon15mer_ge15pct": 857,
+      "union_edges": 1380
+    },
+    "n_total_families": 5269,
+    "n_multigene_families": 140,
+    "n_multigene_orfs": 448,
+    "n_dev_paralog_families": 115,
+    "n_val_dev_orfs_in_multigene_families": 108,
+    "n_val_dev_paralog_purged": 85,
+    "max_family_size": 44
+  },
+  "top_15_largest_families": [
+    {
+      "family_id": "YAR010C",
+      "size": 44,
+      "genes": [
+        "YAR010C(YAR010C:VAL_DEV)",
+        "YBL005W-A(YBL005W-A:DEV)",
+        "YBL100W-A(YBL100W-A:DEV)",
+        "YBR012W-A(YBR012W-A:DEV)",
+        "YCL020W(YCL020W:DEV)",
+        "YDR034C-C(YDR034C-C:DEV)",
+        "YDR098C-A(YDR098C-A:VAULT_FINAL)",
+        "YDR170W-A(YDR170W-A:VAL_DEV)",
+        "YDR210C-C(YDR210C-C:VAL_DEV)",
+        "YDR210W-A(YDR210W-A:VAL_DEV)",
+        "YDR261C-C(YDR261C-C:DEV)",
+        "YDR261W-A(YDR261W-A:VAL_DEV)",
+        "YDR316W-A(YDR316W-A:DEV)",
+        "YDR365W-A(YDR365W-A:VAL_DEV)",
+        "YER137C-A(YER137C-A:DEV)",
+        "YER159C-A(YER159C-A:VAULT_FINAL)",
+        "YFL002W-B(YFL002W-B:DEV)",
+        "YGR027W-A(YGR027W-A:DEV)",
+        "YGR038C-A(YGR038C-A:DEV)",
+        "YGR161C-C(YGR161C-C:DEV)",
+        "YGR161W-A(YGR161W-A:DEV)",
+        "YHR214C-C(YHR214C-C:DEV)",
+        "YIL060W(YIL060W:DEV)",
+        "YJR026W(YJR026W:DEV)",
+        "YJR028W(YJR028W:VAL_DEV)",
+        "YLR157C-A(YLR157C-A:DEV)",
+        "YLR227W-A(YLR227W-A:VAL_DEV)",
+        "YLR256W-A(YLR256W-A:DEV)",
+        "YLR410W-A(YLR410W-A:DEV)",
+        "YML040W(YML040W:VAL_DEV)",
+        "YML045W-A(YML045W-A:VAULT_FINAL)",
+        "YMR046C(YMR046C:DEV)",
+        "YMR051C(YMR051C:VAULT_FINAL)",
+        "YNL054W-A(YNL054W-A:DEV)",
+        "YNL284C-A(YNL284C-A:VAULT_FINAL)",
+        "YOL103W-A(YOL103W-A:DEV)",
+        "YOR142W-A(YOR142W-A:VAULT_FINAL)",
+        "YOR192C-A(YOR192C-A:VAULT_FINAL)",
+        "YOR192C-C(YOR192C-C:DEV)",
+        "YOR343W-A(YOR343W-A:DEV)",
+        "YPL257W-A(YPL257W-A:VAULT_FINAL)",
+        "YPR137C-A(YPR137C-A:DEV)",
+        "YPR158C-C(YPR158C-C:VAL_DEV)",
+        "YPR158W-A(YPR158W-A:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBL081W",
+      "size": 33,
+      "genes": [
+        "YBL081W(YBL081W:VAL_DEV)",
+        "CDC27(YBL084C:DEV)",
+        "AIM3(YBR108W:DEV)",
+        "CYC8(YBR112C:VAL_DEV)",
+        "SNF5(YBR289W:DEV)",
+        "BMH2(YDR099W:VAL_DEV)",
+        "TAF12(YDR145W:DEV)",
+        "SIZ1(YDR409W:VAULT_FINAL)",
+        "MIT1(YEL007W:DEV)",
+        "ANP1(YEL036C:VAL_DEV)",
+        "BMH1(YER177W:DEV)",
+        "RIM15(YFL033C:VAULT_FINAL)",
+        "FAR7(YFR008W:VAULT_FINAL)",
+        "FAB1(YFR019W:VAL_DEV)",
+        "PUF4(YGL014W:VAULT_FINAL)",
+        "SLT2(YHR030C:VAL_DEV)",
+        "SLM1(YIL105C:DEV)",
+        "ASG1(YIL130W:DEV)",
+        "IXR1(YKL032C:DEV)",
+        "IOC2(YLR095C:DEV)",
+        "ENT2(YLR206W:VAULT_FINAL)",
+        "YLR278C(YLR278C:DEV)",
+        "DAT1(YML113W:DEV)",
+        "MSS11(YMR164C:DEV)",
+        "CRZ1(YNL027W:DEV)",
+        "POP2(YNR052C:DEV)",
+        "GAL11(YOL051W:DEV)",
+        "NDD1(YOR372C:VAL_DEV)",
+        "NUD1(YOR373W:DEV)",
+        "RLM1(YPL089C:VAL_DEV)",
+        "NAB3(YPL190C:DEV)",
+        "SDD4(YPR022C:DEV)",
+        "PUF2(YPR042C:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YAL068C",
+      "size": 22,
+      "genes": [
+        "PAU8(YAL068C:DEV)",
+        "PAU24(YBR301W:DEV)",
+        "PAU3(YCR104W:VAULT_FINAL)",
+        "PAU10(YDR542W:VAL_DEV)",
+        "PAU2(YEL049W:VAL_DEV)",
+        "PAU5(YFL020C:DEV)",
+        "PAU11(YGL261C:DEV)",
+        "PAU12(YGR294W:VAULT_FINAL)",
+        "PAU13(YHL046C:VAULT_FINAL)",
+        "PAU14(YIL176C:VAL_DEV)",
+        "PAU15(YIR041W:DEV)",
+        "PAU1(YJL223C:DEV)",
+        "PAU16(YKL224C:DEV)",
+        "PAU17(YLL025W:DEV)",
+        "PAU18(YLL064C:DEV)",
+        "PAU23(YLR037C:VAULT_FINAL)",
+        "PAU4(YLR461W:VAULT_FINAL)",
+        "PAU19(YMR325W:VAL_DEV)",
+        "PAU6(YNR076W:VAULT_FINAL)",
+        "PAU20(YOL161C:DEV)",
+        "PAU21(YOR394W:VAULT_FINAL)",
+        "PAU22(YPL282C:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBL112C",
+      "size": 19,
+      "genes": [
+        "YBL112C(YBL112C:DEV)",
+        "YBL113C(YBL113C:VAL_DEV)",
+        "YRF1-1(YDR545W:VAL_DEV)",
+        "YEL075C(YEL075C:DEV)",
+        "YEL076C(YEL076C:DEV)",
+        "YEL077C(YEL077C:VAL_DEV)",
+        "YER189W(YER189W:DEV)",
+        "YRF1-2(YER190W:VAULT_FINAL)",
+        "YFL064C(YFL064C:DEV)",
+        "YFL065C(YFL065C:VAL_DEV)",
+        "YFL066C(YFL066C:VAULT_FINAL)",
+        "YHL049C(YHL049C:DEV)",
+        "YHR219W(YHR219W:DEV)",
+        "YLR462W(YLR462W:DEV)",
+        "YRF1-4(YLR466W:VAL_DEV)",
+        "YRF1-5(YLR467W:VAL_DEV)",
+        "YRF1-8(YOR396W:DEV)",
+        "YPR203W(YPR203W:DEV)",
+        "YPR204W(YPR204W:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBR302C",
+      "size": 9,
+      "genes": [
+        "COS2(YBR302C:DEV)",
+        "COS7(YDL248W:VAULT_FINAL)",
+        "COS4(YFL062W:VAL_DEV)",
+        "COS6(YGR295C:DEV)",
+        "COS8(YHL048W:VAULT_FINAL)",
+        "COS5(YJR161C:VAULT_FINAL)",
+        "COS9(YKL219W:DEV)",
+        "COS3(YML132W:DEV)",
+        "COS1(YNL336W:VAULT_FINAL)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YDR342C",
+      "size": 8,
+      "genes": [
+        "HXT7(YDR342C:VAULT_FINAL)",
+        "HXT6(YDR343C:VAL_DEV)",
+        "HXT3(YDR345C:DEV)",
+        "HXT4(YHR092C:VAULT_FINAL)",
+        "HXT1(YHR094C:DEV)",
+        "HXT5(YHR096C:VAULT_FINAL)",
+        "GAL2(YLR081W:VAL_DEV)",
+        "HXT2(YMR011W:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YAL063C",
+      "size": 6,
+      "genes": [
+        "FLO9(YAL063C:DEV)",
+        "TDA8(YAL064C-A:VAL_DEV)",
+        "YAL065C(YAL065C:DEV)",
+        "FLO1(YAR050W:VAULT_FINAL)",
+        "FLO5(YHR211W:VAL_DEV)",
+        "YHR213W(YHR213W:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBR299W",
+      "size": 6,
+      "genes": [
+        "MAL32(YBR299W:DEV)",
+        "IMA1(YGR287C:VAL_DEV)",
+        "MAL12(YGR292W:DEV)",
+        "IMA3(YIL172C:VAL_DEV)",
+        "IMA4(YJL221C:VAULT_FINAL)",
+        "IMA2(YOL157C:VAULT_FINAL)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YCR107W",
+      "size": 5,
+      "genes": [
+        "AAD3(YCR107W:VAL_DEV)",
+        "AAD4(YDL243C:VAULT_FINAL)",
+        "AAD10(YJR155W:DEV)",
+        "AAD14(YNL331C:VAL_DEV)",
+        "AAD15(YOL165C:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YAL005C",
+      "size": 4,
+      "genes": [
+        "SSA1(YAL005C:DEV)",
+        "SSB1(YDL229W:DEV)",
+        "SSA2(YLL024C:DEV)",
+        "SSB2(YNL209W:DEV)"
+      ],
+      "splits": [
+        "DEV"
+      ],
+      "has_dev_and_val_dev": false
+    },
+    {
+      "family_id": "YAR071W",
+      "size": 4,
+      "genes": [
+        "PHO11(YAR071W:DEV)",
+        "PHO3(YBR092C:VAULT_FINAL)",
+        "PHO5(YBR093C:DEV)",
+        "PHO12(YHR215W:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBL017C",
+      "size": 4,
+      "genes": [
+        "PEP1(YBL017C:DEV)",
+        "VTH1(YIL173W:DEV)",
+        "VTH2(YJL222W:VAULT_FINAL)",
+        "YNR065C(YNR065C:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBR150C",
+      "size": 4,
+      "genes": [
+        "TBS1(YBR150C:DEV)",
+        "RTT103(YDR289C:VAL_DEV)",
+        "TFA1(YKL028W:VAL_DEV)",
+        "RTC1(YOL138C:VAULT_FINAL)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YDL244W",
+      "size": 4,
+      "genes": [
+        "THI13(YDL244W:DEV)",
+        "THI5(YFL058W:DEV)",
+        "THI11(YJR156C:VAL_DEV)",
+        "THI12(YNL332W:VAULT_FINAL)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YDL245C",
+      "size": 4,
+      "genes": [
+        "HXT15(YDL245C:VAL_DEV)",
+        "HXT13(YEL069C:DEV)",
+        "HXT16(YJR158W:DEV)",
+        "HXT17(YNR072W:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV"
+      ],
+      "has_dev_and_val_dev": true
+    }
+  ],
+  "sample_dev_val_dev_paralog_pairs": [
+    {
+      "family_id": "YAR010C",
+      "size": 44,
+      "genes": [
+        "YAR010C(YAR010C:VAL_DEV)",
+        "YBL005W-A(YBL005W-A:DEV)",
+        "YBL100W-A(YBL100W-A:DEV)",
+        "YBR012W-A(YBR012W-A:DEV)",
+        "YCL020W(YCL020W:DEV)",
+        "YDR034C-C(YDR034C-C:DEV)",
+        "YDR098C-A(YDR098C-A:VAULT_FINAL)",
+        "YDR170W-A(YDR170W-A:VAL_DEV)",
+        "YDR210C-C(YDR210C-C:VAL_DEV)",
+        "YDR210W-A(YDR210W-A:VAL_DEV)",
+        "YDR261C-C(YDR261C-C:DEV)",
+        "YDR261W-A(YDR261W-A:VAL_DEV)",
+        "YDR316W-A(YDR316W-A:DEV)",
+        "YDR365W-A(YDR365W-A:VAL_DEV)",
+        "YER137C-A(YER137C-A:DEV)",
+        "YER159C-A(YER159C-A:VAULT_FINAL)",
+        "YFL002W-B(YFL002W-B:DEV)",
+        "YGR027W-A(YGR027W-A:DEV)",
+        "YGR038C-A(YGR038C-A:DEV)",
+        "YGR161C-C(YGR161C-C:DEV)",
+        "YGR161W-A(YGR161W-A:DEV)",
+        "YHR214C-C(YHR214C-C:DEV)",
+        "YIL060W(YIL060W:DEV)",
+        "YJR026W(YJR026W:DEV)",
+        "YJR028W(YJR028W:VAL_DEV)",
+        "YLR157C-A(YLR157C-A:DEV)",
+        "YLR227W-A(YLR227W-A:VAL_DEV)",
+        "YLR256W-A(YLR256W-A:DEV)",
+        "YLR410W-A(YLR410W-A:DEV)",
+        "YML040W(YML040W:VAL_DEV)",
+        "YML045W-A(YML045W-A:VAULT_FINAL)",
+        "YMR046C(YMR046C:DEV)",
+        "YMR051C(YMR051C:VAULT_FINAL)",
+        "YNL054W-A(YNL054W-A:DEV)",
+        "YNL284C-A(YNL284C-A:VAULT_FINAL)",
+        "YOL103W-A(YOL103W-A:DEV)",
+        "YOR142W-A(YOR142W-A:VAULT_FINAL)",
+        "YOR192C-A(YOR192C-A:VAULT_FINAL)",
+        "YOR192C-C(YOR192C-C:DEV)",
+        "YOR343W-A(YOR343W-A:DEV)",
+        "YPL257W-A(YPL257W-A:VAULT_FINAL)",
+        "YPR137C-A(YPR137C-A:DEV)",
+        "YPR158C-C(YPR158C-C:VAL_DEV)",
+        "YPR158W-A(YPR158W-A:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBL081W",
+      "size": 33,
+      "genes": [
+        "YBL081W(YBL081W:VAL_DEV)",
+        "CDC27(YBL084C:DEV)",
+        "AIM3(YBR108W:DEV)",
+        "CYC8(YBR112C:VAL_DEV)",
+        "SNF5(YBR289W:DEV)",
+        "BMH2(YDR099W:VAL_DEV)",
+        "TAF12(YDR145W:DEV)",
+        "SIZ1(YDR409W:VAULT_FINAL)",
+        "MIT1(YEL007W:DEV)",
+        "ANP1(YEL036C:VAL_DEV)",
+        "BMH1(YER177W:DEV)",
+        "RIM15(YFL033C:VAULT_FINAL)",
+        "FAR7(YFR008W:VAULT_FINAL)",
+        "FAB1(YFR019W:VAL_DEV)",
+        "PUF4(YGL014W:VAULT_FINAL)",
+        "SLT2(YHR030C:VAL_DEV)",
+        "SLM1(YIL105C:DEV)",
+        "ASG1(YIL130W:DEV)",
+        "IXR1(YKL032C:DEV)",
+        "IOC2(YLR095C:DEV)",
+        "ENT2(YLR206W:VAULT_FINAL)",
+        "YLR278C(YLR278C:DEV)",
+        "DAT1(YML113W:DEV)",
+        "MSS11(YMR164C:DEV)",
+        "CRZ1(YNL027W:DEV)",
+        "POP2(YNR052C:DEV)",
+        "GAL11(YOL051W:DEV)",
+        "NDD1(YOR372C:VAL_DEV)",
+        "NUD1(YOR373W:DEV)",
+        "RLM1(YPL089C:VAL_DEV)",
+        "NAB3(YPL190C:DEV)",
+        "SDD4(YPR022C:DEV)",
+        "PUF2(YPR042C:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YAL068C",
+      "size": 22,
+      "genes": [
+        "PAU8(YAL068C:DEV)",
+        "PAU24(YBR301W:DEV)",
+        "PAU3(YCR104W:VAULT_FINAL)",
+        "PAU10(YDR542W:VAL_DEV)",
+        "PAU2(YEL049W:VAL_DEV)",
+        "PAU5(YFL020C:DEV)",
+        "PAU11(YGL261C:DEV)",
+        "PAU12(YGR294W:VAULT_FINAL)",
+        "PAU13(YHL046C:VAULT_FINAL)",
+        "PAU14(YIL176C:VAL_DEV)",
+        "PAU15(YIR041W:DEV)",
+        "PAU1(YJL223C:DEV)",
+        "PAU16(YKL224C:DEV)",
+        "PAU17(YLL025W:DEV)",
+        "PAU18(YLL064C:DEV)",
+        "PAU23(YLR037C:VAULT_FINAL)",
+        "PAU4(YLR461W:VAULT_FINAL)",
+        "PAU19(YMR325W:VAL_DEV)",
+        "PAU6(YNR076W:VAULT_FINAL)",
+        "PAU20(YOL161C:DEV)",
+        "PAU21(YOR394W:VAULT_FINAL)",
+        "PAU22(YPL282C:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBL112C",
+      "size": 19,
+      "genes": [
+        "YBL112C(YBL112C:DEV)",
+        "YBL113C(YBL113C:VAL_DEV)",
+        "YRF1-1(YDR545W:VAL_DEV)",
+        "YEL075C(YEL075C:DEV)",
+        "YEL076C(YEL076C:DEV)",
+        "YEL077C(YEL077C:VAL_DEV)",
+        "YER189W(YER189W:DEV)",
+        "YRF1-2(YER190W:VAULT_FINAL)",
+        "YFL064C(YFL064C:DEV)",
+        "YFL065C(YFL065C:VAL_DEV)",
+        "YFL066C(YFL066C:VAULT_FINAL)",
+        "YHL049C(YHL049C:DEV)",
+        "YHR219W(YHR219W:DEV)",
+        "YLR462W(YLR462W:DEV)",
+        "YRF1-4(YLR466W:VAL_DEV)",
+        "YRF1-5(YLR467W:VAL_DEV)",
+        "YRF1-8(YOR396W:DEV)",
+        "YPR203W(YPR203W:DEV)",
+        "YPR204W(YPR204W:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBR302C",
+      "size": 9,
+      "genes": [
+        "COS2(YBR302C:DEV)",
+        "COS7(YDL248W:VAULT_FINAL)",
+        "COS4(YFL062W:VAL_DEV)",
+        "COS6(YGR295C:DEV)",
+        "COS8(YHL048W:VAULT_FINAL)",
+        "COS5(YJR161C:VAULT_FINAL)",
+        "COS9(YKL219W:DEV)",
+        "COS3(YML132W:DEV)",
+        "COS1(YNL336W:VAULT_FINAL)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YDR342C",
+      "size": 8,
+      "genes": [
+        "HXT7(YDR342C:VAULT_FINAL)",
+        "HXT6(YDR343C:VAL_DEV)",
+        "HXT3(YDR345C:DEV)",
+        "HXT4(YHR092C:VAULT_FINAL)",
+        "HXT1(YHR094C:DEV)",
+        "HXT5(YHR096C:VAULT_FINAL)",
+        "GAL2(YLR081W:VAL_DEV)",
+        "HXT2(YMR011W:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YAL063C",
+      "size": 6,
+      "genes": [
+        "FLO9(YAL063C:DEV)",
+        "TDA8(YAL064C-A:VAL_DEV)",
+        "YAL065C(YAL065C:DEV)",
+        "FLO1(YAR050W:VAULT_FINAL)",
+        "FLO5(YHR211W:VAL_DEV)",
+        "YHR213W(YHR213W:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBR299W",
+      "size": 6,
+      "genes": [
+        "MAL32(YBR299W:DEV)",
+        "IMA1(YGR287C:VAL_DEV)",
+        "MAL12(YGR292W:DEV)",
+        "IMA3(YIL172C:VAL_DEV)",
+        "IMA4(YJL221C:VAULT_FINAL)",
+        "IMA2(YOL157C:VAULT_FINAL)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YCR107W",
+      "size": 5,
+      "genes": [
+        "AAD3(YCR107W:VAL_DEV)",
+        "AAD4(YDL243C:VAULT_FINAL)",
+        "AAD10(YJR155W:DEV)",
+        "AAD14(YNL331C:VAL_DEV)",
+        "AAD15(YOL165C:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YAR071W",
+      "size": 4,
+      "genes": [
+        "PHO11(YAR071W:DEV)",
+        "PHO3(YBR092C:VAULT_FINAL)",
+        "PHO5(YBR093C:DEV)",
+        "PHO12(YHR215W:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBL017C",
+      "size": 4,
+      "genes": [
+        "PEP1(YBL017C:DEV)",
+        "VTH1(YIL173W:DEV)",
+        "VTH2(YJL222W:VAULT_FINAL)",
+        "YNR065C(YNR065C:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBR150C",
+      "size": 4,
+      "genes": [
+        "TBS1(YBR150C:DEV)",
+        "RTT103(YDR289C:VAL_DEV)",
+        "TFA1(YKL028W:VAL_DEV)",
+        "RTC1(YOL138C:VAULT_FINAL)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YDL244W",
+      "size": 4,
+      "genes": [
+        "THI13(YDL244W:DEV)",
+        "THI5(YFL058W:DEV)",
+        "THI11(YJR156C:VAL_DEV)",
+        "THI12(YNL332W:VAULT_FINAL)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YDL245C",
+      "size": 4,
+      "genes": [
+        "HXT15(YDL245C:VAL_DEV)",
+        "HXT13(YEL069C:DEV)",
+        "HXT16(YJR158W:DEV)",
+        "HXT17(YNR072W:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YFR016C",
+      "size": 4,
+      "genes": [
+        "AIP5(YFR016C:VAULT_FINAL)",
+        "EBP2(YKL172W:VAL_DEV)",
+        "NOP8(YOL144W:VAULT_FINAL)",
+        "RQC2(YPL009C:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YLR155C",
+      "size": 4,
+      "genes": [
+        "ASP3-1(YLR155C:VAL_DEV)",
+        "ASP3-2(YLR157C:DEV)",
+        "ASP3-3(YLR158C:VAL_DEV)",
+        "ASP3-4(YLR160C:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YLR156W",
+      "size": 4,
+      "genes": [
+        "YLR156W(YLR156W:VAL_DEV)",
+        "YLR157W-D(YLR157W-D:VAL_DEV)",
+        "YLR159W(YLR159W:DEV)",
+        "YLR161W(YLR161W:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBR089C-A",
+      "size": 3,
+      "genes": [
+        "NHP6B(YBR089C-A:DEV)",
+        "NHP6A(YPR052C:VAULT_FINAL)",
+        "YPR053C(YPR053C:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YGR192C",
+      "size": 3,
+      "genes": [
+        "TDH3(YGR192C:VAL_DEV)",
+        "TDH1(YJL052W:DEV)",
+        "TDH2(YJR009C:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YLR237W",
+      "size": 3,
+      "genes": [
+        "THI7(YLR237W:VAULT_FINAL)",
+        "NRT1(YOR071C:VAL_DEV)",
+        "THI72(YOR192C:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV",
+        "VAULT_FINAL"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YAR042W",
+      "size": 2,
+      "genes": [
+        "SWH1(YAR042W:DEV)",
+        "CTK1(YKL139W:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBL003C",
+      "size": 2,
+      "genes": [
+        "HTA2(YBL003C:DEV)",
+        "HTA1(YDR225W:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBR009C",
+      "size": 2,
+      "genes": [
+        "HHF1(YBR009C:VAL_DEV)",
+        "HHF2(YNL030W:DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBR010W",
+      "size": 2,
+      "genes": [
+        "HHT1(YBR010W:DEV)",
+        "HHT2(YNL031C:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV"
+      ],
+      "has_dev_and_val_dev": true
+    },
+    {
+      "family_id": "YBR212W",
+      "size": 2,
+      "genes": [
+        "NGR1(YBR212W:DEV)",
+        "YLR177W(YLR177W:VAL_DEV)"
+      ],
+      "splits": [
+        "DEV",
+        "VAL_DEV"
+      ],
+      "has_dev_and_val_dev": true
+    }
+  ]
+}
