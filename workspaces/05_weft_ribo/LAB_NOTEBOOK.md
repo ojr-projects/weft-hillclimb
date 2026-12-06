@@ -81,3 +81,20 @@
 - **4. Adaptive Empirical-Bayes `O3` Harmonic Shrinkage:**
   - Eliminated the `v0.2` Order-3 bleed on the Order-2-only negative control **`E. coli LZD`** (`-52.8 → -2.0` ΔLL, `mean_tr_z2 = 74.1 < 86.6`, raising `v0.3 vs iXnos` from `+613.8 → +664.6`, `5/5` folds) while preserving 100% of `Δefp`'s `+127.3` (`5/5` folds) Order-3 gain.
 - **Readiness:** `v0.3` Stone's Throw is complete and clean — ready to freeze `DEV` and prepare `docs/audit/HANDOFF_05_WEFT_RIBO_AUDIT_1.md` for Claude Fable `AUDIT 1` whenever O.J.R. gives the word!
+
+
+---
+
+## Entry 004 — 2026-12-06 — `v0.3` Pre-`AUDIT 1` Polish, Black-Box Comparators, `Δefp` LB Check & `DEV` Freeze
+
+- **Script & Results:** `scripts/ribo_v03_audit1_polish.py` → `results/v03_ribo_audit1_polish.json`; parity checker `scripts/verify_handoff_parity.py`; frozen handoff `docs/audit/HANDOFF_05_WEFT_RIBO_AUDIT_1.md`.
+- **Part A — Strong Black-Box Nonlinear Comparators on Yeast `GSE89704` (`DEV`, Exact Same 5-Fold Unseen-Gene Split `seed=202605`):**
+  - Evaluated on identical unseen-gene QB quasi-log-likelihood (`eval_qll_given_offset`, profiling unseen-gene intercepts `a_te` identically across all models; scalar logit step `gamma` calibrated strictly on `tr`):
+    - `O1 + HistGBDT(depth=4)`: **`+13,537.66`**
+    - `O1 + HistGBDT(depth=6)`: **`+13,748.07`**
+    - **`WEFT-Ribo v0.3`:** **`+15,376.94`** — beats `HistGBDT(d6)` by **`+1,628.87`** (`4/5` folds), captures **`99.09%`** of the `v0.3 + HistGBDT(d6)` nonlinear ceiling (`+15,518.49`, residual GBDT only `+141.55`), and sits within `4.7%` of an unconstrained 2-layer `MLP(128, 64)` (`+16,130.99`, `-754.05`, which has zero calibrated hypothesis tests or motif attribution).
+- **Part B — *E. coli* `Δefp` Rich LB-Media Check (`GSE64488`, `wt_lb1/2` vs `efp_lb1/2`, `N = 113,692` `DEV` sites across `1,249` genes; `2,098` sealed ORFs skipped):**
+  - Removes MOPS minimal-media `I-I` (`+22.8`) starvation confounding (replaced by the known Woolstenhulme LB Ser-depletion `S-S` `+27.3` signature alongside genuine `(-2,-1) P-P +8.1`, `G-P -6.8`, `P-P-V -4.49`, `E-P-G -3.69`, `G-P-I +3.52`, `T-P-P -3.46`).
+  - **5-Fold Unseen-Gene CV:** `O1 + iXnos-Adj = +2,399.14` → **`v0.3 = +4,104.53`** (**`+1,705.39` over `iXnos-Adj`, `5/5` folds**; **`O3 = +37.37`, `4/5` folds**). Portfolio total: **`35 / 35` unseen-gene CV folds `WEFT-Ribo > O1 + iXnos-Adj`** across Yeast + 6 *E. coli* cohorts (`CHL`, `LZD`, `ERY`, `TEL`, `Δefp` MOPS, `Δefp` LB)!
+  - **Cross-Kingdom Transfer (`Yeast eIF5A ↔ E. coli Δefp LB`):** `O2_48` transfer improves cleanly over MOPS (`r = +0.0634 -> +0.1491`, `Y→E_LB O2_Z = +1.44 -> +2.69`, `E_LB→Y O2_Z = +4.89 -> +6.93`), while `O3_64` remains uncorrelated (`r = -0.0148`) due to LB `S-S` depletion.
+- **Freeze & Submission:** Frozen `v0.3` `DEV` candidate verified via `verify_handoff_parity.py` and submitted in `docs/audit/HANDOFF_05_WEFT_RIBO_AUDIT_1.md` for Claude Fable `AUDIT 1`.
