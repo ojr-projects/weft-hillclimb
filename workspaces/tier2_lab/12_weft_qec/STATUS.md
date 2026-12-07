@@ -1,9 +1,10 @@
 # Track Status — `12_weft_qec` (`WEFT-QEC`)
 
 - **Track:** `12_weft_qec` (`WEFT-QEC`: Exact Pure Order-3 Hardware Crosstalk & Multi-Round Leakage Cascades in QEC Syndromes)
-- **Mode:** `SANDBOX — ACTIVE (v0.1 PASSED -> READY FOR v0.2)`
-- **Current Version:** `v0.1` *(all 6 synthetic oracle gates PASSED after internal review)*
-- **Held-Out Vaults (`VAL_DEV` / `VAULT_FINAL`):** `N/A (v0.1 Synthetic Only)` *(must lock `splits/SPLIT_PROTOCOL.md` before `v0.2` real Zenodo data)*
+- **Mode:** `SANDBOX — ACTIVE (v0.2 PASSED -> GO TO v0.3)`
+- **Current Version:** `v0.2` *(all 6 `v0.1` synthetic gates + real Google Willow 105Q `DEV` probe PASSED after clean-context internal review `36b1348c`)*
+- **Held-Out Vaults (`VAL_DEV` / `VAULT_FINAL`):** `SEALED (SHA256-locked)` in [`splits/SPLIT_PROTOCOL.md`](splits/SPLIT_PROTOCOL.md) + [`splits/LOCK_SHA256.txt`](splits/LOCK_SHA256.txt) + [`scripts/vault_guard.py`](scripts/vault_guard.py) (`DEV = {r01, r10, r13, r30, r50, r70}`, `VAL_DEV = {r90, r110, r130, r150}`, `VAULT_FINAL = {r170, r190, r210, r230, r250}`; `72Q` & Sycamore `6804040` sealed)
 - **Pre-Exec Evaluation:** [`PRE_EXEC_EVAL.md`](PRE_EXEC_EVAL.md) (`GO TO v0.1`, Primal–Dual Möbius Duality verified)
-- **Last Internal Review:** `69619c71` (`qec_integrity_reviewer`, 4 edge-case/UB fixes applied & verified via full post-edit re-run `task-341`)
-- **Next Concrete Action:** Define & SHA256-lock `DEV` / `VAL_DEV` / `VAULT_FINAL` in `splits/SPLIT_PROTOCOL.md` for Google Willow (`zenodo.13273331`) / Sycamore (`zenodo.6804040`) and run `v0.2` real-hardware `dd-XOR2` + `M_mix2_dd` + leakage smoke test.
+- **Last Internal Review:** `36b1348c` (`qec_integrity_reviewer`, fixed 2 critical optimizer bugs in `weft_qec_core.py`—boundary-stratum H1 lockup & normalized analytical BFGS/L-BFGS-B in `quad_mix2_barrier*`—and verified `.b8`/`.dem` parsing, vault seal, and disjoint masking; `v02_willow_dev_probe.py` regenerated in full `344.31s`)
+- **Latest `v0.2` Key Metrics (`d7_at_q6_7/X/r50`, `d5` & cross-run `DEV`):** `0/200` `C_distant_ctrl` hits (`vs_RL_DEM` & `vs_SI1000_DEM`; `sota_wald=12/200` vs `SI1000`), `118/296` `B1_spatial_t0` (`max_g2=3876.57`), `100/360` `B2_spatiotemp_t01` (`max_g2=156.07`), `4/48` `A1_same_3r` (`max_g2=68.95`), `15/15` survive `B=200` shot-cluster bootstrap & distant-witness `quad_mix2_barrier_dd`, and `10/10` same-sign Bonferroni replication on `d7_at_q6_7/X/r70` (`|Z|=9.069..69.145`).
+- **Next Concrete Action:** Design and execute `v0.3` on `DEV` to physically decompose Willow's localized `B1`/`B2` (`+Delta` vs `-Delta`) & `A1` order-3 residuals against `circuit_ideal.stim` gate/CNOT-hook & `Y4` 4-body topology, re-run `v01_qec_oracle_gate.py` regression after the `weft_qec_core.py` optimizer fixes, and inspect raw-burst QEC datasets (if unsealed into `DEV`) for cosmic-ray quarantine vs `quad_mix2_barrier_dd`.

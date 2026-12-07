@@ -37,7 +37,7 @@ import numpy as np
 from scipy.optimize import minimize
 from scipy.special import gammaln, logsumexp
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
+_REPO_ROOT = Path(__file__).resolve().parents[4]
 _C_SRC = Path(__file__).resolve().parent / "bitplane_popcnt.c"
 _SO_PATH = _REPO_ROOT / "scratch" / "tier2_lab" / "12_weft_qec" / "bitplane_popcnt.so"
 _LIB_CACHE: Optional[ctypes.CDLL] = None
@@ -628,9 +628,10 @@ def dd_xor2_stratified_batch(
     tables_B: np.ndarray,
     refine_top_k: Optional[int] = None,
     rao_pre_thresh: float = 2.0,
-    max_iter_h0: int = 20,
-    max_iter_h1: int = 20,
+    max_iter_h0: int = 50,
+    max_iter_h1: int = 60,
     min_stratum_n: int = 25,
+    boundary_eps: float = 1e-4,
 ) -> Dict[str, np.ndarray]:
     """Stratified 1-df Dual-WEFT dd-XOR2 profile-likelihood test (Hardware A vs Stim B).
 
@@ -673,8 +674,8 @@ def dd_xor2_stratified_batch(
         out = {"g2": z0, "z": z0, "delta_hat": z0, "z_rao": z0}
         return {k: float(v[0]) for k, v in out.items()} if squeeze_out else out
 
-    nA_act = A_in[t_idx, s_idx]
-    nB_act = B_in[t_idx, s_idx]
+    nA_act = A_in[t_idx, s_idx] + boundary_eps
+    nB_act = B_in[t_idx, s_idx] + boundary_eps
     wA0 = _init_feasible_w(nA_act)
     wB0 = _init_feasible_w(nB_act)
     # Initialize common gamma_s inside feasible domain of both A and B
@@ -1179,6 +1180,122 @@ def _xor4_probs(w: np.ndarray, M_mat: np.ndarray) -> np.ndarray:
     return 0.0625 * (H16 @ c)
 
 
+def _fit_xor4_normalized(
+    n_vec: np.ndarray,
+    M_mat: np.ndarray,
+    w_init: np.ndarray,
+    fixed_tail: Optional[Tuple[np.ndarray, float]] = None,
+) -> Tuple[float, np.ndarray]:
+    """Fit 4-detector XOR-DEM MLE using N-normalized NLL + exact analytical gradient."""
+    N = float(n_vec.sum())
+    if N <= 0.0:
+        return 0.0, w_init.copy()
+    f = n_vec / N
+    eta_off = 0.0 if fixed_tail is None else (-2.0 * fixed_tail[1] * fixed_tail[0])
+
+    def nll_and_grad(w: np.ndarray) -> Tuple[float, np.ndarray]:
+        eta = eta_off - 2.0 * (M_mat @ w)
+        c = np.exp(np.clip(eta, -40.0, 40.0))
+        p = 0.0625 * (H16 @ c)
+        if np.any(p <= 1e-15):
+            viol = np.maximum(1e-15 - p, 0.0)
+            pen = 1e6 * float(np.sum(viol * viol)) + 1e3 * float(np.sum(viol))
+            dpen_dp = -(2e6 * viol + 1e3 * (p <= 1e-15).astype(np.float64))
+            grad_pen = -0.125 * (M_mat.T @ ((H16 @ dpen_dp) * c))
+            return 10.0 + pen, grad_pen
+        pos = f > 0.0
+        nll = -float(np.sum(f[pos] * np.log(p[pos])))
+        r = np.zeros_like(f)
+        r[pos] = f[pos] / p[pos]
+        grad = 0.125 * (M_mat.T @ ((H16 @ r) * c))
+        return nll, grad
+
+    best_x = w_init.copy()
+    best_nll, _ = nll_and_grad(best_x)
+    for meth in ("BFGS", "L-BFGS-B"):
+        res = minimize(
+            nll_and_grad,
+            best_x,
+            jac=True,
+            method=meth,
+            options={"gtol": 1e-9, "maxiter": 300} if meth == "BFGS" else {"gtol": 1e-9, "ftol": 1e-14, "maxiter": 300},
+        )
+        if float(res.fun) < best_nll:
+            best_nll = float(res.fun)
+            best_x = res.x.copy()
+        if res.success:
+            break
+    return -N * best_nll, best_x
+
+
+def _fit_burst2_normalized(
+    n_vec: np.ndarray,
+    starts: Sequence[np.ndarray],
+    ll_floor: float,
+    fixed_tail: Optional[Tuple[np.ndarray, float]] = None,
+) -> float:
+    """Fit 12-param 2-state burst mixture MLE using N-normalized NLL + analytical gradient."""
+    N = float(n_vec.sum())
+    if N <= 0.0:
+        return ll_floor
+    f = n_vec / N
+    eta_off = 0.0 if fixed_tail is None else (-2.0 * fixed_tail[1] * fixed_tail[0])
+    m_burst = M_XOR_4_PAIR[:, :4].sum(axis=1)
+
+    def nll_and_grad(theta: np.ndarray) -> Tuple[float, np.ndarray]:
+        w0 = theta[:10]
+        raw_lpi = float(theta[10])
+        lpi = float(np.clip(raw_lpi, -15.0, 15.0))
+        pi = 1.0 / (1.0 + math.exp(-lpi))
+        raw_ldb = float(theta[11])
+        ldb = float(np.clip(raw_ldb, -12.0, 3.0))
+        db = math.exp(ldb)
+
+        eta_q = eta_off - 2.0 * (M_XOR_4_PAIR @ w0)
+        eta_b = eta_q - 2.0 * db * m_burst
+        c_q = np.exp(np.clip(eta_q, -40.0, 40.0))
+        c_b = np.exp(np.clip(eta_b, -40.0, 40.0))
+        p_q = 0.0625 * (H16 @ c_q)
+        p_b = 0.0625 * (H16 @ c_b)
+
+        if np.any(p_q <= 1e-15) or np.any(p_b <= 1e-15):
+            vq = np.maximum(1e-15 - p_q, 0.0)
+            vb = np.maximum(1e-15 - p_b, 0.0)
+            pen = 1e6 * float(np.sum(vq * vq) + np.sum(vb * vb)) + 1e3 * float(np.sum(vq) + np.sum(vb))
+            dq = -(2e6 * vq + 1e3 * (p_q <= 1e-15).astype(np.float64))
+            db_p = -(2e6 * vb + 1e3 * (p_b <= 1e-15).astype(np.float64))
+            Hq = (H16 @ dq) * c_q
+            Hb = (H16 @ db_p) * c_b
+            g_w0 = -0.125 * (M_XOR_4_PAIR.T @ (Hq + Hb))
+            g_ldb = -0.125 * db * float(np.sum(Hb * m_burst)) if (-12.0 < raw_ldb < 3.0) else 0.0
+            return 10.0 + pen, np.concatenate([g_w0, [0.0, g_ldb]])
+
+        pm = (1.0 - pi) * p_q + pi * p_b
+        pos = f > 0.0
+        nll = -float(np.sum(f[pos] * np.log(pm[pos])))
+        r = np.zeros_like(f)
+        r[pos] = f[pos] / pm[pos]
+        Hr = H16 @ r
+        g_w0 = 0.125 * (M_XOR_4_PAIR.T @ (Hr * ((1.0 - pi) * c_q + pi * c_b)))
+        g_lpi = -pi * (1.0 - pi) * float(np.sum(r * (p_b - p_q))) if (-15.0 < raw_lpi < 15.0) else 0.0
+        g_ldb = 0.125 * pi * db * float(np.sum(Hr * c_b * m_burst)) if (-12.0 < raw_ldb < 3.0) else 0.0
+        return nll, np.concatenate([g_w0, [g_lpi, g_ldb]])
+
+    best_ll = ll_floor
+    for th0 in starts:
+        res = minimize(
+            nll_and_grad,
+            th0,
+            jac=True,
+            method="BFGS",
+            options={"gtol": 1e-8, "maxiter": 300},
+        )
+        ll_cand = -N * float(res.fun)
+        if ll_cand > best_ll:
+            best_ll = ll_cand
+    return best_ll
+
+
 def quad_mix2_barrier(
     counts_16: np.ndarray,
     n_restarts: int = 4,
@@ -1201,51 +1318,16 @@ def quad_mix2_barrier(
     if N <= 0.0:
         return {"dll_local3_vs_burst2": 0.0, "g2_local3": 0.0, "g2_given_l0": 0.0, "w123_given_l0": 0.0}
 
-    # 1. Fit M_pair4 (10 params) and M_local3 (11 params)
-    def _fit_xor4(M_mat: np.ndarray, w_init: np.ndarray) -> Tuple[float, np.ndarray]:
-        def neg_ll(w: np.ndarray) -> float:
-            p = _xor4_probs(w, M_mat)
-            if np.any(p <= 1e-15):
-                return 1e18 + 1e12 * float(np.sum(np.maximum(1e-15 - p, 0.0)))
-            return -float(np.sum(np.where(n > 0.0, n * np.log(p), 0.0)))
-
-        res = minimize(
-            neg_ll,
-            w_init,
-            method="BFGS",
-            options={"gtol": 1e-7, "maxiter": 300},
-        )
-        return -float(res.fun), res.x
-
     p0 = (n + 0.5) / (N + 8.0)
     c0 = np.maximum(H16 @ p0, 1e-6)
-    w_init_11 = 0.0625 * (H16[:, S_MASKS_4_LOCAL3] .T @ np.log(c0))
-    w_init_11 = np.clip(w_init_11, -1.5, 4.0)
+    w_init_11 = np.clip(0.0625 * (H16[:, S_MASKS_4_LOCAL3].T @ np.log(c0)), -1.5, 4.0)
 
-    ll_pair4, w_pair4 = _fit_xor4(M_XOR_4_PAIR, w_init_11[:10])
-    ll_local3, w_local3 = _fit_xor4(M_XOR_4_LOCAL3, np.append(w_pair4, w_init_11[10]))
+    ll_pair4, w_pair4 = _fit_xor4_normalized(n, M_XOR_4_PAIR, w_init_11[:10])
+    ll_local3, w_local3 = _fit_xor4_normalized(n, M_XOR_4_LOCAL3, np.append(w_pair4, w_init_11[10]))
     if ll_local3 < ll_pair4:
         ll_local3 = ll_pair4
+        w_local3 = np.append(w_pair4, 0.0)
 
-    # 2. Fit M_burst2_quad (12 params: w0 (10) + logit(pi) + delta_w_burst (1))
-    # Component 1 adds uniform flip weight delta_w_b >= 0 on all 4 singletons (i,j,k,l)
-    # -> P_mix = (1 - pi)*P_XOR2(w0) + pi*P_XOR2(w0 + [db,db,db,db, 0..0])
-    def _neg_ll_burst2(theta: np.ndarray) -> float:
-        w0 = theta[:10]
-        logit_pi = float(np.clip(theta[10], -15.0, 15.0))
-        pi = 1.0 / (1.0 + math.exp(-logit_pi))
-        db = float(math.exp(np.clip(theta[11], -12.0, 3.0)))
-        w1 = w0.copy()
-        w1[:4] += db
-        p_q = _xor4_probs(w0, M_XOR_4_PAIR)
-        p_b = _xor4_probs(w1, M_XOR_4_PAIR)
-        if np.any(p_q <= 1e-15) or np.any(p_b <= 1e-15):
-            pen = float(np.sum(np.maximum(1e-15 - p_q, 0.0)) + np.sum(np.maximum(1e-15 - p_b, 0.0)))
-            return 1e18 + 1e12 * pen
-        pm = (1.0 - pi) * p_q + pi * p_b
-        return -float(np.sum(np.where(n > 0.0, n * np.log(np.maximum(pm, 1e-300)), 0.0)))
-
-    best_ll_burst = ll_pair4
     rng = np.random.default_rng(seed)
     starts = [
         np.concatenate([w_pair4, [-5.0, -1.0]]),
@@ -1253,15 +1335,7 @@ def quad_mix2_barrier(
         np.concatenate([w_pair4 * 0.5, [-2.0, 0.0]]),
         np.concatenate([w_pair4 * 0.8 + rng.normal(0.0, 0.01, 10), [-4.0, -0.8]]),
     ][:n_restarts]
-    for th0 in starts:
-        res_b = minimize(
-            _neg_ll_burst2,
-            th0,
-            method="BFGS",
-            options={"gtol": 1e-6, "maxiter": 300},
-        )
-        if -float(res_b.fun) > best_ll_burst:
-            best_ll_burst = -float(res_b.fun)
+    best_ll_burst = _fit_burst2_normalized(n, starts, ll_pair4)
 
     # 3. External-witness invariance check: G^2_XOR2 on {i,j,k} restricted to D_l == 0
     tab_l0 = n[0::2]  # indices where l=0: 0,2,4,6,8,10,12,14 -> 4*i+2*j+k
@@ -1302,21 +1376,11 @@ def quad_mix2_barrier_dd(
     if NA <= 0.0 or NB <= 0.0:
         return {"dll_local3_vs_burst2": 0.0, "w123_B": 0.0, "w123_A": 0.0, "g2_given_l0": 0.0}
 
-    def _fit_xor4_on(n_vec: np.ndarray, M_mat: np.ndarray, w_init: np.ndarray) -> Tuple[float, np.ndarray]:
-        def neg_ll(w: np.ndarray) -> float:
-            p = _xor4_probs(w, M_mat)
-            if np.any(p <= 1e-15):
-                return 1e18 + 1e12 * float(np.sum(np.maximum(1e-15 - p, 0.0)))
-            return -float(np.sum(np.where(n_vec > 0.0, n_vec * np.log(p), 0.0)))
-
-        res = minimize(neg_ll, w_init, method="BFGS", options={"gtol": 1e-7, "maxiter": 300})
-        return -float(res.fun), res.x
-
     # 1. Fit Stim baseline B to extract known circuit projection w123_B
     p0B = (nB + 0.5) / (NB + 8.0)
     c0B = np.maximum(H16 @ p0B, 1e-6)
     w_init_B = np.clip(0.0625 * (H16[:, S_MASKS_4_LOCAL3].T @ np.log(c0B)), -1.5, 4.0)
-    _, w_B = _fit_xor4_on(nB, M_XOR_4_LOCAL3, w_init_B)
+    _, w_B = _fit_xor4_normalized(nB, M_XOR_4_LOCAL3, w_init_B)
     w123_B = float(w_B[10])
 
     # 2. On Hardware A, fit M_null_dd (w123 = w123_B fixed) and M_local3_dd (free w123_A)
@@ -1324,49 +1388,21 @@ def quad_mix2_barrier_dd(
     c0A = np.maximum(H16 @ p0A, 1e-6)
     w_init_A = np.clip(0.0625 * (H16[:, S_MASKS_4_LOCAL3].T @ np.log(c0A)), -1.5, 4.0)
 
-    def _neg_ll_A_fixed_w123(w10: np.ndarray) -> float:
-        p = _xor4_probs(np.append(w10, w123_B), M_XOR_4_LOCAL3)
-        if np.any(p <= 1e-15):
-            return 1e18 + 1e12 * float(np.sum(np.maximum(1e-15 - p, 0.0)))
-        return -float(np.sum(np.where(nA > 0.0, nA * np.log(p), 0.0)))
-
-    res_null = minimize(_neg_ll_A_fixed_w123, w_init_A[:10], method="BFGS", options={"gtol": 1e-7, "maxiter": 300})
-    ll_null_dd = -float(res_null.fun)
-    w_null_A = res_null.x
-
-    ll_local3_dd, w_local3_A = _fit_xor4_on(nA, M_XOR_4_LOCAL3, np.append(w_null_A, w123_B))
+    tail = (M_XOR_4_LOCAL3[:, 10], w123_B)
+    ll_null_dd, w_null_A = _fit_xor4_normalized(nA, M_XOR_4_PAIR, w_init_A[:10], fixed_tail=tail)
+    ll_local3_dd, w_local3_A = _fit_xor4_normalized(nA, M_XOR_4_LOCAL3, np.append(w_null_A, w123_B))
     if ll_local3_dd < ll_null_dd:
         ll_local3_dd = ll_null_dd
         w_local3_A = np.append(w_null_A, w123_B)
 
     # 3. Fit M_burst2_dd (12 params: w0 (10) + logit(pi) + log(db), both components at w123_B)
-    def _neg_ll_burst2_dd(theta: np.ndarray) -> float:
-        w0 = theta[:10]
-        logit_pi = float(np.clip(theta[10], -15.0, 15.0))
-        pi = 1.0 / (1.0 + math.exp(-logit_pi))
-        db = float(math.exp(np.clip(theta[11], -12.0, 3.0)))
-        w_q = np.append(w0, w123_B)
-        w_b = w_q.copy()
-        w_b[:4] += db
-        p_q = _xor4_probs(w_q, M_XOR_4_LOCAL3)
-        p_b = _xor4_probs(w_b, M_XOR_4_LOCAL3)
-        if np.any(p_q <= 1e-15) or np.any(p_b <= 1e-15):
-            pen = float(np.sum(np.maximum(1e-15 - p_q, 0.0)) + np.sum(np.maximum(1e-15 - p_b, 0.0)))
-            return 1e18 + 1e12 * pen
-        pm = (1.0 - pi) * p_q + pi * p_b
-        return -float(np.sum(np.where(nA > 0.0, nA * np.log(np.maximum(pm, 1e-300)), 0.0)))
-
-    best_ll_burst = ll_null_dd
     rng = np.random.default_rng(seed)
     starts = [
         np.concatenate([w_null_A, [-5.5, -0.5]]),
         np.concatenate([w_null_A * 0.8, [-4.0, -0.8]]),
         np.concatenate([w_null_A * 0.7 + rng.normal(0.0, 0.005, 10), [-3.0, -0.3]]),
     ][:n_restarts]
-    for th0 in starts:
-        res_b = minimize(_neg_ll_burst2_dd, th0, method="BFGS", options={"gtol": 1e-6, "maxiter": 300})
-        if -float(res_b.fun) > best_ll_burst:
-            best_ll_burst = -float(res_b.fun)
+    best_ll_burst = _fit_burst2_normalized(nA, starts, ll_null_dd, fixed_tail=tail)
 
     # 4. 2-sample dd-XOR2 invariance on {i,j,k} restricted to D_l == 0
     tabA_l0 = nA[0::2]
