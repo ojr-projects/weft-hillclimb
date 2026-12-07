@@ -39,6 +39,22 @@ Whereas **`12_weft_qec`** runs directly on frozen **`WEFT v1.0.0`**'s native $A 
 
 ---
 
+## 2B. Seeded `weft-hillclimb` Methods & Anti-Mirage Toolkit (Cross-Pollination Map)
+
+Per [`AGENTS.md`](../../AGENTS.md) §1, do **not** rebuild already-audited primitives from scratch — read-only import or snapshot tested helpers into `<track>/scripts/` (never edit sibling `workspaces/<other>/` folders!):
+
+| Audited Sibling Asset | Exact Read-Only Path | Target Starter Track(s) | What It Solves Immediately |
+|---|---|---|---|
+| **Binary `u64` Bitplane + Exact Tilted $2^3$ Fisher** | `workspaces/02_weft_fiber/scripts/bitplane_popcnt.c`, `weft_fiber_core.py` | **`12_weft_qec`** | `2.43 ms` binary triplet scan (`19.6k` triplets), exact $2^3$ cubic IPF, exact margin-invariant $2\times 2^3$ `dd`, exact tilted conditional Fisher to $p = 10^{-289}$ (solves $(1,1,1)$ sparsity!), plus **fixed-width value-space stratification** avoiding equal-quantile valley-straddling on bimodal burst/quiet shots. |
+| **Pythagorean CMI 5-Regime + `WEFT-Secant`** | `workspaces/01_weft_skeleton/scripts/weft_skeleton_v2.py` | **`12_weft_qec`** | Exact $I(i;j\mid k) = \Delta^{(2)}_{ij\mid k} + D_3$ separates true 3-body crosstalk ($D_3>0$) from 2-body multi-round leakage chains, colliders, and hidden TLS/burst subtype mixtures (`WEFT-Secant`). |
+| **Harmonic $\oplus$ 1-df $\mathcal{B}^\perp$ SKAT + Matched-Fisher `Latent-IF dd` + Sequential SIM** | `workspaces/06_weft_protdd/scripts/sim_utils.py`, `protdd_v01_gate.py`; `workspaces/05_weft_ribo/scripts/ribo_v02_harmonic_skat_gate.py` | **`14_weft_msms`**, **`16_weft_pepbind`**, (`13`, `15`) | 1-df $\mathcal{B}^\perp$ SKAT closes the lock-and-key blind spot of $d=5$ biophysical bases; division-free **Matched-Fisher EIV-Huber `Latent-IF dd`** handles **asymmetric censoring floors** (`HCD vs ETD`, `EL vs BA`); Neyman-orthogonal SIM removes global monotone nonlinearity cleanly. |
+| **AIPW LD-Balancing + Single-Bootstrap GMS** | `workspaces/04_weft_scalefree/scripts/scalefree_engine.py`, `acm_cone.py` | **`13_weft_ecg`**, **`14_weft_msms`**, **`15_weft_atmo`**, **`16_weft_pepbind`** | Scale-free monotone-orbit non-removability + doubly-robust LD balancing across correlated positions (cardiac phases, pressure levels, peptide flanks) without double bootstrapping. |
+| **`T_cond(odd \| even)` + Pre-`pinv` Guard + Few-Cluster $K_{\text{eff}}$** | `workspaces/03_weft_repair/scripts/weft_phys.py` | **`13_weft_ecg`**, **`15_weft_atmo`** | Exact conditional antisymmetric-given-symmetric tests ($\vec{p}_i \times \vec{p}_j \mid \vec{p}_i \cdot \vec{p}_j$; $u_i v_j - v_i u_j \mid \text{sym}$), `MIN_EIG_FLOOR=1e-12`/`PINV_RCOND=1e-3` guards, and conservative `SE = max(se_model, se_cr1)` + $K_{\text{eff}}$ diagnostics. |
+| **Exact Conditional-Binomial `dd`** | `workspaces/05_weft_ribo/scripts/` (`ribo_v01_gate.py`) | **`14_weft_msms`**, **`16_weft_pepbind`** | Conditioning `Count_A \| (Count_A + Count_B)` with quasi-binomial overdispersion cancels arbitrary peptide-abundance/synthesis bias algebraically on binary detection/elution `dd`. |
+| **`M_mix2` Double Barrier & Partial-Alignment Mirage Guard** | `workspaces/tier2_lab/11_weft_polbar/scripts/` (`T11-S1`), `workspaces/07_weft_radon/KILL_REPORT.md` (`T07-S1`/`S3`) | **All 5 (`12`–`16`)** | Require `dLL(WEFT - M_add) > 0` AND `dLL(WEFT - M_mix2) > 0` to block 2-component additive-mixture mirages (HLA sub-motifs, QEC burst states, clinical/storm subtypes); enforce alignment-purity QC & matched-purity nulls on R-peak/phase alignment (`13_weft_ecg`). |
+
+---
+
 ## 3. Explicit Graveyard from This Ideation Pass (Do Not Revive Without New Math)
 
 Documented here so future Tier-2 sessions never re-tread dead ends:
