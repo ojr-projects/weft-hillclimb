@@ -44,3 +44,23 @@
 - **Internal Code & Math Integrity Review:**
   - Fresh clean-context `self` subagent [`9165e1ba`](conversation://9165e1ba-7bb4-40cb-8b3a-0c0f77e37db3) audited `v01_seven_generators_gate.py`, `v01_seven_generators_gate.json`, `BRIEF.md`, and `PRIOR_ART_AUDIT.md` and returned **`CLEAN`** (zero code/math bugs found; verified all 8 null generator purities, sign conventions, Plackett quadrature, Baum–Welch, forward-channel LRT, and JSON parity).
   - Non-blocking doc notes logged from review: `run_g7` power arm uses `0.02 + 0.63 * expit(2.5*(eta_a - 1.5))` while the null arm uses `0.02 + 0.55 * expit(3.5*(eta - 1.2))` (2.2 slope); `BRIEF.md` updated to reflect full-sequence HMM bootstrap in G3.
+
+---
+
+## Entry 002 — 2026-12-07 — `[17_weft_mirages]` `v0.1b` Theorem G7b Formalization, Reusable Guard & Knowledge-Bank Freeze
+
+- **Decision:** Per O.J.R. directive, freeze `17_weft_mirages` at `v0.1b` as `weft-hillclimb`'s standing adversarial mirage suite and formally distill **Theorem G7b** (the genuinely novel vector gradient-wedge leakage result from [`PRIOR_ART_AUDIT.md`](PRIOR_ART_AUDIT.md)) into a verified reusable module + general repo knowledge banks.
+- **Formalization & Implementation:**
+  - Theorem specification: [`THEOREM_G7B_GRADIENT_WEDGE.md`](THEOREM_G7B_GRADIENT_WEDGE.md) (Theorem 1: exact cross-Hessian wedge $\frac{1}{2}g''(\nabla f_i \wedge \nabla f_j)$ & Stein-lemma marginal-spline failure; Theorem 2: alternating joint SIM + 1-df outer-product $W_{ij} = \hat f_i \hat f_j$ guard preserving all $\binom{d}{2}$ directions including $d=2$ helicity + exact leave-one-cluster-out `CR3` jackknife with Kish $K_{\text{eff}}$ $F(\text{df}, K_{\text{eff}}-1)$).
+  - Reusable helper: [`scripts/gradient_wedge_guard.py`](scripts/gradient_wedge_guard.py) (`antisymmetric_basis`, `fit_additive_sim_1d`, `sandwich_wald_pval`, `gradient_wedge_antisym_test`).
+  - Verification suite: [`scripts/test_gradient_wedge_guard.py`](scripts/test_gradient_wedge_guard.py) $\to$ [`results/g7b_formal_verification.json`](results/g7b_formal_verification.json) (`125.36s`, `all_passed=True`).
+- **5-Regime & Edge-Case Verification Results (`n_reps=100`, $\alpha=0.05$):**
+  1. **`d2_correlated_wind_helicity`** ($d=2, \rho=0.6$, plateau sigmoid): naive linear `1.000`, 1D poly3 `1.000`, unprojected logit `0.720`; SIM + $W_{ij}$ **`3/100 = 0.030`** (`bp=0.882`), planted 2D helicity power **`99/100 = 0.990`**.
+  2. **`d3_rotating_dipole_nonlinear_1d`** ($d=3, \rho=0.5$, quadratic 1D potentials, plateau sigmoid): naive linear `0.940`, 1D poly3 `0.940`, unprojected logit `0.980`; SIM + $W_{ij}$ **`7/100 = 0.070`** (`bp=0.234`), aligned torque power **`100/100 = 1.000`**, orthogonal torque power **`100/100 = 1.000`**.
+  3. **`d3_continuous_exp_link`** ($d=3, \rho=0.4, Y=\exp(0.65\eta)+\varepsilon$): naive linear `1.000`, 1D poly3 `1.000`; alternating joint SIM + $W_{ij}$ **`6/100 = 0.060`** (`bp=0.384`), power **`100/100 = 1.000`** *(single-pass OLS initially failed at `39/100` due to non-elliptical quadratic bias; fixed by 3-round alternating joint SIM)*.
+  4. **`d3_clustered_repeated_blocks`** ($G=80 \times 50$ correlated obs, heavy-tailed cluster means $\implies$ median $K_{\text{eff}} \approx 18.3/80$): unclustered HC3 **`65/100 = 0.650`**; `CR3` jackknife + $F(\text{df}, K_{\text{eff}}-1)$ **`7/100 = 0.070`** (`bp=0.234`).
+  5. **Stein identities & scale/edge checks:** `d2` abs diff `0.00046`, `d3` abs diff `0.00303`; `continuous_y_scale_invariance` (`1` vs `1e-6`), `zero_outcome_safe`, `d_lt_2_raises`, `poly_deg_lt_1_raises` all `True`.
+- **Internal Code & Math Integrity Review ([`ad6c577e`](conversation://ad6c577e-95cc-4c4d-99de-547301cb894e)):**
+  - Verified Theorems 1–2 and CR3 algebra; caught & fixed real `max(1.0, max_eig)` scale-invariance bug in `sandwich_wald_pval`, standardized continuous `y`, aligned `idx_obj` step-0 scale to `b / eta_std_val`, masked clipped gradients in binary objectives, added input checks, and re-ran `test_gradient_wedge_guard.py` (`125.36s`, `all_passed=True`).
+- **Knowledge-Bank Archival:**
+  - Stored in [`docs/CROSS_FEED_NOTES.md`](../../../docs/CROSS_FEED_NOTES.md) §3 and [`docs/DEV_INSIGHTS.md`](../../../docs/DEV_INSIGHTS.md) §9. Track `17_weft_mirages` is now **FROZEN** at `v0.1b`.

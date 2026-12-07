@@ -12,13 +12,13 @@
 | **`11_weft_polbar`** | `CONFIRMATORY — AWAITING AUDIT (AUDIT 2)` | `VAL_DEV` replication GO (`H1a` 7/7, `H1b` 3/4, `H1c` 5/5, `H2` 4/4, `H4` 5/5; `H3` withdrawn); `VAULT_FINAL` sealed pending `T11-S22`–`T11-S25`. |
 | **`12_weft_qec`** | `ACTIVE (Sibling Chat — v0.2/v0.3)` | Passed `v0.1` 6-gate synthetic oracle (`b9b1e3f`); currently probing real Google Willow 105Q `DEV`. See §2 Note #4 on loopy-lattice marginalization. |
 | **`16_weft_pepbind`** | `ACTIVE (Sibling Chat — v0.2)` | Passed `v0.1` 7-panel synthetic oracle (`2a42ef8`); currently running real `DEV` smoke (`Sarkizova` / `PXD046825` / `PXD042089`). |
-| **`17_weft_mirages` (`P1`)** | `ACTIVE NOW (v0.1)` | Kicked off in this session: 7-generator synthetic mirage lab + `XJ4` O-information benchmark. |
+| **`17_weft_mirages` (`P1`)** | `FROZEN (v0.1b — Standing Suite + G7b)` | Passed 7-generator + `XJ4` gate (`9165e1ba`), formalized **Theorem G7b** (`gradient_wedge_guard.py`, `ad6c577e`), and archived into `docs/CROSS_FEED_NOTES.md` §3 & `docs/DEV_INSIGHTS.md` §9. |
 
 ---
 
 ## 2. Meta Decisions & Cross-Track Engineering Fixes
 
-1. **`P1` (+ `XJ4`) → `17_weft_mirages` (`ACTIVE NOW`):** Build and verify all 7 higher-order mirage generators (G1–G7) + O-information (`XJ4`) in Python (`v0.1`), plus independent prior-art audit (`17_weft_mirages/PRIOR_ART_AUDIT.md`). Functions immediately as `weft-hillclimb`'s standing $k \ge 3$ anti-mirage stress-test suite.
+1. **`P1` (+ `XJ4`) → `17_weft_mirages` (`FROZEN at v0.1b`):** Built and verified all 7 higher-order mirage generators (G1–G7) + O-information (`XJ4`), formalized novel **Theorem G7b** (`gradient_wedge_guard.py`), and archived into `docs/CROSS_FEED_NOTES.md` §3 & `docs/DEV_INSIGHTS.md` §9 as `weft-hillclimb`'s standing $k \ge 3$ anti-mirage stress-test suite.
 2. **`P2` (Generalised Symmetry Module) → `DEFERRED (Just-in-Time)`:** Do not build an upfront monolithic `weft-core` symmetry framework. Bank `IDEATION_INTAKE_2026-12-07_CROSS_DOMAIN.md` §2.3's `df`-check suite and Scout G's forbidden-sector / mirror-flip negative-control idiom; extract a shared Python helper only once $\ge 2$ surviving tracks share the exact same nontrivial block (e.g., `SO(3)` + gradient-wedge + mirror oracle shared between `13_weft_ecg` and `15_weft_atmo`).
 3. **Gradient-Wedge Antisymmetric Leakage (§3.1) → `FIXED IN BRIEFS`:** Corrected the false invariance claim in [`IDEATION_INTAKE_2026-12-07_BILINEAR_QEC.md`](IDEATION_INTAKE_2026-12-07_BILINEAR_QEC.md), [`13_weft_ecg/BRIEF.md`](13_weft_ecg/BRIEF.md), and [`15_weft_atmo/BRIEF.md`](15_weft_atmo/BRIEF.md). Added rotating-gradient steep-sigmoid oracle-fail (d) and mandatory 1-df $\operatorname{span}(\nabla \hat f_i \nabla \hat f_j^\top)$ projection alongside SIM/logistic-GAM residualization.
 4. **Loopy-Lattice Marginalization (§3.2) → `FLAG FOR 12_weft_qec`:** `Hardware vs. Stim DEM` cancels loopy-lattice marginalization only when the `Stim` DEM matches hardware pairwise $p_{ij}$. Unmodeled pairwise excess on a loopy stabilizer lattice leaks into marginal order-3 excess unless checked against Markov-blanket homogeneity or an empirically refit pairwise DEM.
@@ -31,7 +31,7 @@ All candidates below are `UNRUN` (`v0.0`) unless noted. Every track requires a p
 
 | Priority | Track / ID | Source | Core Primitive & Target | Resource Cost (Disk / CPU / Wrangling) | Key Risk / Gate Bar |
 |---:|---|---|---|---|---|
-| **META-1** | **`17_weft_mirages` (`P1` + `XJ4`)** | Swarm (`P1`) | **7-Generator Higher-Order Mirage Lab** + O-information takedown | **Ultra-Low** (synthetic Python, 1–2 days) | Prior-art overlap with PRL `179y-qp6j` / Gehlen 2024; `v0.1` running now |
+| **META-1** | **`17_weft_mirages` (`P1` + `XJ4`)** | Swarm (`P1`) | **7-Generator Higher-Order Mirage Lab** + O-information takedown + **Theorem G7b** | **Ultra-Low** (synthetic Python) | **`FROZEN (v0.1b)`** — standing suite + `docs/CROSS_FEED_NOTES.md` §3 / `docs/DEV_INSIGHTS.md` §9 |
 | **1** | **`XD1` → `XD2`** | Swarm (`#1`) | **`WEFT-DEL`:** `KinDEL` (81M compounds, DDR1/MAPK14 + bead control + SPR) cond-binomial synthon synergy & **selectivity triple-diff** | **Moderate** (large parquet streaming, ~80% code reuse from `05`/`06`) | Shared-synthon block $N_{\text{eff}}$; differential partial-product truncation |
 | **2** | **`XJ2` (+ `XJ4`)** | Swarm (`#3`) | **`WEFT-Hypergraph`:** Pure 3-body coalitions (`congress-bills`, `DBLP`) via size-stratified $2^3$ IPF + `01_weft_skeleton` | **Ultra-Low** (few MBs, minutes of CPU) | Stratification may absorb all triads (still a publishable negative!) |
 | **3** | **[`13_weft_ecg`](13_weft_ecg/BRIEF.md)** | Existing (`8.5`) | **Bilinear 3D Dower VCG Dipole** $(t_i,t_j)$ maps & clinical `dd` (`PTB-XL` $\to$ `CODE-15%`) *(gradient-wedge fixed)* | **Moderate → High** (2–3 GB WFDB + R-peak/phase alignment) | RR-compression, 12-lead non-dipolar leakage, beating 1D-GAM + scalar QRS–T angle |

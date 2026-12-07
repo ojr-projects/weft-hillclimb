@@ -71,3 +71,20 @@
 ### For Promoted Track `07_weft_radon`: Pair LOO-Radon with `01_weft_skeleton` for MSA-Free 3-Body RNA Base Triples
 - **Origin:** `workspaces/01_weft_skeleton/` (`WEFT-Skeleton` + `WEFT-Secant`).
 - **Action (for `v0.3` on Drosha / Mikl PRF / Terminators):** Once LOO-Boltzmann Radon (`markov_buf = 3`) aligns variable-register stems without `RNAfold` circularity, run `01_weft_skeleton`'s exact $4^3$ Pythagorean CMI + `WEFT-Secant` directly on the LOO-aligned stem+loop coordinates to test **selection-free 3-body closing-pair × loop-base triads** (e.g., `C-G` closing pair coupling to `G₁·A₄` / `U₁·G₄` tetraloop geometry) in non-homologous sequences with zero MSA!
+
+---
+
+## 3. Universal Anti-Mirage Primitive: Vector Gradient-Wedge Antisymmetric Leakage (`G7b`) & Standing 7-Generator Mirage Lab (`17_weft_mirages`)
+
+- **Origin:** `workspaces/tier2_lab/17_weft_mirages/` (`v0.1b`, frozen standing benchmark + knowledge bank; internal reviews [`9165e1ba`](conversation://9165e1ba-7bb4-40cb-8b3a-0c0f77e37db3) and [`ad6c577e`](conversation://ad6c577e-95cc-4c4d-99de-547301cb894e) `CLEAN`).
+- **Critical Correction for All Vector-Bilinear Tracks (`13_weft_ecg`, `15_weft_atmo`, `XG1`, & $d \ge 2$ protein/peptide tensors):**
+  - Earlier intake notes assumed antisymmetric cross-terms ($z_i \wedge z_j$, e.g., 3D VCG loop chirality $\vec{p}_i \times \vec{p}_j$ or 2D/3D atmospheric helicity $u_i v_j - v_i u_j$) cannot be fabricated by a monotone global link $g$. **Theorem G7b ([`THEOREM_G7B_GRADIENT_WEDGE.md`](../workspaces/tier2_lab/17_weft_mirages/THEOREM_G7B_GRADIENT_WEDGE.md)) proves this false whenever $d \ge 2$ and 1D effect directions rotate across positions ($\nabla f_i \nparallel \nabla f_j$):**
+    $$H_{ij}^{\text{anti}}(Z) = \frac{1}{2}\,g''(\eta(Z))\,\big(\nabla f_i(Z_i) \wedge \nabla f_j(Z_j)\big) \neq 0.$$
+  - Even exact oracle 1D marginal splines on $Y$ leak $\mathbb{E}[g''(\eta)](u_i \wedge u_j)$ by Stein's lemma, and naive canonical-GLM residuals ($Y - \hat g_{\text{logit}}(\hat\eta)$) still leak $(g'' - c^2\hat g'')(\nabla f_i \wedge \nabla f_j)$ whenever true link curvature differs (plateau sigmoids, probit, exponential links).
+- **Drop-In Double-Robust Fix (`gradient_wedge_guard.py`):**
+  - Import read-only or snapshot [`workspaces/tier2_lab/17_weft_mirages/scripts/gradient_wedge_guard.py`](../workspaces/tier2_lab/17_weft_mirages/scripts/gradient_wedge_guard.py) (`gradient_wedge_antisym_test`, `fit_additive_sim_1d`, `sandwich_wald_pval`):
+    1. **Alternating joint Single-Index Model (SIM)** refines additive 1D polynomial potentials $\hat f_i(Z_i) + \hat f_j(Z_j)$ jointly with a flexible truncated cubic-spline link $\hat g(\hat\eta)$ (eliminating non-elliptical polynomial bias under correlated $(Z_i, Z_j)$ and curved continuous links such as `exp`).
+    2. **1-df outer-product guard $W_{ij} = \hat f_i(Z_i)\,\hat f_j(Z_j)$** (plus cubic asymmetry guards $\hat f_i^2 \hat f_j, \hat f_i \hat f_j^2$) absorbs all residual link curvature while preserving **all $\binom{d}{2}$ antisymmetric directions — including $d = 2$** (where $W_{ij}$ has an orthogonal symmetric half and retains $\ge 50\%$ of genuine 2D helicity signal variance instead of collapsing to 0 df!).
+    3. **Scale-invariant HC3 / exact leave-one-cluster-out `CR3` jackknife** with Kish $K_{\text{eff}}$ $F(\text{df}, K_{\text{eff}} - 1)$ inference protects heavy-tailed cluster blocks (`k_eff = 18.3/80` $\implies$ `7/100` null vs `65/100` naive HC3).
+- **Standing 7-Generator Mirage Lab (`v0.1_seven_generators_gate.py`):**
+  - Verified adversarial suite across **G1** loopy-graph marginalization, **G2** latent-state mixtures & frailty (`Gamma` $(-1)^{|S|}$ vs `lognormal` $\to 0$), **G3** Markov lumping, **G4** noisy channels & thinning, **G5** probit/Dichotomized Gaussian thresholds, **G6** Berkson selection, **G7** monotone-link + gradient-wedge leakage, and **XJ4** O-information vs Amari $D_3$. Future tracks making $k \ge 3$ or vector-antisymmetric claims should pass the matching generator oracle-fail before self-submission.
