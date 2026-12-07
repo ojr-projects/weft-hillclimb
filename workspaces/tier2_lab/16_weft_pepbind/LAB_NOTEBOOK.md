@@ -170,3 +170,43 @@
 - **One small Stone's-Throw upgrade on `DEV` before freezing for `AUDIT 1`:**
   1. Remove `log2_noenz` from `Z_cov` in the `no_enzyme_123_vs_456` control check (zero self-conditioning collider!) and test gain-matched replicate `dd` (`y_b_adj` or projecting symmetric enzyme slope) to verify `0` hits on Exp 1 empirical nulls.
   2. Verify structural/biological alignment of `Hs_DPP4` & `Ce_DPF3` S2–S1–S1'–S6' epistasis (and check `Hs_DPP4` vs `no_enzyme` baseline sensitivity) before freezing `DEV` and preparing `HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md`.
+
+
+---
+
+## Entry 005 — `2026-12-07` (`v0.4` Stone's-Throw Polish, Auto-Regularized `SIM`, & `pTyr-Var` Cross-Modality Benchmark; Post-Review Verified)
+
+- **Scope & Governance:** Strictly `DEV` only (`VAL_DEV` & `VAULT_FINAL` remain SHA256-locked and sealed). Fresh internal audit `0843a110` checked `pepbind_core.py`, `run_v04_qpisa_polish.py`, `build_v04_ptyrvar_splits.py`, `SPLIT_PROTOCOL.md`, `split_hashes.json`, and `run_v04_ptyrvar_dev.py` -> **ZERO bugs found**; all scripts compiled cleanly and passed synthetic equivariance (`7x`) and SHA256 verification.
+
+### 1. Algorithmic Upgrades in [`pepbind_core.py`](scripts/pepbind_core.py)
+- **`scale_mode="signal_sd"` in `scan_continuous_paired_dd`:** Scales each enzyme arm's outer and inner 3-fold OOF residuals (`der_oof` scaled by `1/sa`) strictly by its training-fold noiseless 1D signal SD `max(std(yhat_tr), 0.1 * std(y_tr), 1e-6)`. Recovers exact invariance to pure gain scaling (`y_a = 1.2 * y_b` -> `max |d_oof| = 2.43e-09`, `min_p_unif = 0.392`) without attenuation bias.
+- **Nested-Linear + Internal Cluster-Holdout Regularized `fit_monotone_sim` (`_fit_sim_path`, `_fit_linear_monotone_ridge`):**
+  - Resolves high-$P$ / small-$N$ (`N_tr ~ 2,600`, `pTyr-Var`) spline overfitting caught during `v0.4` testing while preserving sharp `qPISA` saturation cliffs (`N_tr ~ 15,000`).
+  - Uses deterministic 80/20 internal cluster-disjoint holdout (`seed=777`) strictly inside training folds to select between nested linear Ridge (`lam in {8, 40}`, `c1 >= 0`) and `p/N_act` kurtosis-regularized I-spline paths (`(lam_b, sp_r) in {(0.5, 1e-4), (8.0, 1e-2), (40.0, 5e-2)}`, `y_sd`-normalized `nnls`, early stopping over `it = 0..max_iter`), then refits the winner on 100% of the training fold.
+  - **Regression Check (`pepbind_v01_gate.py`, 25 reps/panel, `302.6s` -> [`v01_pepbind_gate.json`](results/v01_pepbind_gate.json)):** All 7/7 synthetic oracle panels PASS (Panel 1 `0.000`; Panel 2 `0.080`; Panel 4 `0.000`; **Panel 5 `0.000` [0.0, 0.1372]**; **Panel 6b `Unif sm=1.00, lk=0.92, off=0.04`**; Panel 7 `sm=1.00, lk=0.84, off=0.00`).
+
+### 2. Final `qPISA 2024` (`PXD042089`) Stone's-Throw Polish ([`run_v04_qpisa_polish.py`](scripts/run_v04_qpisa_polish.py) -> [`v04_qpisa_polish.json`](results/v04_qpisa_polish.json), `884.8s`)
+- **Exp A — Verbatim Gudipati et al. `pmin(y, 0)` Clamped Reproduction (`6mer`, `N=18,709`):**
+  - Unpenalized 3-site OLS (`P2+P1+P1'`) `adj_R2` jumps `0.60663 -> 0.70519` (`+0.09856`, `Hs_DPP4`) and `0.49058 -> 0.63029` (`+0.13971`, `Ce_DPF3`).
+  - Held-out `SIM_1D` achieves `0.7113` (`nocov`) / `0.7043` (`+cov`) on `Hs_DPP4` and `0.6968` (`nocov`) / `0.7175` (`+cov`) on `Ce_DPF3`, exceeding `OLS+Pair` (`0.6725`/`0.6785` `Hs_DPP4`; `0.5940`/`0.5977` `Ce_DPF3`) and reducing `Ce_DPF3`'s claimed `+13.97%` epistasis to `dR2_unif = +0.00090` (`nocov`) / `+0.00108` (`+cov`).
+- **Exp B — Clean No-Enzyme Negative Controls (`Z_nonoenz`, excluding `log2_noenz`):**
+  - `no123_vs_no456_8mer_ge10`: `n_sig_u=0`, `min_p=0.2475`, `dR2_u=-0.00126 [-0.00294, +0.00049]`.
+  - Interleaved `no135_vs_no246`: `6mer` `n_sig_u=0`, `min_p=0.9461`, `dR2_u=-0.00051`; `8mer_ge10` `n_sig_u=0`, `min_p=0.5868`, `dR2_u=-0.00046`.
+  - `no1_vs_no2_6mer`: `dR2_u=-0.00078 [-0.00185, +0.00035]` (`n_sig_u=1`, `min_p=0.0279`).
+- **Exp C — Within-Enzyme Replicate `dd` Nulls (`6mer_cov`, all 8 combinations):**
+  - `Hs_DPP4 r1 vs r2`: `dR2_unif = -0.00075` (`raw`), `-0.00059` (`zscore`), `-0.00061 [-0.00187, +0.00089]` (`signal_sd`), `n_sig_harm = 0`.
+  - `Hs_DPP4 r2 vs r3` (`-0.00252`), `r1 vs r3` (`-0.00387`), and `Ce_DPF3` `r1 vs r2` (`-0.00106`), `r2 vs r3` (`-0.00173`), `r1 vs r3` (`-0.00863`): **8/8 replicate `dd` runs have `dR2_unif <= 0`**.
+- **Exp D — `Hs_DPP4` vs `Ce_DPF3` `dd` Sensitivity (`signal_sd` & Common-Pool `no1..6`):**
+  - `6mer`: `matched_signal_sd` `dR2_u=+0.01968` (`9` pairs), `common_raw` `+0.03227`, `common_signal_sd` `+0.02860`.
+  - `8mer_ge10` (`N=13,085, C=2,515`):
+    - `matched_signal_sd`: **`4` pairs (`P2:P1`, `P2:P6'`, `P1:P1'`, `P1:P2'`)**, `dR2_u = +0.00910 [0.00110, 0.01680]` (`u-c = +0.00539`); top drivers `P2:P1` (`LS -0.322`, `KL -0.151`, `KV -0.207` vs `PL +0.164`), `P2:P6'` (`KE -0.219 z=-4.00` vs `QE +0.138`), `P1:P1'` (`GS -0.202 z=-3.81`).
+    - `common_raw`: `dR2_u = +0.01527 [0.00392, 0.02603]` (`P1:P1'`, `P2:P1`).
+    - `common_signal_sd`: **`3` pairs (`P2:P1`, `P1:P1'`, `P1:P2'`)**, **`dR2_u = +0.02947 [0.01085, 0.05253]`**, crushing `361-Cell` (`+0.00833`) by **`+0.02113 [0.00647, 0.03957]`** (`GS -0.274 z=-3.81`, `GE -0.060 z=-4.38`).
+
+### 3. Second-Modality Benchmark — `Li & Shah 2023` (`eLife 82345` `pTyr-Var`) ([`build_v04_ptyrvar_splits.py`](scripts/build_v04_ptyrvar_splits.py), [`run_v04_ptyrvar_dev.py`](scripts/run_v04_ptyrvar_dev.py) -> [`v04_ptyrvar_dev.json`](results/v04_ptyrvar_dev.json), `133.5s`)
+- **Vault Split:** Canonical single-central-Y 11-mers (`N=7,382`, `1,918` gene/`7-mer` clusters, `max_cluster=183` (`2.48%`)) -> `DEV N=3,331, C=883, N_eff_rho01=1,470.9, PASS_CP0`; `VAL_DEV=2,036`; `VAULT_FINAL=2,015` (plus `370` Tyr-free controls, `157` in `DEV`). Zero cross-split sequence, gene, or `7-mer` leakage.
+- **Exp 1 (Negative Controls):** Tyr-free `log2` means are consistently suppressed below single-Tyr (`c-Src -1.065` vs `-0.593`, `Fyn -1.052` vs `-0.642`); 15-rep cluster sign-flip calibration on `c-Src` residuals is nominal (`harm=1/15, skat=0/15, unif=1/15, cell361=0/15`).
+- **Exp 2–3 (7 Kinases, 3 SH2 Domains, `4G10` Antibody on `Flank10 = P-5..P+5`):**
+  - `SIM_1D` vs `OLS_1D` / `OLS+Pair`: `c-Src` `0.4814` (`0.4141` -> `Unif 0.4890`, `dR2_u=+0.00766 [0.00359, 0.01208]`), `Fyn` `0.4493` (`0.3814` -> `0.4544`, `+0.00506`), `Hck` `0.5507` (`0.4203`, `n_sig_u=2`: `P-5:P+1`, `P-5:P+3`), `c-Abl` `0.3281` (`0.2730` -> `0.3363`, `+0.00819`), `AncSZ` `0.5011` (`0.5034`, null `dR2=+0.00038`), `FGFR1` `0.3474` (`0.3034`), `EPHB1` `0.3155` (`0.2998`).
+  - Non-catalytic SH2 readers & antibody: `c-Src SH2` `SIM_1D=0.2606` (`0.2086`, `dR2_u=+0.01624 [0.00843, 0.02481]`), `Grb2 SH2` `0.1427` (`0.1284`, `dR2_u=+0.00932`), `SHP2-C SH2` null (`0.0762`, `dR2_u=-0.00015`), and `4G10` pan-pTyr antibody (`SIM_1D=0.2411` vs `OLS=0.2465`, `dR2_u=+0.01394 [0.00123, 0.02580]`, `n_sig_u=2`: `P-1:P+1` electrostatic `Charge(P-1) x Charge(P+1) z=-2.98`, `P+2:P+5`).
+- **Exp 4 (`Kinase vs Kinase` `dd`):** Close paralogues cleanly null (`c-Src vs Fyn` `-0.00156`; `FGFR1 vs FGFR3` `+0.00445`/`-0.00135`, `n_sig_u=0`); diverged clades show weaker rewiring (`c-Src vs c-Abl` `+0.00848`, `c-Src vs AncSZ` `+0.00965`, `c-Src vs FGFR1` `n_sig_u=1, min_p=0.01198` `P+2:P+3`, `raw` `+0.01294`).

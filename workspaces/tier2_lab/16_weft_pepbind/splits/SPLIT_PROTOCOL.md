@@ -61,3 +61,28 @@
   - `PXD042089_PeptideGroups.txt`: `dc3e89396d589a3ffc06adc8d03af8a503472f35dda31e8909d0a1a855d05dc6`
   - `PXD042089_ExpDesign.txt`: `26f77689b301620617cda4c06a0385c76d8d27e59fa6a321f6c2c36dce59db09`
 - **Processed TSVs (`scratch/tier2_lab/16_weft_pepbind/processed/`):** exact hashes recorded in [`split_hashes.json`](file:///Users/oliverrimington/Documents/WEFT_all/weft-hillclimb/workspaces/tier2_lab/16_weft_pepbind/splits/split_hashes.json), including `qpisa_pxd042089.tsv` (`d28c3f37660fed16836f93eb442e035007756044d1dd9f4e4ac6fbbf35b2319d`).
+
+---
+
+## 4. `v0.4` Second-Modality Cross-Enzyme Extension (`Li & Shah 2023`, *eLife* `82345` `pTyr-Var`)
+
+> **LOCKED BEFORE ANY `pTyr-Var` OUTCOME OR EPISTASIS MEASUREMENT (`seed=20261207`).**
+
+- **Cohort Filter & Sequence Representation:**
+  - `ptyrvar_kinases.tsv` & `ptyrvar_sh2.tsv`: Canonical 20-AA `11-mer` peptides with `# of Ys == 1` and central `Sequence[5] == 'Y'` (`N = 7382`, `1,918` clusters; `Flank10 = seq[:5] + seq[6:]` over positions `P-5..P+5`). Enrichment means strictly `> 0` are transformed via `log2(mean)` (no pseudocount clamping).
+  - `ptyrvar_tyrfree.tsv`: Canonical 20-AA `11-mer` Tyr-free negative controls (`# of Ys == 0`, `N = 370`).
+- **Union-Find Clustering:** Shared `Gene` (or `SYN:<Name_prefix>` for the 22 synthetic control peptides) OR any shared `7-mer` substring (`max_cluster_size = 183`, `2.48%`). Zero sequence, gene, or `7-mer` overlap verified across `DEV` / `VAL_DEV` / `VAULT_FINAL` (including joint `single-Y + Tyr-free` check).
+- **`DEV` Split & `CP0` Table:**
+
+| Cohort | Total `N` | `DEV N` | `DEV C` | `max_cl` | `DEV N_eff_worst` | `DEV N_eff_rho01` | `MDE80` (`VHSE` / `SKAT`) | `VAL_DEV` | `VAULT_FINAL` | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **`ptyrvar_kinases`** (13 kinases) | 7,382 | 3,331 | 883 | 102 | 244.1 | 1470.9 | 0.169 / 0.0639 | 2,036 | 2,015 | **`PASS_CP0`** |
+| **`ptyrvar_sh2`** (3 SH2 + `4G10`) | 7,382 | 3,331 | 883 | 102 | 244.1 | 1470.9 | 0.169 / 0.0639 | 2,036 | 2,015 | **`PASS_CP0`** |
+| `ptyrvar_tyrfree` (0-Y controls) | 370 | 157 | 264 | 23 | — | — | — | 120 | 93 | `NEG_CTRL` |
+
+- **SHA256 Lock:**
+  - `elife-82345-fig4-data1-v2.xlsx`: `4a3160509e7bbe361879553836ec27c99c176cab21cb0258d949d31a9a118cb0`
+  - `elife-82345-fig6-data2-v2.xlsx`: `6401e4c641595ae3e94da07b32ed498bdfa41cbf3e632f77a96dd29a23d9dc33`
+  - `ptyrvar_kinases.tsv`: `615bde55db01b198e7684654e00e37c12b3bc4b83244cec52f66259ca4410ff0`
+  - `ptyrvar_sh2.tsv`: `3abe588963dd253e1296ae1ac7d6e7879af0ee03c7c953030d470a74aaf3f534`
+  - `ptyrvar_tyrfree.tsv`: `77122aa9180a5a3609121b338bef8a39b0bd81008b8efed6818f37e8bdbc415d`

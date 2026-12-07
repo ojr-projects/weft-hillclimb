@@ -1,5 +1,64 @@
 {
   "cohorts": {
+    "ptyrvar_kinases": {
+      "clustering": {
+        "max_cluster_frac": 0.02479002980222162,
+        "max_cluster_size": 183,
+        "n_clusters": 1918,
+        "n_unique_peptides": 7382
+      },
+      "dev_cp0": {
+        "C": 883,
+        "N": 3331,
+        "N_eff_rho01": 1470.9,
+        "N_eff_worst": 244.1,
+        "max_cl": 102,
+        "mde80_skat_r2": 0.0639,
+        "mde80_vhse_r2": 0.169,
+        "status": "PASS_CP0"
+      },
+      "split_counts": {
+        "DEV": 3331,
+        "VAL_DEV": 2036,
+        "VAULT_FINAL": 2015
+      }
+    },
+    "ptyrvar_sh2": {
+      "clustering": {
+        "max_cluster_frac": 0.02479002980222162,
+        "max_cluster_size": 183,
+        "n_clusters": 1918,
+        "n_unique_peptides": 7382
+      },
+      "dev_cp0": {
+        "C": 883,
+        "N": 3331,
+        "N_eff_rho01": 1470.9,
+        "N_eff_worst": 244.1,
+        "max_cl": 102,
+        "mde80_skat_r2": 0.0639,
+        "mde80_vhse_r2": 0.169,
+        "status": "PASS_CP0"
+      },
+      "split_counts": {
+        "DEV": 3331,
+        "VAL_DEV": 2036,
+        "VAULT_FINAL": 2015
+      }
+    },
+    "ptyrvar_tyrfree": {
+      "clustering": {
+        "max_cluster_frac": 0.062162162162162166,
+        "max_cluster_size": 23,
+        "n_clusters": 264,
+        "n_unique_peptides": 370
+      },
+      "split_counts": {
+        "DEV": 157,
+        "VAL_DEV": 120,
+        "VAULT_FINAL": 93
+      }
+    },
     "pxd046825_B4402WT_vs_B4405WT": {
       "clustering": {
         "max_cluster_frac": 0.005382131324004306,
@@ -402,6 +461,9 @@
     }
   },
   "processed_sha256": {
+    "ptyrvar_kinases.tsv": "615bde55db01b198e7684654e00e37c12b3bc4b83244cec52f66259ca4410ff0",
+    "ptyrvar_sh2.tsv": "3abe588963dd253e1296ae1ac7d6e7879af0ee03c7c953030d470a74aaf3f534",
+    "ptyrvar_tyrfree.tsv": "77122aa9180a5a3609121b338bef8a39b0bd81008b8efed6818f37e8bdbc415d",
     "pxd046825_B4402WT_vs_B4405WT.tsv": "60061805e9a635ee9590883665d2ae50464f70315bd599d9be758f0b3839561b",
     "pxd046825_B4402_WT.tsv": "195fbcbb47dac75f233c695892e9900a973954e365c6b79b70b2a8596f29a83c",
     "pxd046825_B4405WT_vs_B4405TPNKO.tsv": "696cb5647f176377f7e464c5df5dfb3678f84b2b90434be1a8e30b453a589476",
@@ -421,6 +483,8 @@
     "sarkizova_C1601.tsv": "cbfd1b5a42aacebf77d614913b4d839da80aaa89392b721c00ff15d5446f599c"
   },
   "raw_sha256": {
+    "elife82345_fig4_data1": "4a3160509e7bbe361879553836ec27c99c176cab21cb0258d949d31a9a118cb0",
+    "elife82345_fig6_data2": "6401e4c641595ae3e94da07b32ed498bdfa41cbf3e632f77a96dd29a23d9dc33",
     "pxd042089_expdesign": "26f77689b301620617cda4c06a0385c76d8d27e59fa6a321f6c2c36dce59db09",
     "pxd042089_peptides": "dc3e89396d589a3ffc06adc8d03af8a503472f35dda31e8909d0a1a855d05dc6",
     "pxd046825_mzid": "678801d83c4c19f495155ff6084a860104483d80ad27e61f5d46c76cfe9fc9e8",
