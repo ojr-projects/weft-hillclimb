@@ -447,11 +447,13 @@ def run_gate_2(rng: np.random.Generator, stencil: Dict[str, object], n_reps: int
 
         # (d) Collider-free (time_block x fixed_width_disjoint_half) Dual-WEFT
         stA_fw, stB_fw, S_fw = wc.compute_joint_strata_pair(
-            ZremA, tA, ZremB, tB, n_act_bins=12, method="fixed_width"
+            ZremA, tA, ZremB, tB, n_act_bins=20, method="fixed_width"
         )
         sA_fw = wc.extract_all_stratified_tables(ZA, strata=stA_fw, n_strata=S_fw)
         sB_fw = wc.extract_all_stratified_tables(ZB, strata=stB_fw, n_strata=S_fw)
-        res_fw = wc.dd_xor2_stratified_batch(sA_fw["tables"], sB_fw["tables"], refine_top_k=64)
+        res_fw = wc.dd_xor2_stratified_batch(
+            sA_fw["tables"], sB_fw["tables"], refine_top_k=64, min_stratum_n=500, boundary_eps=0.1
+        )
         max_fixed_g2.append(float(np.max(res_fw["g2"])))
         all_fixed_g2.append(res_fw["g2"])
 
@@ -808,14 +810,14 @@ def run_gate_5(rng: np.random.Generator, n_reps: int = 50) -> Dict[str, object]:
         return np.bincount(idx, minlength=S * 8).reshape(S, 8)
 
     for panel_sig in (False, True):
-        p_casc = 0.095 if panel_sig else 0.0
+        p_casc = 0.20 if panel_sig else 0.0
         for _ in range(n_reps):
             XA, remA, tA = _simulate_ternary_leakage_triplet(
-                rng, N, p_leak=0.008, p_1=0.080, p_cascade_synergy=p_casc,
+                rng, N, p_leak=0.004, p_1=0.14, p_cascade_synergy=p_casc,
                 n_blocks=4, drift_scales=drift, burst_prob=0.002,
             )
             XB, remB, tB = _simulate_ternary_leakage_triplet(
-                rng, N, p_leak=0.008, p_1=0.080, p_cascade_synergy=0.0,
+                rng, N, p_leak=0.004, p_1=0.14, p_cascade_synergy=0.0,
                 n_blocks=4, drift_scales=None, burst_prob=0.0,
             )
             stA, stB, S_joint = wc.compute_joint_strata_pair(

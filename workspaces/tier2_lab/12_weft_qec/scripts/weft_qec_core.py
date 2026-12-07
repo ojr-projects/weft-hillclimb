@@ -1418,3 +1418,505 @@ def quad_mix2_barrier_dd(
         "ll_burst2_dd": float(best_ll_burst),
         "g2_given_l0": float(res_l0["g2"]),
     }
+
+
+# ---------------------------------------------------------------------------
+# 6. Exact Order-4 (16-state) Dual-WEFT Walsh-Hadamard XOR-3 Engine
+# ---------------------------------------------------------------------------
+
+S_MASKS_4_FULL = np.array([8, 4, 2, 1, 12, 10, 9, 6, 5, 3, 14, 13, 11, 7, 15], dtype=np.int64)
+M_XOR_4_FULL = (_popcount_arr(_IDX16[:, None] & S_MASKS_4_FULL[None, :]) & 1).astype(np.float64)
+WH_ALT_SIGNS_4 = np.where((_popcount_arr(_IDX16) & 1) == 0, 1.0, -1.0)
+
+
+def xor4_dem_probs(w15: np.ndarray) -> np.ndarray:
+    """Exact probability table (..., 16) from 15-parameter Order-4 XOR-DEM weights."""
+    w = np.asarray(w15, dtype=np.float64)
+    eta = -2.0 * np.einsum("...m,am->...a", w, M_XOR_4_FULL)
+    c = np.exp(np.clip(eta, -40.0, 40.0))
+    return 0.0625 * np.einsum("...a,ba->...b", c, H16)
+
+
+def xor4_dem_w_from_probs(p16: np.ndarray, eps: float = 1e-15) -> np.ndarray:
+    """Exact inverse Walsh-Hadamard Mobius map from (..., 16) probabilities to w_{1..15}."""
+    p = np.asarray(p16, dtype=np.float64)
+    c = np.einsum("...b,ab->...a", p, H16)
+    log_c = np.log(np.maximum(c, eps))
+    return 0.0625 * np.einsum("...a,am->...m", log_c, H16[:, S_MASKS_4_FULL])
+
+
+def xor_dem_w1234_plugin(
+    counts_16: np.ndarray, pseudocount: float = 0.5
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Closed-form plug-in w_1234 and exact delta-method Wald SE on (..., 16) tables."""
+    t = np.asarray(counts_16, dtype=np.float64) + pseudocount
+    N = np.maximum(t.sum(axis=-1), 1.0)
+    p = t / N[..., None]
+    c = np.einsum("...b,ab->...a", p, H16)
+    c_safe = np.maximum(c, 1e-12)
+    log_c = np.log(c_safe)
+    w1234 = 0.0625 * np.einsum("...a,a->...", log_c, WH_ALT_SIGNS_4)
+    inv_c_signed = WH_ALT_SIGNS_4 / c_safe
+    grad_p = 0.0625 * np.einsum("...a,ba->...b", inv_c_signed, H16)
+    eg1 = np.sum(p * grad_p, axis=-1)
+    eg2 = np.sum(p * (grad_p * grad_p), axis=-1)
+    var_w = np.maximum(eg2 - eg1 * eg1, 0.0) / N
+    return w1234, np.sqrt(var_w)
+
+
+def _eval_xor4_probs_grad_fisher(
+    n: np.ndarray, w: np.ndarray
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Evaluate p, log-likelihood, score grad_w (K,15), and expected Fisher I_w (K,15,15)."""
+    K = n.shape[0]
+    eta = -2.0 * (w @ M_XOR_4_FULL.T)
+    c = np.exp(np.clip(eta, -40.0, 40.0))
+    p = 0.0625 * (c @ H16.T)
+    p_safe = np.maximum(p, 1e-300)
+    ll = np.sum(np.where(n > 0.0, n * np.log(p_safe), 0.0), axis=-1)
+
+    r = np.where(n > 0.0, n / p_safe, 0.0)
+    grad_w = -0.125 * (((r @ H16) * c) @ M_XOR_4_FULL)
+
+    cM = (-0.125 * c[:, :, None] * M_XOR_4_FULL[None, :, :]).transpose(1, 0, 2).reshape(16, -1)
+    dp = (H16 @ cM).reshape(16, K, 15).transpose(1, 0, 2)
+
+    N_tot = np.sum(n, axis=-1, keepdims=True)
+    p_fisher = np.maximum(p, 1e-12)
+    wt = np.sqrt(N_tot / p_fisher)[:, :, None] * dp
+    I_w = np.matmul(wt.transpose(0, 2, 1), wt)
+    return p, ll, grad_w, I_w
+
+
+def _init_feasible_w4(n: np.ndarray) -> np.ndarray:
+    """Initialize strictly interior 15-param Order-4 weights from Jeffreys counts."""
+    N = np.maximum(n.sum(axis=-1, keepdims=True), 1.0)
+    p0 = (n + 0.5) / (N + 8.0)
+    w = xor4_dem_w_from_probs(p0, eps=1e-6)
+    w = np.clip(w, -1.5, 4.5)
+    p = xor4_dem_probs(w)
+    bad = np.min(p, axis=-1) <= 1e-7
+    if np.any(bad):
+        w[bad, :4] = np.maximum(w[bad, :4], 5e-3)
+        w[bad, 4:14] = np.maximum(w[bad, 4:14], 0.0)
+        w[bad, 14] = 0.0
+    return w
+
+
+def fit_xor3_profile_mle_batch(
+    counts_16: np.ndarray,
+    w1234_fixed: float | np.ndarray = 0.0,
+    boundary_eps: float = 1e-4,
+    max_iter: int = 40,
+    tol: float = 1e-10,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Batched 14-parameter Order-4 XOR-3 profile MLE with fixed w_{1234}."""
+    orig_shape = np.asarray(counts_16).shape[:-1]
+    n = np.asarray(counts_16, dtype=np.float64).reshape(-1, 16)
+    if boundary_eps > 0.0:
+        n = n + boundary_eps
+    K = n.shape[0]
+    w_fix = np.broadcast_to(np.asarray(w1234_fixed, dtype=np.float64), orig_shape).reshape(K)
+
+    w = _init_feasible_w4(n)
+    w[:, 14] = w_fix
+    bad = np.min(xor4_dem_probs(w), axis=-1) <= 1e-7
+    if np.any(bad):
+        w[bad, :4] = np.maximum(w[bad, :4], np.maximum(1.5, np.abs(w_fix[bad])[:, None] + 1.5))
+        w[bad, 4:14] = 0.0
+
+    N_tot = n.sum(axis=-1)
+    active = N_tot > 0.0
+    eye14 = np.eye(14, dtype=np.float64)[None, :, :]
+
+    for _ in range(max_iter):
+        if not np.any(active):
+            break
+        idx = np.where(active)[0]
+        na = n[idx]
+        wa = w[idx]
+        _, ll, grad_w, I_w = _eval_xor4_probs_grad_fisher(na, wa)
+        g_u = grad_w[:, :14]
+        tr_u = np.maximum(np.trace(I_w[:, :14, :14], axis1=1, axis2=2) / 14.0, 1.0)
+        J = I_w[:, :14, :14] + (1e-9 * tr_u)[:, None, None] * eye14
+
+        g_norm = np.max(np.abs(g_u), axis=-1)
+        step_u = np.linalg.solve(J, g_u[:, :, None])[..., 0]
+        snorm = np.max(np.abs(step_u), axis=-1)
+        conv = (g_norm < tol * np.maximum(N_tot[idx], 1.0)) | (snorm < 1e-8)
+        if np.all(conv):
+            break
+        keep = ~conv
+        idx_k = idx[keep]
+        na_k = na[keep]
+        wa_k = wa[keep]
+        ll_k = ll[keep]
+        step_u = step_u[keep]
+
+        scale = np.minimum(1.0, 0.5 / np.maximum(snorm[keep], 1e-12))
+        step_u *= scale[:, None]
+
+        alpha = np.ones(idx_k.size, dtype=np.float64)
+        accepted = np.zeros(idx_k.size, dtype=bool)
+        u_new = wa_k[:, :14].copy()
+        for _ls in range(20):
+            rem = ~accepted
+            if not np.any(rem):
+                break
+            w_cand = wa_k[rem].copy()
+            w_cand[:, :14] += alpha[rem, None] * step_u[rem]
+            p_cand = xor4_dem_probs(w_cand)
+            feas = np.min(p_cand, axis=-1) > 1e-12
+            p_safe = np.maximum(p_cand, 1e-300)
+            ll_cand = np.sum(np.where(na_k[rem] > 0.0, na_k[rem] * np.log(p_safe), 0.0), axis=-1)
+            ok = feas & (ll_cand >= ll_k[rem] - 1e-12)
+            rem_idx = np.where(rem)[0]
+            ok_idx = rem_idx[ok]
+            u_new[ok_idx] = w_cand[ok, :14]
+            accepted[ok_idx] = True
+            alpha[rem_idx[~ok]] *= 0.5
+
+        w[idx_k[accepted], :14] = u_new[accepted]
+        active[idx_k[~accepted]] = False
+
+    p_final, ll_final, _, _ = _eval_xor4_probs_grad_fisher(n, w)
+    return (
+        p_final.reshape(*orig_shape, 16),
+        ll_final.reshape(orig_shape),
+        w[:, :14].reshape(*orig_shape, 14),
+    )
+
+
+def xor3_g2_1sample_batch(
+    counts_16: np.ndarray, boundary_eps: float = 1e-4, max_iter: int = 40
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Exact 1-sample Order-4 Dual-WEFT G^2_XOR3 and signed Z against w_1234 = 0."""
+    n_raw = np.asarray(counts_16, dtype=np.float64)
+    n = n_raw + boundary_eps if boundary_eps > 0.0 else n_raw
+    N = np.maximum(n.sum(axis=-1, keepdims=True), 1.0)
+    p_sat = n / N
+    ll_sat = np.sum(np.where(n > 0.0, n * np.log(np.maximum(p_sat, 1e-300)), 0.0), axis=-1)
+    _, ll_null, _ = fit_xor3_profile_mle_batch(
+        n_raw, w1234_fixed=0.0, boundary_eps=boundary_eps, max_iter=max_iter
+    )
+    g2 = np.maximum(0.0, 2.0 * (ll_sat - ll_null))
+    w1234_hat, _ = xor_dem_w1234_plugin(n_raw, pseudocount=0.5)
+    z = np.sign(w1234_hat) * np.sqrt(g2)
+    return g2, z, w1234_hat
+
+
+def _schur_solve_ab4_h0(
+    nA: np.ndarray,
+    nB: np.ndarray,
+    wA: np.ndarray,
+    wB: np.ndarray,
+    max_iter: int = 40,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]:
+    """Solve Order-4 H0: common gamma_s = w_1234 across A and B using Schur complement."""
+    M_act = nA.shape[0]
+    if M_act == 0:
+        z0 = np.zeros(0, dtype=np.float64)
+        return wA, wB, z0, (z0, z0, z0, z0)
+
+    eye14 = np.eye(14, dtype=np.float64)[None, :, :]
+    active = np.ones(M_act, dtype=bool)
+    for _ in range(max_iter):
+        idx = np.where(active)[0]
+        if idx.size == 0:
+            break
+        nA_a, nB_a = nA[idx], nB[idx]
+        wA_a, wB_a = wA[idx], wB[idx]
+        _, llA, gA, IA = _eval_xor4_probs_grad_fisher(nA_a, wA_a)
+        _, llB, gB, IB = _eval_xor4_probs_grad_fisher(nB_a, wB_a)
+        ll_tot = llA + llB
+
+        trA = np.maximum(np.trace(IA[:, :14, :14], axis1=1, axis2=2) / 14.0, 1.0)
+        trB = np.maximum(np.trace(IB[:, :14, :14], axis1=1, axis2=2) / 14.0, 1.0)
+        solA = np.linalg.solve(
+            IA[:, :14, :14] + (1e-9 * trA)[:, None, None] * eye14,
+            np.stack([IA[:, :14, 14], gA[:, :14]], axis=-1),
+        )
+        solB = np.linalg.solve(
+            IB[:, :14, :14] + (1e-9 * trB)[:, None, None] * eye14,
+            np.stack([IB[:, :14, 14], gB[:, :14]], axis=-1),
+        )
+        vA, rA = solA[:, :, 0], solA[:, :, 1]
+        vB, rB = solB[:, :, 0], solB[:, :, 1]
+        IprofA = np.maximum(IA[:, 14, 14] - np.sum(IA[:, :14, 14] * vA, axis=-1), 1e-12)
+        IprofB = np.maximum(IB[:, 14, 14] - np.sum(IB[:, :14, 14] * vB, axis=-1), 1e-12)
+        gtilA = gA[:, 14] - np.sum(IA[:, :14, 14] * rA, axis=-1)
+        gtilB = gB[:, 14] - np.sum(IB[:, :14, 14] * rB, axis=-1)
+
+        d_gamma = (gtilA + gtilB) / (IprofA + IprofB)
+        d_uA = rA - vA * d_gamma[:, None]
+        d_uB = rB - vB * d_gamma[:, None]
+
+        max_g = np.maximum(
+            np.max(np.abs(gA[:, :14]), axis=-1),
+            np.maximum(np.max(np.abs(gB[:, :14]), axis=-1), np.abs(gA[:, 14] + gB[:, 14])),
+        )
+        dwA = np.concatenate([d_uA, d_gamma[:, None]], axis=-1)
+        dwB = np.concatenate([d_uB, d_gamma[:, None]], axis=-1)
+        sn = np.maximum(np.max(np.abs(dwA), axis=-1), np.max(np.abs(dwB), axis=-1))
+        N_scale = np.maximum(nA_a.sum(axis=-1) + nB_a.sum(axis=-1), 1.0)
+        conv = (max_g < 1e-10 * N_scale) | (sn < 1e-8)
+        if np.all(conv):
+            break
+        keep = ~conv
+        idx_k = idx[keep]
+        nA_k, nB_k = nA_a[keep], nB_a[keep]
+        wA_k, wB_k = wA_a[keep], wB_a[keep]
+        ll_k = ll_tot[keep]
+        dwA, dwB = dwA[keep], dwB[keep]
+        sc = np.minimum(1.0, 0.5 / np.maximum(sn[keep], 1e-12))
+        dwA *= sc[:, None]
+        dwB *= sc[:, None]
+
+        alpha = np.ones(idx_k.size, dtype=np.float64)
+        acc = np.zeros(idx_k.size, dtype=bool)
+        wA_new, wB_new = wA_k.copy(), wB_k.copy()
+        for _ls in range(20):
+            rem = ~acc
+            if not np.any(rem):
+                break
+            cA = wA_k[rem] + alpha[rem, None] * dwA[rem]
+            cB = wB_k[rem] + alpha[rem, None] * dwB[rem]
+            pA = xor4_dem_probs(cA)
+            pB = xor4_dem_probs(cB)
+            feas = (np.min(pA, axis=-1) > 1e-12) & (np.min(pB, axis=-1) > 1e-12)
+            llA_c = np.sum(np.where(nA_k[rem] > 0.0, nA_k[rem] * np.log(np.maximum(pA, 1e-300)), 0.0), axis=-1)
+            llB_c = np.sum(np.where(nB_k[rem] > 0.0, nB_k[rem] * np.log(np.maximum(pB, 1e-300)), 0.0), axis=-1)
+            ok = feas & ((llA_c + llB_c) >= ll_k[rem] - 1e-12)
+            rem_idx = np.where(rem)[0]
+            ok_idx = rem_idx[ok]
+            wA_new[ok_idx] = cA[ok]
+            wB_new[ok_idx] = cB[ok]
+            acc[ok_idx] = True
+            alpha[rem_idx[~ok]] *= 0.5
+
+        wA[idx_k[acc]] = wA_new[acc]
+        wB[idx_k[acc]] = wB_new[acc]
+        active[idx_k[~acc]] = False
+
+    _, llA_f, gA_f, IA_f = _eval_xor4_probs_grad_fisher(nA, wA)
+    _, llB_f, gB_f, IB_f = _eval_xor4_probs_grad_fisher(nB, wB)
+    return wA, wB, llA_f + llB_f, (gA_f, IA_f, gB_f, IB_f)
+
+
+def dd_xor3_stratified_batch(
+    tables_A_16: np.ndarray,
+    tables_B_16: np.ndarray,
+    refine_top_k: Optional[int] = None,
+    rao_pre_thresh: float = 2.0,
+    max_iter_h0: int = 40,
+    max_iter_h1: int = 40,
+    min_stratum_n: int = 40,
+    boundary_eps: float = 1e-4,
+) -> Dict[str, np.ndarray]:
+    """Stratified 1-df Order-4 Dual-WEFT dd-XOR3 profile-likelihood test (w_1234^{(A)} vs w_1234^{(B)})."""
+    A_in = np.asarray(tables_A_16, dtype=np.float64)
+    B_in = np.asarray(tables_B_16, dtype=np.float64)
+    squeeze_out = False
+    if A_in.ndim == 1:
+        A_in = A_in[None, None, :]
+        B_in = B_in[None, None, :]
+        squeeze_out = True
+    elif A_in.ndim == 2:
+        A_in = A_in[None, :, :]
+        B_in = B_in[None, :, :]
+
+    T, _, _ = A_in.shape
+    NA_sum = A_in.sum(axis=-1)
+    NB_sum = B_in.sum(axis=-1)
+
+    def _marg_ok4(X: np.ndarray) -> np.ndarray:
+        ni = X[..., 8:].sum(axis=-1)
+        nj = X[..., [4, 5, 6, 7, 12, 13, 14, 15]].sum(axis=-1)
+        nk = X[..., [2, 3, 6, 7, 10, 11, 14, 15]].sum(axis=-1)
+        nl = X[..., [1, 3, 5, 7, 9, 11, 13, 15]].sum(axis=-1)
+        return (ni >= 3.0) & (nj >= 3.0) & (nk >= 3.0) & (nl >= 3.0)
+
+    valid_mask = (
+        (NA_sum >= float(min_stratum_n))
+        & (NB_sum >= float(min_stratum_n))
+        & _marg_ok4(A_in)
+        & _marg_ok4(B_in)
+    )
+    t_idx, s_idx = np.where(valid_mask)
+    if t_idx.size == 0:
+        z0 = np.zeros(T, dtype=np.float64)
+        out = {"g2": z0, "z": z0, "delta_hat": z0, "z_rao": z0}
+        return {k: float(v[0]) for k, v in out.items()} if squeeze_out else out
+
+    nA_act = A_in[t_idx, s_idx] + boundary_eps
+    nB_act = B_in[t_idx, s_idx] + boundary_eps
+    wA0 = _init_feasible_w4(nA_act)
+    wB0 = _init_feasible_w4(nB_act)
+    gamma0 = 0.5 * (wA0[:, 14] + wB0[:, 14])
+    wA0[:, 14] = gamma0
+    wB0[:, 14] = gamma0
+    bad = (np.min(xor4_dem_probs(wA0), axis=-1) <= 1e-7) | (np.min(xor4_dem_probs(wB0), axis=-1) <= 1e-7)
+    if np.any(bad):
+        wA0[bad, 14] = 0.0
+        wB0[bad, 14] = 0.0
+        wA0[bad, :4] = np.maximum(wA0[bad, :4], 5e-3)
+        wB0[bad, :4] = np.maximum(wB0[bad, :4], 5e-3)
+        wA0[bad, 4:14] = np.maximum(wA0[bad, 4:14], 0.0)
+        wB0[bad, 4:14] = np.maximum(wB0[bad, 4:14], 0.0)
+
+    wA_h0, wB_h0, ll_h0_act, (gA, IA, gB, IB) = _schur_solve_ab4_h0(
+        nA_act, nB_act, wA0, wB0, max_iter=max_iter_h0
+    )
+
+    eye14 = np.eye(14, dtype=np.float64)[None, :, :]
+    trA0 = np.maximum(np.trace(IA[:, :14, :14], axis1=1, axis2=2) / 14.0, 1.0)
+    trB0 = np.maximum(np.trace(IB[:, :14, :14], axis1=1, axis2=2) / 14.0, 1.0)
+    solA = np.linalg.solve(
+        IA[:, :14, :14] + (1e-9 * trA0)[:, None, None] * eye14,
+        np.stack([IA[:, :14, 14], gA[:, :14]], axis=-1),
+    )
+    solB = np.linalg.solve(
+        IB[:, :14, :14] + (1e-9 * trB0)[:, None, None] * eye14,
+        np.stack([IB[:, :14, 14], gB[:, :14]], axis=-1),
+    )
+    vA, rA = solA[:, :, 0], solA[:, :, 1]
+    vB, rB = solB[:, :, 0], solB[:, :, 1]
+    IprofA = np.maximum(IA[:, 14, 14] - np.sum(IA[:, :14, 14] * vA, axis=-1), 1e-12)
+    IprofB = np.maximum(IB[:, 14, 14] - np.sum(IB[:, :14, 14] * vB, axis=-1), 1e-12)
+    gtilA = gA[:, 14] - np.sum(IA[:, :14, 14] * rA, axis=-1)
+    gtilB = gB[:, 14] - np.sum(IB[:, :14, 14] * rB, axis=-1)
+
+    w_sum0 = np.maximum(IprofA + IprofB, 1e-12)
+    fracA0 = IprofA / w_sum0
+    fracB0 = IprofB / w_sum0
+    num_act = fracB0 * gtilA - fracA0 * gtilB
+    info_act = np.where(IprofA <= IprofB, IprofA * fracB0, IprofB * fracA0)
+
+    U_tot = np.bincount(t_idx, weights=num_act, minlength=T)
+    I_tot = np.bincount(t_idx, weights=info_act, minlength=T)
+    ll_h0_tot = np.bincount(t_idx, weights=ll_h0_act, minlength=T)
+    z_rao = np.where(I_tot > 1e-12, U_tot / np.sqrt(np.maximum(I_tot, 1e-12)), 0.0)
+
+    if refine_top_k is None:
+        sel_mask = np.ones(T, dtype=bool)
+    else:
+        sel_mask = np.abs(z_rao) >= rao_pre_thresh
+        top_k = min(int(refine_top_k), T)
+        if top_k > 0:
+            sel_mask[np.argpartition(np.abs(z_rao), -top_k)[-top_k:]] = True
+
+    sel_quads = np.where(sel_mask)[0]
+    g2_out = z_rao ** 2
+    delta_out = np.where(I_tot > 1e-12, U_tot / np.maximum(I_tot, 1e-12), 0.0)
+
+    if sel_quads.size > 0:
+        inv_map = np.full(T, -1, dtype=np.int64)
+        inv_map[sel_quads] = np.arange(sel_quads.size, dtype=np.int64)
+        pair_sel = inv_map[t_idx] >= 0
+        sub_t = inv_map[t_idx[pair_sel]]
+        T_sel = sel_quads.size
+
+        nA_s = nA_act[pair_sel]
+        nB_s = nB_act[pair_sel]
+        wA_s = wA_h0[pair_sel].copy()
+        wB_s = wB_h0[pair_sel].copy()
+        ll_h0_sel = ll_h0_tot[sel_quads]
+        ll_curr_sel = ll_h0_sel.copy()
+        delta_t = np.zeros(T_sel, dtype=np.float64)
+        active_t = np.ones(T_sel, dtype=bool)
+
+        for _ in range(max_iter_h1):
+            if not np.any(active_t[sub_t]):
+                break
+            _, llA_c, gA_c, IA_c = _eval_xor4_probs_grad_fisher(nA_s, wA_s)
+            _, llB_c, gB_c, IB_c = _eval_xor4_probs_grad_fisher(nB_s, wB_s)
+            ll_curr_sel = np.bincount(sub_t, weights=llA_c + llB_c, minlength=T_sel)
+
+            trAc = np.maximum(np.trace(IA_c[:, :14, :14], axis1=1, axis2=2) / 14.0, 1.0)
+            trBc = np.maximum(np.trace(IB_c[:, :14, :14], axis1=1, axis2=2) / 14.0, 1.0)
+            solA = np.linalg.solve(
+                IA_c[:, :14, :14] + (1e-9 * trAc)[:, None, None] * eye14,
+                np.stack([IA_c[:, :14, 14], gA_c[:, :14]], axis=-1),
+            )
+            solB = np.linalg.solve(
+                IB_c[:, :14, :14] + (1e-9 * trBc)[:, None, None] * eye14,
+                np.stack([IB_c[:, :14, 14], gB_c[:, :14]], axis=-1),
+            )
+            vA, rA = solA[:, :, 0], solA[:, :, 1]
+            vB, rB = solB[:, :, 0], solB[:, :, 1]
+            IprofA = np.maximum(IA_c[:, 14, 14] - np.sum(IA_c[:, :14, 14] * vA, axis=-1), 1e-12)
+            IprofB = np.maximum(IB_c[:, 14, 14] - np.sum(IB_c[:, :14, 14] * vB, axis=-1), 1e-12)
+            gtilA = gA_c[:, 14] - np.sum(IA_c[:, :14, 14] * rA, axis=-1)
+            gtilB = gB_c[:, 14] - np.sum(IB_c[:, :14, 14] * rB, axis=-1)
+
+            w_sum_p = np.maximum(IprofA + IprofB, 1e-12)
+            fracA_p = IprofA / w_sum_p
+            fracB_p = IprofB / w_sum_p
+            num_p = fracB_p * gtilA - fracA_p * gtilB
+            den_p = np.where(IprofA <= IprofB, IprofA * fracB_p, IprofB * fracA_p)
+            num_t = np.bincount(sub_t, weights=num_p, minlength=T_sel)
+            den_t = np.bincount(sub_t, weights=den_p, minlength=T_sel)
+
+            d_Delta_t = np.where(den_t > 1e-12, num_t / np.maximum(den_t, 1e-12), 0.0)
+            d_Delta_p = d_Delta_t[sub_t]
+            d_gamma_p = (gtilA + gtilB) / w_sum_p - fracA_p * d_Delta_p
+            dwA_p = np.concatenate([rA - vA * (d_gamma_p + d_Delta_p)[:, None], (d_gamma_p + d_Delta_p)[:, None]], axis=-1)
+            dwB_p = np.concatenate([rB - vB * d_gamma_p[:, None], d_gamma_p[:, None]], axis=-1)
+
+            max_p = np.maximum(np.max(np.abs(dwA_p), axis=-1), np.max(np.abs(dwB_p), axis=-1))
+            max_t = np.zeros(T_sel, dtype=np.float64)
+            np.maximum.at(max_t, sub_t, max_p)
+            N_t = np.bincount(sub_t, weights=nA_s.sum(axis=-1) + nB_s.sum(axis=-1), minlength=T_sel)
+            conv_t = (np.abs(num_t) < 1e-9 * np.maximum(N_t, 1.0)) | (max_t < 1e-8) | (~active_t)
+            if np.all(conv_t):
+                break
+            sc_t = np.minimum(1.0, 0.5 / np.maximum(max_t, 1e-12))
+            sc_p = sc_t[sub_t]
+            dwA_p *= sc_p[:, None]
+            dwB_p *= sc_p[:, None]
+            d_Delta_t *= sc_t
+
+            alpha_t = np.ones(T_sel, dtype=np.float64)
+            acc_t = conv_t.copy()
+            for _ls in range(20):
+                rem_t = ~acc_t
+                if not np.any(rem_t):
+                    break
+                rem_p = rem_t[sub_t]
+                a_p = alpha_t[sub_t[rem_p], None]
+                cA = wA_s[rem_p] + a_p * dwA_p[rem_p]
+                cB = wB_s[rem_p] + a_p * dwB_p[rem_p]
+                pA = xor4_dem_probs(cA)
+                pB = xor4_dem_probs(cB)
+                feas_p = (np.min(pA, axis=-1) > 1e-12) & (np.min(pB, axis=-1) > 1e-12)
+                feas_t = np.ones(T_sel, dtype=bool)
+                np.logical_and.at(feas_t, sub_t[rem_p], feas_p)
+
+                llA_c = np.sum(np.where(nA_s[rem_p] > 0.0, nA_s[rem_p] * np.log(np.maximum(pA, 1e-300)), 0.0), axis=-1)
+                llB_c = np.sum(np.where(nB_s[rem_p] > 0.0, nB_s[rem_p] * np.log(np.maximum(pB, 1e-300)), 0.0), axis=-1)
+                ll_cand_t = np.bincount(sub_t[rem_p], weights=llA_c + llB_c, minlength=T_sel)
+                ok_t = rem_t & feas_t & (ll_cand_t >= ll_curr_sel - 1e-12)
+
+                if np.any(ok_t):
+                    ok_p = ok_t[sub_t]
+                    a_ok = alpha_t[sub_t[ok_p], None]
+                    wA_s[ok_p] += a_ok * dwA_p[ok_p]
+                    wB_s[ok_p] += a_ok * dwB_p[ok_p]
+                    delta_t[ok_t] += alpha_t[ok_t] * d_Delta_t[ok_t]
+                    acc_t[ok_t] = True
+
+                alpha_t[rem_t & (~ok_t)] *= 0.5
+
+            active_t[(~acc_t) & (~conv_t)] = False
+
+        _, llA_f, _, _ = _eval_xor4_probs_grad_fisher(nA_s, wA_s)
+        _, llB_f, _, _ = _eval_xor4_probs_grad_fisher(nB_s, wB_s)
+        ll_h1_sel = np.bincount(sub_t, weights=llA_f + llB_f, minlength=T_sel)
+        g2_out[sel_quads] = np.maximum(0.0, 2.0 * (ll_h1_sel - ll_h0_sel))
+        delta_out[sel_quads] = delta_t
+
+    z_out = np.sign(np.where(delta_out != 0.0, delta_out, z_rao)) * np.sqrt(np.maximum(g2_out, 0.0))
+    out = {"g2": g2_out, "z": z_out, "delta_hat": delta_out, "z_rao": z_rao}
+    if squeeze_out:
+        return {k: float(v[0]) for k, v in out.items()}
+    return out
