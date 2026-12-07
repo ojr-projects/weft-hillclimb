@@ -307,3 +307,20 @@
   - Calibrated nested construction (`c70_d = c95_d + low_d` matched to empirical `DEV` donor counts, `16` reps × `2` mixture forms = `32` null draws/arm) shows additive/`add+RCeven` mixtures lose purity via nested dilution to **`R_proj = 0.35–0.75`** (`SBS17b`: `0/32` (`mean 0.682/0.688`), `SBS7a m32`: `0/32` (`0.360/0.354`), `SBS13`: `4/32` (`0.749/0.723`), `SBS2`: `5/32` (`0.680/0.785`)) vs **`1.01–1.11` (`64/64`)** for genuine `RC-odd` — superseding E15's low `0.06–0.08` unnested benchmark.
 - **Post-Run Verification & Internal Review (`da09e277`):** Unmodified `verify_polbar_integrity.py` passed (`6/6` suites), and independent internal review `da09e277` verified byte-identity of all Pass-3 locked files, unchanged `chr20` `atime`, `0` NaN/Inf/blowups, exact PREREG parity, and nested oracle math (**`CLEAN / ZERO P0–P1 BUGS FOUND`**).
 - **Submission Status:** **`CONFIRMATORY — AWAITING AUDIT (AUDIT 2)`** via `docs/audit/HANDOFF_11_WEFT_POLBAR_AUDIT_2.md`.
+
+
+---
+
+## Entry 012 — 2026-12-07 — `[12_weft_qec .. 16_weft_pepbind]` — Tier-2 Intake: QEC Syndromes + Top-4 Bilinear-Projection WEFT Starter Tracks
+
+- **Trigger:** Filed at O.J.R.'s request following cross-domain QEC + Bilinear-Projection WEFT adversarial feasibility sweep (12 domains audited; 4 killed and logged in graveyard).
+- **Files Added/Updated (Strictly Inside `workspaces/tier2_lab/`):**
+  - Intake summary & graveyard: [`IDEATION_INTAKE_2026-12-07_BILINEAR_QEC.md`](IDEATION_INTAKE_2026-12-07_BILINEAR_QEC.md)
+  - 5 starter track folders with `BRIEF.md` + `scripts/`, `results/`, `splits/` scaffolds:
+    1. [`12_weft_qec/BRIEF.md`](12_weft_qec/BRIEF.md) — Native `weft v1.0` $2 \times A^k$ IPF (`Hardware vs. Stim DEM` pure order-3 crosstalk & $A=3$ leakage cascades; non-decoder-audit).
+    2. [`13_weft_ecg/BRIEF.md`](13_weft_ecg/BRIEF.md) — Physically rank-3/5 Dower 3D cardiac dipole (`VCG`) bilinear interaction maps & clinical `dd` (`PTB-XL` / `MIMIC-IV-ECG`).
+    3. [`14_weft_msms/BRIEF.md`](14_weft_msms/BRIEF.md) — Exact uncollapsed-1D ($A=20$) + $d=5$ gas-phase biophysical bilinear on synthetic `ProteomeTools` peptides & same-peptide HCD/CID/ETD `dd`.
+    4. [`15_weft_atmo/BRIEF.md`](15_weft_atmo/BRIEF.md) — Exact Navier–Stokes primitive $(T,q,u,v,\omega)$ vertical-column bilinear couplings & regime `dd` (`IGRA v2` / `ERA5`).
+    5. [`16_weft_pepbind/BRIEF.md`](16_weft_pepbind/BRIEF.md) — Uncollapsed-1D ($A=20$) + $d=5$ VHSE bilinear on pMHC-I `EL vs BA` `dd` (with `11_weft_polbar`-style `M_mix2` sub-motif barrier) & single-enzyme kinome/protease cooperativity.
+  - Updated [`STATUS.md`](STATUS.md) and [`README.md`](README.md).
+- **Governance Compliance:** All 5 starter tracks strictly exclude black-box model residual auditing (`AGENTS.md` §2.1), zero CRISPR, zero nucleosome phasing, zero root-file edits, and start at `v0.0` (`STARTER / PENDING TIER-2 PRE-EXEC EVALUATION`) pending Tier-2 pre-exec evaluation (`AGENTS.md` §1) and `v0.1` synthetic oracle-fail gates before touching any real data.
