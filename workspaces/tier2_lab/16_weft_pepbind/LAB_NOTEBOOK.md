@@ -108,3 +108,65 @@
   1. **`Arm B` (`qPISA 2024`) -> `STRONG GO (v0.3)`:** Clear monotone-floor mirage diagnosis (`SIM_1D` beats published `OLS+Pair`!), genuine beyond-SIM epistasis (`dR2 > 0`, `min_p=0.00399`), plus a large, crisp **matched-pool continuous `dd` (`Hs_DPP4 vs Ce_DPF3`)** signal (`8–13` pairs, `dR2 ~ +0.010`, beating `361-Cell` on 8-mer by `+0.0065..+0.0096`). Notice two concrete `v0.3` upgrades: (a) tune a separate, lighter `l2` penalty for the sparse `B^perp` cell locks inside `WEFT_Unified` (currently shared single `l2` with `VHSE` suppresses single-enzyme `Hs_DPP4` Pro locks), and (b) add negative-control empirical calibration on `no_enzyme_123 vs no_enzyme_456` + biological subsite attribution (`S2-S1-S1'`).
   2. **`Arm A-1` (`Sarkizova 2020` mono-allelic) -> `GO WITH ANTI-MIRAGE GATE (v0.3)`:** Strong `d=5` biophysical couplings (`2×–5×` above `361-Cell`), but `v0.3` MUST adjust `M_mixK` for human-proteome 9-mer background & MS $(Q_{\text{net}}, \text{GRAVY})$ dropout to confirm biological pMHC-I epistasis vs proteome/MS background.
   3. **`Arm A-2` (`PXD046825` `B44` `dd`) -> `FAST-KILLED / PARKED`:** Zero surviving `dd` hits post decoy cleanup.
+
+
+---
+
+## Entry 004 — 2026-12-07 — `16_weft_pepbind` `v0.3` — High-Res `qPISA` Anti-Mirage Deepening, Gate-4 Decoupled Win & Arm A-1 Fast-Kill
+
+- **Scripts & Artifacts:**
+  - [`scripts/pepbind_core.py`](scripts/pepbind_core.py) (added `Z_extra` fold-standardized covariates, `sim_n_knots`/`sim_max_iter`, decoupled two-block `(l2_vhse, l2_lock)` ridge in `_eval_unif_continuous_cv`, `extract_continuous_epistasis_drivers`)
+  - [`scripts/run_v03_qpisa_deep.py`](scripts/run_v03_qpisa_deep.py) -> [`results/v03_qpisa_deep.json`](results/v03_qpisa_deep.json) (`nk=30, iter=20`, `875.62s`)
+  - [`scripts/run_v03_arma_antimirage.py`](scripts/run_v03_arma_antimirage.py) -> [`results/v03_arma_antimirage.json`](results/v03_arma_antimirage.json) (`346.5s`)
+- **Internal Code & Data Integrity Review (`a93738d8`):**
+  - Audited `pepbind_core.py`, `run_v03_qpisa_deep.py`, and `run_v03_arma_antimirage.py`; verified `pepbind_v01_gate` compatibility (Panels 1, 2, 5, 6a/6b, 7), zero inner/outer CV leakage in decoupled `_eval_unif_continuous_cv`, fold-isolated `Z_extra`, exact sign agreement in `extract_continuous_epistasis_drivers`, and strict `DEV`-only sealing. **Zero bugs found; zero re-runs required.**
+
+### 1. Arm B (`qPISA 2024` `PXD042089` — `DEV` Only, `sim_n_knots=30, sim_max_iter=20`)
+
+1. **Confounder Audit (`P6'` C-Term R/K) & Decoupled Gate-4 Results:**
+   - Verified `len >= 8` had `12.47%` tryptic `R/K` at `P6'` (`2,068` peptides with `len == 8`), vs `0.61%` in `len >= 10` (`N_dev = 13,085`, `C_dev = 2,515`).
+
+| Cohort / Model | `SIM_1D` $R^2$ | `WEFT_Unif` $R^2$ (`dR2` 95% CI) | `361-Cell` $R^2$ | `Unif - Cell361` (95% CI) | FWER Pairs (`p <= 0.05`) |
+|---|---:|---:|---:|---:|---|
+| **`6mer_cov` `Hs_DPP4`** (`18,709`) | `0.7039` | **`0.7120`** (`+0.00812` `[0.00517, 0.01205]`) | `0.7113` | `+0.00066` `[-0.00136, +0.00272]` | **2** (`P2:P1`, `P1:P1'`) |
+| **`6mer_cov` `Ce_DPF3`** (`18,709`) | `0.6961` | `0.6965` (`+0.00036` `[-0.00096, +0.00168]`) | `0.6977` | `-0.00121` `[-0.00246, +0.00014]` | **8** (`P2:P1..P4'`, `P1:P1'..P3'`) |
+| **`6mer_cov` `dd` raw / zscore** | — | `+0.01521` `[0.00688, 0.02511]` / `+0.01630` `[0.00833, 0.02517]` | `+0.01859` / `+0.02087` | `-0.00339` / `-0.00457` | **8** (`min_p = 0.00399`) |
+| **`8mer_ge8_cov` `dd` raw / z** (`17,321`) | — | **`+0.03209`** / **`+0.02684`** | `+0.01762` / `+0.01607` | **`+0.01448`** `[0.0074, 0.0224]` / **`+0.01077`** | **9–10** (`min_p = 0.00399`) |
+| **`8mer_ge10_nocov` `dd` raw / z** (`13,085`) | — | `+0.00322` / `+0.00350` | `+0.00011` / `+0.00011` | **`+0.00311`** `[0.0007, 0.0056]` / **`+0.00339`** | **2** (`P2:P1`, `P2:P6'`) |
+| **`8mer_ge10_cov` `Hs_DPP4`** (`13,085`) | `0.6885` | **`0.6980`** (`+0.00945` `[0.00403, 0.01841]`) | `0.6960` | **`+0.00198`** `[0.000003, 0.00410]` | **3** (`P1:P1'`, `P2:P1`, `P1:P4'`) |
+| **`8mer_ge10_cov` `Ce_DPF3`** (`13,085`) | `0.6666` | `0.6679` (`+0.00125` `[-0.00024, +0.00267]`) | `0.6673` | `+0.00058` `[-0.00076, +0.00193]` | **8** (`P2:P1..P6'`, `P1:P1'`) |
+| **`8mer_ge10_cov` `dd` raw** (`13,085`) | — | **`+0.01827`** `[0.00861, 0.03041]` | `+0.00592` | **`+0.01236`** `[0.00655, 0.01921]` | **3** (`P2:P1`, `P2:P6'`, `P1:P1'`) |
+| **`8mer_ge10_cov` `dd` zscore** (`13,085`) | — | **`+0.01922`** `[0.01089, 0.02940]` | `+0.00482` | **`+0.01440`** `[0.00775, 0.02110]` | **3** (`P2:P1`, `P2:P6'`, `P1:P1'`) |
+
+2. **High-Capacity `SIM_1D` Stress Test (`sim_n_knots=40, sim_max_iter=25`, `6mer_cov`):**
+   - `Hs_DPP4`: `n_sig=2`, `SIM_R2 = 0.7041 -> Unif = 0.7089`, `dR2 = +0.00487` `[0.00335, 0.00619]`.
+   - `Ce_DPF3`: `n_sig=9`, `SIM_R2 = 0.6589 -> Unif = 0.6724`, `dR2 = +0.01356` `[0.00802, 0.01992]`.
+   - `dd_raw / dd_zscore`: `n_sig=8 / 9`, `dR2 = +0.03318` `[0.02018, 0.04378]` / `+0.03931` `[0.02259, 0.05332]`.
+
+3. **Empirical Calibration & Negative Controls (Exp 1):**
+   - **15-Rep Cluster-Sign-Flipped Real `Hs_DPP4 (rep1 - rep2)` Residuals:** `harm=1/15`, `skat=1/15`, `unif=2/15`, `cell361=1/15` (confirming bootstrap variance & FWER calibration are nominal).
+   - **Unflipped `no_enzyme_123_vs_456` (`nk=30 +Cov`):** `6mer`: `n_sig=3, min_p=0.01597, dR2=+0.00154 [-0.00014, +0.00326]`; `8mer`: `n_sig=1, min_p=0.01198, dR2=+0.00256 [0.00079, 0.00434]` *(note: `Z8_cov` included `log2_noenz = mean(no1..no6)`, which shares technical noise with `y_noenz_diff`; `nk=20` without `Z_cov` had `dR2 = -0.00040` / `+0.00094`)*.
+   - **Within-Enzyme Biological Replicate `dd` (`corr=0.965`, `slope=+0.0559`):** `Hs_DPP4_rep2_vs_rep3` `dR2 = +0.00012` / `-0.00001` (`[-0.00164, +0.00191]`), `Ce_DPF3_rep1_vs_rep2` `dR2 = -0.00228` / `-0.00230`, `Ce_DPF3_rep2_vs_rep3` `dR2 = -0.00099` / `-0.00073`, and `Hs_DPP4_rep1_vs_rep2` `dR2 = +0.00287` / `+0.00253` (`1`–`5` scan hits driven by `+5.6%` replicate digestion-depth gain difference leaking shared `DPP4` epistasis over tiny `sd=0.27` replicate noise).
+
+4. **Exact Biological Drivers (Exp 5, `nk=30 +Cov`):**
+   - Remember `y < 0` is cleavage depletion, so `mean_resid < 0` = stronger cleavage than additive SIM, `mean_resid > 0` = relative protection.
+   - **`Hs_DPP4` (`6mer_cov` & `8mer_ge10_cov`):**
+     - `P2:P1`: `Charge(P2) x Volume(P1)` (`z=+3.56`), hyper-cleavage on `LS` (`-0.369`, `n=106`, `z=-3.49`), `LT` (`-0.242` / `-0.322`, `n=86/129`), `YV` (`-0.192`) vs relative protection on `LG` (`+0.226`).
+     - `P1:P1'`: hyper-cleavage on `PV` (`-0.653`, `n=65`, `z=-3.88`) and `GS`/`SS` vs `LK`/`GP`.
+     - `P1:P4'`: `DA` (`+0.102`, `z=+3.50`) vs `SD` (`-0.313`, `n=54`).
+   - **`Hs_DPP4 vs Ce_DPF3` `dd_raw` Evolutionary Rewiring (`8mer_ge10_cov` & `6mer_cov`):**
+     - `P2:P1`: `KL` (`z=-4.27`), `KV` (`z=-3.67`), `LS` (`z=-3.17`, `mean=-0.310`), `LT` (`z=-2.86`) vs `QL` (`+0.064`).
+     - `P1:P1'`: `GS` (`-0.172`, `z=-3.51`) vs `AV` (`+0.350`, `z=+3.04`) and `AD` (`+0.301`).
+     - **Distal `P2:P6'` (`len >= 10`):** `KE` (`-0.162`, `n=47`, `z_bperp=-4.14`, `z_total=-3.64`) vs `QE` (`+0.117`, `n=62`, `z_bperp=+2.78`) and `IY` (`+0.307`) — plus `P2=K` paired with `E/V/A` across `P1'..P4'` (`6mer_cov`), reflecting N-terminal Lys vs downstream acidic/hydrophobic rewiring in `Ce_DPF3` vs `Hs_DPP4`.
+
+### 2. Arm A-1 (`Sarkizova 2020`) Proteome-Background & MS Anti-Mirage Gate — **FAST-KILLED**
+- **Test 1 (Random Internal Proteome 9-mers, `N=1,100`, `C=1,099`):** `0/36` FWER hits across `K=1, 2, 3` (`min_p = 1.000`, `dPLL = -0.0008 to +0.0003`).
+- **Test 2 (`Allele EL` vs `Proteome 9-mer BG` Two-Arm `dd`, `6` alleles × `K=1,2,3`):**
+  - Under `raw_arm1d`: `B1501` (`K=2`: **`32/36` pairs**, `p=0.004`) and **`C1601` (`K=2, 3`: `34–36/36` pairs, `p=0.004`, `dLL=+0.0178 / +0.0080`)** fired strongly.
+  - Under **`control_ms_comp=True`** (Cys masking + $(Q_{\text{net}}, \text{GRAVY})$ hinges + 1D): **`0/36` FWER hits across EVERY allele (`C1502`, `A0207`, `B4901`, `B1501`, `C1601`, `A0201`) and EVERY `K=1, 2, 3`** (`min_p = 1.000`, all `dLL` null)! Confirms Arm A-1 differential signal vs proteome background was MS flyability / Cys confounding (matching synthetic Panel 4). **Arm A-1 is `FAST-KILLED` cleanly.**
+
+### Decision & Stone's-Throw Check Before `AUDIT 1`
+- **`WEFT-PepBind` now stands cleanly as a focused, high-$N$ protease turnover & evolutionary rewiring paper/method (`qPISA 2024`, `Arm B`).**
+- **One small Stone's-Throw upgrade on `DEV` before freezing for `AUDIT 1`:**
+  1. Remove `log2_noenz` from `Z_cov` in the `no_enzyme_123_vs_456` control check (zero self-conditioning collider!) and test gain-matched replicate `dd` (`y_b_adj` or projecting symmetric enzyme slope) to verify `0` hits on Exp 1 empirical nulls.
+  2. Verify structural/biological alignment of `Hs_DPP4` & `Ce_DPF3` S2–S1–S1'–S6' epistasis (and check `Hs_DPP4` vs `no_enzyme` baseline sensitivity) before freezing `DEV` and preparing `HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md`.
