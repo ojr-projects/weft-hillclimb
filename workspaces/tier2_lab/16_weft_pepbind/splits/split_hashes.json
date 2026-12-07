@@ -1,0 +1,430 @@
+{
+  "cohorts": {
+    "pxd046825_B4402WT_vs_B4405WT": {
+      "clustering": {
+        "max_cluster_frac": 0.005382131324004306,
+        "max_cluster_size": 15,
+        "n_clusters": 1719,
+        "n_unique_peptides": 2787
+      },
+      "dev_cp0": {
+        "C": 759,
+        "N": 1589,
+        "N_eff_rho01": 1222.8,
+        "N_eff_worst": 427.5,
+        "max_cl": 21,
+        "mde80_skat_r2": 0.0409,
+        "mde80_vhse_r2": 0.1036,
+        "n_arm0": 657,
+        "n_arm1": 932,
+        "n_shared_peptides_total": 767,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 1589,
+        "VAL_DEV": 958,
+        "VAULT_FINAL": 1007
+      }
+    },
+    "pxd046825_B4402_WT": {
+      "clustering": {
+        "max_cluster_frac": 0.009497964721845319,
+        "max_cluster_size": 14,
+        "n_clusters": 1109,
+        "n_unique_peptides": 1474
+      },
+      "dev_cp0": {
+        "C": 503,
+        "N": 664,
+        "N_eff_rho01": 610.5,
+        "N_eff_worst": 353.8,
+        "max_cl": 10,
+        "mde80_skat_r2": 0.0495,
+        "mde80_vhse_r2": 0.1252,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 664,
+        "VAL_DEV": 405,
+        "VAULT_FINAL": 405
+      }
+    },
+    "pxd046825_B4405WT_vs_B4405TPNKO": {
+      "clustering": {
+        "max_cluster_frac": 0.009363900548918308,
+        "max_cluster_size": 29,
+        "n_clusters": 1746,
+        "n_unique_peptides": 3097
+      },
+      "dev_cp0": {
+        "C": 795,
+        "N": 2001,
+        "N_eff_rho01": 1420.5,
+        "N_eff_worst": 396.6,
+        "max_cl": 29,
+        "mde80_skat_r2": 0.0441,
+        "mde80_vhse_r2": 0.1117,
+        "n_arm0": 933,
+        "n_arm1": 1068,
+        "n_shared_peptides_total": 1363,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 2001,
+        "VAL_DEV": 1260,
+        "VAULT_FINAL": 1199
+      }
+    },
+    "pxd046825_B4405_TPNKO": {
+      "clustering": {
+        "max_cluster_frac": 0.009663865546218488,
+        "max_cluster_size": 23,
+        "n_clusters": 1460,
+        "n_unique_peptides": 2380
+      },
+      "dev_cp0": {
+        "C": 662,
+        "N": 1072,
+        "N_eff_rho01": 894.4,
+        "N_eff_worst": 359.1,
+        "max_cl": 19,
+        "mde80_skat_r2": 0.0487,
+        "mde80_vhse_r2": 0.1234,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 1072,
+        "VAL_DEV": 654,
+        "VAULT_FINAL": 654
+      }
+    },
+    "pxd046825_B4405_WT": {
+      "clustering": {
+        "max_cluster_frac": 0.004807692307692308,
+        "max_cluster_size": 10,
+        "n_clusters": 1387,
+        "n_unique_peptides": 2080
+      },
+      "dev_cp0": {
+        "C": 627,
+        "N": 937,
+        "N_eff_rho01": 837.4,
+        "N_eff_worst": 428.1,
+        "max_cl": 10,
+        "mde80_skat_r2": 0.0409,
+        "mde80_vhse_r2": 0.1035,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 937,
+        "VAL_DEV": 572,
+        "VAULT_FINAL": 571
+      }
+    },
+    "qpisa_pxd042089": {
+      "clustering": {
+        "max_cluster_frac": 0.01381468110709988,
+        "max_cluster_size": 574,
+        "n_clusters": 5933,
+        "n_unique_peptides": 41550
+      },
+      "dev_cp0": {
+        "C": 2773,
+        "N": 18709,
+        "N_eff_rho01": 5088.9,
+        "N_eff_worst": 673.8,
+        "max_cl": 197,
+        "mde80_skat_r2": 0.0034,
+        "mde80_vhse_r2": 0.0087,
+        "status": "PASS_CP0"
+      },
+      "dev_len8_N": 17321,
+      "split_counts": {
+        "DEV": 18709,
+        "VAL_DEV": 11457,
+        "VAULT_FINAL": 11384
+      }
+    },
+    "sarkizova_A0201": {
+      "clustering": {
+        "max_cluster_frac": 0.008547008547008548,
+        "max_cluster_size": 18,
+        "n_clusters": 1511,
+        "n_unique_peptides": 2106
+      },
+      "dev_cp0": {
+        "C": 695,
+        "N": 950,
+        "N_eff_rho01": 872.8,
+        "N_eff_worst": 504.2,
+        "max_cl": 9,
+        "mde80_skat_r2": 0.0347,
+        "mde80_vhse_r2": 0.0879,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 950,
+        "VAL_DEV": 577,
+        "VAULT_FINAL": 579
+      }
+    },
+    "sarkizova_A0207": {
+      "clustering": {
+        "max_cluster_frac": 0.007094846900672144,
+        "max_cluster_size": 19,
+        "n_clusters": 1872,
+        "n_unique_peptides": 2678
+      },
+      "dev_cp0": {
+        "C": 837,
+        "N": 1214,
+        "N_eff_rho01": 1073.1,
+        "N_eff_worst": 524.9,
+        "max_cl": 19,
+        "mde80_skat_r2": 0.0333,
+        "mde80_vhse_r2": 0.0844,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 1214,
+        "VAL_DEV": 728,
+        "VAULT_FINAL": 736
+      }
+    },
+    "sarkizova_A1101": {
+      "clustering": {
+        "max_cluster_frac": 0.004347826086956522,
+        "max_cluster_size": 9,
+        "n_clusters": 1576,
+        "n_unique_peptides": 2070
+      },
+      "dev_cp0": {
+        "C": 730,
+        "N": 933,
+        "N_eff_rho01": 874.0,
+        "N_eff_worst": 556.9,
+        "max_cl": 8,
+        "mde80_skat_r2": 0.0314,
+        "mde80_vhse_r2": 0.0795,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 933,
+        "VAL_DEV": 568,
+        "VAULT_FINAL": 569
+      }
+    },
+    "sarkizova_B0702": {
+      "clustering": {
+        "max_cluster_frac": 0.011214953271028037,
+        "max_cluster_size": 12,
+        "n_clusters": 858,
+        "n_unique_peptides": 1070
+      },
+      "dev_cp0": {
+        "C": 378,
+        "N": 482,
+        "N_eff_rho01": 445.1,
+        "N_eff_worst": 263.4,
+        "max_cl": 12,
+        "mde80_skat_r2": 0.0664,
+        "mde80_vhse_r2": 0.1682,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 482,
+        "VAL_DEV": 295,
+        "VAULT_FINAL": 293
+      }
+    },
+    "sarkizova_B1501": {
+      "clustering": {
+        "max_cluster_frac": 0.01498457470251212,
+        "max_cluster_size": 34,
+        "n_clusters": 1651,
+        "n_unique_peptides": 2269
+      },
+      "dev_cp0": {
+        "C": 764,
+        "N": 1022,
+        "N_eff_rho01": 939.3,
+        "N_eff_worst": 543.4,
+        "max_cl": 11,
+        "mde80_skat_r2": 0.0322,
+        "mde80_vhse_r2": 0.0815,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 1022,
+        "VAL_DEV": 624,
+        "VAULT_FINAL": 623
+      }
+    },
+    "sarkizova_B4402": {
+      "clustering": {
+        "max_cluster_frac": 0.010845986984815618,
+        "max_cluster_size": 5,
+        "n_clusters": 416,
+        "n_unique_peptides": 461
+      },
+      "dev_cp0": {
+        "C": 187,
+        "N": 208,
+        "N_eff_rho01": 202.9,
+        "N_eff_worst": 166.4,
+        "max_cl": 4,
+        "mde80_skat_r2": 0.1052,
+        "mde80_vhse_r2": 0.2662,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 208,
+        "VAL_DEV": 127,
+        "VAULT_FINAL": 126
+      }
+    },
+    "sarkizova_B4402_vs_B4403": {
+      "clustering": {
+        "max_cluster_frac": 0.008077544426494346,
+        "max_cluster_size": 5,
+        "n_clusters": 542,
+        "n_unique_peptides": 619
+      },
+      "dev_cp0": {
+        "C": 242,
+        "N": 378,
+        "N_eff_rho01": 340.2,
+        "N_eff_worst": 186.3,
+        "max_cl": 5,
+        "mde80_skat_r2": 0.0939,
+        "mde80_vhse_r2": 0.2378,
+        "n_arm0": 207,
+        "n_arm1": 171,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 378,
+        "VAL_DEV": 241,
+        "VAULT_FINAL": 235
+      }
+    },
+    "sarkizova_B4403": {
+      "clustering": {
+        "max_cluster_frac": 0.01272264631043257,
+        "max_cluster_size": 5,
+        "n_clusters": 352,
+        "n_unique_peptides": 393
+      },
+      "dev_cp0": {
+        "C": 152,
+        "N": 177,
+        "N_eff_rho01": 170.3,
+        "N_eff_worst": 126.8,
+        "max_cl": 5,
+        "mde80_skat_r2": 0.138,
+        "mde80_vhse_r2": 0.3493,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 177,
+        "VAL_DEV": 108,
+        "VAULT_FINAL": 108
+      }
+    },
+    "sarkizova_B4901": {
+      "clustering": {
+        "max_cluster_frac": 0.004050222762251924,
+        "max_cluster_size": 10,
+        "n_clusters": 1736,
+        "n_unique_peptides": 2469
+      },
+      "dev_cp0": {
+        "C": 782,
+        "N": 1112,
+        "N_eff_rho01": 1010.1,
+        "N_eff_worst": 553.5,
+        "max_cl": 9,
+        "mde80_skat_r2": 0.0316,
+        "mde80_vhse_r2": 0.08,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 1112,
+        "VAL_DEV": 682,
+        "VAULT_FINAL": 675
+      }
+    },
+    "sarkizova_C1502": {
+      "clustering": {
+        "max_cluster_frac": 0.0035932446999640674,
+        "max_cluster_size": 10,
+        "n_clusters": 1936,
+        "n_unique_peptides": 2783
+      },
+      "dev_cp0": {
+        "C": 875,
+        "N": 1253,
+        "N_eff_rho01": 1125.5,
+        "N_eff_worst": 587.4,
+        "max_cl": 10,
+        "mde80_skat_r2": 0.0298,
+        "mde80_vhse_r2": 0.0754,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 1253,
+        "VAL_DEV": 765,
+        "VAULT_FINAL": 765
+      }
+    },
+    "sarkizova_C1601": {
+      "clustering": {
+        "max_cluster_frac": 0.003550821127385708,
+        "max_cluster_size": 8,
+        "n_clusters": 1686,
+        "n_unique_peptides": 2253
+      },
+      "dev_cp0": {
+        "C": 765,
+        "N": 1014,
+        "N_eff_rho01": 939.5,
+        "N_eff_worst": 565.6,
+        "max_cl": 8,
+        "mde80_skat_r2": 0.0309,
+        "mde80_vhse_r2": 0.0783,
+        "status": "UNDERPOWERED_CP0"
+      },
+      "split_counts": {
+        "DEV": 1014,
+        "VAL_DEV": 620,
+        "VAULT_FINAL": 619
+      }
+    }
+  },
+  "processed_sha256": {
+    "pxd046825_B4402WT_vs_B4405WT.tsv": "60061805e9a635ee9590883665d2ae50464f70315bd599d9be758f0b3839561b",
+    "pxd046825_B4402_WT.tsv": "195fbcbb47dac75f233c695892e9900a973954e365c6b79b70b2a8596f29a83c",
+    "pxd046825_B4405WT_vs_B4405TPNKO.tsv": "696cb5647f176377f7e464c5df5dfb3678f84b2b90434be1a8e30b453a589476",
+    "pxd046825_B4405_TPNKO.tsv": "07b3b1221ad164e44386611a4533fc94d6af616a4ee8cc62828c78e61ff5eb32",
+    "pxd046825_B4405_WT.tsv": "8e5058454aab6fb7184956d8d61244185690cd520442b362e24bff574c6fb4e6",
+    "qpisa_pxd042089.tsv": "d28c3f37660fed16836f93eb442e035007756044d1dd9f4e4ac6fbbf35b2319d",
+    "sarkizova_A0201.tsv": "f3773da0910d5d87f0e1c83e585ab5b5f55cb5e9a96dbf1a36e0e1a5095746fa",
+    "sarkizova_A0207.tsv": "2b9a10b36858b5d3a4ccdefc778a9ea9fd63d1b1f5cc7667e8941fb23086876c",
+    "sarkizova_A1101.tsv": "71936283b3d4d645002875395798614572d308a717d81c8b2481d9a4488ef336",
+    "sarkizova_B0702.tsv": "f88f627f6a6afb4e76594edf5b7440b896d649281461538f6e1ce267bc8328a0",
+    "sarkizova_B1501.tsv": "a7829430ffd4a6825bd3001e937554d6a3979389cb27c90dcd99ca30c2aaf75b",
+    "sarkizova_B4402.tsv": "d2678b0af7dc1f38e3ec76448011187bd096b60346c1c1f479cfd88549627338",
+    "sarkizova_B4402_vs_B4403.tsv": "a7a3925a0f51ea5c264b20c278e4fe2580dd705cbd8e551bf6bbaee5481c712c",
+    "sarkizova_B4403.tsv": "bf33d95e2a1b635270d8364312419a72efa33884076aa4d7d685135993aba73a",
+    "sarkizova_B4901.tsv": "9272fae3a1c60b9447c518c0a3b0bc97e2a289a47f3b6c3fa1b9b69cf1d9c858",
+    "sarkizova_C1502.tsv": "dd1f4689e18ea64fbeac0e08b24b3055ba6b3d49a1d7bde0b486248005b4c98c",
+    "sarkizova_C1601.tsv": "cbfd1b5a42aacebf77d614913b4d839da80aaa89392b721c00ff15d5446f599c"
+  },
+  "raw_sha256": {
+    "pxd042089_expdesign": "26f77689b301620617cda4c06a0385c76d8d27e59fa6a321f6c2c36dce59db09",
+    "pxd042089_peptides": "dc3e89396d589a3ffc06adc8d03af8a503472f35dda31e8909d0a1a855d05dc6",
+    "pxd046825_mzid": "678801d83c4c19f495155ff6084a860104483d80ad27e61f5d46c76cfe9fc9e8",
+    "pxd046825_sdrf": "134adfdf86641cd7877921a6f2cc67d89d7211b1770f6ac9ca73769ef1151b73",
+    "sarkizova_moesm3": "e024a954d15042689c934d9b72322e5ee0e4210f203418f7891da0362781f250"
+  }
+}

@@ -1227,12 +1227,13 @@ def fit_monotone_sim(
 
 
 def predict_monotone_sim(model: Dict, Z: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Predict (phi, yhat, deriv, sigma_hat) on Z."""
+    """Predict (phi, yhat, deriv, sigma_hat) on Z (clamping spline outside training knot span)."""
     phi = Z @ model["beta"] - model["mu_p"]
-    I_mat, M_mat = eval_ispline_basis(phi, model["knots"])
+    phi_c = np.clip(phi, model["knots"][0], model["knots"][-1])
+    I_mat, M_mat = eval_ispline_basis(phi_c, model["knots"])
     yhat = model["c0"] + I_mat @ model["coef"]
     deriv = M_mat @ model["coef"]
-    H_var = np.column_stack([np.ones(len(phi)), eval_hinge_basis(phi, model["var_knots"])])
+    H_var = np.column_stack([np.ones(len(phi)), eval_hinge_basis(phi_c, model["var_knots"])])
     s2 = model["var_scale"] * np.exp(np.clip(H_var @ model["var_coef"], -20.0, 20.0))
     sigma_hat = np.sqrt(np.maximum(s2, max(1e-3 * model["y_var"], 1e-10)))
     return phi, yhat, deriv, sigma_hat
@@ -1489,3 +1490,1173 @@ def scan_separate_arm_diff_oracle(
 
     p_fwer = (1.0 + np.sum(max_b[None, :] >= t_obs[:, None], axis=1)) / (n_boot + 1.0)
     return {"pairs": pairs, "t_obs": t_obs, "p_fwer": p_fwer, "min_p_fwer": float(np.min(p_fwer))}
+
+
+# =============================================================================
+# 5. Held-Out Cluster-CV Double Barrier & Continuous Paired `dd`
+# =============================================================================
+
+def cluster_paired_boot_ci(
+    diff_per_obs: np.ndarray,
+    cluster_ids: np.ndarray,
+    n_boot: int = 500,
+    seed: int = 0,
+    normalize_by_n: bool = True,
+) -> Dict:
+    """Cluster-paired bootstrap CI for mean (or sum) per-observation held-out gain."""
+    N = len(diff_per_obs)
+    cid, C = _cluster_indices(cluster_ids, N)
+    cl_sums = np.bincount(cid, weights=diff_per_obs, minlength=C)
+    cl_ns = np.bincount(cid, minlength=C).astype(np.float64)
+    rng = np.random.default_rng(seed)
+    idx_b = rng.integers(0, C, size=(n_boot, C))
+    num_b = cl_sums[idx_b].sum(axis=1)
+    if normalize_by_n:
+        den_b = np.maximum(cl_ns[idx_b].sum(axis=1), 1.0)
+        vals = num_b / den_b
+        est = float(np.sum(diff_per_obs) / max(N, 1))
+    else:
+        vals = num_b
+        est = float(np.sum(diff_per_obs))
+    lo, hi = np.quantile(vals, [0.025, 0.975])
+    se = float(np.std(vals, ddof=1)) if n_boot > 1 else 0.0
+    p_one = float((1.0 + np.sum(vals <= 0.0)) / (n_boot + 1.0))
+    return {
+        "est": est,
+        "se": se,
+        "ci95": [float(lo), float(hi)],
+        "p_boot_le0": p_one,
+    }
+
+
+def _make_cluster_folds(cid: np.ndarray, C: int, n_folds: int, seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    c_perm = rng.permutation(C)
+    c_fold = np.empty(C, dtype=np.int32)
+    for f in range(n_folds):
+        c_fold[c_perm[f::n_folds]] = f
+    return c_fold[cid]
+
+
+def _mixk_conditional_logp_for_pos(model: Dict, X: np.ndarray, pos_i: int) -> np.ndarray:
+    """Exact log P_{M_mixK}(x_i = a | x_{-i}) -> (N x 20) for a=0..19."""
+    N, L = X.shape
+    K = model["K"]
+    log_pwms = np.log(np.maximum(model["pwms"], 1e-30))  # (K, L, 20)
+    log_pi = np.log(np.maximum(model["pi"], 1e-30))      # (K,)
+    log_comp_minus_i = np.broadcast_to(log_pi[None, :], (N, K)).copy()
+    for l in range(L):
+        if l == pos_i:
+            continue
+        log_comp_minus_i += log_pwms[:, l, X[:, l]].T
+    # (N, K, 20) -> logsumexp over K
+    joint = log_comp_minus_i[:, :, None] + log_pwms[:, pos_i, :][None, :, :]
+    unnorm = logsumexp(joint, axis=1)
+    return unnorm - logsumexp(unnorm, axis=1, keepdims=True)
+
+
+def _fit_offset_bilinear_multinomial(
+    F_tr: np.ndarray,
+    B_i: np.ndarray,
+    y_tr: np.ndarray,
+    off_tr: np.ndarray,
+    l2: float,
+    max_iter: int = 80,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Fit 20-class multinomial logit: eta_a = off_a + intercept_a + B_i[a] @ W @ F.
+
+    W has shape (r_i, P_feat); intercept has shape (20,).
+    """
+    N, P_feat = F_tr.shape
+    r_i = B_i.shape[1]
+    Y_oh = np.zeros((N, 20), dtype=np.float64)
+    Y_oh[np.arange(N), y_tr] = 1.0
+
+    def unpack(theta: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        b0 = theta[:20]
+        W = theta[20:].reshape(r_i, P_feat)
+        return b0, W
+
+    def obj_grad(theta: np.ndarray) -> Tuple[float, np.ndarray]:
+        b0, W = unpack(theta)
+        eta = off_tr + b0[None, :] + (F_tr @ W.T) @ B_i.T
+        lse = logsumexp(eta, axis=1, keepdims=True)
+        P_hat = np.exp(eta - lse)
+        nll = -float(np.sum(eta[np.arange(N), y_tr] - lse[:, 0]))
+        reg = 0.5 * l2 * float(np.sum(W * W)) + 0.5 * 0.1 * float(np.sum(b0 * b0))
+        R = P_hat - Y_oh  # (N, 20)
+        g_b0 = R.sum(axis=0) + 0.1 * b0
+        g_W = (R @ B_i).T @ F_tr + l2 * W
+        return nll + reg, np.concatenate([g_b0, g_W.ravel()])
+
+    theta0 = np.zeros(20 + r_i * P_feat, dtype=np.float64)
+    res = scipy.optimize.minimize(
+        obj_grad, theta0, jac=True, method="L-BFGS-B", options={"maxiter": max_iter, "ftol": 1e-8}
+    )
+    return unpack(res.x)
+
+
+def eval_single_arm_pairwise_cv(
+    X: np.ndarray,
+    cluster_ids: Optional[np.ndarray] = None,
+    K: int = 2,
+    n_folds: int = 5,
+    l2_grid: Tuple[float, ...] = (20.0, 80.0, 320.0, 1280.0, 10000.0),
+    n_boot_ci: int = 500,
+    seed: int = 0,
+) -> Dict:
+    """Cluster-disjoint K-fold CV pseudolikelihood (PLL) double barrier above M_mixK.
+
+    Compares M_mixK vs:
+      - M_mixK + WEFT_VHSE (bilinear d=5 harmonic couplings, 5 x 5*(L-1))
+      - M_mixK + WEFT_Unified (VHSE + train-selected B^perp one-hot cell locks)
+      - M_mixK + 361-Cell (full one-hot non-ref neighbor couplings)
+    Strictly fits EM, harmonic tables, B^perp cell selection, and ridge inside train folds.
+    """
+    N, L = X.shape
+    cid, C = _cluster_indices(cluster_ids, N)
+    obs_fold = _make_cluster_folds(cid, C, n_folds, seed)
+
+    pll_null = np.zeros(N, dtype=np.float64)
+    pll_vhse = np.zeros(N, dtype=np.float64)
+    pll_unif = np.zeros(N, dtype=np.float64)
+    pll_cell = np.zeros(N, dtype=np.float64)
+    ll_k1 = 0.0
+    ll_k = 0.0
+
+    row_all = np.arange(N)
+    for f in range(n_folds):
+        tr, va = obs_fold != f, obs_fold == f
+        X_tr, X_va = X[tr], X[va]
+        cid_tr, C_tr = _cluster_indices(cid[tr], len(X_tr))
+        inner_fold = _make_cluster_folds(cid_tr, C_tr, 3, seed + 500 + f)
+
+        mod_tr = fit_mix_k_em(X_tr, K=K, n_starts=3 if K > 1 else 1, seed=seed + 100 * K + f)
+        ll_k += eval_mix_k_ll(mod_tr, X_va)
+        if K == 1:
+            ll_k1 = ll_k
+        else:
+            mod_1 = fit_mix_k_em(X_tr, K=1, n_starts=1, seed=seed + 100 + f)
+            ll_k1 += eval_mix_k_ll(mod_1, X_va)
+
+        tables_tr = fit_site_harmonic_tables(X_tr)
+        # Full one-hot design per position built strictly from tr reference AA
+        onehot_cols_tr: List[np.ndarray] = []
+        onehot_cols_va: List[np.ndarray] = []
+        for l in range(L):
+            cnt = np.bincount(X_tr[:, l], minlength=20)
+            ref = int(np.argmax(cnt))
+            cols_t, cols_v = [], []
+            for a in range(20):
+                if a == ref or cnt[a] < 5:
+                    continue
+                ct = (X_tr[:, l] == a).astype(np.float64)
+                mu_t = ct.mean()
+                cols_t.append(ct - mu_t)
+                cols_v.append((X_va[:, l] == a).astype(np.float64) - mu_t)
+            onehot_cols_tr.append(np.column_stack(cols_t) if cols_t else np.zeros((len(X_tr), 0)))
+            onehot_cols_va.append(np.column_stack(cols_v) if cols_v else np.zeros((len(X_va), 0)))
+
+        # Precompute top train-selected B^perp locks from scan on X_tr (fast, n_boot=1, K=K)
+        # Identify excess residuals per cell (j, aa_j, i, aa_i) with n_cl >= 10 in tr
+        tr_idx = np.flatnonzero(tr)
+        va_idx = np.flatnonzero(va)
+
+        for i in range(L):
+            off_tr = _mixk_conditional_logp_for_pos(mod_tr, X_tr, i)
+            off_va = _mixk_conditional_logp_for_pos(mod_tr, X_va, i)
+            y_tr_i = X_tr[:, i]
+            y_va_i = X_va[:, i]
+            n_tr = len(X_tr)
+            n_va = len(X_va)
+
+            pll_null[va_idx] += off_va[np.arange(n_va), y_va_i] / float(L)
+
+            Bi = tables_tr[i]
+            if Bi.shape[1] == 0:
+                pll_vhse[va_idx] += off_va[np.arange(n_va), y_va_i] / float(L)
+                pll_unif[va_idx] += off_va[np.arange(n_va), y_va_i] / float(L)
+                pll_cell[va_idx] += off_va[np.arange(n_va), y_va_i] / float(L)
+                continue
+
+            Fv_tr = np.hstack([tables_tr[j][X_tr[:, j]] for j in range(L) if j != i])
+            Fv_va = np.hstack([tables_tr[j][X_va[:, j]] for j in range(L) if j != i])
+            Fc_tr = np.hstack([onehot_cols_tr[j] for j in range(L) if j != i])
+            Fc_va = np.hstack([onehot_cols_va[j] for j in range(L) if j != i])
+
+            # Select candidate B^perp locks strictly inside a training subset (never peeking at eval rows)
+            def _select_unif_locks(X_s, X_ev, y_s, cid_s, C_s, off_s, Fv_s, Fv_ev):
+                b0_tmp, W_tmp = _fit_offset_bilinear_multinomial(Fv_s, Bi, y_s, off_s, l2=40.0, max_iter=40)
+                eta_vh_s = off_s + b0_tmp[None, :] + (Fv_s @ W_tmp.T) @ Bi.T
+                P_vh_s = np.exp(eta_vh_s - logsumexp(eta_vh_s, axis=1, keepdims=True))
+                n_s = len(X_s)
+                Y_oh_s = np.zeros((n_s, 20), dtype=np.float64)
+                Y_oh_s[np.arange(n_s), y_s] = 1.0
+                R_vh_s = Y_oh_s - P_vh_s
+                cand_scores = []
+                for j in range(L):
+                    if j == i or tables_tr[j].shape[1] == 0:
+                        continue
+                    for a_j in range(20):
+                        mj_s = X_s[:, j] == a_j
+                        if int(np.sum(mj_s)) < 12 or len(np.unique(cid_s[mj_s])) < 8:
+                            continue
+                        for a_i in range(20):
+                            mij_s = mj_s & (y_s == a_i)
+                            if len(np.unique(cid_s[mij_s])) < 6:
+                                continue
+                            r_vec = np.where(mj_s, R_vh_s[:, a_i], 0.0)
+                            cl_s = np.bincount(cid_s, weights=r_vec, minlength=C_s)
+                            s_tot = float(cl_s.sum())
+                            v_mod = float(np.sum(np.where(mj_s, P_vh_s[:, a_i] * (1.0 - P_vh_s[:, a_i]), 0.0)))
+                            v_cl = float(np.sum(cl_s * cl_s)) * (float(C_s) / max(C_s - 1, 1))
+                            z2 = (s_tot * s_tot) / (max(v_cl, 0.80 * v_mod) + 1e-9)
+                            if z2 > 6.5:
+                                cand_scores.append((z2, j, a_j, a_i))
+                cand_scores.sort(reverse=True)
+                B_i_aug = Bi.copy()
+                F_u_s_extra, F_u_ev_extra = [], []
+                seen_jaj, seen_ai = set(), set()
+                for _, j, a_j, a_i in cand_scores[:4]:
+                    if (j, a_j) not in seen_jaj:
+                        seen_jaj.add((j, a_j))
+                        raw_t = (X_s[:, j] == a_j).astype(np.float64)
+                        mu_j = float(raw_t.mean())
+                        F_u_s_extra.append(raw_t - mu_j)
+                        F_u_ev_extra.append((X_ev[:, j] == a_j).astype(np.float64) - mu_j)
+                    if a_i not in seen_ai:
+                        seen_ai.add(a_i)
+                        e_ai = np.zeros((20, 1), dtype=np.float64)
+                        e_ai[a_i, 0] = 1.0
+                        B_i_aug = np.hstack([B_i_aug, e_ai])
+                Fu_s = np.column_stack([Fv_s] + F_u_s_extra) if F_u_s_extra else Fv_s
+                Fu_ev = np.column_stack([Fv_ev] + F_u_ev_extra) if F_u_ev_extra else Fv_ev
+                return Fu_s, Fu_ev, B_i_aug, bool(F_u_s_extra)
+
+            # Inner-CV ridge selection for VHSE
+            best_l2_v, best_val_v = l2_grid[0], -np.inf
+            for l2 in l2_grid:
+                ll_in = 0.0
+                for kf in range(3):
+                    itr, iva = inner_fold != kf, inner_fold == kf
+                    b0, W = _fit_offset_bilinear_multinomial(Fv_tr[itr], Bi, y_tr_i[itr], off_tr[itr], l2=l2, max_iter=50)
+                    eta = off_tr[iva] + b0[None, :] + (Fv_tr[iva] @ W.T) @ Bi.T
+                    ll_in += float(np.sum(eta[np.arange(np.sum(iva)), y_tr_i[iva]] - logsumexp(eta, axis=1)))
+                if ll_in > best_val_v:
+                    best_val_v, best_l2_v = ll_in, l2
+            b0, W = _fit_offset_bilinear_multinomial(Fv_tr, Bi, y_tr_i, off_tr, l2=best_l2_v, max_iter=80)
+            eta_v = off_va + b0[None, :] + (Fv_va @ W.T) @ Bi.T
+            pll_vhse[va_idx] += (eta_v[np.arange(n_va), y_va_i] - logsumexp(eta_v, axis=1)) / float(L)
+
+            # Unified: unbiased inner-CV selection (locks chosen strictly inside each inner itr fold)
+            inner_unif = []
+            any_inner_locks = False
+            for kf in range(3):
+                itr, iva = inner_fold != kf, inner_fold == kf
+                cid_in, C_in = _cluster_indices(cid_tr[itr], int(np.sum(itr)))
+                Fu_in_tr, Fu_in_va, Bi_in, has_lk = _select_unif_locks(
+                    X_tr[itr], X_tr[iva], y_tr_i[itr], cid_in, C_in, off_tr[itr], Fv_tr[itr], Fv_tr[iva]
+                )
+                any_inner_locks = any_inner_locks or has_lk
+                inner_unif.append((itr, iva, Fu_in_tr, Fu_in_va, Bi_in, has_lk))
+            if any_inner_locks:
+                best_l2_u, best_val_u = l2_grid[0], -np.inf
+                for l2 in l2_grid:
+                    ll_in = 0.0
+                    for itr, iva, Fu_in_tr, Fu_in_va, Bi_in, has_lk in inner_unif:
+                        if has_lk:
+                            b0, W = _fit_offset_bilinear_multinomial(Fu_in_tr, Bi_in, y_tr_i[itr], off_tr[itr], l2=l2, max_iter=50)
+                            eta = off_tr[iva] + b0[None, :] + (Fu_in_va @ W.T) @ Bi_in.T
+                        else:
+                            b0, W = _fit_offset_bilinear_multinomial(Fv_tr[itr], Bi, y_tr_i[itr], off_tr[itr], l2=l2, max_iter=50)
+                            eta = off_tr[iva] + b0[None, :] + (Fv_tr[iva] @ W.T) @ Bi.T
+                        ll_in += float(np.sum(eta[np.arange(np.sum(iva)), y_tr_i[iva]] - logsumexp(eta, axis=1)))
+                    if ll_in > best_val_u:
+                        best_val_u, best_l2_u = ll_in, l2
+                if best_val_u > best_val_v + 1e-3:
+                    Fu_tr, Fu_va, B_i_aug, has_full_lk = _select_unif_locks(
+                        X_tr, X_va, y_tr_i, cid_tr, C_tr, off_tr, Fv_tr, Fv_va
+                    )
+                    if has_full_lk:
+                        b0, W = _fit_offset_bilinear_multinomial(Fu_tr, B_i_aug, y_tr_i, off_tr, l2=best_l2_u, max_iter=80)
+                        eta_u = off_va + b0[None, :] + (Fu_va @ W.T) @ B_i_aug.T
+                        pll_unif[va_idx] += (eta_u[np.arange(n_va), y_va_i] - logsumexp(eta_u, axis=1)) / float(L)
+                    else:
+                        pll_unif[va_idx] += (eta_v[np.arange(n_va), y_va_i] - logsumexp(eta_v, axis=1)) / float(L)
+                else:
+                    pll_unif[va_idx] += (eta_v[np.arange(n_va), y_va_i] - logsumexp(eta_v, axis=1)) / float(L)
+            else:
+                pll_unif[va_idx] += (eta_v[np.arange(n_va), y_va_i] - logsumexp(eta_v, axis=1)) / float(L)
+
+            # 361-Cell: full 20-class target one-hot (identity matrix I_20 on non-ref targets)
+            if Fc_tr.shape[1] > 0:
+                cnt_i = np.bincount(y_tr_i, minlength=20)
+                ref_i = int(np.argmax(cnt_i))
+                I_nr = np.eye(20, dtype=np.float64)[:, [a for a in range(20) if a != ref_i and cnt_i[a] >= 5]]
+                best_l2_c, best_val_c = l2_grid[-1], -np.inf
+                c_grid = tuple(max(l2 * 2.0, 20.0) for l2 in l2_grid)
+                for l2 in c_grid:
+                    ll_in = 0.0
+                    for kf in range(3):
+                        itr, iva = inner_fold != kf, inner_fold == kf
+                        b0, W = _fit_offset_bilinear_multinomial(Fc_tr[itr], I_nr, y_tr_i[itr], off_tr[itr], l2=l2, max_iter=45)
+                        eta = off_tr[iva] + b0[None, :] + (Fc_tr[iva] @ W.T) @ I_nr.T
+                        ll_in += float(np.sum(eta[np.arange(np.sum(iva)), y_tr_i[iva]] - logsumexp(eta, axis=1)))
+                    if ll_in > best_val_c:
+                        best_val_c, best_l2_c = ll_in, l2
+                b0, W = _fit_offset_bilinear_multinomial(Fc_tr, I_nr, y_tr_i, off_tr, l2=best_l2_c, max_iter=70)
+                eta_c = off_va + b0[None, :] + (Fc_va @ W.T) @ I_nr.T
+                pll_cell[va_idx] += (eta_c[np.arange(n_va), y_va_i] - logsumexp(eta_c, axis=1)) / float(L)
+            else:
+                pll_cell[va_idx] += off_va[np.arange(n_va), y_va_i] / float(L)
+
+    d_vhse = pll_vhse - pll_null
+    d_unif = pll_unif - pll_null
+    d_cell = pll_cell - pll_null
+    return {
+        "K": int(K),
+        "N": int(N),
+        "C": int(C),
+        "cv_ll_K1": float(ll_k1),
+        "cv_ll_K": float(ll_k),
+        "cv_dLL_K_vs_K1": float(ll_k - ll_k1),
+        "mean_pll_null": float(pll_null.mean()),
+        "mean_pll_vhse": float(pll_vhse.mean()),
+        "mean_pll_unif": float(pll_unif.mean()),
+        "mean_pll_cell361": float(pll_cell.mean()),
+        "dPLL_vhse_vs_null": cluster_paired_boot_ci(d_vhse, cid, n_boot=n_boot_ci, seed=seed + 1),
+        "dPLL_unif_vs_null": cluster_paired_boot_ci(d_unif, cid, n_boot=n_boot_ci, seed=seed + 2),
+        "dPLL_cell361_vs_null": cluster_paired_boot_ci(d_cell, cid, n_boot=n_boot_ci, seed=seed + 3),
+        "dPLL_unif_minus_cell361": cluster_paired_boot_ci(pll_unif - pll_cell, cid, n_boot=n_boot_ci, seed=seed + 4),
+    }
+
+
+def _eval_joint_mixk_logp(model: Dict, X: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Evaluate (log_P1, log_P0) on new X under fitted M_mixK_varPi."""
+    N, L = X.shape
+    K = model["K"]
+    S_x = _build_sparse_onehot(X)
+    log_pwms_2d = np.log(np.maximum(model["pwms"], 1e-30)).transpose(1, 2, 0).reshape(L * 20, K)
+    log_comp = S_x @ log_pwms_2d
+    log_P1 = logsumexp(log_comp + np.log(np.maximum(model["pi1"], 1e-30))[None, :], axis=1)
+    log_P0 = logsumexp(log_comp + np.log(np.maximum(model["pi0"], 1e-30))[None, :], axis=1)
+    return log_P1, log_P0
+
+
+def _build_pairwise_vhse_matrix(X: np.ndarray, tables: List[np.ndarray]) -> np.ndarray:
+    N, L = X.shape
+    cols = []
+    for i, j in combinations(range(L), 2):
+        Bi, Bj = tables[i], tables[j]
+        if Bi.shape[1] == 0 or Bj.shape[1] == 0:
+            continue
+        Hij = (Bi[X[:, i]][:, :, None] * Bj[X[:, j]][:, None, :]).reshape(N, Bi.shape[1] * Bj.shape[1])
+        cols.append(Hij)
+    return np.hstack(cols) if cols else np.zeros((N, 0), dtype=np.float64)
+
+
+def _build_pairwise_cell_train_val(
+    X_tr: np.ndarray,
+    X_va: np.ndarray,
+    min_count: int = 8,
+) -> Tuple[sparse.csr_matrix, sparse.csr_matrix]:
+    """Build train-centered sparse one-hot pairwise matrix on active non-ref cells."""
+    N_tr, L = X_tr.shape
+    N_va = len(X_va)
+    refs = [int(np.argmax(np.bincount(X_tr[:, l], minlength=20))) for l in range(L)]
+
+    tr_rows, tr_cols, tr_data = [], [], []
+    va_rows, va_cols, va_data = [], [], []
+    col_ptr = 0
+    for i, j in combinations(range(L), 2):
+        ri, rj = refs[i], refs[j]
+        c_tr = X_tr[:, i].astype(np.int64) * 20 + X_tr[:, j].astype(np.int64)
+        c_va = X_va[:, i].astype(np.int64) * 20 + X_va[:, j].astype(np.int64)
+        cnt = np.bincount(c_tr, minlength=400)
+        act = np.flatnonzero(cnt >= min_count)
+        for code in act:
+            a, b = int(code // 20), int(code % 20)
+            if a == ri or b == rj:
+                continue
+            hit_tr = np.flatnonzero(c_tr == code)
+            hit_va = np.flatnonzero(c_va == code)
+            tr_rows.append(hit_tr)
+            tr_cols.append(np.full(len(hit_tr), col_ptr, dtype=np.int32))
+            tr_data.append(np.ones(len(hit_tr), dtype=np.float64))
+            if len(hit_va) > 0:
+                va_rows.append(hit_va)
+                va_cols.append(np.full(len(hit_va), col_ptr, dtype=np.int32))
+                va_data.append(np.ones(len(hit_va), dtype=np.float64))
+            col_ptr += 1
+
+    if col_ptr == 0:
+        return sparse.csr_matrix((N_tr, 0)), sparse.csr_matrix((N_va, 0))
+    S_tr = sparse.csr_matrix((np.concatenate(tr_data), (np.concatenate(tr_rows), np.concatenate(tr_cols))), shape=(N_tr, col_ptr))
+    if va_rows:
+        S_va = sparse.csr_matrix((np.concatenate(va_data), (np.concatenate(va_rows), np.concatenate(va_cols))), shape=(N_va, col_ptr))
+    else:
+        S_va = sparse.csr_matrix((N_va, col_ptr))
+    return S_tr, S_va
+
+
+def _fit_ridge_logistic_dual_or_dense(
+    Z_null_tr: np.ndarray,
+    F_tr: np.ndarray,
+    y_tr: np.ndarray,
+    off_tr: np.ndarray,
+    Z_null_va: np.ndarray,
+    F_va: np.ndarray,
+    off_va: np.ndarray,
+    ridge_null: float,
+    l2_f: float,
+    max_iter: int = 45,
+) -> np.ndarray:
+    """Fit logistic regression with unpenalized/lightly penalized null + heavily penalized F."""
+    _, Pn = Z_null_tr.shape
+    Pf = F_tr.shape[1]
+    if Pf == 0:
+        b, _, _ = _fit_logistic_with_offset(Z_null_tr, y_tr, off_tr, ridge=ridge_null)
+        return Z_null_va @ b + off_va
+
+    from sklearn.linear_model import LogisticRegression
+    # Fast L-BFGS on [Z_null, F] via custom scipy minimize with exact Hessian-free gradient
+    N = len(y_tr)
+    y_f = y_tr.astype(np.float64)
+    reg_n = np.full(Pn, ridge_null, dtype=np.float64)
+    reg_n[0] = 0.0
+
+    def obj_grad(theta: np.ndarray) -> Tuple[float, np.ndarray]:
+        bn = theta[:Pn]
+        bf = theta[Pn:]
+        eta = np.clip(off_tr + Z_null_tr @ bn + F_tr @ bf, -25.0, 25.0)
+        q = expit(eta)
+        # log(1 + exp(eta)) - y*eta
+        nll = float(np.sum(np.logaddexp(0.0, eta) - y_f * eta))
+        reg = 0.5 * float(np.sum(reg_n * bn * bn)) + 0.5 * l2_f * float(np.sum(bf * bf))
+        r = q - y_f
+        gb_n = Z_null_tr.T @ r + reg_n * bn
+        gb_f = F_tr.T @ r + l2_f * bf
+        return nll + reg, np.concatenate([gb_n, gb_f])
+
+    th0 = np.zeros(Pn + Pf, dtype=np.float64)
+    th0[0] = float(np.log(max(y_f.mean(), 1e-4) / max(1.0 - y_f.mean(), 1e-4)))
+    res = scipy.optimize.minimize(obj_grad, th0, jac=True, method="L-BFGS-B", options={"maxiter": max_iter, "ftol": 1e-9})
+    bn, bf = res.x[:Pn], res.x[Pn:]
+    return off_va + Z_null_va @ bn + F_va @ bf
+
+
+def eval_two_arm_dd_cv(
+    X: np.ndarray,
+    y: np.ndarray,
+    cluster_ids: Optional[np.ndarray] = None,
+    K: int = 2,
+    include_arm_1d: bool = True,
+    control_ms_comp: bool = False,
+    n_folds: int = 5,
+    l2_grid: Tuple[float, ...] = (20.0, 80.0, 320.0, 1280.0, 10000.0),
+    n_boot_ci: int = 500,
+    seed: int = 0,
+) -> Dict:
+    """Cluster-disjoint K-fold CV Bernoulli LL double barrier for two-arm dd above M_mixK_varPi."""
+    if control_ms_comp:
+        keep_nc = ~np.any(X == IDX_C, axis=1)
+        X = X[keep_nc]
+        y = y[keep_nc]
+        if cluster_ids is not None:
+            cluster_ids = cluster_ids[keep_nc]
+
+    N, L = X.shape
+    cid, C = _cluster_indices(cluster_ids, N)
+    obs_fold = _make_cluster_folds(cid, C, n_folds, seed)
+    y_f = y.astype(np.float64)
+
+    ll_null = np.zeros(N, dtype=np.float64)
+    ll_vhse = np.zeros(N, dtype=np.float64)
+    ll_unif = np.zeros(N, dtype=np.float64)
+    ll_cell = np.zeros(N, dtype=np.float64)
+
+    for f in range(n_folds):
+        tr, va = obs_fold != f, obs_fold == f
+        X_tr, X_va = X[tr], X[va]
+        y_tr, y_va = y_f[tr], y_f[va]
+        cid_tr, C_tr = _cluster_indices(cid[tr], len(X_tr))
+        inner_fold = _make_cluster_folds(cid_tr, C_tr, 3, seed + 700 + f)
+
+        mod_tr = fit_joint_mixk_varpi_em(X_tr, y_tr, K=K, n_starts=3 if K > 1 else 1, seed=seed + 100 * K + f)
+        lp1_tr, lp0_tr = mod_tr["log_P1"], mod_tr["log_P0"]
+        lp1_va, lp0_va = _eval_joint_mixk_logp(mod_tr, X_va)
+        off_raw_tr = lp1_tr - lp0_tr
+        off_raw_va = lp1_va - lp0_va
+
+        # Build null covariate blocks strictly from tr stats
+        z_tr_blocks = [np.ones((len(X_tr), 1), dtype=np.float64)]
+        z_va_blocks = [np.ones((len(X_va), 1), dtype=np.float64)]
+        if control_ms_comp:
+            z_tr_blocks.append(off_raw_tr[:, None])
+            z_va_blocks.append(off_raw_va[:, None])
+            off_fix_tr = np.zeros(len(X_tr), dtype=np.float64)
+            off_fix_va = np.zeros(len(X_va), dtype=np.float64)
+        else:
+            off_fix_tr = off_raw_tr
+            off_fix_va = off_raw_va
+
+        if include_arm_1d:
+            for l in range(L):
+                cnt = np.bincount(X_tr[:, l], minlength=20)
+                ref = int(np.argmax(cnt))
+                for a in range(20):
+                    if a == ref or cnt[a] < 15:
+                        continue
+                    ct = (X_tr[:, l] == a).astype(np.float64)
+                    mu_t = ct.mean()
+                    z_tr_blocks.append((ct - mu_t)[:, None])
+                    z_va_blocks.append(((X_va[:, l] == a).astype(np.float64) - mu_t)[:, None])
+
+        if control_ms_comp:
+            # Compute MS flyability hinges strictly using tr quantiles & centering
+            def _ms_cov(X_sub: np.ndarray, ref_stats: Optional[Dict] = None):
+                qn = AA_CHARGE[X_sub].sum(axis=1)
+                gr = AA_HYDRO[X_sub].sum(axis=1)
+                if ref_stats is None:
+                    ref_stats = {"qm": float(qn.mean()), "gm": float(gr.mean())}
+                    qc = qn - ref_stats["qm"]
+                    gc = gr - ref_stats["gm"]
+                    q2, g2 = qc * qc, gc * gc
+                    ref_stats["kq"] = make_quantile_knots(q2, 7)
+                    ref_stats["kg"] = make_quantile_knots(g2, 7)
+                    ref_stats["kqg"] = make_quantile_knots(q2 + g2, 8)
+                else:
+                    qc = qn - ref_stats["qm"]
+                    gc = gr - ref_stats["gm"]
+                    q2, g2 = qc * qc, gc * gc
+                Z = np.column_stack([
+                    qc, gc, q2, g2,
+                    eval_hinge_basis(q2, ref_stats["kq"]),
+                    eval_hinge_basis(g2, ref_stats["kg"]),
+                    eval_hinge_basis(q2 + g2, ref_stats["kqg"]),
+                    q2 * g2,
+                ])
+                if "zm" not in ref_stats:
+                    ref_stats["zm"] = Z.mean(axis=0, keepdims=True)
+                    sd = Z.std(axis=0, keepdims=True)
+                    ref_stats["zsd"] = np.where(sd > 1e-8, sd, 1.0)
+                return (Z - ref_stats["zm"]) / ref_stats["zsd"], ref_stats
+
+            ms_tr, ms_st = _ms_cov(X_tr)
+            ms_va, _ = _ms_cov(X_va, ms_st)
+            z_tr_blocks.append(ms_tr)
+            z_va_blocks.append(ms_va)
+
+        Z_tr = np.hstack(z_tr_blocks)
+        Z_va = np.hstack(z_va_blocks)
+        ridge_n = 1.0 if include_arm_1d else 1e-2
+
+        bn, qn_tr, _ = _fit_logistic_with_offset(Z_tr, y_tr, off_fix_tr, ridge=ridge_n)
+        eta_n_va = np.clip(Z_va @ bn + off_fix_va, -25.0, 25.0)
+        ll_null[va] = y_va * eta_n_va - np.logaddexp(0.0, eta_n_va)
+
+        # Pairwise VHSE features strictly weighted/centered on tr
+        tables_tr = fit_site_harmonic_tables(X_tr, weights=np.maximum(qn_tr * (1.0 - qn_tr), 1e-8))
+        Fv_tr = _build_pairwise_vhse_matrix(X_tr, tables_tr)
+        Fv_va = _build_pairwise_vhse_matrix(X_va, tables_tr)
+        if Fv_tr.shape[1] > 0:
+            mu_fv = Fv_tr.mean(axis=0, keepdims=True)
+            Fv_tr -= mu_fv
+            Fv_va -= mu_fv
+
+        # Inner CV for VHSE
+        best_l2_v, best_val_v = l2_grid[0], -np.inf
+        for l2 in l2_grid:
+            ll_in = 0.0
+            for kf in range(3):
+                itr, iva = inner_fold != kf, inner_fold == kf
+                eta = np.clip(_fit_ridge_logistic_dual_or_dense(
+                    Z_tr[itr], Fv_tr[itr], y_tr[itr], off_fix_tr[itr],
+                    Z_tr[iva], Fv_tr[iva], off_fix_tr[iva], ridge_n, l2, max_iter=35
+                ), -25.0, 25.0)
+                ll_in += float(np.sum(y_tr[iva] * eta - np.logaddexp(0.0, eta)))
+            if ll_in > best_val_v:
+                best_val_v, best_l2_v = ll_in, l2
+        eta_v = np.clip(_fit_ridge_logistic_dual_or_dense(
+            Z_tr, Fv_tr, y_tr, off_fix_tr, Z_va, Fv_va, off_fix_va, ridge_n, best_l2_v, max_iter=50
+        ), -25.0, 25.0)
+        ll_vhse[va] = y_va * eta_v - np.logaddexp(0.0, eta_v)
+
+        # Sparse one-hot 361-Cell matrix
+        S_tr, S_va = _build_pairwise_cell_train_val(X_tr, X_va, min_count=10)
+        Fc_tr = S_tr.toarray()
+        Fc_va = S_va.toarray()
+        if Fc_tr.shape[1] > 0:
+            mu_fc = Fc_tr.mean(axis=0, keepdims=True)
+            Fc_tr -= mu_fc
+            Fc_va -= mu_fc
+
+            def _select_dd_top_cells(Z_s, Fv_s, y_s, off_s, Fc_s, cid_s, C_s):
+                eta_v_s = np.clip(_fit_ridge_logistic_dual_or_dense(
+                    Z_s, Fv_s, y_s, off_s, Z_s, Fv_s, off_s, ridge_n, best_l2_v, max_iter=40
+                ), -25.0, 25.0)
+                r_v_s = y_s - expit(eta_v_s)
+                cl_s = np.zeros((C_s, Fc_s.shape[1]), dtype=np.float64)
+                np.add.at(cl_s, cid_s, Fc_s * r_v_s[:, None])
+                s_tot = cl_s.sum(axis=0)
+                v_cl = np.sum(cl_s * cl_s, axis=0) * (float(C_s) / max(C_s - 1, 1))
+                z2_cells = (s_tot * s_tot) / (v_cl + 1.0)
+                top_c = np.flatnonzero(z2_cells > 5.5)
+                if len(top_c) > 15:
+                    top_c = top_c[np.argsort(z2_cells[top_c])[-15:]]
+                return top_c
+
+            # Unbiased inner-CV comparison: select top_cells strictly inside each inner itr fold
+            inner_unif = []
+            any_inner_cells = False
+            for kf in range(3):
+                itr, iva = inner_fold != kf, inner_fold == kf
+                cid_in, C_in = _cluster_indices(cid_tr[itr], int(np.sum(itr)))
+                tc_in = _select_dd_top_cells(
+                    Z_tr[itr], Fv_tr[itr], y_tr[itr], off_fix_tr[itr], Fc_tr[itr], cid_in, C_in
+                )
+                if len(tc_in) > 0:
+                    any_inner_cells = True
+                    Fu_in_tr = np.hstack([Fv_tr[itr], Fc_tr[itr][:, tc_in]])
+                    Fu_in_va = np.hstack([Fv_tr[iva], Fc_tr[iva][:, tc_in]])
+                else:
+                    Fu_in_tr = Fv_tr[itr]
+                    Fu_in_va = Fv_tr[iva]
+                inner_unif.append((itr, iva, Fu_in_tr, Fu_in_va))
+
+            if any_inner_cells:
+                best_l2_u, best_val_u = l2_grid[0], -np.inf
+                for l2 in l2_grid:
+                    ll_in = 0.0
+                    for itr, iva, Fu_in_tr, Fu_in_va in inner_unif:
+                        eta = np.clip(_fit_ridge_logistic_dual_or_dense(
+                            Z_tr[itr], Fu_in_tr, y_tr[itr], off_fix_tr[itr],
+                            Z_tr[iva], Fu_in_va, off_fix_tr[iva], ridge_n, l2, max_iter=35
+                        ), -25.0, 25.0)
+                        ll_in += float(np.sum(y_tr[iva] * eta - np.logaddexp(0.0, eta)))
+                    if ll_in > best_val_u:
+                        best_val_u, best_l2_u = ll_in, l2
+                if best_val_u > best_val_v + 1e-3:
+                    top_cells = _select_dd_top_cells(Z_tr, Fv_tr, y_tr, off_fix_tr, Fc_tr, cid_tr, C_tr)
+                    if len(top_cells) > 0:
+                        Fu_tr = np.hstack([Fv_tr, Fc_tr[:, top_cells]])
+                        Fu_va = np.hstack([Fv_va, Fc_va[:, top_cells]])
+                        eta_u = np.clip(_fit_ridge_logistic_dual_or_dense(
+                            Z_tr, Fu_tr, y_tr, off_fix_tr, Z_va, Fu_va, off_fix_va, ridge_n, best_l2_u, max_iter=50
+                        ), -25.0, 25.0)
+                        ll_unif[va] = y_va * eta_u - np.logaddexp(0.0, eta_u)
+                    else:
+                        ll_unif[va] = ll_vhse[va]
+                else:
+                    ll_unif[va] = ll_vhse[va]
+            else:
+                ll_unif[va] = ll_vhse[va]
+
+            best_l2_c, best_val_c = l2_grid[-1], -np.inf
+            for l2 in l2_grid:
+                ll_in = 0.0
+                for kf in range(3):
+                    itr, iva = inner_fold != kf, inner_fold == kf
+                    eta = np.clip(_fit_ridge_logistic_dual_or_dense(
+                        Z_tr[itr], Fc_tr[itr], y_tr[itr], off_fix_tr[itr],
+                        Z_tr[iva], Fc_tr[iva], off_fix_tr[iva], ridge_n, l2, max_iter=35
+                    ), -25.0, 25.0)
+                    ll_in += float(np.sum(y_tr[iva] * eta - np.logaddexp(0.0, eta)))
+                if ll_in > best_val_c:
+                    best_val_c, best_l2_c = ll_in, l2
+            eta_c = np.clip(_fit_ridge_logistic_dual_or_dense(
+                Z_tr, Fc_tr, y_tr, off_fix_tr, Z_va, Fc_va, off_fix_va, ridge_n, best_l2_c, max_iter=50
+            ), -25.0, 25.0)
+            ll_cell[va] = y_va * eta_c - np.logaddexp(0.0, eta_c)
+        else:
+            ll_unif[va] = ll_vhse[va]
+            ll_cell[va] = ll_null[va]
+
+    return {
+        "K": int(K),
+        "N": int(N),
+        "C": int(C),
+        "control_ms_comp": bool(control_ms_comp),
+        "mean_ll_null": float(ll_null.mean()),
+        "mean_ll_vhse": float(ll_vhse.mean()),
+        "mean_ll_unif": float(ll_unif.mean()),
+        "mean_ll_cell361": float(ll_cell.mean()),
+        "dLL_vhse_vs_null": cluster_paired_boot_ci(ll_vhse - ll_null, cid, n_boot=n_boot_ci, seed=seed + 11),
+        "dLL_unif_vs_null": cluster_paired_boot_ci(ll_unif - ll_null, cid, n_boot=n_boot_ci, seed=seed + 12),
+        "dLL_cell361_vs_null": cluster_paired_boot_ci(ll_cell - ll_null, cid, n_boot=n_boot_ci, seed=seed + 13),
+        "dLL_unif_minus_cell361": cluster_paired_boot_ci(ll_unif - ll_cell, cid, n_boot=n_boot_ci, seed=seed + 14),
+    }
+
+
+def _fit_ridge_dense_inner_cv(
+    F_tr: np.ndarray,
+    r_tr: np.ndarray,
+    F_va: np.ndarray,
+    inner_fold: np.ndarray,
+    l2_grid: Tuple[float, ...],
+) -> Tuple[np.ndarray, float, float]:
+    """Closed-form Cholesky ridge regression with strictly fold-isolated 3-fold inner cluster-CV."""
+    if F_tr.shape[1] == 0:
+        pred_zero = np.full(len(F_va), float(r_tr.mean()), dtype=np.float64)
+        return pred_zero, 0.0, -np.inf
+    best_l2 = l2_grid[0]
+    best_mse = np.inf
+    K_in = int(inner_fold.max()) + 1
+    P = F_tr.shape[1]
+    eye_P = np.eye(P, dtype=np.float64)
+    # Precompute fold-isolated centered Gram matrices and RHS (never touching iva means)
+    grams, rhs, f_means, r_means = [], [], [], []
+    for kf in range(K_in):
+        itr = inner_fold != kf
+        mu_f_in = F_tr[itr].mean(axis=0, keepdims=True)
+        mu_r_in = float(r_tr[itr].mean())
+        Ft = F_tr[itr] - mu_f_in
+        rt = r_tr[itr] - mu_r_in
+        grams.append(Ft.T @ Ft)
+        rhs.append(Ft.T @ rt)
+        f_means.append(mu_f_in)
+        r_means.append(mu_r_in)
+    for l2 in l2_grid:
+        se = 0.0
+        for kf in range(K_in):
+            iva = inner_fold == kf
+            w = scipy.linalg.solve(grams[kf] + l2 * eye_P, rhs[kf], assume_a="pos")
+            pred_in = r_means[kf] + (F_tr[iva] - f_means[kf]) @ w
+            diff = r_tr[iva] - pred_in
+            se += float(np.sum(diff * diff))
+        if se < best_mse:
+            best_mse = se
+            best_l2 = l2
+    mu_f_full = F_tr.mean(axis=0, keepdims=True)
+    mu_r_full = float(r_tr.mean())
+    Fc_full = F_tr - mu_f_full
+    w_full = scipy.linalg.solve(Fc_full.T @ Fc_full + best_l2 * eye_P, Fc_full.T @ (r_tr - mu_r_full), assume_a="pos")
+    return mu_r_full + (F_va - mu_f_full) @ w_full, float(best_l2), -best_mse
+
+
+def _eval_unif_continuous_cv(
+    Fv_tr: np.ndarray,
+    r_tr: np.ndarray,
+    Fv_va: np.ndarray,
+    S_tr: sparse.csr_matrix,
+    S_va: sparse.csr_matrix,
+    cid_tr: np.ndarray,
+    C_tr: int,
+    inner_fold: np.ndarray,
+    l2_grid: Tuple[float, ...],
+    best_l2_v: float,
+    neg_mse_v: float,
+    p_vh_va: np.ndarray,
+) -> np.ndarray:
+    """Unbiased inner-CV selection and outer prediction for SIM/dd + WEFT_Unified."""
+    if S_tr.shape[1] == 0:
+        return p_vh_va
+
+    def _select_top_cells(Fv_s: np.ndarray, r_s: np.ndarray, S_s: sparse.csr_matrix, cid_s: np.ndarray, C_s: int) -> np.ndarray:
+        mu_f = Fv_s.mean(axis=0, keepdims=True) if Fv_s.shape[1] > 0 else np.zeros((1, 0), dtype=np.float64)
+        mu_r = float(r_s.mean())
+        Fc = Fv_s - mu_f
+        rc = r_s - mu_r
+        if Fc.shape[1] > 0:
+            w_vh = scipy.linalg.solve(Fc.T @ Fc + best_l2_v * np.eye(Fc.shape[1]), Fc.T @ rc, assume_a="pos")
+            r_after = rc - Fc @ w_vh
+        else:
+            r_after = rc
+        S_agg = sparse.csr_matrix((np.ones(len(r_s)), (cid_s, np.arange(len(r_s)))), shape=(C_s, len(r_s)))
+        cl_s = (S_agg @ S_s.multiply(r_after[:, None])).toarray()
+        s_tot = cl_s.sum(axis=0)
+        v_cl = np.sum(cl_s * cl_s, axis=0) * (float(C_s) / max(C_s - 1, 1))
+        n_cl_pos = np.asarray(((S_agg @ S_s) > 0).sum(axis=0)).ravel()
+        z2_cells = np.where(n_cl_pos >= 12, (s_tot * s_tot) / (v_cl + 1e-6), 0.0)
+        top_c = np.flatnonzero(z2_cells > 9.0)
+        if len(top_c) > 30:
+            top_c = top_c[np.argsort(z2_cells[top_c])[-30:]]
+        return top_c
+
+    K_in = int(inner_fold.max()) + 1
+    inner_pre = []
+    any_cells = False
+    for kf in range(K_in):
+        itr, iva = inner_fold != kf, inner_fold == kf
+        cid_in, C_in = _cluster_indices(cid_tr[itr], int(np.sum(itr)))
+        tc_in = _select_top_cells(Fv_tr[itr], r_tr[itr], S_tr[itr], cid_in, C_in)
+        if len(tc_in) > 0:
+            any_cells = True
+            S_in_tr = S_tr[itr][:, tc_in].toarray()
+            S_in_va = S_tr[iva][:, tc_in].toarray()
+            Fu_in_tr = np.hstack([Fv_tr[itr], S_in_tr])
+            Fu_in_va = np.hstack([Fv_tr[iva], S_in_va])
+        else:
+            Fu_in_tr = Fv_tr[itr]
+            Fu_in_va = Fv_tr[iva]
+        mu_f_in = Fu_in_tr.mean(axis=0, keepdims=True)
+        mu_r_in = float(r_tr[itr].mean())
+        Ft = Fu_in_tr - mu_f_in
+        rt = r_tr[itr] - mu_r_in
+        inner_pre.append((Ft.T @ Ft, Ft.T @ rt, Fu_in_va - mu_f_in, r_tr[iva] - mu_r_in))
+
+    if not any_cells:
+        return p_vh_va
+
+    best_l2_u = l2_grid[0]
+    best_mse_u = np.inf
+    for l2 in l2_grid:
+        se = 0.0
+        for G_in, rhs_in, F_iva_c, r_iva_c in inner_pre:
+            P_in = G_in.shape[0]
+            if P_in == 0:
+                diff = r_iva_c
+            else:
+                w_in = scipy.linalg.solve(G_in + l2 * np.eye(P_in), rhs_in, assume_a="pos")
+                diff = r_iva_c - F_iva_c @ w_in
+            se += float(np.sum(diff * diff))
+        if se < best_mse_u:
+            best_mse_u = se
+            best_l2_u = l2
+
+    if -best_mse_u <= neg_mse_v:
+        return p_vh_va
+
+    top_cells = _select_top_cells(Fv_tr, r_tr, S_tr, cid_tr, C_tr)
+    if len(top_cells) == 0:
+        return p_vh_va
+    Fu_tr = np.hstack([Fv_tr, S_tr[:, top_cells].toarray()])
+    Fu_va = np.hstack([Fv_va, S_va[:, top_cells].toarray()])
+    mu_f = Fu_tr.mean(axis=0, keepdims=True)
+    mu_r = float(r_tr.mean())
+    Fc = Fu_tr - mu_f
+    w_u = scipy.linalg.solve(Fc.T @ Fc + best_l2_u * np.eye(Fc.shape[1]), Fc.T @ (r_tr - mu_r), assume_a="pos")
+    return mu_r + (Fu_va - mu_f) @ w_u
+
+
+def _fit_ridge_sparse_inner_cv(
+    S_tr: sparse.csr_matrix,
+    r_tr: np.ndarray,
+    S_va: sparse.csr_matrix,
+    inner_fold: np.ndarray,
+    l2_grid: Tuple[float, ...],
+) -> Tuple[np.ndarray, float, float]:
+    """Fast sparse Ridge regression with inner cluster-CV alpha selection."""
+    if S_tr.shape[1] == 0:
+        return np.full(S_va.shape[0], float(r_tr.mean()), dtype=np.float64), 0.0, -np.inf
+    from sklearn.linear_model import Ridge
+
+    K_in = int(inner_fold.max()) + 1
+    best_l2 = l2_grid[0]
+    best_mse = np.inf
+    for l2 in l2_grid:
+        se = 0.0
+        for kf in range(K_in):
+            itr, iva = inner_fold != kf, inner_fold == kf
+            mod = Ridge(alpha=l2, fit_intercept=True, solver="lsqr", tol=1e-4)
+            mod.fit(S_tr[itr], r_tr[itr])
+            diff = r_tr[iva] - mod.predict(S_tr[iva])
+            se += float(np.sum(diff * diff))
+        if se < best_mse:
+            best_mse = se
+            best_l2 = l2
+    mod = Ridge(alpha=best_l2, fit_intercept=True, solver="lsqr", tol=1e-4)
+    mod.fit(S_tr, r_tr)
+    return mod.predict(S_va), float(best_l2), -best_mse
+
+
+def _cluster_icc(resid: np.ndarray, cid: np.ndarray, C: int) -> float:
+    """One-way random-effects intra-cluster correlation ICC(1) for unbalanced clusters."""
+    N = len(resid)
+    if C <= 1 or N <= C:
+        return 0.0
+    n_c = np.bincount(cid, minlength=C).astype(np.float64)
+    mu = float(resid.mean())
+    s_c = np.bincount(cid, weights=resid - mu, minlength=C)
+    ss_tot = float(np.sum((resid - mu) ** 2))
+    ss_b = float(np.sum((s_c * s_c) / np.maximum(n_c, 1.0)))
+    ss_w = max(ss_tot - ss_b, 0.0)
+    ms_b = ss_b / max(C - 1, 1)
+    ms_w = ss_w / max(N - C, 1)
+    k0 = (N - float(np.sum(n_c * n_c)) / float(N)) / max(C - 1, 1)
+    if k0 <= 1e-8:
+        return 0.0
+    icc = (ms_b - ms_w) / max(ms_b + (k0 - 1.0) * ms_w, 1e-12)
+    return float(max(0.0, icc))
+
+
+def eval_continuous_sim_cv(
+    X: np.ndarray,
+    y: np.ndarray,
+    cluster_ids: Optional[np.ndarray] = None,
+    n_folds: int = 5,
+    l2_grid: Tuple[float, ...] = (30.0, 150.0, 600.0, 2500.0, 10000.0, 50000.0),
+    n_boot_ci: int = 500,
+    seed: int = 0,
+) -> Dict:
+    """Cluster-disjoint K-fold CV R^2 comparing OLS vs Monotone-SIM and pairwise WEFT vs 361-Cell."""
+    N, L = X.shape
+    y = np.asarray(y, dtype=np.float64)
+    cid, C = _cluster_indices(cluster_ids, N)
+    obs_fold = _make_cluster_folds(cid, C, n_folds, seed)
+
+    pred_ols_1d = np.zeros(N, dtype=np.float64)
+    pred_ols_pair = np.zeros(N, dtype=np.float64)
+    pred_sim_1d = np.zeros(N, dtype=np.float64)
+    pred_sim_vhse = np.zeros(N, dtype=np.float64)
+    pred_sim_unif = np.zeros(N, dtype=np.float64)
+    pred_sim_cell = np.zeros(N, dtype=np.float64)
+
+    for f in range(n_folds):
+        tr, va = obs_fold != f, obs_fold == f
+        X_tr, X_va = X[tr], X[va]
+        y_tr, y_va = y[tr], y[va]
+        cid_tr, C_tr = _cluster_indices(cid[tr], len(X_tr))
+        inner_fold = _make_cluster_folds(cid_tr, C_tr, 3, seed + 900 + f)
+
+        # Build 1D additive one-hot design strictly from tr reference AA
+        z_tr_l, z_va_l = [], []
+        for l in range(L):
+            cnt = np.bincount(X_tr[:, l], minlength=20)
+            ref = int(np.argmax(cnt))
+            for a in range(20):
+                if a == ref or cnt[a] < 15:
+                    continue
+                ct = (X_tr[:, l] == a).astype(np.float64)
+                mu_t = ct.mean()
+                z_tr_l.append((ct - mu_t)[:, None])
+                z_va_l.append(((X_va[:, l] == a).astype(np.float64) - mu_t)[:, None])
+        Z1_tr = np.hstack(z_tr_l) if z_tr_l else np.zeros((len(X_tr), 0))
+        Z1_va = np.hstack(z_va_l) if z_va_l else np.zeros((len(X_va), 0))
+
+        # 1. OLS_1D
+        from sklearn.linear_model import Ridge
+        ols1 = Ridge(alpha=5.0, fit_intercept=True).fit(Z1_tr, y_tr) if Z1_tr.shape[1] > 0 else None
+        p_o1_tr = ols1.predict(Z1_tr) if ols1 is not None else np.full(len(X_tr), float(y_tr.mean()))
+        p_o1_va = ols1.predict(Z1_va) if ols1 is not None else np.full(len(X_va), float(y_tr.mean()))
+        pred_ols_1d[va] = p_o1_va
+
+        # Sparse cell pairwise features strictly from tr
+        S_tr, S_va = _build_pairwise_cell_train_val(X_tr, X_va, min_count=10)
+
+        # 2. OLS_1D + OLS_Pairwise (ridge on OLS residuals)
+        p_op_va, _, _ = _fit_ridge_sparse_inner_cv(S_tr, y_tr - p_o1_tr, S_va, inner_fold, l2_grid)
+        pred_ols_pair[va] = p_o1_va + p_op_va
+
+        # 3. Monotone-SIM 1D
+        sim_m = fit_monotone_sim(Z1_tr, y_tr, n_knots=20, max_iter=10, ridge_init=8.0)
+        _, p_s1_tr, _, _ = predict_monotone_sim(sim_m, Z1_tr)
+        _, p_s1_va, _, _ = predict_monotone_sim(sim_m, Z1_va)
+        pred_sim_1d[va] = p_s1_va
+        r_tr = y_tr - p_s1_tr
+
+        # 4. SIM_1D + WEFT_VHSE
+        tables_tr = fit_site_harmonic_tables(X_tr)
+        Fv_tr = _build_pairwise_vhse_matrix(X_tr, tables_tr)
+        Fv_va = _build_pairwise_vhse_matrix(X_va, tables_tr)
+        if Fv_tr.shape[1] > 0:
+            mu_fv = Fv_tr.mean(axis=0, keepdims=True)
+            Fv_tr -= mu_fv
+            Fv_va -= mu_fv
+        p_vh_va, best_l2_v, neg_mse_v = _fit_ridge_dense_inner_cv(Fv_tr, r_tr, Fv_va, inner_fold, l2_grid)
+        pred_sim_vhse[va] = p_s1_va + p_vh_va
+
+        # 5. SIM_1D + WEFT_Unified (unbiased inner-CV B^perp lock selection)
+        pred_sim_unif[va] = p_s1_va + _eval_unif_continuous_cv(
+            Fv_tr, r_tr, Fv_va, S_tr, S_va, cid_tr, C_tr, inner_fold, l2_grid, best_l2_v, neg_mse_v, p_vh_va
+        )
+
+        # 6. SIM_1D + 361-Cell
+        p_c_va, _, _ = _fit_ridge_sparse_inner_cv(S_tr, r_tr, S_va, inner_fold, l2_grid)
+        pred_sim_cell[va] = p_s1_va + p_c_va
+
+    var_y = float(np.var(y)) + 1e-12
+    def _r2(p: np.ndarray) -> float:
+        return float(1.0 - np.mean((y - p) ** 2) / var_y)
+
+    e_s1 = (y - pred_sim_1d) ** 2
+    e_vh = (y - pred_sim_vhse) ** 2
+    e_un = (y - pred_sim_unif) ** 2
+    e_c3 = (y - pred_sim_cell) ** 2
+    e_o1 = (y - pred_ols_1d) ** 2
+    e_op = (y - pred_ols_pair) ** 2
+
+    icc_sim = _cluster_icc(y - pred_sim_1d, cid, C)
+    n_c = np.bincount(cid, minlength=C).astype(np.float64)
+    deff_emp = 1.0 + icc_sim * ((float(np.sum(n_c * n_c)) / max(float(N), 1.0)) - 1.0)
+
+    return {
+        "N": int(N),
+        "C": int(C),
+        "emp_icc_sim1d": round(icc_sim, 5),
+        "n_eff_emp_sim1d": round(float(N) / max(deff_emp, 1.0), 1),
+        "r2_ols_1d": _r2(pred_ols_1d),
+        "r2_ols_pair": _r2(pred_ols_pair),
+        "dR2_ols_pair_vs_1d": cluster_paired_boot_ci((e_o1 - e_op) / var_y, cid, n_boot=n_boot_ci, seed=seed + 21),
+        "r2_sim_1d": _r2(pred_sim_1d),
+        "r2_sim_vhse": _r2(pred_sim_vhse),
+        "r2_sim_unif": _r2(pred_sim_unif),
+        "r2_sim_cell361": _r2(pred_sim_cell),
+        "dR2_vhse_vs_sim1d": cluster_paired_boot_ci((e_s1 - e_vh) / var_y, cid, n_boot=n_boot_ci, seed=seed + 22),
+        "dR2_unif_vs_sim1d": cluster_paired_boot_ci((e_s1 - e_un) / var_y, cid, n_boot=n_boot_ci, seed=seed + 23),
+        "dR2_cell361_vs_sim1d": cluster_paired_boot_ci((e_s1 - e_c3) / var_y, cid, n_boot=n_boot_ci, seed=seed + 24),
+        "dR2_unif_minus_cell361": cluster_paired_boot_ci((e_c3 - e_un) / var_y, cid, n_boot=n_boot_ci, seed=seed + 25),
+    }
+
+
+def scan_continuous_paired_dd(
+    X: np.ndarray,
+    y_a: np.ndarray,
+    y_b: np.ndarray,
+    cluster_ids: Optional[np.ndarray] = None,
+    scale_mode: str = "raw",
+    n_folds: int = 5,
+    n_boot: int = 500,
+    min_cell_clusters: int = 12,
+    seed: int = 0,
+) -> Dict:
+    """Matched-pool continuous differential interaction (`dd`) between y_a and y_b on identical peptides.
+
+    1. Cross-fits Monotone I-Spline SIMs separately for y_a and y_b on identical cluster-disjoint folds.
+    2. Forms paired residual contrast r_d = r_a/s_a - r_b/s_b (where s=1.0 for 'raw' or sd(y[tr]) for 'zscore').
+    3. Projects onto the combined Neyman-orthogonal frame of BOTH SIMs (1D + spline slopes + H(phi_a) + H(phi_b))
+       and scans all (L choose 2) pairs with cluster-robust VHSE + B^perp SKAT + multiplier bootstrap,
+       plus cluster-CV dR2 predicting the cross-fitted contrast residuals.
+    """
+    N, L = X.shape
+    y_a = np.asarray(y_a, dtype=np.float64)
+    y_b = np.asarray(y_b, dtype=np.float64)
+    cid, C = _cluster_indices(cluster_ids, N)
+    obs_fold = _make_cluster_folds(cid, C, n_folds, seed)
+
+    Z1 = encode_aa_additive_design(X, min_count=15)
+    Zc = Z1 - Z1.mean(axis=0, keepdims=True)
+
+    phi_a_oof = np.empty(N, dtype=np.float64)
+    phi_b_oof = np.empty(N, dtype=np.float64)
+    der_a_oof = np.empty(N, dtype=np.float64)
+    der_b_oof = np.empty(N, dtype=np.float64)
+    d_oof = np.empty(N, dtype=np.float64)
+
+    for k in range(n_folds):
+        tr, va = obs_fold != k, obs_fold == k
+        mu_tr = Z1[tr].mean(axis=0, keepdims=True)
+        Ztr = Z1[tr] - mu_tr
+        Zva = Z1[va] - mu_tr
+        sa = 1.0 if scale_mode == "raw" else max(float(np.std(y_a[tr])), 1e-6)
+        sb = 1.0 if scale_mode == "raw" else max(float(np.std(y_b[tr])), 1e-6)
+        ya_s_tr, ya_s_va = y_a[tr] / sa, y_a[va] / sa
+        yb_s_tr, yb_s_va = y_b[tr] / sb, y_b[va] / sb
+
+        ma = fit_monotone_sim(Ztr, ya_s_tr, n_knots=20, max_iter=10, ridge_init=8.0)
+        mb = fit_monotone_sim(Ztr, yb_s_tr, n_knots=20, max_iter=10, ridge_init=8.0)
+        pa, yha, da, _ = predict_monotone_sim(ma, Zva)
+        pb, yhb, db, _ = predict_monotone_sim(mb, Zva)
+        phi_a_oof[va], der_a_oof[va] = pa, da
+        phi_b_oof[va], der_b_oof[va] = pb, db
+        d_oof[va] = (ya_s_va - yha) - (yb_s_va - yhb)
+
+    # Combined Neyman-orthogonal frame with inverse-variance weights on paired contrast residual
+    r2_d = d_oof * d_oof
+    med_r2 = float(np.median(r2_d)) + 1e-10
+    Hd = np.column_stack([
+        np.ones(N),
+        eval_hinge_basis(phi_a_oof, make_quantile_knots(phi_a_oof, 8)),
+        eval_hinge_basis(phi_b_oof, make_quantile_knots(phi_b_oof, 8)),
+    ])
+    reg = np.eye(Hd.shape[1]) * 5.0
+    reg[0, 0] = 0.0
+    v_c = np.linalg.solve(Hd.T @ Hd + reg, Hd.T @ np.log(r2_d + 0.05 * med_r2))
+    sig_d = np.sqrt(np.maximum(np.exp(np.clip(Hd @ v_c, -20.0, 20.0)), 1e-8))
+    inv_sig = 1.0 / sig_d
+    med_w = float(np.median(inv_sig))
+    psi = np.clip(inv_sig, 0.02 * med_w, 50.0 * med_w)
+
+    da_cap = np.minimum(der_a_oof, np.quantile(der_a_oof, 0.99) + 1e-8)
+    db_cap = np.minimum(der_b_oof, np.quantile(der_b_oof, 0.99) + 1e-8)
+    fold_d = np.column_stack([(obs_fold == k).astype(np.float64) for k in range(1, n_folds)])
+    U = np.column_stack([
+        np.ones(N),
+        fold_d,
+        da_cap[:, None] * Zc,
+        db_cap[:, None] * Zc,
+        eval_hinge_basis(phi_a_oof, make_quantile_knots(phi_a_oof, 18)),
+        eval_hinge_basis(phi_b_oof, make_quantile_knots(phi_b_oof, 18)),
+    ])
+    Q = fast_orthonormal_basis(psi[:, None] * U, rcond=1e-7)
+    e_w = psi * d_oof
+    e_raw = e_w - Q @ (Q.T @ e_w)
+
+    scan_res = scan_continuous_sim(
+        X,
+        d_oof,
+        cluster_ids=cluster_ids,
+        stratified_sim=True,
+        cluster_boot=True,
+        n_folds=n_folds,
+        n_boot=n_boot,
+        min_cell_clusters=min_cell_clusters,
+        seed=seed + 300,
+        oof_precomputed={"Z1": Z1, "psi": psi, "Q": Q, "e_raw": e_raw, "phi_oof": phi_a_oof - phi_b_oof},
+    )
+
+    # Also compute strictly fold-isolated held-out cluster-CV R^2 predicting d_oof[va]
+    # (r_tr is cross-fitted strictly inside tr on inner_fold so va never touches tr!)
+    l2_grid = (30.0, 150.0, 600.0, 2500.0, 10000.0, 50000.0)
+    pred_vh = np.zeros(N, dtype=np.float64)
+    pred_un = np.zeros(N, dtype=np.float64)
+    pred_c3 = np.zeros(N, dtype=np.float64)
+    pred_0 = np.zeros(N, dtype=np.float64)
+    for f in range(n_folds):
+        tr, va = obs_fold != f, obs_fold == f
+        X_tr, X_va = X[tr], X[va]
+        Z1_tr = Z1[tr]
+        ya_tr, yb_tr = y_a[tr], y_b[tr]
+        cid_tr, C_tr = _cluster_indices(cid[tr], len(X_tr))
+        inner_fold = _make_cluster_folds(cid_tr, C_tr, 3, seed + 1200 + f)
+
+        r_tr = np.empty(len(X_tr), dtype=np.float64)
+        for kf in range(3):
+            itr, iva = inner_fold != kf, inner_fold == kf
+            mu_in = Z1_tr[itr].mean(axis=0, keepdims=True)
+            sa_in = 1.0 if scale_mode == "raw" else max(float(np.std(ya_tr[itr])), 1e-6)
+            sb_in = 1.0 if scale_mode == "raw" else max(float(np.std(yb_tr[itr])), 1e-6)
+            ma_in = fit_monotone_sim(Z1_tr[itr] - mu_in, ya_tr[itr] / sa_in, n_knots=20, max_iter=10, ridge_init=8.0)
+            mb_in = fit_monotone_sim(Z1_tr[itr] - mu_in, yb_tr[itr] / sb_in, n_knots=20, max_iter=10, ridge_init=8.0)
+            _, yha_in, _, _ = predict_monotone_sim(ma_in, Z1_tr[iva] - mu_in)
+            _, yhb_in, _, _ = predict_monotone_sim(mb_in, Z1_tr[iva] - mu_in)
+            r_tr[iva] = (ya_tr[iva] / sa_in - yha_in) - (yb_tr[iva] / sb_in - yhb_in)
+
+        pred_0[va] = float(r_tr.mean())
+
+        tables_tr = fit_site_harmonic_tables(X_tr)
+        Fv_tr = _build_pairwise_vhse_matrix(X_tr, tables_tr)
+        Fv_va = _build_pairwise_vhse_matrix(X_va, tables_tr)
+        if Fv_tr.shape[1] > 0:
+            mu_fv = Fv_tr.mean(axis=0, keepdims=True)
+            Fv_tr -= mu_fv
+            Fv_va -= mu_fv
+        p_vh_va, best_l2_v, neg_mse_v = _fit_ridge_dense_inner_cv(Fv_tr, r_tr, Fv_va, inner_fold, l2_grid)
+        pred_vh[va] = p_vh_va
+
+        S_tr, S_va = _build_pairwise_cell_train_val(X_tr, X_va, min_count=10)
+        pred_un[va] = _eval_unif_continuous_cv(
+            Fv_tr, r_tr, Fv_va, S_tr, S_va, cid_tr, C_tr, inner_fold, l2_grid, best_l2_v, neg_mse_v, p_vh_va
+        )
+        if S_tr.shape[1] > 0:
+            pred_c3[va], _, _ = _fit_ridge_sparse_inner_cv(S_tr, r_tr, S_va, inner_fold, l2_grid)
+        else:
+            pred_c3[va] = pred_0[va]
+
+    var_d = float(np.var(d_oof)) + 1e-12
+    e0 = (d_oof - pred_0) ** 2
+    ev = (d_oof - pred_vh) ** 2
+    eu = (d_oof - pred_un) ** 2
+    ec = (d_oof - pred_c3) ** 2
+    scan_res["cv_dd_r2"] = {
+        "scale_mode": scale_mode,
+        "r2_vhse": float(1.0 - np.mean(ev) / var_d),
+        "r2_unif": float(1.0 - np.mean(eu) / var_d),
+        "r2_cell361": float(1.0 - np.mean(ec) / var_d),
+        "dR2_vhse_vs_null": cluster_paired_boot_ci((e0 - ev) / var_d, cid, n_boot=500, seed=seed + 31),
+        "dR2_unif_vs_null": cluster_paired_boot_ci((e0 - eu) / var_d, cid, n_boot=500, seed=seed + 32),
+        "dR2_cell361_vs_null": cluster_paired_boot_ci((e0 - ec) / var_d, cid, n_boot=500, seed=seed + 33),
+        "dR2_unif_minus_cell361": cluster_paired_boot_ci((ec - eu) / var_d, cid, n_boot=500, seed=seed + 34),
+    }
+    return scan_res
+
