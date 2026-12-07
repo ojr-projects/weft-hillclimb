@@ -1,0 +1,736 @@
+{
+  "metadata": {
+    "script": "pepbind_v01_gate.py",
+    "git_sha": "318f81e",
+    "scripts_dirty": true,
+    "python_version": "3.10.18",
+    "numpy_version": "2.2.6",
+    "scipy_version": "1.15.3",
+    "config": {
+      "reps": 25,
+      "n_boot": 300,
+      "fast": false,
+      "alpha": 0.05
+    }
+  },
+  "config": {
+    "reps": 25,
+    "n_boot": 300,
+    "fast": false,
+    "alpha": 0.05
+  },
+  "elapsed_sec": 698.12,
+  "panel1_mix2_null": {
+    "panel": "Panel 1: Single-Arm M_mix2 + Paralog Clusters Null",
+    "n_reps": 25,
+    "mean_N_peptides": 4392.8,
+    "mean_cv_dLL_mix2_vs_add_first3": 1498.3,
+    "elapsed_sec": 444.76,
+    "rates": {
+      "oracle_K1_add": 1.0,
+      "oracle_unclustered": 1.0,
+      "mix2_harm": 0.0,
+      "mix2_skat": 0.0,
+      "mix2_unif": 0.0
+    },
+    "rates_ci95": {
+      "oracle_K1_add": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "oracle_unclustered": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "mix2_harm": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "mix2_skat": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "mix2_unif": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      }
+    }
+  },
+  "panel2_varpi_dd_null": {
+    "panel": "Panel 2: Two-Arm M_mix2_varPi (Delta-pi 0.10->0.50) dd Null",
+    "n_reps": 25,
+    "elapsed_sec": 49.36,
+    "rates": {
+      "oracle_sep_arm_diff": 1.0,
+      "oracle_unclustered": 1.0,
+      "varpi_harm": 0.12,
+      "varpi_skat": 0.04,
+      "varpi_unif": 0.08
+    },
+    "rates_ci95": {
+      "oracle_sep_arm_diff": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "oracle_unclustered": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "varpi_harm": {
+        "k": 3,
+        "n": 25,
+        "rate": 0.12,
+        "ci95": [
+          0.0255,
+          0.3122
+        ]
+      },
+      "varpi_skat": {
+        "k": 1,
+        "n": 25,
+        "rate": 0.04,
+        "ci95": [
+          0.001,
+          0.2035
+        ]
+      },
+      "varpi_unif": {
+        "k": 2,
+        "n": 25,
+        "rate": 0.08,
+        "ci95": [
+          0.0098,
+          0.2603
+        ]
+      }
+    }
+  },
+  "panel3_berkson_collider": {
+    "panel": "Panel 3: BA Berkson Pre-Selection Collider Null",
+    "n_reps": 25,
+    "elapsed_sec": 41.73,
+    "rates": {
+      "raw_el_vs_ba_dd": 1.0,
+      "raw_el_vs_ba_p2p9_hit": 1.0,
+      "ba_sim_harm": 0.0,
+      "ba_sim_skat": 0.08,
+      "ba_sim_unif": 0.0
+    },
+    "rates_ci95": {
+      "raw_el_vs_ba_dd": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "raw_el_vs_ba_p2p9_hit": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "ba_sim_harm": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "ba_sim_skat": {
+        "k": 2,
+        "n": 25,
+        "rate": 0.08,
+        "ci95": [
+          0.0098,
+          0.2603
+        ]
+      },
+      "ba_sim_unif": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      }
+    }
+  },
+  "panel4_ms_flyability_null": {
+    "panel": "Panel 4: MS Cys/Q_net^2/GRAVY^2 Flyability Dropout Null",
+    "n_reps": 25,
+    "elapsed_sec": 27.23,
+    "rates": {
+      "oracle_unadjusted_dd": 0.92,
+      "ms_ctrl_harm": 0.0,
+      "ms_ctrl_skat": 0.0,
+      "ms_ctrl_unif": 0.0
+    },
+    "rates_ci95": {
+      "oracle_unadjusted_dd": {
+        "k": 23,
+        "n": 25,
+        "rate": 0.92,
+        "ci95": [
+          0.7397,
+          0.9902
+        ]
+      },
+      "ms_ctrl_harm": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "ms_ctrl_skat": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "ms_ctrl_unif": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      }
+    }
+  },
+  "panel5_continuous_sim_null": {
+    "panel": "Panel 5: Continuous Steep Sigmoid + 30% Floor + Paralogs Null",
+    "n_reps": 25,
+    "elapsed_sec": 51.08,
+    "rates": {
+      "oracle_linear_ols": 1.0,
+      "oracle_sim_unclustered": 1.0,
+      "sim_harm": 0.0,
+      "sim_skat": 0.0,
+      "sim_unif": 0.0
+    },
+    "rates_ci95": {
+      "oracle_linear_ols": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "oracle_sim_unclustered": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "sim_harm": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "sim_skat": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "sim_unif": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      }
+    }
+  },
+  "panel6_power_gate4": {
+    "panel": "Panel 6: Smooth Biophysical + Lock-and-Key Power & Gate-4",
+    "n_reps": 25,
+    "elapsed_sec": 61.33,
+    "single_arm_mix2_smooth_rates": {
+      "harm_target": 1.0,
+      "harm_offtarget": 0.04,
+      "skat_target": 0.0,
+      "skat_offtarget": 0.0,
+      "unif_target": 1.0,
+      "unif_offtarget": 0.0,
+      "cell361_target": 1.0,
+      "cell361_offtarget": 0.0
+    },
+    "single_arm_mix2_smooth_ci95": {
+      "harm_target": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "harm_offtarget": {
+        "k": 1,
+        "n": 25,
+        "rate": 0.04,
+        "ci95": [
+          0.001,
+          0.2035
+        ]
+      },
+      "skat_target": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "skat_offtarget": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "unif_target": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "unif_offtarget": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "cell361_target": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "cell361_offtarget": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      }
+    },
+    "single_arm_mix2_lock_rates": {
+      "harm_target": 0.56,
+      "harm_offtarget": 0.08,
+      "skat_target": 1.0,
+      "skat_offtarget": 0.0,
+      "unif_target": 1.0,
+      "unif_offtarget": 0.04,
+      "cell361_target": 0.0,
+      "cell361_offtarget": 0.08
+    },
+    "single_arm_mix2_lock_ci95": {
+      "harm_target": {
+        "k": 14,
+        "n": 25,
+        "rate": 0.56,
+        "ci95": [
+          0.3493,
+          0.756
+        ]
+      },
+      "harm_offtarget": {
+        "k": 2,
+        "n": 25,
+        "rate": 0.08,
+        "ci95": [
+          0.0098,
+          0.2603
+        ]
+      },
+      "skat_target": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "skat_offtarget": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "unif_target": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "unif_offtarget": {
+        "k": 1,
+        "n": 25,
+        "rate": 0.04,
+        "ci95": [
+          0.001,
+          0.2035
+        ]
+      },
+      "cell361_target": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "cell361_offtarget": {
+        "k": 2,
+        "n": 25,
+        "rate": 0.08,
+        "ci95": [
+          0.0098,
+          0.2603
+        ]
+      }
+    },
+    "continuous_sim_rates": {
+      "harm_smooth": 1.0,
+      "harm_lock": 0.0,
+      "harm_offtarget": 0.04,
+      "skat_smooth": 0.4,
+      "skat_lock": 0.92,
+      "skat_offtarget": 0.04,
+      "unif_smooth": 1.0,
+      "unif_lock": 0.88,
+      "unif_offtarget": 0.08,
+      "cell361_smooth": 0.92,
+      "cell361_lock": 0.0,
+      "cell361_offtarget": 0.08
+    },
+    "continuous_sim_ci95": {
+      "harm_smooth": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "harm_lock": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "harm_offtarget": {
+        "k": 1,
+        "n": 25,
+        "rate": 0.04,
+        "ci95": [
+          0.001,
+          0.2035
+        ]
+      },
+      "skat_smooth": {
+        "k": 10,
+        "n": 25,
+        "rate": 0.4,
+        "ci95": [
+          0.2113,
+          0.6133
+        ]
+      },
+      "skat_lock": {
+        "k": 23,
+        "n": 25,
+        "rate": 0.92,
+        "ci95": [
+          0.7397,
+          0.9902
+        ]
+      },
+      "skat_offtarget": {
+        "k": 1,
+        "n": 25,
+        "rate": 0.04,
+        "ci95": [
+          0.001,
+          0.2035
+        ]
+      },
+      "unif_smooth": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "unif_lock": {
+        "k": 22,
+        "n": 25,
+        "rate": 0.88,
+        "ci95": [
+          0.6878,
+          0.9745
+        ]
+      },
+      "unif_offtarget": {
+        "k": 2,
+        "n": 25,
+        "rate": 0.08,
+        "ci95": [
+          0.0098,
+          0.2603
+        ]
+      },
+      "cell361_smooth": {
+        "k": 23,
+        "n": 25,
+        "rate": 0.92,
+        "ci95": [
+          0.7397,
+          0.9902
+        ]
+      },
+      "cell361_lock": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "cell361_offtarget": {
+        "k": 2,
+        "n": 25,
+        "rate": 0.08,
+        "ci95": [
+          0.0098,
+          0.2603
+        ]
+      }
+    }
+  },
+  "panel7_dd_power": {
+    "panel": "Panel 7: Causal dd Power under M_mix2_varPi + Paralogs",
+    "n_reps": 25,
+    "elapsed_sec": 22.56,
+    "rates": {
+      "harm_smooth": 1.0,
+      "harm_lock": 0.0,
+      "harm_offtarget": 0.04,
+      "skat_smooth": 0.0,
+      "skat_lock": 0.92,
+      "skat_offtarget": 0.08,
+      "unif_smooth": 1.0,
+      "unif_lock": 0.84,
+      "unif_offtarget": 0.0,
+      "cell361_smooth": 0.36,
+      "cell361_lock": 0.0,
+      "cell361_offtarget": 0.08
+    },
+    "rates_ci95": {
+      "harm_smooth": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "harm_lock": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "harm_offtarget": {
+        "k": 1,
+        "n": 25,
+        "rate": 0.04,
+        "ci95": [
+          0.001,
+          0.2035
+        ]
+      },
+      "skat_smooth": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "skat_lock": {
+        "k": 23,
+        "n": 25,
+        "rate": 0.92,
+        "ci95": [
+          0.7397,
+          0.9902
+        ]
+      },
+      "skat_offtarget": {
+        "k": 2,
+        "n": 25,
+        "rate": 0.08,
+        "ci95": [
+          0.0098,
+          0.2603
+        ]
+      },
+      "unif_smooth": {
+        "k": 25,
+        "n": 25,
+        "rate": 1.0,
+        "ci95": [
+          0.8628,
+          1.0
+        ]
+      },
+      "unif_lock": {
+        "k": 21,
+        "n": 25,
+        "rate": 0.84,
+        "ci95": [
+          0.6392,
+          0.9546
+        ]
+      },
+      "unif_offtarget": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "cell361_smooth": {
+        "k": 9,
+        "n": 25,
+        "rate": 0.36,
+        "ci95": [
+          0.1797,
+          0.5748
+        ]
+      },
+      "cell361_lock": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "cell361_offtarget": {
+        "k": 2,
+        "n": 25,
+        "rate": 0.08,
+        "ci95": [
+          0.0098,
+          0.2603
+        ]
+      }
+    }
+  }
+}
