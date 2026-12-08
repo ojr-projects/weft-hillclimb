@@ -1,7 +1,7 @@
 # Pre-Registration — Track 05 (`WEFT-Ribo` `v0.6`) `VAL_DEV` Confirmatory Unseal Protocol (`AUDIT 2`)
 
 - **Track:** `05_weft_ribo` ([`SPLIT_PROTOCOL.md`](SPLIT_PROTOCOL.md), [`yeast_paralog_clusters.json`](yeast_paralog_clusters.json))
-- **Status:** **`PRE-REGISTERED / VAL_DEV STILL SEALED`** (calibrated solely on `DEV` via `ribo_v06_val_dev_runner.py --mode dev_dry_run`; written and SHA256-locked before any `VAL_DEV` footprint access under `AUDIT 1` Pass 3)
+- **Status:** **`PRE-REGISTERED / VAL_DEV STILL SEALED`** (calibrated solely on `DEV` via `ribo_v06_val_dev_runner.py --mode dev_dry_run`; written and SHA256-locked before any `VAL_DEV` footprint access under `AUDIT 1` Pass 3; pre-unseal amendment 2026-12-08 per O.J.R. under `T05-S23` demoting `P1 LogLoss_MLP_3seed` to reported benchmark comparison; scored under `T05-S21` binding readings)
 - **Confirmatory Scope (O.J.R.-Authorized):** Strictly **Yeast RNase I `GSE89704` (`eIF5Ad` vs `WT`, codon window `-6..0`, A-site `delta = +12 nt`)** (`VAL_DEV` nuclear single-exon ORFs `50 <= h < 75`). All *E. coli* cohorts, cross-kingdom transfers, and `61x61` Amari `2x2` claims remain strictly OUT of `VAL_DEV` / `VAULT_FINAL` confirmatory scope.
 - **`VAULT_FINAL` Isolation Guarantee:** Every script enforces the line-1 vault guard (`75 <= ribo_gene_split(orf_id) < 100` skipped before parsing coordinates, sequence, or counts). `--mode unseal_val_dev` additionally requires `--confirm-audit1-pass` after Claude Fable grants `AUDIT 1 GO`.
 
@@ -70,13 +70,13 @@ All `dev_dry_run` calibration numbers below come from `results/v06_val_dev_runne
 | **P1 (Pooled)** | `v0.6_Primary - v0.5_Full` | `+288.30 [+203.86, +372.38]` | `+278.81 [+196.24, +367.58]` | `ci_lo > 0.0` |
 | **P1 (Pooled)** | `v0.6_Primary - LogLoss_GBDT` | `+755.72 [+598.82, +922.16]` | `+740.07 [+587.38, +901.88]` | `ci_lo > 0.0` |
 | **P1 (Pooled)** | `v0.6_Primary - LogLoss_MLP_1seed` | `+451.27 [+292.75, +611.67]` | `+438.78 [+285.80, +593.43]` | `ci_lo > 0.0` |
-| **P1 (Pooled)** | `v0.6_Primary - LogLoss_MLP_3seed` *(Benchmarked)* | `+54.03 [-96.48, +198.57]` | `+68.17 [-78.19, +209.49]` | **Non-inferiority / Parity Gate:** pooled point estimate `>= -0.5%` of `Dense21_vs_O1` (with `ci_hi > 0.0`); exact CI reported transparently |
+| **P1 (Pooled)** | `v0.6_Primary - LogLoss_MLP_3seed` *(Benchmarked)* | `+54.03 [-96.48, +198.57]` | `+68.17 [-78.19, +209.49]` | **Reported benchmark comparison only** (not a confirmation kill-switch; demoted pre-unseal per O.J.R. under `T05-S23`); exact point estimate and 95% family CI reported transparently |
 | **P1 (Ablation)** | `Harm128Tri2 - Tri2` *(Secondary)* | `+3.96 [-4.14, +12.49]` | `+4.08 [-4.60, +12.34]` | Descriptive ablation only; `Harm128Tri2 - Dense21` & `- DenseTriEPA15` reported alongside |
 | **P2 (`B1 -> B2`)** | `v0.6_Primary - Dense21` / `- AdjSyn` / `- v0.5_Full` / `- GBDT` | `+262.57` / `+295.95` / `+220.19` / `+404.64` (all `ci_lo > 0`) | `+255.56` / `+287.65` / `+211.08` / `+388.93` (all `ci_lo > 0`) | `ci_lo > 0.0` against `O1`, `Dense21`, `Dense21+AdjSyn`, `v0.5_Full`, and `GBDT` in `B1 -> B2` |
 | **P2 (`B1 -> B2`)** | `v0.6_Primary - DenseTriEPA15` | `+45.29 [-1.87, +97.81]` | `+43.79 [-7.99, +95.05]` | Point estimate `> 0.0` in `B1 -> B2` (exact CI reported; non-gating on single-direction 95% CI due to shallower cross-batch N) |
 | **P2 (`B2 -> B1`)** | `v0.6_Primary - Dense21` / `- EPA15` / `- v0.5_Full` / `- GBDT` / `- MLP_3seed` | `+214.69` / `+60.71` / `+199.00` / `+649.05` / `+691.47` (all `ci_lo > 0`) | `+207.81` / `+66.39` / `+193.43` / `+632.41` / `+674.52` (all `ci_lo > 0`) | `ci_lo > 0.0` against `O1`, `Dense21`, `Dense21+AdjSyn`, `DenseTriEPA15`, `v0.5_Full`, `GBDT`, and `MLP_1seed` in `B2 -> B1` |
 
-*(Note: On `P2 B1 -> B2`, `dev_dry_run` shows `v06_vs_MLP_3seed = -193.56 [-369.15, -27.39]` while `P1` is `+54.03` and `B2 -> B1` is `+691.47 [+542.26, +846.90]`. Therefore `v0.6_Primary vs MLP_3seed` is gated on Pooled `P1` non-inferiority rather than requiring simultaneous `B1->B2` and `B2->B1` superiority, and `MLP_1seed`/`MLP_3seed` CIs are reported in both directions without suppression.)*
+*(Note: On `P2 B1 -> B2`, `dev_dry_run` shows `v06_vs_MLP_3seed = -193.56 [-369.15, -27.39]` while `P1` is `+54.03` and `B2 -> B1` is `+691.47 [+542.26, +846.90]`. Per O.J.R.'s pre-unseal decision under `T05-S23` (informed by Auditor E6 showing `v0.6` and a 3–10-seed MLP are statistically tied within CI), `v0.6_Primary vs MLP_3seed` is reported transparently with exact point estimates and 95% family CIs across `P1` and both `P2` directions without gating confirmation.)*
 
 ### Secondary Disjoint-Gene Cell-Z Concordance Gate (`S1` — Code-Defined in `ribo_v06_val_dev_runner.py`, `T05-S16b`)
 
