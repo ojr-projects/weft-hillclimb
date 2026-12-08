@@ -58,3 +58,17 @@ Any WEFT track testing antisymmetric/bilinear interactions on $d \ge 2$ vector s
    from gradient_wedge_guard import gradient_wedge_antisym_test
    res = gradient_wedge_antisym_test(zi, zj, y, family="binary", cluster_ids=patient_or_synoptic_ids)
    ```
+
+---
+
+## 4. Registered Resume Path (Parked Post-Major-Papers)
+
+> **Status (`2026-12-08`):** Parked cleanly at `v0.1b` while flagship biological/physical papers clear confirmatory review; resume after major papers to ship as a short, discoverable methods note for human researchers and literature-searching agents.
+
+- **Target Deliverable:** Lightweight 5–6 page **arXiv `stat.ME` / Zenodo methods note** — working title: *"Monotone Link Curvature Fabricates Antisymmetric Bilinear Interactions in Vector Fields"* (+ public code/benchmark release of [`scripts/gradient_wedge_guard.py`](scripts/gradient_wedge_guard.py) and [`results/g7b_formal_verification.json`](results/g7b_formal_verification.json)).
+- **Required Framing & Technical Checklist on Resume:**
+  1. **Searchable Prose Hook Up Front:** Lead with the intuitive 2D `east_low + north_high` wind-helicity example explaining why `(east_low * north_high) - (north_low * east_high)` fires under a purely additive risk curve.
+  2. **Explicit Theorem 1–2 Hypotheses & Boundaries:** State exact regularity conditions for pointwise cross-Hessian vs. Stein-lemma moments (elliptical/Gaussian $Z$); state the exact $d=2$ correlation bound $\text{Corr}^2(A_{01}, W_{ij}) = \frac{1-\rho^2}{2}\sin^2\theta \le \frac{1}{2}$ proving $\ge 50\%$ retained signal variance; explicitly note the general non-radial nonlinear $f_i(Z_i)$ scope boundary (where $\hat f_i \hat f_j$ acts via Taylor expansion in $(\hat f_i, \hat f_j)$ alongside the cubic-spline link $\hat g$ rather than a single fixed direction $u_i \wedge u_j$).
+  3. **Scalar Literature Positioning:** Cite Loftus (1978), Cox (1984), Wagenmakers et al. (2012), and Sailer & Harms (2017) cleanly for $d=1$ scalar link distortion so the $d \ge 2$ antisymmetric extension is crystal clear.
+  4. **One 2-Panel Figure (Mode C `MANUSCRIPT_PROTOCOL.md`):** Panel A = geometric intuition (`east_low + north_high` leaking into `u_1 v_2 - v_1 u_2`); Panel B = 4-regime FWER & power summary from `results/g7b_formal_verification.json`.
+  5. **Distribution Note:** Submit to arXiv `stat.ME` (if endorsed, else cross-list via `q-bio.QM` / `physics.data-an` or Zenodo/OSF).
