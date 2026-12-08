@@ -1,0 +1,1249 @@
+{
+  "track": "11_weft_polbar (T11-S22 nonPCAWG emulated-posterior bridge validation on PCAWG DEV & VAL_DEV)",
+  "elapsed_sec": 290.9,
+  "vault_final_io": "ZERO (nonPCAWG and 1000G chr20 untouched)",
+  "discovery": {
+    "split": "discovery",
+    "elapsed_sec": 125.3,
+    "sample_qc": {
+      "total_split_specs": 988,
+      "n_excl_acc_lt_070": 1,
+      "n_excl_art_gt_005": 15,
+      "clean_specs": 972,
+      "active_samples_post_maf": 972
+    },
+    "maf_filter_stats": {
+      "n_ref_ok": 5249340,
+      "n_ref_mismatch": 0,
+      "n_mindist_lt10_dropped": 13191,
+      "n_snvs_p70": 3249290,
+      "n_snvs_p95": 876694
+    },
+    "concordance_96ch": {
+      "max_abs_prob_diff_clean": 0.11262,
+      "P70": {
+        "off_clean_keys": 51078,
+        "emul_keys": 51038,
+        "exact_label_overlap": 50509,
+        "precision": 0.9896,
+        "recall": 0.9889,
+        "jaccard": 0.9787,
+        "per_signature": {
+          "SBS17b": {
+            "off_n_keys": 238,
+            "emul_n_keys": 239,
+            "recall": 0.9958,
+            "precision": 0.9916
+          },
+          "SBS7a": {
+            "off_n_keys": 181,
+            "emul_n_keys": 183,
+            "recall": 1.0,
+            "precision": 0.9891
+          },
+          "SBS13": {
+            "off_n_keys": 210,
+            "emul_n_keys": 218,
+            "recall": 1.0,
+            "precision": 0.9633
+          },
+          "SBS2": {
+            "off_n_keys": 126,
+            "emul_n_keys": 129,
+            "recall": 1.0,
+            "precision": 0.9767
+          },
+          "SBS40": {
+            "off_n_keys": 13726,
+            "emul_n_keys": 13783,
+            "recall": 0.9925,
+            "precision": 0.9884
+          },
+          "SBS1": {
+            "off_n_keys": 2239,
+            "emul_n_keys": 2228,
+            "recall": 0.9924,
+            "precision": 0.9973
+          },
+          "SBS5": {
+            "off_n_keys": 29721,
+            "emul_n_keys": 29728,
+            "recall": 0.9951,
+            "precision": 0.9948
+          }
+        }
+      },
+      "P95": {
+        "off_clean_keys": 14240,
+        "emul_keys": 14162,
+        "exact_label_overlap": 14100,
+        "precision": 0.9956,
+        "recall": 0.9902,
+        "jaccard": 0.9859,
+        "per_signature": {
+          "SBS17b": {
+            "off_n_keys": 33,
+            "emul_n_keys": 33,
+            "recall": 1.0,
+            "precision": 1.0
+          },
+          "SBS7a": {
+            "off_n_keys": 28,
+            "emul_n_keys": 27,
+            "recall": 0.9643,
+            "precision": 1.0
+          },
+          "SBS13": {
+            "off_n_keys": 34,
+            "emul_n_keys": 35,
+            "recall": 1.0,
+            "precision": 0.9714
+          },
+          "SBS2": {
+            "off_n_keys": 15,
+            "emul_n_keys": 15,
+            "recall": 1.0,
+            "precision": 1.0
+          },
+          "SBS40": {
+            "off_n_keys": 872,
+            "emul_n_keys": 885,
+            "recall": 0.9931,
+            "precision": 0.9785
+          },
+          "SBS1": {
+            "off_n_keys": 372,
+            "emul_n_keys": 373,
+            "recall": 0.9973,
+            "precision": 0.9946
+          },
+          "SBS5": {
+            "off_n_keys": 12673,
+            "emul_n_keys": 12582,
+            "recall": 0.9901,
+            "precision": 0.9973
+          }
+        }
+      }
+    },
+    "H1a": {
+      "pass_count": 7,
+      "total": 7,
+      "pass": true,
+      "arms": {
+        "SBS17b T>G__p23": {
+          "emul": {
+            "n_mut": 202057,
+            "K": 82,
+            "K_eff": 20.27,
+            "dLL_tx": 2850.2,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 2859.98,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 204198,
+            "K": 83,
+            "K_eff": 20.64,
+            "dLL_tx": 2818.57,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 2826.02,
+            "pass": true
+          }
+        },
+        "SBS7a C>T__p23": {
+          "emul": {
+            "n_mut": 1435066,
+            "K": 26,
+            "K_eff": 11.01,
+            "dLL_tx": 505.7,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 627.95,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 1432473,
+            "K": 26,
+            "K_eff": 10.99,
+            "dLL_tx": 508.05,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 629.47,
+            "pass": true
+          }
+        },
+        "SBS7a C>T__m32": {
+          "emul": {
+            "n_mut": 1435066,
+            "K": 26,
+            "K_eff": 11.01,
+            "dLL_tx": 384.89,
+            "folds_tx": "4/5",
+            "dLL_M3_M2": 417.46,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 1432473,
+            "K": 26,
+            "K_eff": 10.99,
+            "dLL_tx": 385.69,
+            "folds_tx": "4/5",
+            "dLL_M3_M2": 417.56,
+            "pass": true
+          }
+        },
+        "SBS13 C>G__p23": {
+          "emul": {
+            "n_mut": 36730,
+            "K": 71,
+            "K_eff": 10.48,
+            "dLL_tx": 149.92,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 146.92,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 35951,
+            "K": 68,
+            "K_eff": 10.06,
+            "dLL_tx": 150.51,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 148.83,
+            "pass": true
+          }
+        },
+        "SBS2 C>T__p23": {
+          "emul": {
+            "n_mut": 53044,
+            "K": 70,
+            "K_eff": 8.87,
+            "dLL_tx": 50.75,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 49.98,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 53073,
+            "K": 71,
+            "K_eff": 8.85,
+            "dLL_tx": 52.82,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 52.83,
+            "pass": true
+          }
+        },
+        "SBS40 C>A__p23": {
+          "emul": {
+            "n_mut": 99831,
+            "K": 336,
+            "K_eff": 132.93,
+            "dLL_tx": 58.87,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 57.56,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 100121,
+            "K": 319,
+            "K_eff": 129.25,
+            "dLL_tx": 56.74,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 54.04,
+            "pass": true
+          }
+        },
+        "SBS1 C>T__p23": {
+          "emul": {
+            "n_mut": 164909,
+            "K": 792,
+            "K_eff": 373.41,
+            "dLL_tx": 52.55,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 47.96,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 157594,
+            "K": 744,
+            "K_eff": 336.77,
+            "dLL_tx": 58.21,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 55.93,
+            "pass": true
+          }
+        }
+      }
+    },
+    "H1b": {
+      "pass_count": 4,
+      "total": 4,
+      "pass": true,
+      "arms": {
+        "SBS17b T>G__p23": {
+          "emul": {
+            "M": 28,
+            "K_eff_p95": 13.31,
+            "top_share_p95": 0.1756,
+            "n_mut_p70_matched": 171463,
+            "n_mut_p95_matched": 107968,
+            "share95": 0.6297,
+            "R_proj": 1.0502,
+            "R_proj_ci95": [
+              1.0187,
+              1.0751
+            ],
+            "alpha95": 0.6976,
+            "contam_emul_p95": 0.0243,
+            "contam_emul_p70_95": 0.1394,
+            "contam_off_in_emul_p95": 0.0246,
+            "contam_off_in_emul_p70_95": 0.1405,
+            "tx_ok": true,
+            "pass": true
+          },
+          "official": {
+            "M": 28,
+            "K_eff_p95": 13.29,
+            "top_share_p95": 0.1759,
+            "share95": 0.6302,
+            "R_proj": 1.0519,
+            "R_proj_ci95": [
+              1.0208,
+              1.0761
+            ],
+            "pass": true
+          }
+        },
+        "SBS7a C>T__m32": {
+          "emul": {
+            "M": 25,
+            "K_eff_p95": 11.09,
+            "top_share_p95": 0.1988,
+            "n_mut_p70_matched": 1434922,
+            "n_mut_p95_matched": 415480,
+            "share95": 0.2895,
+            "R_proj": 1.1224,
+            "R_proj_ci95": [
+              0.8086,
+              1.3742
+            ],
+            "alpha95": 0.1453,
+            "contam_emul_p95": 0.0162,
+            "contam_emul_p70_95": 0.16,
+            "contam_off_in_emul_p95": 0.0162,
+            "contam_off_in_emul_p70_95": 0.159,
+            "tx_ok": true,
+            "pass": true
+          },
+          "official": {
+            "M": 25,
+            "K_eff_p95": 5.94,
+            "top_share_p95": 0.3703,
+            "share95": 0.3684,
+            "R_proj": 1.1675,
+            "R_proj_ci95": [
+              0.8299,
+              1.3684
+            ],
+            "pass": true
+          }
+        },
+        "SBS13 C>G__p23": {
+          "emul": {
+            "M": 10,
+            "K_eff_p95": 4.14,
+            "top_share_p95": 0.4125,
+            "n_mut_p70_matched": 23108,
+            "n_mut_p95_matched": 21715,
+            "share95": 0.9397,
+            "R_proj": 0.9953,
+            "R_proj_ci95": [
+              0.9181,
+              1.0143
+            ],
+            "alpha95": 0.4154,
+            "contam_emul_p95": 0.0112,
+            "contam_emul_p70_95": 0.1126,
+            "contam_off_in_emul_p95": 0.0118,
+            "contam_off_in_emul_p70_95": 0.1158,
+            "tx_ok": true,
+            "pass": true
+          },
+          "official": {
+            "M": 10,
+            "K_eff_p95": 4.05,
+            "top_share_p95": 0.4171,
+            "share95": 0.9292,
+            "R_proj": 0.9835,
+            "R_proj_ci95": [
+              0.8673,
+              1.0122
+            ],
+            "pass": true
+          }
+        },
+        "SBS2 C>T__p23": {
+          "emul": {
+            "M": 6,
+            "K_eff_p95": 2.85,
+            "top_share_p95": 0.4819,
+            "n_mut_p70_matched": 29619,
+            "n_mut_p95_matched": 27781,
+            "share95": 0.9379,
+            "R_proj": 0.9745,
+            "R_proj_ci95": [
+              0.9221,
+              1.0335
+            ],
+            "alpha95": 0.1851,
+            "contam_emul_p95": 0.0164,
+            "contam_emul_p70_95": 0.1405,
+            "contam_off_in_emul_p95": 0.0165,
+            "contam_off_in_emul_p70_95": 0.1401,
+            "tx_ok": true,
+            "pass": true
+          },
+          "official": {
+            "M": 6,
+            "K_eff_p95": 2.85,
+            "top_share_p95": 0.4815,
+            "share95": 0.9377,
+            "R_proj": 0.9729,
+            "R_proj_ci95": [
+              0.9229,
+              1.033
+            ],
+            "pass": true
+          }
+        }
+      }
+    },
+    "H1c": {
+      "pass_count": 5,
+      "total": 5,
+      "pass": true,
+      "arms": {
+        "SBS17b_CTT>G__p23__p70": {
+          "emul": {
+            "n_mut": 122241,
+            "K": 82,
+            "K_eff": 22.45,
+            "dLL_tx": 1774.75,
+            "dLL_M3_M2": 1790.45,
+            "pass": true
+          },
+          "official": {
+            "n_mut": 124465,
+            "K": 83,
+            "K_eff": 23.1,
+            "dLL_tx": 1751.47,
+            "dLL_M3_M2": 1764.9,
+            "pass": true
+          }
+        },
+        "SBS17b_CTT>G__p23__p95": {
+          "emul": {
+            "n_mut": 98132,
+            "K": 28,
+            "K_eff": 14.99,
+            "dLL_tx": 1459.65,
+            "dLL_M3_M2": 1474.02,
+            "pass": true
+          },
+          "official": {
+            "n_mut": 98031,
+            "K": 28,
+            "K_eff": 14.97,
+            "dLL_tx": 1457.77,
+            "dLL_M3_M2": 1472.0,
+            "pass": true
+          }
+        },
+        "SBS7a_TCC>T__p23__p70": {
+          "emul": {
+            "n_mut": 616423,
+            "K": 26,
+            "K_eff": 13.72,
+            "dLL_tx": 55.03,
+            "dLL_M3_M2": 318.22,
+            "pass": true
+          },
+          "official": {
+            "n_mut": 616206,
+            "K": 26,
+            "K_eff": 13.65,
+            "dLL_tx": 50.76,
+            "dLL_M3_M2": 313.59,
+            "pass": true
+          }
+        },
+        "SBS7a_TCC>T__m32__p70": {
+          "emul": {
+            "n_mut": 616423,
+            "K": 26,
+            "K_eff": 13.72,
+            "dLL_tx": 395.92,
+            "dLL_M3_M2": 503.61,
+            "pass": true
+          },
+          "official": {
+            "n_mut": 616206,
+            "K": 26,
+            "K_eff": 13.65,
+            "dLL_tx": 398.86,
+            "dLL_M3_M2": 506.42,
+            "pass": true
+          }
+        },
+        "SBS13_TCA>G__p23__p70": {
+          "emul": {
+            "n_mut": 15755,
+            "K": 71,
+            "K_eff": 12.63,
+            "dLL_tx": 93.66,
+            "dLL_M3_M2": 109.12,
+            "pass": true
+          },
+          "official": {
+            "n_mut": 15404,
+            "K": 68,
+            "K_eff": 12.13,
+            "dLL_tx": 91.43,
+            "dLL_M3_M2": 102.37,
+            "pass": true
+          }
+        }
+      }
+    },
+    "H2": {
+      "pass_count": 4,
+      "total": 4,
+      "pass": true,
+      "pairs": {
+        "SBS17b_vs_SBS5__T>G": {
+          "emul": {
+            "nA": 58,
+            "nB": 116,
+            "gamma_te_AUC": 0.9688,
+            "ci95": [
+              0.9398,
+              0.9906
+            ],
+            "m2_ctrl": 0.4871,
+            "pass": true
+          },
+          "official": {
+            "nA": 60,
+            "nB": 113,
+            "gamma_te_AUC": 0.9735,
+            "ci95": [
+              0.9459,
+              0.9937
+            ],
+            "m2_ctrl": 0.5226,
+            "pass": true
+          }
+        },
+        "SBS17b_vs_SBS40__T>G": {
+          "emul": {
+            "nA": 58,
+            "nB": 64,
+            "gamma_te_AUC": 0.934,
+            "ci95": [
+              0.8788,
+              0.9758
+            ],
+            "m2_ctrl": 0.5156,
+            "pass": true
+          },
+          "official": {
+            "nA": 60,
+            "nB": 66,
+            "gamma_te_AUC": 0.926,
+            "ci95": [
+              0.8677,
+              0.9712
+            ],
+            "m2_ctrl": 0.5117,
+            "pass": true
+          }
+        },
+        "SBS13_vs_SBS5__C>G": {
+          "emul": {
+            "nA": 30,
+            "nB": 132,
+            "gamma_te_AUC": 0.8674,
+            "ci95": [
+              0.7752,
+              0.9427
+            ],
+            "m2_ctrl": 0.4894,
+            "pass": true
+          },
+          "official": {
+            "nA": 29,
+            "nB": 130,
+            "gamma_te_AUC": 0.8538,
+            "ci95": [
+              0.7552,
+              0.9324
+            ],
+            "m2_ctrl": 0.5057,
+            "pass": true
+          }
+        },
+        "SBS7a_vs_SBS2__C>T": {
+          "emul": {
+            "nA": 25,
+            "nB": 41,
+            "gamma_te_AUC": 0.8644,
+            "ci95": [
+              0.758,
+              0.9532
+            ],
+            "m2_ctrl": 0.5507,
+            "pass": true
+          },
+          "official": {
+            "nA": 25,
+            "nB": 41,
+            "gamma_te_AUC": 0.8732,
+            "ci95": [
+              0.7717,
+              0.9581
+            ],
+            "m2_ctrl": 0.5268,
+            "pass": true
+          }
+        }
+      }
+    }
+  },
+  "validation": {
+    "split": "validation",
+    "elapsed_sec": 138.0,
+    "sample_qc": {
+      "total_split_specs": 963,
+      "n_excl_acc_lt_070": 2,
+      "n_excl_art_gt_005": 19,
+      "clean_specs": 942,
+      "active_samples_post_maf": 941
+    },
+    "maf_filter_stats": {
+      "n_ref_ok": 4311646,
+      "n_ref_mismatch": 0,
+      "n_mindist_lt10_dropped": 8780,
+      "n_snvs_p70": 2501438,
+      "n_snvs_p95": 607940
+    },
+    "concordance_96ch": {
+      "max_abs_prob_diff_clean": 0.66045,
+      "P70": {
+        "off_clean_keys": 51117,
+        "emul_keys": 50836,
+        "exact_label_overlap": 50360,
+        "precision": 0.9906,
+        "recall": 0.9852,
+        "jaccard": 0.9762,
+        "per_signature": {
+          "SBS17b": {
+            "off_n_keys": 265,
+            "emul_n_keys": 267,
+            "recall": 0.9962,
+            "precision": 0.9888
+          },
+          "SBS7a": {
+            "off_n_keys": 112,
+            "emul_n_keys": 114,
+            "recall": 1.0,
+            "precision": 0.9825
+          },
+          "SBS13": {
+            "off_n_keys": 186,
+            "emul_n_keys": 196,
+            "recall": 1.0,
+            "precision": 0.949
+          },
+          "SBS2": {
+            "off_n_keys": 114,
+            "emul_n_keys": 118,
+            "recall": 1.0,
+            "precision": 0.9661
+          },
+          "SBS40": {
+            "off_n_keys": 14432,
+            "emul_n_keys": 14503,
+            "recall": 0.9927,
+            "precision": 0.9879
+          },
+          "SBS1": {
+            "off_n_keys": 2212,
+            "emul_n_keys": 2204,
+            "recall": 0.9932,
+            "precision": 0.9968
+          },
+          "SBS5": {
+            "off_n_keys": 29260,
+            "emul_n_keys": 29030,
+            "recall": 0.988,
+            "precision": 0.9959
+          }
+        }
+      },
+      "P95": {
+        "off_clean_keys": 14327,
+        "emul_keys": 14182,
+        "exact_label_overlap": 14127,
+        "precision": 0.9961,
+        "recall": 0.986,
+        "jaccard": 0.9823,
+        "per_signature": {
+          "SBS17b": {
+            "off_n_keys": 35,
+            "emul_n_keys": 34,
+            "recall": 0.9429,
+            "precision": 0.9706
+          },
+          "SBS7a": {
+            "off_n_keys": 23,
+            "emul_n_keys": 23,
+            "recall": 1.0,
+            "precision": 1.0
+          },
+          "SBS13": {
+            "off_n_keys": 21,
+            "emul_n_keys": 22,
+            "recall": 1.0,
+            "precision": 0.9545
+          },
+          "SBS2": {
+            "off_n_keys": 7,
+            "emul_n_keys": 8,
+            "recall": 1.0,
+            "precision": 0.875
+          },
+          "SBS40": {
+            "off_n_keys": 1098,
+            "emul_n_keys": 1103,
+            "recall": 0.9936,
+            "precision": 0.9891
+          },
+          "SBS1": {
+            "off_n_keys": 386,
+            "emul_n_keys": 388,
+            "recall": 0.9974,
+            "precision": 0.9923
+          },
+          "SBS5": {
+            "off_n_keys": 12500,
+            "emul_n_keys": 12358,
+            "recall": 0.9858,
+            "precision": 0.9971
+          }
+        }
+      }
+    },
+    "H1a": {
+      "pass_count": 7,
+      "total": 7,
+      "pass": true,
+      "arms": {
+        "SBS17b T>G__p23": {
+          "emul": {
+            "n_mut": 197587,
+            "K": 96,
+            "K_eff": 28.32,
+            "dLL_tx": 2593.62,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 2596.94,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 198124,
+            "K": 96,
+            "K_eff": 28.52,
+            "dLL_tx": 2584.5,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 2594.55,
+            "pass": true
+          }
+        },
+        "SBS7a C>T__p23": {
+          "emul": {
+            "n_mut": 725036,
+            "K": 24,
+            "K_eff": 12.98,
+            "dLL_tx": 233.04,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 304.94,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 722318,
+            "K": 24,
+            "K_eff": 12.95,
+            "dLL_tx": 229.94,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 302.33,
+            "pass": true
+          }
+        },
+        "SBS7a C>T__m32": {
+          "emul": {
+            "n_mut": 725036,
+            "K": 24,
+            "K_eff": 12.98,
+            "dLL_tx": 390.13,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 470.21,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 722318,
+            "K": 24,
+            "K_eff": 12.95,
+            "dLL_tx": 395.6,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 478.59,
+            "pass": true
+          }
+        },
+        "SBS13 C>G__p23": {
+          "emul": {
+            "n_mut": 40802,
+            "K": 66,
+            "K_eff": 9.26,
+            "dLL_tx": 111.99,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 113.36,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 39520,
+            "K": 63,
+            "K_eff": 8.77,
+            "dLL_tx": 108.74,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 115.24,
+            "pass": true
+          }
+        },
+        "SBS2 C>T__p23": {
+          "emul": {
+            "n_mut": 46871,
+            "K": 68,
+            "K_eff": 8.17,
+            "dLL_tx": 63.29,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 63.89,
+            "folds_M3_M2": "4/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 46620,
+            "K": 66,
+            "K_eff": 7.99,
+            "dLL_tx": 63.62,
+            "folds_tx": "4/5",
+            "dLL_M3_M2": 62.7,
+            "pass": true
+          }
+        },
+        "SBS40 C>A__p23": {
+          "emul": {
+            "n_mut": 114218,
+            "K": 342,
+            "K_eff": 148.91,
+            "dLL_tx": 53.61,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 50.48,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 114163,
+            "K": 336,
+            "K_eff": 146.46,
+            "dLL_tx": 47.98,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 47.72,
+            "pass": true
+          }
+        },
+        "SBS1 C>T__p23": {
+          "emul": {
+            "n_mut": 172464,
+            "K": 787,
+            "K_eff": 286.53,
+            "dLL_tx": 81.8,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 80.91,
+            "folds_M3_M2": "5/5",
+            "pass": true
+          },
+          "official": {
+            "n_mut": 169244,
+            "K": 753,
+            "K_eff": 243.75,
+            "dLL_tx": 83.21,
+            "folds_tx": "5/5",
+            "dLL_M3_M2": 81.66,
+            "pass": true
+          }
+        }
+      }
+    },
+    "H1b": {
+      "pass_count": 3,
+      "total": 4,
+      "pass": true,
+      "arms": {
+        "SBS17b T>G__p23": {
+          "emul": {
+            "M": 28,
+            "K_eff_p95": 15.54,
+            "top_share_p95": 0.1595,
+            "n_mut_p70_matched": 141395,
+            "n_mut_p95_matched": 87136,
+            "share95": 0.6163,
+            "R_proj": 1.0455,
+            "R_proj_ci95": [
+              1.0181,
+              1.0771
+            ],
+            "alpha95": 0.6833,
+            "contam_emul_p95": 0.0241,
+            "contam_emul_p70_95": 0.1416,
+            "contam_off_in_emul_p95": 0.0246,
+            "contam_off_in_emul_p70_95": 0.1428,
+            "tx_ok": true,
+            "pass": true
+          },
+          "official": {
+            "M": 27,
+            "K_eff_p95": 15.1,
+            "top_share_p95": 0.1566,
+            "share95": 0.6404,
+            "R_proj": 1.0488,
+            "R_proj_ci95": [
+              1.0218,
+              1.0794
+            ],
+            "pass": true
+          }
+        },
+        "SBS7a C>T__m32": {
+          "emul": {
+            "M": 23,
+            "K_eff_p95": 12.84,
+            "top_share_p95": 0.1497,
+            "n_mut_p70_matched": 723974,
+            "n_mut_p95_matched": 196191,
+            "share95": 0.271,
+            "R_proj": 0.7272,
+            "R_proj_ci95": [
+              0.5462,
+              0.9393
+            ],
+            "alpha95": 0.1157,
+            "contam_emul_p95": 0.0172,
+            "contam_emul_p70_95": 0.1856,
+            "contam_off_in_emul_p95": 0.0173,
+            "contam_off_in_emul_p70_95": 0.1842,
+            "tx_ok": true,
+            "pass": false
+          },
+          "official": {
+            "M": 23,
+            "K_eff_p95": 12.82,
+            "top_share_p95": 0.1499,
+            "share95": 0.2715,
+            "R_proj": 0.7092,
+            "R_proj_ci95": [
+              0.5364,
+              0.8922
+            ],
+            "pass": false
+          }
+        },
+        "SBS13 C>G__p23": {
+          "emul": {
+            "M": 7,
+            "K_eff_p95": 2.12,
+            "top_share_p95": 0.6586,
+            "n_mut_p70_matched": 20596,
+            "n_mut_p95_matched": 17829,
+            "share95": 0.8657,
+            "R_proj": 1.0024,
+            "R_proj_ci95": [
+              0.9014,
+              1.085
+            ],
+            "alpha95": 0.3836,
+            "contam_emul_p95": 0.0119,
+            "contam_emul_p70_95": 0.0973,
+            "contam_off_in_emul_p95": 0.0125,
+            "contam_off_in_emul_p70_95": 0.1015,
+            "tx_ok": true,
+            "pass": true
+          },
+          "official": {
+            "M": 7,
+            "K_eff_p95": 2.1,
+            "top_share_p95": 0.6613,
+            "share95": 0.863,
+            "R_proj": 0.9941,
+            "R_proj_ci95": [
+              0.8821,
+              1.0612
+            ],
+            "pass": true
+          }
+        },
+        "SBS2 C>T__p23": {
+          "emul": {
+            "M": 5,
+            "K_eff_p95": 1.87,
+            "top_share_p95": 0.71,
+            "n_mut_p70_matched": 23446,
+            "n_mut_p95_matched": 19282,
+            "share95": 0.8224,
+            "R_proj": 0.9483,
+            "R_proj_ci95": [
+              0.5873,
+              1.0284
+            ],
+            "alpha95": 0.1867,
+            "contam_emul_p95": 0.022,
+            "contam_emul_p70_95": 0.1058,
+            "contam_off_in_emul_p95": 0.0221,
+            "contam_off_in_emul_p70_95": 0.1068,
+            "tx_ok": true,
+            "pass": true
+          },
+          "official": {
+            "M": 4,
+            "K_eff_p95": 1.72,
+            "top_share_p95": 0.7414,
+            "share95": 0.8404,
+            "R_proj": 0.9621,
+            "R_proj_ci95": [
+              0.6148,
+              1.0371
+            ],
+            "pass": true
+          }
+        }
+      }
+    },
+    "H1c": {
+      "pass_count": 5,
+      "total": 5,
+      "pass": true,
+      "arms": {
+        "SBS17b_CTT>G__p23__p70": {
+          "emul": {
+            "n_mut": 123934,
+            "K": 96,
+            "K_eff": 30.59,
+            "dLL_tx": 1658.15,
+            "dLL_M3_M2": 1664.28,
+            "pass": true
+          },
+          "official": {
+            "n_mut": 124674,
+            "K": 96,
+            "K_eff": 30.97,
+            "dLL_tx": 1668.69,
+            "dLL_M3_M2": 1677.09,
+            "pass": true
+          }
+        },
+        "SBS17b_CTT>G__p23__p95": {
+          "emul": {
+            "n_mut": 79449,
+            "K": 28,
+            "K_eff": 17.73,
+            "dLL_tx": 1194.15,
+            "dLL_M3_M2": 1205.05,
+            "pass": true
+          },
+          "official": {
+            "n_mut": 78244,
+            "K": 27,
+            "K_eff": 17.28,
+            "dLL_tx": 1176.26,
+            "dLL_M3_M2": 1188.44,
+            "pass": true
+          }
+        },
+        "SBS7a_TCC>T__p23__p70": {
+          "emul": {
+            "n_mut": 361395,
+            "K": 24,
+            "K_eff": 12.34,
+            "dLL_tx": 78.02,
+            "dLL_M3_M2": 235.31,
+            "pass": true
+          },
+          "official": {
+            "n_mut": 360743,
+            "K": 24,
+            "K_eff": 12.33,
+            "dLL_tx": 76.64,
+            "dLL_M3_M2": 233.21,
+            "pass": true
+          }
+        },
+        "SBS7a_TCC>T__m32__p70": {
+          "emul": {
+            "n_mut": 361395,
+            "K": 24,
+            "K_eff": 12.34,
+            "dLL_tx": 376.03,
+            "dLL_M3_M2": 441.58,
+            "pass": true
+          },
+          "official": {
+            "n_mut": 360743,
+            "K": 24,
+            "K_eff": 12.33,
+            "dLL_tx": 374.9,
+            "dLL_M3_M2": 440.21,
+            "pass": true
+          }
+        },
+        "SBS13_TCA>G__p23__p70": {
+          "emul": {
+            "n_mut": 17784,
+            "K": 66,
+            "K_eff": 11.41,
+            "dLL_tx": 73.52,
+            "dLL_M3_M2": 93.52,
+            "pass": true
+          },
+          "official": {
+            "n_mut": 17630,
+            "K": 63,
+            "K_eff": 11.22,
+            "dLL_tx": 71.35,
+            "dLL_M3_M2": 92.92,
+            "pass": true
+          }
+        }
+      }
+    },
+    "H2": {
+      "pass_count": 4,
+      "total": 4,
+      "pass": true,
+      "pairs": {
+        "SBS17b_vs_SBS5__T>G": {
+          "emul": {
+            "nA": 72,
+            "nB": 111,
+            "gamma_te_AUC": 0.9256,
+            "ci95": [
+              0.881,
+              0.9646
+            ],
+            "m2_ctrl": 0.4892,
+            "pass": true
+          },
+          "official": {
+            "nA": 74,
+            "nB": 111,
+            "gamma_te_AUC": 0.9329,
+            "ci95": [
+              0.8919,
+              0.9687
+            ],
+            "m2_ctrl": 0.497,
+            "pass": true
+          }
+        },
+        "SBS17b_vs_SBS40__T>G": {
+          "emul": {
+            "nA": 72,
+            "nB": 75,
+            "gamma_te_AUC": 0.9,
+            "ci95": [
+              0.8431,
+              0.9491
+            ],
+            "m2_ctrl": 0.5074,
+            "pass": true
+          },
+          "official": {
+            "nA": 74,
+            "nB": 77,
+            "gamma_te_AUC": 0.9086,
+            "ci95": [
+              0.8564,
+              0.9524
+            ],
+            "m2_ctrl": 0.5272,
+            "pass": true
+          }
+        },
+        "SBS13_vs_SBS5__C>G": {
+          "emul": {
+            "nA": 33,
+            "nB": 124,
+            "gamma_te_AUC": 0.8236,
+            "ci95": [
+              0.7517,
+              0.8903
+            ],
+            "m2_ctrl": 0.5009,
+            "pass": true
+          },
+          "official": {
+            "nA": 32,
+            "nB": 124,
+            "gamma_te_AUC": 0.8357,
+            "ci95": [
+              0.7575,
+              0.9032
+            ],
+            "m2_ctrl": 0.4838,
+            "pass": true
+          }
+        },
+        "SBS7a_vs_SBS2__C>T": {
+          "emul": {
+            "nA": 24,
+            "nB": 36,
+            "gamma_te_AUC": 0.9062,
+            "ci95": [
+              0.8125,
+              0.9792
+            ],
+            "m2_ctrl": 0.5152,
+            "pass": true
+          },
+          "official": {
+            "nA": 24,
+            "nB": 36,
+            "gamma_te_AUC": 0.9074,
+            "ci95": [
+              0.8148,
+              0.9792
+            ],
+            "m2_ctrl": 0.5141,
+            "pass": true
+          }
+        }
+      }
+    }
+  }
+}
