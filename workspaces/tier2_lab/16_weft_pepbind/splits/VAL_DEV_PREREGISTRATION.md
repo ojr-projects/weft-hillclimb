@@ -98,3 +98,18 @@
   2. All 7 kinases are reported transparently alongside the 3 SH2 domains (`c-Src`, `SHP2-C`, `Grb2`) and the pan-pTyr antibody **`4G10`** (negative nonlinear-gain control: `4G10` `boot_diff_sim_vs_ols1d.ci95[0] <= 0.0`; `DEV = -0.0273 [-0.0570, +0.0009]`).
   3. **Tyr-Free Control Gate (`ptyrvar_tyrfree.tsv`):** For all 7 kinases, mean enrichment and standard deviation on `0Y` peptides remain strictly attenuated relative to `1Y` peptides (`mean_0Y < mean_1Y` and `sd_0Y < sd_1Y`).
 - **Exploratory Only (Not Gating):** `pTyr-Var` pairwise `dd` comparisons (`c-Src vs Fyn`, `FGFR1 vs FGFR3`, `c-Src vs FGFR1`) and `SH2`/`4G10` single-arm pairwise residual scans (`T16-S8`).
+
+
+---
+
+## 5. Pre-Unseal Addendum (`T16-S10` Binding Readings & H3 Item 3 Amendment)
+
+Locked prior to running `run_v05_confirmatory.py --split VAL_DEV --unseal-val-dev` in response to Claude Fable's `AUDIT 1` Pass 2 steers (`T16-S10`–`T16-S13`):
+
+1. **H1 (`T16-S10` Binding Reading):** Both H1 items 1 and 2 are required (`boot_diff_sim_vs_olspair.ci95[0] > 0.0` for `Ce_DPF3_3site_clamped_cov`, `Ce_DPF3_6site_clamped_cov`, `Hs_DPP4_6site_clamped_cov`; AND `dR2_unif_vs_sim1d.est < 0.015` across all **4** `Ce_DPF3` configurations: `3site_nocov`, `3site_cov`, `6site_nocov`, `6site_cov`).
+2. **H2-Primary (`T16-S10` Binding Reading):** Passes iff (i) H2 item 1 holds (`primary_8mer_ge10.cv_dd_r2.dR2_unif_vs_null.ci95[0] > 0.0`), (ii) H2 item 2 holds (`primary dR2_unif > max(all 11 split-matched VAL_DEV controls dR2_unif)`), AND (iii) NOT (`> 2/11` controls have `dR2_unif CI95[0] > 0.0` AND any control reaches `>= 0.25 * primary dR2_unif`). The scan-hit count across the 11 controls (`<= 2/11` in draft §3) is reported cleanly alongside exact hit pairs and does **not** gate (`T16-S10`).
+3. **H2-Secondary (`T16-S12` Binding Reading):** Pairwise localization counts `n_sig_unif >= 1` specifically at `P1:P1'` (`[1, 2]`) or `P1:P2'` (`[1, 3]`) only. The 12-cell `driver_sign_test` is a plain binomial test treated strictly as descriptive support (`T16-S12`).
+4. **H3 (`T16-S10` Binding Reading & Pre-Unseal Item 3 Amendment):**
+   - **Gating:** H3 Item 1 (mean `SIM_1D - OLS_1D > +0.03`, `>= 3/4` positive, `>= 1/4` `CI95[0] > 0.0` across `{c-Src, Fyn, Hck, FGFR1}`) AND H3 Item 3 **amended pre-unseal per `T16-S10`**: Tyr-free attenuation (`mean_0Y < mean_1Y` and `sd_0Y < sd_1Y`) gates on the same **4 DEV-active nonlinear kinases (`{c-Src, Fyn, Hck, FGFR1}`)** (`T16-S10` noted `AncSZ` was already `0.569` vs `0.612` on `DEV` `156` `0Y` peptides where H3 makes no claim). All 7 kinases' `0Y` and `1Y` metrics are still reported transparently.
+   - **Non-gating:** `4G10` `boot_diff_sim_vs_ols1d.ci95` is reported alongside H3 without gating (`T16-S10`).
+5. **Scorecard & Provenance:** Every pass/fail check is computed by committed deterministic script `score_v05_audit2_valdev.py` asserting exact `core_sha256`, `script_sha256`, `dev_ref_sha256`, `input_sha256`, and `scripts_dirty == False` after committing the raw one-shot `VAL_DEV` output and stdout log prior to analysis (`T16-S10`).
