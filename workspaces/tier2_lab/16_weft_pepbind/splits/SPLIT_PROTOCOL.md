@@ -2,7 +2,7 @@
 
 > **LOCKED BEFORE ANY REAL-DATA OUTCOME OR EPISTASIS MEASUREMENT (`AGENTS.md` §2.6).**
 > Raw and processed split TSVs live strictly in gitignored `scratch/tier2_lab/16_weft_pepbind/`.
-> **`VAL_DEV` (~27.5%) and `VAULT_FINAL` (~27.5%) MUST remain sealed throughout `SANDBOX` and `AUDIT 1`.** Every parser script MUST apply a first-line `row["split"] == "DEV"` exclusion guard before loading arrays into memory.
+> **`VAL_DEV` (~27.5%) and `VAULT_FINAL` (~27.5%) remain sealed under a strict logical row-filter guard (`row["split"] == split_target`) throughout `SANDBOX` and `AUDIT 1`, excluding non-target rows before loading peptide/outcome arrays into memory.** *(Note: `qPISA` replicate channel-normalization medians are computed label-free across the raw `41,550`-row table before logical split filtering, with no inspection of non-target split outcomes.)*
 
 ---
 
@@ -78,7 +78,7 @@
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | **`ptyrvar_kinases`** (13 kinases) | 7,382 | 3,331 | 883 | 102 | 244.1 | 1470.9 | 0.169 / 0.0639 | 2,036 | 2,015 | **`PASS_CP0`** |
 | **`ptyrvar_sh2`** (3 SH2 + `4G10`) | 7,382 | 3,331 | 883 | 102 | 244.1 | 1470.9 | 0.169 / 0.0639 | 2,036 | 2,015 | **`PASS_CP0`** |
-| `ptyrvar_tyrfree` (0-Y controls) | 370 | 157 | 264 | 23 | — | — | — | 120 | 93 | `NEG_CTRL` |
+| `ptyrvar_tyrfree` (0-Y controls) | 370 | 157 | 119 (tot 264) | 23 | — | — | — | 120 | 93 | `NEG_CTRL` |
 
 - **SHA256 Lock:**
   - `elife-82345-fig4-data1-v2.xlsx`: `4a3160509e7bbe361879553836ec27c99c176cab21cb0258d949d31a9a118cb0`

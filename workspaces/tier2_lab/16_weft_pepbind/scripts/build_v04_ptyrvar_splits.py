@@ -280,6 +280,7 @@ def main() -> None:
     # Compute DEV stats
     dev_m = splits_y1 == "DEV"
     cp0_y1 = _cp0_metrics(dense_cl_y1[dev_m])
+    dev_tyrfree_c = int(len(np.unique(dense_cl0[splits_y0 == "DEV"])))
     split_counts_y1 = {sp: int(np.sum(splits_y1 == sp)) for sp in ("DEV", "VAL_DEV", "VAULT_FINAL")}
     split_counts_y0 = {sp: int(np.sum(splits_y0 == sp)) for sp in ("DEV", "VAL_DEV", "VAULT_FINAL")}
 
@@ -324,7 +325,7 @@ def main() -> None:
         f"\n---\n\n## 4. `v0.4` Second-Modality Cross-Enzyme Extension (`Li & Shah 2023`, *eLife* `82345` `pTyr-Var`)\n\n"
         f"> **LOCKED BEFORE ANY `pTyr-Var` OUTCOME OR EPISTASIS MEASUREMENT (`seed={SPLIT_SEED}`).**\n\n"
         f"- **Cohort Filter & Sequence Representation:**\n"
-        f"  - `ptyrvar_kinases.tsv` & `ptyrvar_sh2.tsv`: Canonical 20-AA `11-mer` peptides with `# of Ys == 1` and central `Sequence[5] == 'Y'` (`N = {len(k1)}`, `1,918` clusters; `Flank10 = seq[:5] + seq[6:]` over positions `P-5..P+5`). Enrichment means strictly `> 0` are transformed via `log2(mean)` (no pseudocount clamping).\n"
+        f"  - `ptyrvar_kinases.tsv` & `ptyrvar_sh2.tsv`: Canonical 20-AA `11-mer` peptides with `# of Ys == 1` and central `Sequence[5] == 'Y'` (`N = {len(k1)}`, `{cl_info['n_clusters']:,}` clusters; `Flank10 = seq[:5] + seq[6:]` over positions `P-5..P+5`). Enrichment means strictly `> 0` are transformed via `log2(mean)` (no pseudocount clamping).\n"
         f"  - `ptyrvar_tyrfree.tsv`: Canonical 20-AA `11-mer` Tyr-free negative controls (`# of Ys == 0`, `N = {len(k0)}`).\n"
         f"- **Union-Find Clustering:** Shared `Gene` (or `SYN:<Name_prefix>` for the 22 synthetic control peptides) OR any shared `7-mer` substring (`max_cluster_size = {cl_info['max_cluster_size']}`, `{100.0 * cl_info['max_cluster_frac']:.2f}%`). Zero sequence, gene, or `7-mer` overlap verified across `DEV` / `VAL_DEV` / `VAULT_FINAL` (including joint `single-Y + Tyr-free` check).\n"
         f"- **`DEV` Split & `CP0` Table:**\n\n"
@@ -332,7 +333,7 @@ def main() -> None:
         f"|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|\n"
         f"| **`ptyrvar_kinases`** (13 kinases) | {len(k1):,} | {split_counts_y1['DEV']:,} | {cp0_y1['C']:,} | {cp0_y1['max_cl']} | {cp0_y1['N_eff_worst']} | {cp0_y1['N_eff_rho01']} | {cp0_y1['mde80_vhse_r2']} / {cp0_y1['mde80_skat_r2']} | {split_counts_y1['VAL_DEV']:,} | {split_counts_y1['VAULT_FINAL']:,} | **`{cp0_y1['status']}`** |\n"
         f"| **`ptyrvar_sh2`** (3 SH2 + `4G10`) | {len(s1):,} | {split_counts_y1['DEV']:,} | {cp0_y1['C']:,} | {cp0_y1['max_cl']} | {cp0_y1['N_eff_worst']} | {cp0_y1['N_eff_rho01']} | {cp0_y1['mde80_vhse_r2']} / {cp0_y1['mde80_skat_r2']} | {split_counts_y1['VAL_DEV']:,} | {split_counts_y1['VAULT_FINAL']:,} | **`{cp0_y1['status']}`** |\n"
-        f"| `ptyrvar_tyrfree` (0-Y controls) | {len(k0):,} | {split_counts_y0['DEV']:,} | {cl0_info['n_clusters']:,} | {cl0_info['max_cluster_size']} | — | — | — | {split_counts_y0['VAL_DEV']:,} | {split_counts_y0['VAULT_FINAL']:,} | `NEG_CTRL` |\n\n"
+        f"| `ptyrvar_tyrfree` (0-Y controls) | {len(k0):,} | {split_counts_y0['DEV']:,} | {dev_tyrfree_c:,} (tot {cl0_info['n_clusters']:,}) | {cl0_info['max_cluster_size']} | — | — | — | {split_counts_y0['VAL_DEV']:,} | {split_counts_y0['VAULT_FINAL']:,} | `NEG_CTRL` |\n\n"
         f"- **SHA256 Lock:**\n"
         f"  - `elife-82345-fig4-data1-v2.xlsx`: `{sha_fig4}`\n"
         f"  - `elife-82345-fig6-data2-v2.xlsx`: `{sha_fig6}`\n"

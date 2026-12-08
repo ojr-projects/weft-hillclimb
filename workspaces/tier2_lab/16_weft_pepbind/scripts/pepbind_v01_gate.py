@@ -65,6 +65,7 @@ os.environ.setdefault("MKL_NUM_THREADS", "3")
 
 import numpy as np
 from scipy.special import expit
+from scipy.stats import norm
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
@@ -75,12 +76,15 @@ from pepbind_core import (  # noqa: E402
     AA_TO_IDX,
     AA_VOL,
     IDX_C,
+    _cluster_indices,
+    encode_aa_additive_design,
     eval_mixk_cluster_cv,
     fit_joint_mixk_varpi_em,
     fit_mix_k_em,
     fit_oof_continuous_sim,
     get_run_metadata,
     rate_with_ci,
+    scan_continuous_paired_dd,
     scan_continuous_sim,
     scan_separate_arm_diff_oracle,
     scan_single_arm_mixk,
@@ -632,30 +636,346 @@ def run_panel7_causal_dd_power(n_reps: int, n_boot: int) -> Dict:
     return res
 
 
+def _sample_paralog_l6(rng: np.random.Generator, n_clusters: int = 800, mean_cluster_size: float = 3.2) -> Tuple[np.ndarray, np.ndarray]:
+    """Generate L=6 peptides with realistic paralog clusters (siblings share 1-2 anchor positions)."""
+    sizes = np.maximum(1, rng.poisson(mean_cluster_size - 1.0, size=n_clusters) + 1)
+    total = int(sizes.sum())
+    X = rng.integers(0, 20, size=(total, 6), dtype=np.int32)
+    cid = np.repeat(np.arange(n_clusters, dtype=np.int64), sizes)
+    pos = 0
+    for c_sz in sizes:
+        if c_sz > 1:
+            template = X[pos].copy()
+            anchors = rng.choice(6, size=2, replace=False)
+            for k in range(1, c_sz):
+                X[pos + k, anchors] = template[anchors]
+        pos += c_sz
+    return X, cid
+
+
+def _oracle_linear_ols_dd_hit(X: np.ndarray, ya: np.ndarray, yb: np.ndarray, cid: Optional[np.ndarray] = None, unclustered_heavy_tail: bool = False) -> bool:
+    """Oracle-fail baseline without monotone-link correction (or unclustered heavy-tail OLS)."""
+    from sklearn.linear_model import Ridge
+    from itertools import combinations
+    Z1 = encode_aa_additive_design(X, min_count=15)
+    Zc = Z1 - Z1.mean(axis=0, keepdims=True)
+    ya_s = (ya - ya.mean()) / max(float(np.std(ya)), 1e-8)
+    yb_s = (yb - yb.mean()) / max(float(np.std(yb)), 1e-8)
+    m_a = Ridge(alpha=5.0).fit(Zc, ya_s)
+    m_b = Ridge(alpha=5.0).fit(Zc, yb_s)
+    d = (ya_s - m_a.predict(Zc)) - (yb_s - m_b.predict(Zc))
+    d = d - d.mean()
+    pairs = list(combinations(range(X.shape[1]), 2))
+    if unclustered_heavy_tail:
+        # Naive iid cell-scan against Gaussian SE (ignores cluster correlation & heavy tails)
+        s2 = float(np.var(d)) + 1e-12
+        zmax = 0.0
+        ncells = 0
+        for i, j in pairs:
+            code = X[:, i] * 20 + X[:, j]
+            cnt = np.bincount(code, minlength=400)
+            sums = np.bincount(code, weights=d, minlength=400)
+            ok = cnt >= 15
+            ncells += int(ok.sum())
+            if ok.any():
+                z = np.abs(sums[ok]) / np.sqrt(cnt[ok] * s2)
+                zmax = max(zmax, float(z.max()))
+        thr = float(norm.isf(0.025 / max(ncells, 1)))
+        return bool(zmax >= thr)
+    # Build main-effect site scores w_i[X[:,i]] from m_a - m_b (exact g''(phi) beta_i beta_j target)
+    off = 0
+    site_scores = []
+    for l in range(X.shape[1]):
+        cnt = np.bincount(X[:, l], minlength=20)
+        ref = int(np.argmax(cnt))
+        sc_aa = np.zeros(20, dtype=np.float64)
+        for a in range(20):
+            if a == ref or cnt[a] < 15:
+                continue
+            sc_aa[a] = float(m_a.coef_[off] - m_b.coef_[off])
+            off += 1
+        v = sc_aa[X[:, l]]
+        site_scores.append(v - v.mean())
+    thr = 3.2  # ~0.05 / 15 two-sided
+    for i, j in pairs:
+        q = site_scores[i] * site_scores[j]
+        q -= q.mean()
+        v = np.sum(q * q) * np.var(d) + 1e-12
+        if abs(float(np.dot(q, d))) / np.sqrt(v) >= thr:
+            return True
+    return False
+
+
+def run_invariance_checks() -> Dict:
+    """Deterministic noiseless gain (1.2x) and monotone transform T(g=1.5, c=0.10) invariance checks."""
+    rng = np.random.default_rng(123)
+    N, L = 1200, 6
+    X = rng.integers(0, 20, size=(N, L), dtype=np.int32)
+    cid = np.arange(N) // 2
+    Z = encode_aa_additive_design(X, min_count=15)
+    w = rng.normal(0, 0.4, size=Z.shape[1])
+    phi_true = Z @ w
+    ep = 0.35 * ((X[:, 0] == 3) & (X[:, 1] == 5)).astype(float) - 0.30 * ((X[:, 1] == 2) & (X[:, 2] == 7)).astype(float)
+    y_a = np.tanh(phi_true + ep)
+    out = {}
+    for tag, y_b in [
+        ("gain_1_2x", 1.2 * y_a),
+        ("monotone_T_g15_c010", np.log2((np.power(2.0, 1.5 * y_a) + 0.10) / 1.10)),
+    ]:
+        res = scan_continuous_paired_dd(
+            X, y_a, y_b, cluster_ids=cid, scale_mode="sym_qmap",
+            n_folds=3, n_boot=50, seed=1, return_frame=True,
+        )
+        max_d = float(np.max(np.abs(res["frame"]["resid_raw"])))
+        out[tag] = {"max_abs_d_oof": max_d, "min_p_unif": round(float(res["min_p_unif"]), 4)}
+    print(f"=== Invariance Checks: {out} ===", flush=True)
+    return out
+
+
+def _eval_dd_null_panel(
+    name: str,
+    n_reps: int,
+    n_boot: int,
+    seed_base: int,
+    gen_fn,
+    oracle_mode: str,
+) -> Dict:
+    t0 = time.time()
+    n_oracle_reps = n_reps if oracle_mode in ("ols_lin", "unclust_ht") else min(n_reps, 30)
+    cnts = {"oracle": 0, "harm": 0, "skat": 0, "unif": 0, "dR2_ci_gt0": 0}
+    for r in range(n_reps):
+        rng = np.random.default_rng(seed_base + r)
+        X, cid, ya, yb = gen_fn(rng)
+        if r < n_oracle_reps:
+            if oracle_mode == "ols_lin":
+                if _oracle_linear_ols_dd_hit(X, ya, yb, cid, unclustered_heavy_tail=False):
+                    cnts["oracle"] += 1
+            elif oracle_mode == "unclust_ht":
+                if _oracle_linear_ols_dd_hit(X, ya, yb, cid, unclustered_heavy_tail=True):
+                    cnts["oracle"] += 1
+            elif oracle_mode in ("signal_sd", "raw"):
+                ro = scan_continuous_paired_dd(
+                    X, ya, yb, cluster_ids=cid, scale_mode=oracle_mode,
+                    n_folds=3, n_boot=n_boot, min_cell_clusters=10, seed=seed_base + r,
+                    sim_n_knots=18, sim_max_iter=12,
+                )
+                if ro["min_p_unif"] <= 0.05 or ro["cv_dd_r2"]["dR2_unif_vs_null"]["ci95"][0] > 0.0:
+                    cnts["oracle"] += 1
+
+        res = scan_continuous_paired_dd(
+            X, ya, yb, cluster_ids=cid, scale_mode="sym_qmap",
+            n_folds=3, n_boot=n_boot, min_cell_clusters=10, seed=seed_base + r,
+            sim_n_knots=18, sim_max_iter=12,
+        )
+        if res["min_p_harm"] <= 0.05: cnts["harm"] += 1
+        if res["min_p_skat"] <= 0.05: cnts["skat"] += 1
+        if res["min_p_unif"] <= 0.05: cnts["unif"] += 1
+        if res["cv_dd_r2"]["dR2_unif_vs_null"]["ci95"][0] > 0.0:
+            cnts["dR2_ci_gt0"] += 1
+
+    rates = {
+        "oracle": cnts["oracle"] / max(n_oracle_reps, 1),
+        "harm": cnts["harm"] / n_reps,
+        "skat": cnts["skat"] / n_reps,
+        "unif": cnts["unif"] / n_reps,
+        "dR2_ci_gt0": cnts["dR2_ci_gt0"] / n_reps,
+    }
+    res = {
+        "panel": name,
+        "n_reps": n_reps,
+        "n_oracle_reps": n_oracle_reps,
+        "elapsed_sec": round(time.time() - t0, 2),
+        "rates": rates,
+        "rates_ci95": {
+            "oracle": rate_with_ci(cnts["oracle"], n_oracle_reps),
+            **{k: rate_with_ci(cnts[k], n_reps) for k in ("harm", "skat", "unif", "dR2_ci_gt0")},
+        },
+    }
+    rt = res["rates"]
+    print(
+        f"=== {name} ({n_reps} reps, {res['elapsed_sec']:.1f}s) ===\n"
+        f"  Oracle({n_oracle_reps})={rt['oracle']:.3f} | sym_qmap: harm={rt['harm']:.3f}, skat={rt['skat']:.3f}, unif={rt['unif']:.3f} {res['rates_ci95']['unif']['ci95']}, dR2_CI>0={rt['dR2_ci_gt0']:.3f}",
+        flush=True,
+    )
+    return res
+
+
+def run_panel8_dd_diff_links_additive(n_reps: int, n_boot: int) -> Dict:
+    """Panel 8: Paired dd Null — Additive specificity across steep sigmoid+floor vs linear links."""
+    def gen(rng):
+        X, cid = _sample_paralog_l6(rng, n_clusters=800, mean_cluster_size=3.2)
+        eff = rng.normal(0.0, 0.55, size=(6, 20))
+        phi = sum(eff[l, X[:, l]] for l in range(6))
+        phi = (phi - phi.mean()) / (phi.std() + 1e-8)
+        ya = np.maximum(expit(3.5 * (phi - 0.30)), 0.25) + rng.normal(0.0, 0.04, size=len(X))
+        yb = 0.9 * phi + rng.normal(0.0, 0.12, size=len(X))
+        return X, cid, ya, yb
+    return _eval_dd_null_panel("Panel 8: dd Additive Different-Links Null", n_reps, n_boot, 80000, gen, "ols_lin")
+
+
+def run_panel9_dd_diff_links_shared_epistasis(n_reps: int, n_boot: int) -> Dict:
+    """Panel 9: Paired dd Null — Shared latent epistasis across linear vs strictly monotone saturating link.
+    (Non-invertible hard censoring is tested separately via empirical min(r2, med) in run_v05_s1_null_family_dev.py.)"""
+    def gen(rng):
+        X, cid = _sample_paralog_l6(rng, n_clusters=800, mean_cluster_size=3.2)
+        # Boost N at pos 2 and T at pos 3 to 18% so lock cell has ~80 obs
+        m2 = rng.random(len(X)) < 0.14; X[m2, 2] = IDX_N
+        m3 = rng.random(len(X)) < 0.14; X[m3, 3] = IDX_T
+        eff = rng.normal(0.0, 0.40, size=(6, 20))
+        phi = sum(eff[l, X[:, l]] for l in range(6))
+        phi = (phi - phi.mean()) / (phi.std() + 1e-8)
+        sm = -AA_CHARGE[X[:, 0]] * AA_CHARGE[X[:, 1]] - 0.5 * AA_VOL[X[:, 0]] * AA_VOL[X[:, 1]]
+        sm = (sm - sm.mean()) / (sm.std() + 1e-8)
+        lk = ((X[:, 2] == IDX_N) & (X[:, 3] == IDX_T)).astype(np.float64)
+        latent = phi + 0.55 * sm + 2.2 * lk
+        ya = 1.1 * latent + rng.normal(0.0, 0.18, size=len(X))
+        yb = expit(2.5 * (latent - 0.20)) + 0.05 * latent + rng.normal(0.0, 0.03, size=len(X))
+        return X, cid, ya, yb
+    return _eval_dd_null_panel("Panel 9: dd Shared Epistasis Different-Links Null", n_reps, n_boot, 90000, gen, "signal_sd")
+
+
+def run_panel10_dd_lownoise_gain_replicate(n_reps: int, n_boot: int) -> Dict:
+    """Panel 10: Paired dd Null — Low-noise biological replicate + shared epistasis + 60% gain shift."""
+    def gen(rng):
+        X, cid = _sample_paralog_l6(rng, n_clusters=800, mean_cluster_size=3.2)
+        m2 = rng.random(len(X)) < 0.14; X[m2, 2] = IDX_N
+        m3 = rng.random(len(X)) < 0.14; X[m3, 3] = IDX_T
+        eff = rng.normal(0.0, 0.40, size=(6, 20))
+        phi = sum(eff[l, X[:, l]] for l in range(6))
+        phi = (phi - phi.mean()) / (phi.std() + 1e-8)
+        sm = -AA_CHARGE[X[:, 0]] * AA_CHARGE[X[:, 1]]
+        sm = (sm - sm.mean()) / (sm.std() + 1e-8)
+        lk = ((X[:, 2] == IDX_N) & (X[:, 3] == IDX_T)).astype(np.float64)
+        f_sig = np.tanh(phi + 0.55 * sm + 2.2 * lk)
+        ya = 1.60 * f_sig + rng.normal(0.0, 0.10, size=len(X))
+        yb = 1.00 * f_sig + rng.normal(0.0, 0.10, size=len(X))
+        return X, cid, ya, yb
+    return _eval_dd_null_panel("Panel 10: dd Low-Noise Replicate + 60% Gain Null", n_reps, n_boot, 100000, gen, "raw")
+
+
+def run_panel11_dd_heavy_tail(n_reps: int, n_boot: int) -> Dict:
+    """Panel 11: Paired dd Null — Heavy-tailed Student-t(df=3) cluster+peptide noise + paralog clusters."""
+    def gen(rng):
+        X, cid = _sample_paralog_l6(rng, n_clusters=800, mean_cluster_size=3.2)
+        eff = rng.normal(0.0, 0.40, size=(6, 20))
+        phi = sum(eff[l, X[:, l]] for l in range(6))
+        phi = (phi - phi.mean()) / (phi.std() + 1e-8)
+        C = int(cid.max()) + 1
+        c_t_a = 0.20 * rng.standard_t(df=3.0, size=C)[cid]
+        c_t_b = 0.20 * rng.standard_t(df=3.0, size=C)[cid]
+        ya = np.maximum(expit(2.5 * phi), 0.20) + c_t_a + 0.12 * rng.standard_t(df=3.0, size=len(X))
+        yb = 0.8 * phi + c_t_b + 0.16 * rng.standard_t(df=3.0, size=len(X))
+        return X, cid, ya, yb
+    return _eval_dd_null_panel("Panel 11: dd Heavy-Tail Student-t(df=3) Null", n_reps, n_boot, 110000, gen, "unclust_ht")
+
+
+def run_panel12_dd_planted_power(n_reps: int, n_boot: int) -> Dict:
+    """Panel 12: Paired dd Power across Different Links with planted smooth (0,1) + lock (2,3) rewiring."""
+    t0 = time.time()
+    p_sm, p_lk = (0, 1), (2, 3)
+    planted = {p_sm, p_lk}
+    cnts = {"unif_smooth": 0, "unif_lock": 0, "unif_offtarget": 0, "dR2_ci_gt0": 0}
+    for r in range(n_reps):
+        rng = np.random.default_rng(120000 + r)
+        X, cid = _sample_paralog_l6(rng, n_clusters=950, mean_cluster_size=3.2)
+        m2 = rng.random(len(X)) < 0.15; X[m2, 2] = IDX_N
+        m3 = rng.random(len(X)) < 0.15; X[m3, 3] = IDX_T
+        eff = rng.normal(0.0, 0.40, size=(6, 20))
+        phi = sum(eff[l, X[:, l]] for l in range(6))
+        phi = (phi - phi.mean()) / (phi.std() + 1e-8)
+        sm = -AA_CHARGE[X[:, 0]] * AA_CHARGE[X[:, 1]] - 0.5 * AA_VOL[X[:, 0]] * AA_VOL[X[:, 1]]
+        sm = (sm - sm.mean()) / (sm.std() + 1e-8)
+        lk = ((X[:, 2] == IDX_N) & (X[:, 3] == IDX_T)).astype(np.float64)
+        lat_a = phi + 0.45 * sm
+        lat_b = phi + 2.4 * lk
+        ya = np.maximum(expit(2.4 * lat_a), 0.15) + rng.normal(0.0, 0.05, size=len(X))
+        yb = np.log2((np.power(2.0, 1.4 * lat_b) + 0.15) / 1.15) + rng.normal(0.0, 0.15, size=len(X))
+        res = scan_continuous_paired_dd(
+            X, ya, yb, cluster_ids=cid, scale_mode="sym_qmap",
+            n_folds=3, n_boot=n_boot, min_cell_clusters=10, seed=120000 + r,
+            sim_n_knots=18, sim_max_iter=12,
+        )
+        i_sm, i_lk = res["pairs"].index(p_sm), res["pairs"].index(p_lk)
+        off = np.array([p not in planted for p in res["pairs"]], dtype=bool)
+        pu = res["p_unif"]
+        if pu[i_sm] <= 0.05: cnts["unif_smooth"] += 1
+        if pu[i_lk] <= 0.05: cnts["unif_lock"] += 1
+        if np.any(pu[off] <= 0.05): cnts["unif_offtarget"] += 1
+        if res["cv_dd_r2"]["dR2_unif_vs_null"]["ci95"][0] > 0.0:
+            cnts["dR2_ci_gt0"] += 1
+
+    res = {
+        "panel": "Panel 12: dd Planted Differential Power (Different Links)",
+        "n_reps": n_reps,
+        "elapsed_sec": round(time.time() - t0, 2),
+        "rates": {k: v / n_reps for k, v in cnts.items()},
+        "rates_ci95": {k: rate_with_ci(v, n_reps) for k, v in cnts.items()},
+    }
+    rt = res["rates"]
+    print(f"=== Panel 12 (Planted dd Power, {n_reps} reps, {res['elapsed_sec']:.1f}s) ===\n  sm={rt['unif_smooth']:.2f}, lk={rt['unif_lock']:.2f}, off={rt['unif_offtarget']:.2f}, dR2_CI>0={rt['dR2_ci_gt0']:.2f}", flush=True)
+    return res
+
+
+def _evaluate_gate_checks(inv, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12) -> Dict[str, Dict]:
+    """Executable pass/fail threshold ledger for all 12 panels + invariance."""
+    checks = {
+        "invariance_gain_1_2x": {"passed": inv["gain_1_2x"]["max_abs_d_oof"] < 1e-8 and inv["gain_1_2x"]["min_p_unif"] > 0.05, "obs": inv["gain_1_2x"]},
+        "invariance_T_g15_c010": {"passed": inv["monotone_T_g15_c010"]["max_abs_d_oof"] < 1e-4 and inv["monotone_T_g15_c010"]["min_p_unif"] > 0.05, "obs": inv["monotone_T_g15_c010"]},
+        "panel1_mix2_null": {"passed": p1["rates"]["oracle_K1_add"] >= 0.80 and p1["rates"]["mix2_unif"] <= 0.12, "obs": p1["rates"]},
+        "panel2_varpi_dd_null": {"passed": p2["rates"]["oracle_sep_arm_diff"] >= 0.80 and p2["rates"]["varpi_unif"] <= 0.15, "obs": p2["rates"]},
+        "panel3_berkson_collider": {"passed": p3["rates"]["raw_el_vs_ba_dd"] >= 0.90 and p3["rates"]["ba_sim_harm"] <= 0.05 and p3["rates"]["ba_sim_unif"] <= 0.12, "obs": p3["rates"]},
+        "panel4_ms_flyability_null": {"passed": p4["rates"]["oracle_unadjusted_dd"] >= 0.80 and p4["rates"]["ms_ctrl_unif"] <= 0.12, "obs": p4["rates"]},
+        "panel5_continuous_sim_null": {"passed": p5["rates"]["oracle_linear_ols"] >= 0.90 and p5["rates"]["sim_unif"] <= 0.10, "obs": p5["rates"]},
+        "panel6_power": {"passed": p6["single_arm_mix2_smooth_rates"]["unif_target"] >= 0.85 and p6["single_arm_mix2_lock_rates"]["unif_target"] >= 0.85 and p6["continuous_sim_rates"]["unif_smooth"] >= 0.85 and p6["continuous_sim_rates"]["unif_lock"] >= 0.80, "obs": {"6a_sm": p6["single_arm_mix2_smooth_rates"]["unif_target"], "6a_lk": p6["single_arm_mix2_lock_rates"]["unif_target"], "6b_sm": p6["continuous_sim_rates"]["unif_smooth"], "6b_lk": p6["continuous_sim_rates"]["unif_lock"]}},
+        "panel7_dd_power": {"passed": p7["rates"]["unif_smooth"] >= 0.85 and p7["rates"]["unif_lock"] >= 0.75, "obs": p7["rates"]},
+        "panel8_dd_additive_diff_links": {"passed": p8["rates"]["oracle"] >= 0.70 and p8["rates"]["unif"] <= 0.10 and p8["rates"]["dR2_ci_gt0"] <= 0.10, "obs": p8["rates"]},
+        "panel9_dd_shared_epistasis_diff_links": {"passed": p9["rates"]["oracle"] >= 0.40 and p9["rates"]["unif"] <= 0.10 and p9["rates"]["dR2_ci_gt0"] <= 0.10, "obs": p9["rates"]},
+        "panel10_dd_lownoise_gain": {"passed": p10["rates"]["oracle"] >= 0.40 and p10["rates"]["unif"] <= 0.10 and p10["rates"]["dR2_ci_gt0"] <= 0.10, "obs": p10["rates"]},
+        "panel11_dd_heavy_tail": {"passed": p11["rates"]["oracle"] >= 0.60 and p11["rates"]["unif"] <= 0.10 and p11["rates"]["dR2_ci_gt0"] <= 0.10, "obs": p11["rates"]},
+        "panel12_dd_planted_power": {"passed": p12["rates"]["unif_smooth"] >= 0.80 and p12["rates"]["unif_lock"] >= 0.80 and p12["rates"]["unif_offtarget"] <= 0.12 and p12["rates"]["dR2_ci_gt0"] >= 0.80, "obs": p12["rates"]},
+    }
+    return checks
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--reps", type=int, default=25)
+    parser.add_argument("--dd-reps", type=int, default=100)
     parser.add_argument("--n-boot", type=int, default=300)
     parser.add_argument("--fast", action="store_true")
     args = parser.parse_args()
     if args.fast:
-        args.reps = 10
-        args.n_boot = 250
+        args.reps = 4
+        args.dd_reps = 4
+        args.n_boot = 150
 
     t_all = time.time()
+    inv = run_invariance_checks()
     p1 = run_panel1_single_arm_mix2_null(args.reps, args.n_boot)
     p2 = run_panel2_varpi_dd_null(args.reps, args.n_boot)
-    p3 = run_panel3_berkson_ba_collider(args.reps, args.n_boot)
+    p3 = run_panel3_berkson_ba_collider(args.dd_reps, min(args.n_boot, 250))
     p4 = run_panel4_ms_flyability_null(args.reps, args.n_boot)
-    p5 = run_panel5_continuous_sigmoid_null(args.reps, args.n_boot)
-    p6 = run_panel6_power_and_gate4(args.reps, args.n_boot)
+    p5 = run_panel5_continuous_sigmoid_null(args.dd_reps, min(args.n_boot, 250))
+    p6 = run_panel6_power_and_gate4(max(args.reps, min(50, args.dd_reps // 2)), args.n_boot)
     p7 = run_panel7_causal_dd_power(args.reps, args.n_boot)
+    dd_boot = min(args.n_boot, 200)
+    p8 = run_panel8_dd_diff_links_additive(args.dd_reps, dd_boot)
+    p9 = run_panel9_dd_diff_links_shared_epistasis(args.dd_reps, dd_boot)
+    p10 = run_panel10_dd_lownoise_gain_replicate(args.dd_reps, dd_boot)
+    p11 = run_panel11_dd_heavy_tail(args.dd_reps, dd_boot)
+    p12 = run_panel12_dd_planted_power(max(args.reps, min(50, args.dd_reps // 2)), dd_boot)
 
-    cfg = {"reps": args.reps, "n_boot": args.n_boot, "fast": args.fast, "alpha": 0.05}
+    gate_checks = _evaluate_gate_checks(inv, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12)
+    all_pass = all(v["passed"] for v in gate_checks.values())
+
+    cfg = {"reps": args.reps, "dd_reps": args.dd_reps, "n_boot": args.n_boot, "fast": args.fast, "alpha": 0.05}
     payload = {
         "metadata": get_run_metadata("pepbind_v01_gate.py", cfg),
         "config": cfg,
         "elapsed_sec": round(time.time() - t_all, 2),
+        "all_gates_passed": all_pass,
+        "gate_checks": gate_checks,
+        "invariance_checks": inv,
         "panel1_mix2_null": p1,
         "panel2_varpi_dd_null": p2,
         "panel3_berkson_collider": p3,
@@ -663,10 +983,19 @@ def main() -> None:
         "panel5_continuous_sim_null": p5,
         "panel6_power_gate4": p6,
         "panel7_dd_power": p7,
+        "panel8_dd_diff_links_additive": p8,
+        "panel9_dd_diff_links_shared_epistasis": p9,
+        "panel10_dd_lownoise_gain": p10,
+        "panel11_dd_heavy_tail": p11,
+        "panel12_dd_planted_power": p12,
     }
     out_path = RESULTS_DIR / "v01_pepbind_gate.json"
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(f"\n[DONE] Saved -> {out_path} in {payload['elapsed_sec']:.1f}s", flush=True)
+    print(f"\n[DONE] Saved -> {out_path} in {payload['elapsed_sec']:.1f}s | ALL_GATES_PASSED={all_pass}", flush=True)
+    if not all_pass:
+        failed = [k for k, v in gate_checks.items() if not v["passed"]]
+        print(f"[GATE FAILED] {failed}", file=sys.stderr, flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

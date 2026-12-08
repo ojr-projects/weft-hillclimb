@@ -33,6 +33,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "3")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "3")
 os.environ.setdefault("MKL_NUM_THREADS", "3")
 
+import hashlib
 import subprocess
 import sys
 from itertools import combinations
@@ -104,9 +105,19 @@ def rate_with_ci(k: int, n: int, alpha: float = 0.05) -> Dict:
     return {"k": int(k), "n": int(n), "rate": round(float(k) / max(int(n), 1), 4), "ci95": [lo, hi]}
 
 
+def _file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def get_run_metadata(script_name: str, extra_config: Optional[Dict] = None) -> Dict:
-    """Return git commit SHA, Python/library versions, and explicit config for provenance."""
+    """Return git commit SHA, script SHA256 digests, versions, and config for provenance."""
     repo_root = Path(__file__).resolve().parents[4]
+    core_path = Path(__file__).resolve()
+    script_path = core_path.parent / script_name
     try:
         sha = subprocess.check_output(
             ["git", "-C", str(repo_root), "rev-parse", "--short", "HEAD"],
@@ -126,6 +137,8 @@ def get_run_metadata(script_name: str, extra_config: Optional[Dict] = None) -> D
         "script": script_name,
         "git_sha": sha,
         "scripts_dirty": dirty,
+        "core_sha256": _file_sha256(core_path),
+        "script_sha256": _file_sha256(script_path) if script_path.exists() else None,
         "python_version": sys.version.split()[0],
         "numpy_version": np.__version__,
         "scipy_version": scipy.__version__,
@@ -1273,7 +1286,7 @@ def fit_monotone_sim(
     y: np.ndarray,
     n_knots: int = 22,
     max_iter: int = 18,
-    ridge_init: float = 5.0,
+    ridge_init: float = 8.0,
     cluster_ids: Optional[np.ndarray] = None,
 ) -> Dict:
     """Fit nested-linear + internal cluster-holdout regularized monotone SIM y = g(Z @ beta) + eps."""
@@ -1306,8 +1319,9 @@ def fit_monotone_sim(
 
         best_mse = np.inf
         best_spec: Tuple = ("spline", 8.0, 1e-2, 0)
+        lin_base = max(float(ridge_init), 1e-2)
 
-        for lam_lin in (8.0, 40.0):
+        for lam_lin in (lin_base, 5.0 * lin_base):
             b_l, mp_l, c0_l, c1_l, _, _ = _fit_linear_monotone_ridge(Zi_tr, yi_tr, lam_lin)
             pred_va = c0_l + c1_l * ((Zi_va @ b_l) - mp_l)
             mse_l = float(np.mean((yi_va - pred_va) ** 2))
@@ -1315,7 +1329,7 @@ def fit_monotone_sim(
                 best_mse = mse_l
                 best_spec = ("linear", lam_lin, 0.0, 0)
 
-        for lam_b, sp_r in ((0.5, 1e-4), (8.0, 1e-2), (40.0, 5e-2)):
+        for lam_b, sp_r in ((0.0, 0.0), (0.5, 1e-4), (8.0, 1e-2), (40.0, 5e-2)):
             _, _, _, _, _, _, _, _, bit, bval = _fit_sim_path(
                 Zi_tr, yi_tr, n_knots, max_iter, lam_b, sp_r, Zva=Zi_va, yva=yi_va
             )
@@ -2594,12 +2608,13 @@ def eval_continuous_sim_cv(
     y: np.ndarray,
     cluster_ids: Optional[np.ndarray] = None,
     n_folds: int = 5,
-    l2_grid: Tuple[float, ...] = (30.0, 150.0, 600.0, 2500.0, 10000.0, 50000.0),
+    l2_grid: Tuple[float, ...] = (30.0, 150.0, 600.0, 2500.0, 10000.0, 50000.0, 250000.0, 1e9),
     n_boot_ci: int = 500,
     seed: int = 0,
     Z_extra: Optional[np.ndarray] = None,
     sim_n_knots: int = 20,
     sim_max_iter: int = 10,
+    ols_pair_l2_grid: Optional[Tuple[float, ...]] = None,
 ) -> Dict:
     """Cluster-disjoint K-fold CV R^2 comparing OLS vs Monotone-SIM and pairwise WEFT vs 361-Cell."""
     N, L = X.shape
@@ -2654,7 +2669,8 @@ def eval_continuous_sim_cv(
         S_tr, S_va = _build_pairwise_cell_train_val(X_tr, X_va, min_count=10)
 
         # 2. OLS_1D + OLS_Pairwise (ridge on OLS residuals)
-        p_op_va, _, _ = _fit_ridge_sparse_inner_cv(S_tr, y_tr - p_o1_tr, S_va, inner_fold, l2_grid)
+        op_grid = ols_pair_l2_grid if ols_pair_l2_grid is not None else (0.5, 2.0, 10.0, 50.0, 250.0, 1000.0, 5000.0, 25000.0, 1e9)
+        p_op_va, _, _ = _fit_ridge_sparse_inner_cv(S_tr, y_tr - p_o1_tr, S_va, inner_fold, op_grid)
         pred_ols_pair[va] = p_o1_va + p_op_va
 
         # 3. Monotone-SIM 1D
@@ -2715,7 +2731,117 @@ def eval_continuous_sim_cv(
         "dR2_unif_vs_sim1d": cluster_paired_boot_ci((e_s1 - e_un) / var_y, cid, n_boot=n_boot_ci, seed=seed + 23),
         "dR2_cell361_vs_sim1d": cluster_paired_boot_ci((e_s1 - e_c3) / var_y, cid, n_boot=n_boot_ci, seed=seed + 24),
         "dR2_unif_minus_cell361": cluster_paired_boot_ci((e_c3 - e_un) / var_y, cid, n_boot=n_boot_ci, seed=seed + 25),
+        "boot_diff_sim_vs_olspair": cluster_paired_boot_ci((e_op - e_s1) / var_y, cid, n_boot=n_boot_ci, seed=seed + 26),
+        "boot_diff_sim_vs_ols1d": cluster_paired_boot_ci((e_o1 - e_s1) / var_y, cid, n_boot=n_boot_ci, seed=seed + 27),
     }
+
+
+def _fit_apply_sym_qmap(
+    ya_tr: np.ndarray,
+    yb_tr: np.ndarray,
+    ya_ev: np.ndarray,
+    yb_ev: np.ndarray,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Fold-isolated symmetric quantile map onto shared average empirical marginal 0.5*(Q_a + Q_b)."""
+    sa = np.sort(ya_tr)
+    sb = np.sort(yb_tr)
+    q_avg = 0.5 * (sa + sb)
+
+    def _umap(s_arr: np.ndarray, q_arr: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        u, idx, cnt = np.unique(s_arr, return_index=True, return_counts=True)
+        return u, np.add.reduceat(q_arr, idx) / cnt
+
+    ua, qa = _umap(sa, q_avg)
+    ub, qb = _umap(sb, q_avg)
+    return (
+        np.interp(ya_tr, ua, qa),
+        np.interp(yb_tr, ub, qb),
+        np.interp(ya_ev, ua, qa),
+        np.interp(yb_ev, ub, qb),
+    )
+
+
+def _fit_shared_pair_sim(
+    Ztr: np.ndarray,
+    ya_t: np.ndarray,
+    yb_t: np.ndarray,
+    Zva: np.ndarray,
+    cid_loc_raw: np.ndarray,
+    n_knots: int,
+    max_iter: int,
+    ridge_init: float = 8.0,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Fit both paired arms using ONE jointly selected regularization spec on an internal holdout inside tr."""
+    N, P = Ztr.shape
+    N_va = Zva.shape[0]
+    if P == 0:
+        ma, mb = float(ya_t.mean()), float(yb_t.mean())
+        return (
+            np.zeros(N_va, dtype=np.float64),
+            np.full(N_va, ma, dtype=np.float64),
+            np.zeros(N_va, dtype=np.float64),
+            np.full(N, ma, dtype=np.float64),
+            np.zeros(N_va, dtype=np.float64),
+            np.full(N_va, mb, dtype=np.float64),
+            np.zeros(N_va, dtype=np.float64),
+            np.full(N, mb, dtype=np.float64),
+        )
+
+    cid_loc, C_loc = _cluster_indices(cid_loc_raw, N)
+    if C_loc >= 5:
+        in_f = _make_cluster_folds(cid_loc, C_loc, 5, seed=777)
+        iva_i = in_f == 0
+    else:
+        iva_i = (np.arange(N) % 5) == 0
+    itr_i = ~iva_i
+    mu_i = Ztr[itr_i].mean(axis=0, keepdims=True)
+    Zi_tr, Zi_va = Ztr[itr_i] - mu_i, Ztr[iva_i] - mu_i
+    va_v = max(float(np.var(ya_t[iva_i])), 1e-8)
+    vb_v = max(float(np.var(yb_t[iva_i])), 1e-8)
+
+    best_sc = np.inf
+    best_spec: Tuple = ("spline", 8.0, 1e-2, 0)
+    lin_base = max(float(ridge_init), 1e-2)
+    for lam_lin in (lin_base, 5.0 * lin_base):
+        ba_l, mpa_l, c0a_l, c1a_l, _, _ = _fit_linear_monotone_ridge(Zi_tr, ya_t[itr_i], lam_lin)
+        bb_l, mpb_l, c0b_l, c1b_l, _, _ = _fit_linear_monotone_ridge(Zi_tr, yb_t[itr_i], lam_lin)
+        msea = float(np.mean((ya_t[iva_i] - (c0a_l + c1a_l * ((Zi_va @ ba_l) - mpa_l))) ** 2))
+        mseb = float(np.mean((yb_t[iva_i] - (c0b_l + c1b_l * ((Zi_va @ bb_l) - mpb_l))) ** 2))
+        sc = msea / va_v + mseb / vb_v
+        if sc < best_sc:
+            best_sc = sc
+            best_spec = ("linear", lam_lin, 0.0, 0)
+
+    for lam_b, sp_r in ((0.0, 0.0), (0.5, 1e-4), (8.0, 1e-2), (40.0, 5e-2)):
+        _, _, _, _, _, _, _, _, bita, msea = _fit_sim_path(Zi_tr, ya_t[itr_i], n_knots, max_iter, lam_b, sp_r, Zi_va, ya_t[iva_i])
+        _, _, _, _, _, _, _, _, bitb, mseb = _fit_sim_path(Zi_tr, yb_t[itr_i], n_knots, max_iter, lam_b, sp_r, Zi_va, yb_t[iva_i])
+        sc = msea / va_v + mseb / vb_v
+        if sc < best_sc:
+            best_sc = sc
+            best_spec = ("spline", lam_b, sp_r, int(round(0.5 * (bita + bitb))))
+
+    if best_spec[0] == "linear":
+        ba, mpa, c0a, c1a, _, yha_tr = _fit_linear_monotone_ridge(Ztr, ya_t, best_spec[1])
+        bb, mpb, c0b, c1b, _, yhb_tr = _fit_linear_monotone_ridge(Ztr, yb_t, best_spec[1])
+        pa = Zva @ ba - mpa
+        yha = c0a + c1a * pa
+        da = np.full(N_va, c1a, dtype=np.float64)
+        pb = Zva @ bb - mpb
+        yhb = c0b + c1b * pb
+        db = np.full(N_va, c1b, dtype=np.float64)
+    else:
+        _, lam_b, sp_r, bit = best_spec
+        ba, mpa, kna, c0a, cfa, _, yha_tr, _, _, _ = _fit_sim_path(Ztr, ya_t, n_knots, bit, lam_b, sp_r)
+        bb, mpb, knb, c0b, cfb, _, yhb_tr, _, _, _ = _fit_sim_path(Ztr, yb_t, n_knots, bit, lam_b, sp_r)
+        pa = Zva @ ba - mpa
+        Ia, Ma = eval_ispline_basis(np.clip(pa, kna[0], kna[-1]), kna)
+        yha = c0a + Ia @ cfa
+        da = Ma @ cfa
+        pb = Zva @ bb - mpb
+        Ib, Mb = eval_ispline_basis(np.clip(pb, knb[0], knb[-1]), knb)
+        yhb = c0b + Ib @ cfb
+        db = Mb @ cfb
+    return pa, yha, da, yha_tr, pb, yhb, db, yhb_tr
 
 
 def scan_continuous_paired_dd(
@@ -2723,7 +2849,7 @@ def scan_continuous_paired_dd(
     y_a: np.ndarray,
     y_b: np.ndarray,
     cluster_ids: Optional[np.ndarray] = None,
-    scale_mode: str = "raw",
+    scale_mode: str = "sym_qmap",
     n_folds: int = 5,
     n_boot: int = 500,
     min_cell_clusters: int = 12,
@@ -2734,8 +2860,8 @@ def scan_continuous_paired_dd(
     return_frame: bool = False,
 ) -> Dict:
     """Matched-pool continuous differential interaction (`dd`) between y_a and y_b on identical peptides."""
-    if scale_mode not in {"raw", "zscore", "signal_sd"}:
-        raise ValueError(f"Unsupported scale_mode={scale_mode!r}; expected 'raw', 'zscore', or 'signal_sd'")
+    if scale_mode not in {"sym_qmap", "raw", "zscore", "signal_sd"}:
+        raise ValueError(f"Unsupported scale_mode={scale_mode!r}; expected 'sym_qmap', 'raw', 'zscore', or 'signal_sd'")
     N, L = X.shape
     y_a = np.asarray(y_a, dtype=np.float64)
     y_b = np.asarray(y_b, dtype=np.float64)
@@ -2770,31 +2896,33 @@ def scan_continuous_paired_dd(
             sd_e = np.where(Z_ext[tr].std(axis=0, keepdims=True) > 1e-8, Z_ext[tr].std(axis=0, keepdims=True), 1.0)
             Ztr = np.hstack([Ztr, (Z_ext[tr] - mu_e) / sd_e])
             Zva = np.hstack([Zva, (Z_ext[va] - mu_e) / sd_e])
-        if scale_mode == "signal_sd":
-            ma = fit_monotone_sim(Ztr, y_a[tr], n_knots=sim_n_knots, max_iter=sim_max_iter, ridge_init=8.0, cluster_ids=cid[tr])
-            mb = fit_monotone_sim(Ztr, y_b[tr], n_knots=sim_n_knots, max_iter=sim_max_iter, ridge_init=8.0, cluster_ids=cid[tr])
-            _, yha_tr, _, _ = predict_monotone_sim(ma, Ztr)
-            _, yhb_tr, _, _ = predict_monotone_sim(mb, Ztr)
+
+        if scale_mode == "sym_qmap":
+            ya_t, yb_t, ya_v, yb_v = _fit_apply_sym_qmap(y_a[tr], y_b[tr], y_a[va], y_b[va])
+            pa, yha, da, _, pb, yhb, db, _ = _fit_shared_pair_sim(
+                Ztr, ya_t, yb_t, Zva, cid[tr], sim_n_knots, sim_max_iter, 8.0
+            )
+            phi_a_oof[va], der_a_oof[va] = pa, da
+            phi_b_oof[va], der_b_oof[va] = pb, db
+            d_oof[va] = (ya_v - yha) - (yb_v - yhb)
+        elif scale_mode == "signal_sd":
+            pa, yha, da, yha_tr, pb, yhb, db, yhb_tr = _fit_shared_pair_sim(
+                Ztr, y_a[tr], y_b[tr], Zva, cid[tr], sim_n_knots, sim_max_iter, 8.0
+            )
             sa = max(float(np.std(yha_tr)), 0.1 * float(np.std(y_a[tr])), 1e-6)
             sb = max(float(np.std(yhb_tr)), 0.1 * float(np.std(y_b[tr])), 1e-6)
-            pa, yha, da, _ = predict_monotone_sim(ma, Zva)
-            pb, yhb, db, _ = predict_monotone_sim(mb, Zva)
             phi_a_oof[va], der_a_oof[va] = pa, da / sa
             phi_b_oof[va], der_b_oof[va] = pb, db / sb
             d_oof[va] = (y_a[va] - yha) / sa - (y_b[va] - yhb) / sb
         else:
             sa = 1.0 if scale_mode == "raw" else max(float(np.std(y_a[tr])), 1e-6)
             sb = 1.0 if scale_mode == "raw" else max(float(np.std(y_b[tr])), 1e-6)
-            ya_s_tr, ya_s_va = y_a[tr] / sa, y_a[va] / sa
-            yb_s_tr, yb_s_va = y_b[tr] / sb, y_b[va] / sb
-
-            ma = fit_monotone_sim(Ztr, ya_s_tr, n_knots=sim_n_knots, max_iter=sim_max_iter, ridge_init=8.0, cluster_ids=cid[tr])
-            mb = fit_monotone_sim(Ztr, yb_s_tr, n_knots=sim_n_knots, max_iter=sim_max_iter, ridge_init=8.0, cluster_ids=cid[tr])
-            pa, yha, da, _ = predict_monotone_sim(ma, Zva)
-            pb, yhb, db, _ = predict_monotone_sim(mb, Zva)
+            pa, yha, da, _, pb, yhb, db, _ = _fit_shared_pair_sim(
+                Ztr, y_a[tr] / sa, y_b[tr] / sb, Zva, cid[tr], sim_n_knots, sim_max_iter, 8.0
+            )
             phi_a_oof[va], der_a_oof[va] = pa, da
             phi_b_oof[va], der_b_oof[va] = pb, db
-            d_oof[va] = (ya_s_va - yha) - (yb_s_va - yhb)
+            d_oof[va] = (y_a[va] / sa - yha) - (y_b[va] / sb - yhb)
 
     # Combined Neyman-orthogonal frame with inverse-variance weights on paired contrast residual
     r2_d = d_oof * d_oof
@@ -2818,6 +2946,7 @@ def scan_continuous_paired_dd(
     u_blocks = [
         np.ones(N),
         fold_d,
+        Zc,
         da_cap[:, None] * Zc,
         db_cap[:, None] * Zc,
         eval_hinge_basis(phi_a_oof, make_quantile_knots(phi_a_oof, max(18, sim_n_knots))),
@@ -2845,7 +2974,7 @@ def scan_continuous_paired_dd(
     )
 
     # Also compute strictly fold-isolated held-out cluster-CV R^2 predicting d_oof[va]
-    l2_grid = (30.0, 150.0, 600.0, 2500.0, 10000.0, 50000.0)
+    l2_grid = (30.0, 150.0, 600.0, 2500.0, 10000.0, 50000.0, 250000.0, 1e9)
     pred_vh = np.zeros(N, dtype=np.float64)
     pred_un = np.zeros(N, dtype=np.float64)
     pred_c3 = np.zeros(N, dtype=np.float64)
@@ -2870,23 +2999,25 @@ def scan_continuous_paired_dd(
                 sd_ei = np.where(Z_ext_tr[itr].std(axis=0, keepdims=True) > 1e-8, Z_ext_tr[itr].std(axis=0, keepdims=True), 1.0)
                 Z_in_tr = np.hstack([Z_in_tr, (Z_ext_tr[itr] - mu_ei) / sd_ei])
                 Z_in_va = np.hstack([Z_in_va, (Z_ext_tr[iva] - mu_ei) / sd_ei])
-            if scale_mode == "signal_sd":
-                ma_in = fit_monotone_sim(Z_in_tr, ya_tr[itr], n_knots=sim_n_knots, max_iter=sim_max_iter, ridge_init=8.0, cluster_ids=cid_tr[itr])
-                mb_in = fit_monotone_sim(Z_in_tr, yb_tr[itr], n_knots=sim_n_knots, max_iter=sim_max_iter, ridge_init=8.0, cluster_ids=cid_tr[itr])
-                _, yha_itr, _, _ = predict_monotone_sim(ma_in, Z_in_tr)
-                _, yhb_itr, _, _ = predict_monotone_sim(mb_in, Z_in_tr)
+            if scale_mode == "sym_qmap":
+                yat_i, ybt_i, yav_i, ybv_i = _fit_apply_sym_qmap(ya_tr[itr], yb_tr[itr], ya_tr[iva], yb_tr[iva])
+                _, yha_in, _, _, _, yhb_in, _, _ = _fit_shared_pair_sim(
+                    Z_in_tr, yat_i, ybt_i, Z_in_va, cid_tr[itr], sim_n_knots, sim_max_iter, 8.0
+                )
+                r_tr[iva] = (yav_i - yha_in) - (ybv_i - yhb_in)
+            elif scale_mode == "signal_sd":
+                _, yha_in, _, yha_itr, _, yhb_in, _, yhb_itr = _fit_shared_pair_sim(
+                    Z_in_tr, ya_tr[itr], yb_tr[itr], Z_in_va, cid_tr[itr], sim_n_knots, sim_max_iter, 8.0
+                )
                 sa_in = max(float(np.std(yha_itr)), 0.1 * float(np.std(ya_tr[itr])), 1e-6)
                 sb_in = max(float(np.std(yhb_itr)), 0.1 * float(np.std(yb_tr[itr])), 1e-6)
-                _, yha_in, _, _ = predict_monotone_sim(ma_in, Z_in_va)
-                _, yhb_in, _, _ = predict_monotone_sim(mb_in, Z_in_va)
                 r_tr[iva] = (ya_tr[iva] - yha_in) / sa_in - (yb_tr[iva] - yhb_in) / sb_in
             else:
                 sa_in = 1.0 if scale_mode == "raw" else max(float(np.std(ya_tr[itr])), 1e-6)
                 sb_in = 1.0 if scale_mode == "raw" else max(float(np.std(yb_tr[itr])), 1e-6)
-                ma_in = fit_monotone_sim(Z_in_tr, ya_tr[itr] / sa_in, n_knots=sim_n_knots, max_iter=sim_max_iter, ridge_init=8.0, cluster_ids=cid_tr[itr])
-                mb_in = fit_monotone_sim(Z_in_tr, yb_tr[itr] / sb_in, n_knots=sim_n_knots, max_iter=sim_max_iter, ridge_init=8.0, cluster_ids=cid_tr[itr])
-                _, yha_in, _, _ = predict_monotone_sim(ma_in, Z_in_va)
-                _, yhb_in, _, _ = predict_monotone_sim(mb_in, Z_in_va)
+                _, yha_in, _, _, _, yhb_in, _, _ = _fit_shared_pair_sim(
+                    Z_in_tr, ya_tr[itr] / sa_in, yb_tr[itr] / sb_in, Z_in_va, cid_tr[itr], sim_n_knots, sim_max_iter, 8.0
+                )
                 r_tr[iva] = (ya_tr[iva] / sa_in - yha_in) - (yb_tr[iva] / sb_in - yhb_in)
 
         pred_0[va] = float(r_tr.mean())
