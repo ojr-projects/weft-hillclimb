@@ -3914,3 +3914,97 @@ The largest null is about 30 times smaller than the real contrast. The hard-ceil
 **Scope drift:** none. No model auditing, nucleosome phasing or CRISPR data.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 11 (`11_weft_polbar`) — `AUDIT 3` (`VAULT_FINAL`: `nonPCAWG` + `1000G chr20`) — 2026-12-08 — Verdict: **`VAULT_FINAL` replication VERIFIED (`H1a` 6/7, `H1b` 3/3, `H1c` 5/5, `H2` 4/4, `H4` 5/5 under the locked pre-registration). The confirmatory record is closed; Track 11 may graduate to Mode C once `T11-S30` is fixed.**
+
+Audited: handoff `docs/audit/HANDOFF_11_WEFT_POLBAR_AUDIT_3.md` at `d71a732`; raw artifacts at `VAULT_RAW_COMMIT` `a54130e04f2da7690419e3100d093be7006e2495`; runner `ffabeea6…`; pre-registration `2fe0688c…`.
+
+### Summary
+
+The run was a single run of the locked code, the committed outputs are the ones that run wrote, and every pass/fail flag follows from the pre-registered rules. The result is stronger than I expected at the pre-unseal check: all three `H1b` cohorts cleared the `M ≥ 7`, `K_eff ≥ 3.0` floor by a wide margin, so the floor-power problem in E28 did not arise.
+
+Three things need correcting or bounding, none of which changes an outcome:
+
+1. **Two SHA256 digests in the handoff are wrong after the first 8 characters** (results JSON and stdout log). The files themselves are intact. → `T11-S30`.
+2. **Several numbers in the handoff come from no committed script** (build line counts, donor-stem audit, cohort overlap). I reproduced the ones that matter. → `T11-S31`.
+3. **`H1b` 3/3 is two independent signals, not three**, each drawn largely from one study, and `SBS2` is the weakest. → `T11-S32`.
+
+### Prior steers (`T11-S26`–`T11-S29`)
+
+| Steer | Tag | Status | Evidence |
+|---|---|---|---|
+| `T11-S26` | WORDING | **Resolved** | Handoff §3.2, Entry 014, `STATUS.md` and `AUDIT_STATE.md` quote E28 verbatim (checked row by row against my table), give the locked-rule `PCAWG` results (2/3 `DEV`, 1/3 `VAL_DEV`) beside the vault result, and put `K` next to `K_80`. No unfloored power figure appears in any new document. |
+| `T11-S27` | WORDING | **Resolved** | "0/32" is not quoted. E29 is quoted correctly. The handoff states that `tx_ok` is not anti-mixture evidence and that the runtime oracle's 0/16 tallies are not false-pass rates. `SBS2`/`SBS13` overlap is quantified. |
+| `T11-S28` | WORDING | **Resolved** | Digest file carries interpreter and versions, lists the 14 files I named and no vault file; all 14 still match disk. Timeline in E30. Raw outputs committed 27 s after the run ended, before the notebook entry. |
+| `T11-S29` | WORDING | **Resolved, with residue** | Every required `H1b` field, QC count, the emulated-strata caveat and the cluster-unit statement are present and match the JSON. Residue: one transcription error and the unscripted numbers → `T11-S30`, `T11-S31`. |
+
+No steer carries a `[WAIVED — O.J.R.]` tag.
+
+### Auditor evidence (E30–E34)
+
+- **E30 — one run, on the locked code, after the GO.**
+  - Pre-unseal GO committed 11:47:42 UTC (`5173532`); digest file written 12:35:33; result JSON and stdout log both last modified 13:07:04.95; raw commit `a54130e` at 13:07:31.
+  - 13:07:04.95 minus the logged 1188.4 s is 12:47:16.55. The access time of `WGS_Other.20180413.simple.gz` is now 12:47:16.550, and the two `nonPCAWG` CSVs and the `chr20` VCF are within 0.15 s of it. At the pre-unseal check I recorded these access times as 5 and 4 December. The filesystem is `relatime`, so the first read after that check is the one stamped. It coincides with the start of the committed run; there was no earlier read today.
+  - `git log` shows one addition of the three result files and no later change. The runner and pre-registration are unchanged since `55c0459`. Runtime SHA256s inside the JSON match the handoff table.
+- **E31 — the JSON supports every reported outcome.**
+  - 0 non-finite values. I re-derived the `H1a` pass flags from fold counts and signs (7/7 agree, including the `SBS40 C>A` fail at 3/5 folds on both the CV and the frozen-transfer test).
+  - Every number in handoff §3.1–§3.6 was compared with the JSON. One mismatch: `SBS17b_CTT>G__p23__p70` top-cluster share is **0.1143** in the JSON, 0.0951 in the handoff.
+  - Handoff digests: the result JSON on disk and at `a54130e` is `787b84c4249db280ba7061999dca4939b3c88e63ca6fec9c82b5de1bc77689b7`; the handoff prints `787b84c4514e0aa6…`. The stdout log is `10b0131786c310db15a500c85428fb9efa5e9022b0dc01c198314dd8429eec92`; the handoff prints `10b01317aa7b703d…`. Both agree for 8 characters and then diverge, so the tails were not produced by a command. The digest-file hash `c3e5dfbf…` is correct.
+- **E32 — sample funnel and cohort membership, recomputed from the exposure table alone** (the runner's own exclusion functions and posterior formula; no mutation file read).
+  - 1,865 rows → 149 `PCAWG` overlap, 13 low accuracy, 114 artifact → 1,589 clean, all names unique. Exact agreement.
+  - Samples able to contribute a `P ≥ 0.95` channel: `SBS17b` 33, `SBS13` 58, `SBS2` 26, `SBS7a` 112. The run's matched counts are 32, 57, 25, 111, one fewer each.
+  - All 26 `SBS2` samples are among the 58 `SBS13` samples. `SBS17b` shares one sample with `SBS13` (`pfg144T`) and none with `SBS2` or `SBS7a`. This confirms the handoff's overlap statement up to the one sample per cohort that drops out after the mutation file is read.
+  - The builder's stem heuristic gives the same 15 pairs. I read all four cohorts' sample names; I see no same-donor pair in any of them.
+- **E33 — the `PCAWG` exclusion holds under looser matching.** The runner's prefix rule skips `PCAWG` donor IDs shorter than 7 characters, and the vault cohorts use ID families that `PCAWG` also uses (`PD…`, `MELA_…`, `LP600…`, `SS600…`). I reduced every retained `nonPCAWG` name and every value in the `PCAWG` sample sheet to a stem (`PD<digits>`, `MELA<number>`, otherwise alphanumerics only) and intersected: **0 retained samples match.** The 149 excluded are mostly prostate, CLL, kidney, liver and medulloblastoma.
+- **E34 — what the `H1b` cohorts are.**
+
+| Arm | Samples (potential) | Composition | Observed `R_proj` [CI] | Mixture: expected / largest of 32 draws |
+|---|---|---|---|---|
+| `SBS17b T>G p23` | 33 | 20 stomach (`pfg…T`, one study), 9 oesophagus, 2 breast, 2 pancreas | 1.047 [1.021, 1.077] | 0.683 / 0.771 |
+| `SBS13 C>G p23` | 58 | 52 breast (51 `PD…a`, one series), 6 other | 1.040 [1.008, 1.091] | 0.730 / 0.864 |
+| `SBS2 C>T p23` | 26 | subset of the `SBS13` row (22 breast) | 0.958 [0.834, 1.045] | 0.651 / 0.843 |
+| `SBS7a C>T m32` (diagnostic) | 112 | 111 melanoma | 1.057 [0.859, 1.251] | 0.287 / 0.312 |
+
+  - In every arm the observed point estimate is above all 32 synthetic mixture draws at that arm's own geometry.
+  - For `SBS2` the observed lower CI bound (0.834) is below the largest mixture draw (0.843). The locked rule compares the bound with the mixture *expectation* (0.651), so the arm passes as registered, but its separation from the mixture's sampling tail is the thinnest of the three.
+  - `SBS40 C>A p23` failed with `K` = 203 against `K_80` = 100 and `N` = 45,222 against `N_80` ≈ 32,300. By the builder's own certificate it was adequately powered, so this is a non-replication, not an under-powered arm.
+
+### Steers
+
+**[T11-S30] [BLOCKING — for any downstream citation of the handoff as the provenance record] — Correct the two digests and the one transcribed value.**
+- Replace the result-JSON and stdout-log digests in handoff §1 with the `sha256sum` output (values in E31). Paste them from the command; do not retype.
+- Correct `SBS17b_CTT>G__p23__p70` top share to 0.1143 in handoff §3.3.
+- The artifacts need no change and must not be touched.
+
+**[T11-S31] [WORDING] — Numbers without a committed script are post-hoc and must be labelled or scripted.**
+- No committed script produces: the build line counts (286,190 / 24,128,128 / 1,298,379), the "170 inactive samples, notably due to `GRCh38`" attribution, the stem audit, the `SBS2 ⊂ SBS13` and `SBS17b` overlap counts, "31/32 non-APOBEC", or the `SBS40` stem pair.
+- For the funnel, stems and overlap, cite E32 as the auditor's or commit a read-only script. For the build counts and the `GRCh38` attribution, commit a script or drop them; I did not verify them, and a sample is also inactive when no channel reaches posterior 0.70, which has nothing to do with the build.
+- Any further analysis of `nonPCAWG` or `chr20` is exploratory from here on and is to be labelled so.
+
+**[T11-S32] [WORDING] — How the vault result may be stated.**
+- `H1b`: two independent signals. `SBS17b` (stomach and oesophagus) is the primary one. `SBS13` and `SBS2` are one APOBEC cohort that is 90% breast tumours from one series; `SBS2` is a subset of it with the thinnest margin (E34). Do not write "three arms replicate" without that sentence beside it.
+- Report cohort composition (E34). Each claim cohort is dominated by one study, so "replicates in an independent cohort" means one further study per signal, not a pan-cancer result.
+- The anti-mixture statement covers two synthetic families calibrated to each arm, contamination by labelled signatures, and purity strata that are emulated on `nonPCAWG`. Keep all three qualifiers.
+- `SBS40 C>A p23`: state it as a non-replication at adequate certified power (E34). The handoff says both "roughly half" and "~40%" of the `PCAWG` burden; the figures are 45% of `DEV` and 40% of `VAL_DEV`, and neither explains the failure given `N_80`.
+- `H4`: the `T>G p23` cell has transferred-`M3` below the mixture model (−10.81). `H4` is evidence for direction above `M2` on a third chromosome in the same individuals, and nothing more.
+- Independence of `nonPCAWG` from `PCAWG` is at the level of samples (E33). The signature definitions and per-sample exposures used for labelling were, as I recall, extracted jointly across both collections (inference from memory, not verified in this pass); if so, say that labels are not independent.
+
+### Scope
+
+**Read in full:** `HANDOFF_11_WEFT_POLBAR_AUDIT_3.md`; `vault_final_audit3_prerun_digests.txt`; `vault_final_audit3_stdout.log`; `vault_final_audit3_results.json` (every arm, pair and cell, printed by script); `VAULT_FINAL_PREREG.md`; `LAB_NOTEBOOK.md` Entry 014, the `STATUS.md` change and the `AUDIT_STATE.md` Track 11 row (as the `eece2ce` diff); my pre-unseal entry (E28, E29, `T11-S26`–`S29`).
+
+**Read in part:** `run_vault_final_audit3.py` L105–126 and L150–334 (re-read; read in full at the pre-unseal check, digest unchanged).
+
+**Vault files opened by me (after the run, read-only):** `nonPCAWG_WGS_sigProfiler_SBS_signatures_in_samples_2018_04_13.csv` and `sigProfiler_SBS_signatures_2019_05_22.csv` (E32, E33); the `PCAWG` sample sheet and split manifest through the runner's loader. `stat` only on `WGS_Other.20180413.simple.gz` and the `chr20` VCF.
+
+**Not read / not run:** `WGS_Other.20180413.simple.gz` and the `chr20` VCF contents; no rerun of the vault runner (one-shot; `H1a`/`H1b`/`H1c`/`H2`/`H4` values are therefore taken from the committed JSON, with the code path verified on `PCAWG` at the pre-unseal check, E25–E27); `verify_polbar_integrity.py`; internal review `ff339f7f`; the post-mutation-file membership of each cohort (E32 is the pre-filter superset); the build line counts.
+
+**Auditor scripts** (scratchpad, not committed): `expo_check.py`, `ov_check.py`.
+
+**Literature:** none verified. The joint-extraction remark in `T11-S32` is inference from memory.
+
+**Scope drift:** none. No model auditing, nucleosome phasing or CRISPR data.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
