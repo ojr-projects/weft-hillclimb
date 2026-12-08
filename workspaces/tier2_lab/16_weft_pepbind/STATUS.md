@@ -1,7 +1,7 @@
 # Track `16_weft_pepbind` (`WEFT-PepBind`) — Live Status
 
-- **Mode:** `SANDBOX — READY FOR AUDIT 1 FREEZE` (Stone's-Throw Polish + Cross-Modality Generalization Complete & Post-Review Verified)
-- **Version:** `v0.4` — [`v01_pepbind_gate.json`](results/v01_pepbind_gate.json), [`v04_qpisa_polish.json`](results/v04_qpisa_polish.json), [`v04_ptyrvar_dev.json`](results/v04_ptyrvar_dev.json).
+- **Mode:** **`CONFIRMATORY — AWAITING AUDIT 1`** (Builder-Submitted to Claude Fable via [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md); Frozen Candidate Commit `b2b0618`)
+- **Version:** `v0.4` (`DEV` Freeze Candidate) — [`v01_pepbind_gate.json`](results/v01_pepbind_gate.json), [`v04_qpisa_polish.json`](results/v04_qpisa_polish.json), [`v04_ptyrvar_dev.json`](results/v04_ptyrvar_dev.json).
 - **Vaults (`VAL_DEV` / `VAULT_FINAL`):** **SHA256-LOCKED & SEALED** in [`splits/SPLIT_PROTOCOL.md`](splits/SPLIT_PROTOCOL.md) and [`splits/split_hashes.json`](splits/split_hashes.json) (`qpisa_pxd042089`, `ptyrvar_kinases`, `ptyrvar_sh2`, `ptyrvar_tyrfree`, plus fast-killed Arm A cohorts). Mandatory first-line `row["split"] != "DEV"` parser guard + fail-closed SHA256 verification enforced in every script. `VAL_DEV` and `VAULT_FINAL` remain untouched.
 - **Last Internal Review:** Subagent `0843a110` (2026-12-07) — Audited `pepbind_core.py` (nested-linear + internal 80/20 cluster-holdout `fit_monotone_sim`, `predict_monotone_sim`, `scale_mode="signal_sd"` outer & inner fold isolation), `run_v04_qpisa_polish.py`, `build_v04_ptyrvar_splits.py`, `SPLIT_PROTOCOL.md`, `split_hashes.json`, and `run_v04_ptyrvar_dev.py`. **ZERO bugs found; zero re-runs needed.**
 
@@ -20,4 +20,4 @@
 
 3. **Fast-Killed Tracks (Unchanged):** Arm A-1 (`Sarkizova 2020`, 0/6 alleles) & Arm A-2 (`PXD046825 B44`, 0 hits) remain `FAST-KILLED`.
 
-- **Next Action:** Track `16_weft_pepbind` is ready for O.J.R. sign-off to freeze commit and submit [`HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md) to Claude Fable for `AUDIT 1` (`DEV` verification; `VAL_DEV` and `VAULT_FINAL` remain sealed).
+- **Next Action:** Awaiting **Claude Fable `AUDIT 1` (`DEV` Freeze Verification)** on frozen commit `b2b0618` via [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md). `VAL_DEV` and `VAULT_FINAL` remain strictly sealed until `AUDIT 1` clears.

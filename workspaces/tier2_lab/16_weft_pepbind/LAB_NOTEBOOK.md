@@ -210,3 +210,13 @@
   - `SIM_1D` vs `OLS_1D` / `OLS+Pair`: `c-Src` `0.4814` (`0.4141` -> `Unif 0.4890`, `dR2_u=+0.00766 [0.00359, 0.01208]`), `Fyn` `0.4493` (`0.3814` -> `0.4544`, `+0.00506`), `Hck` `0.5507` (`0.4203`, `n_sig_u=2`: `P-5:P+1`, `P-5:P+3`), `c-Abl` `0.3281` (`0.2730` -> `0.3363`, `+0.00819`), `AncSZ` `0.5011` (`0.5034`, null `dR2=+0.00038`), `FGFR1` `0.3474` (`0.3034`), `EPHB1` `0.3155` (`0.2998`).
   - Non-catalytic SH2 readers & antibody: `c-Src SH2` `SIM_1D=0.2606` (`0.2086`, `dR2_u=+0.01624 [0.00843, 0.02481]`), `Grb2 SH2` `0.1427` (`0.1284`, `dR2_u=+0.00932`), `SHP2-C SH2` null (`0.0762`, `dR2_u=-0.00015`), and `4G10` pan-pTyr antibody (`SIM_1D=0.2411` vs `OLS=0.2465`, `dR2_u=+0.01394 [0.00123, 0.02580]`, `n_sig_u=2`: `P-1:P+1` electrostatic `Charge(P-1) x Charge(P+1) z=-2.98`, `P+2:P+5`).
 - **Exp 4 (`Kinase vs Kinase` `dd`):** Close paralogues cleanly null (`c-Src vs Fyn` `-0.00156`; `FGFR1 vs FGFR3` `+0.00445`/`-0.00135`, `n_sig_u=0`); diverged clades show weaker rewiring (`c-Src vs c-Abl` `+0.00848`, `c-Src vs AncSZ` `+0.00965`, `c-Src vs FGFR1` `n_sig_u=1, min_p=0.01198` `P+2:P+3`, `raw` `+0.01294`).
+
+
+---
+
+## Entry 006 — `2026-12-08` (`AUDIT 1` Candidate Freeze & Handoff Submission)
+
+- **Governance Transition:** Flipped Track `16_weft_pepbind` in [`STATUS.md`](STATUS.md) from `SANDBOX` to **`CONFIRMATORY — AWAITING AUDIT 1`** (`AGENTS.md` §3.5).
+- **Frozen Candidate Commit:** `b2b0618c1f2791f3c16e7ffef75e246001cea919` (`origin/main`), covering `v0.4` scripts and regenerated JSON artifacts verified by clean-context internal reviewer `0843a110` (`ZERO` bugs found).
+- **Handoff Document:** [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md) — records exact SHA256 digests, full claims-to-artifact ledger (`7`-panel oracle gate, `qPISA` verbatim `pmin(y,0)` mirage, clean `no_enzyme`/replicate `signal_sd` nulls, `Hs_DPP4 vs Ce_DPF3` `8mer_ge10` rewiring & structural drivers, `pTyr-Var` cross-modality generalization, and honest fast-kills), honest disclosures, and pre-registered `VAL_DEV` replication hypotheses.
+- **Vault Seal:** `VAL_DEV` and `VAULT_FINAL` remain **strictly sealed** across all cohorts pending Claude Fable `AUDIT 1` clearance.
