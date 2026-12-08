@@ -13,7 +13,7 @@
 | Artifact | Role | SHA256 Digest |
 |---|---|---|
 | `splits/SPLIT_PROTOCOL.md` | Disjoint cycle-run `DEV` / `VAL_DEV` / `VAULT_FINAL` split protocol | `dd1178221ec19d16428039d5c33a29d581d00385ca8b054afd165ffaf61ee6c1` |
-| `splits/VAL_DEV_PREREG.md` | Pre-registered `H1`–`H4`, `CANONICAL_CONFIG`, scope limit, Failure Decision Map | `991e7bfbd36460b14d563c0fd7edfc1fe3726c2d6e9d5b1f92f64c5a3706ec60` *(verified in `LOCK_SHA256.txt`)* |
+| `splits/VAL_DEV_PREREG.md` | Pre-registered `H1`–`H4`, `CANONICAL_CONFIG`, scope limit, Failure Decision Map | `3cdfb5b1ab4061b7c9f6855157ffa02869a29842b62f387a872c4351c1e17d27` |
 | `splits/LOCK_SHA256.txt` | `shasum -a 256 -c` lock covering all 8 frozen files (`8/8 OK`) | `a8b4e2f61d849528d91c85d6b810faa87a8dd6f4649b6bc589a3b4ce2dea79fc` |
 | `scripts/vault_guard.py` | Default-deny `DEV` seal + `assert_val_dev_unlocked` + permanent `r170+`/`72Q`/`6804040`/`obs_flips_{predicted,actual}` block | `11db900b1f4ecbfb06474421a2509636c0babf6ed2963d4755e7b1cc31a3120d` |
 | `scripts/willow_io.py` | Zenodo `13273331` Range loader + `VAL_DEV` fetch/load API (`confirm_audit1_go=False` default) + file SHA256 logging | `1f953b8bbf395c8b5df90d2176a92be724778c6d5bed0ae34d3e675d230bcee6` |
