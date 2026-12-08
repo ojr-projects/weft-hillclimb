@@ -1,0 +1,1736 @@
+{
+  "verdict": "CONFIRMED \u2014 VAL_DEV PASSED (READY FOR AUDIT 2 -> AUDIT 3 VAULT_FINAL PRE-UNSEAL)",
+  "all_gated_confirmed": true,
+  "aa7_homology_sign_reversal": false,
+  "counts": {
+    "n_gated_rows": 32,
+    "primary_pass": 32,
+    "aa7mer_pass": 32,
+    "joint_both_pass": 32,
+    "lbfgs_success": 33,
+    "lbfgs_total": 33
+  },
+  "subset_counts": {
+    "n_train_orfs": 2806,
+    "n_eval_orfs_total": 1415,
+    "n_primary_multi_mapping_purged": 1330,
+    "n_aa7mer_sensitivity_ge_020_retained": 1310,
+    "n_dropped_aa7_ge_020_including_mm": 105,
+    "n_dropped_aa7_ge_010_including_mm": 139
+  },
+  "orf_counts": {
+    "total_nuclear_orfs": 6008,
+    "vault_final_skipped": 1465,
+    "val_dev_skipped": 0,
+    "dev_skipped": 0,
+    "DEV_valid_single_exon": 2806,
+    "VAL_DEV_valid_single_exon": 1415
+  },
+  "rows": [
+    {
+      "family": "P1",
+      "split": "pooled",
+      "metric": "v06_vs_O1",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+10049.55 [+9134.15, +11006.79]",
+          "pass": true,
+          "dLL": 10049.55,
+          "ci95": [
+            9134.15,
+            11006.79
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+9617.00 [+8750.75, +10541.39]",
+          "pass": true,
+          "dLL": 9617.0,
+          "ci95": [
+            8750.75,
+            10541.39
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+10546.70 [+9572.38, +11559.83]",
+          "pass": true,
+          "dLL": 10546.7,
+          "ci95": [
+            9572.38,
+            11559.83
+          ]
+        }
+      }
+    },
+    {
+      "family": "P1",
+      "split": "pooled",
+      "metric": "v06_vs_Dense21",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+1390.07 [+1222.87, +1564.07]",
+          "pass": true,
+          "dLL": 1390.07,
+          "ci95": [
+            1222.87,
+            1564.07
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+1320.40 [+1164.60, +1486.78]",
+          "pass": true,
+          "dLL": 1320.4,
+          "ci95": [
+            1164.6,
+            1486.78
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+1468.64 [+1304.70, +1655.19]",
+          "pass": true,
+          "dLL": 1468.64,
+          "ci95": [
+            1304.7,
+            1655.19
+          ]
+        }
+      }
+    },
+    {
+      "family": "P1",
+      "split": "pooled",
+      "metric": "v06_vs_Dense21_AdjSyn",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+1413.51 [+1234.54, +1606.56]",
+          "pass": true,
+          "dLL": 1413.51,
+          "ci95": [
+            1234.54,
+            1606.56
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+1341.92 [+1172.56, +1526.43]",
+          "pass": true,
+          "dLL": 1341.92,
+          "ci95": [
+            1172.56,
+            1526.43
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+1496.44 [+1322.44, +1696.75]",
+          "pass": true,
+          "dLL": 1496.44,
+          "ci95": [
+            1322.44,
+            1696.75
+          ]
+        }
+      }
+    },
+    {
+      "family": "P1",
+      "split": "pooled",
+      "metric": "v06_vs_DenseTriEPA15",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+345.39 [+259.05, +434.84]",
+          "pass": true,
+          "dLL": 345.39,
+          "ci95": [
+            259.05,
+            434.84
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+309.75 [+225.11, +396.32]",
+          "pass": true,
+          "dLL": 309.75,
+          "ci95": [
+            225.11,
+            396.32
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+373.05 [+284.62, +471.29]",
+          "pass": true,
+          "dLL": 373.05,
+          "ci95": [
+            284.62,
+            471.29
+          ]
+        }
+      }
+    },
+    {
+      "family": "P1",
+      "split": "pooled",
+      "metric": "v06_vs_v05_Full",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+811.98 [+668.03, +969.17]",
+          "pass": true,
+          "dLL": 811.98,
+          "ci95": [
+            668.03,
+            969.17
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+753.91 [+612.17, +902.60]",
+          "pass": true,
+          "dLL": 753.91,
+          "ci95": [
+            612.17,
+            902.6
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+866.24 [+721.30, +1040.65]",
+          "pass": true,
+          "dLL": 866.24,
+          "ci95": [
+            721.3,
+            1040.65
+          ]
+        }
+      }
+    },
+    {
+      "family": "P1",
+      "split": "pooled",
+      "metric": "v06_vs_GBDT",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+1906.21 [+1667.13, +2148.16]",
+          "pass": true,
+          "dLL": 1906.21,
+          "ci95": [
+            1667.13,
+            2148.16
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+1811.73 [+1578.05, +2054.42]",
+          "pass": true,
+          "dLL": 1811.73,
+          "ci95": [
+            1578.05,
+            2054.42
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+1943.56 [+1698.05, +2197.66]",
+          "pass": true,
+          "dLL": 1943.56,
+          "ci95": [
+            1698.05,
+            2197.66
+          ]
+        }
+      }
+    },
+    {
+      "family": "P1",
+      "split": "pooled",
+      "metric": "v06_vs_MLP_1seed",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+681.23 [+452.66, +911.14]",
+          "pass": true,
+          "dLL": 681.23,
+          "ci95": [
+            452.66,
+            911.14
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+650.65 [+438.65, +865.20]",
+          "pass": true,
+          "dLL": 650.65,
+          "ci95": [
+            438.65,
+            865.2
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+731.33 [+503.23, +961.22]",
+          "pass": true,
+          "dLL": 731.33,
+          "ci95": [
+            503.23,
+            961.22
+          ]
+        }
+      }
+    },
+    {
+      "family": "P1",
+      "split": "pooled",
+      "metric": "v06_vs_MLP_3seed",
+      "bar": "Reported benchmark only (T05-S23)",
+      "gated": false,
+      "gated_pass": null,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "-253.92 [-462.45, -52.39]",
+          "pass": true,
+          "dLL": -253.92,
+          "ci95": [
+            -462.45,
+            -52.39
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "-239.69 [-433.93, -52.83]",
+          "pass": true,
+          "dLL": -239.69,
+          "ci95": [
+            -433.93,
+            -52.83
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "-266.15 [-481.22, -63.20]",
+          "pass": true,
+          "dLL": -266.15,
+          "ci95": [
+            -481.22,
+            -63.2
+          ]
+        }
+      }
+    },
+    {
+      "family": "P1",
+      "split": "pooled",
+      "metric": "Harm128Tri2_vs_Tri2",
+      "bar": "Secondary ablation only",
+      "gated": false,
+      "gated_pass": null,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+30.86 [+15.81, +45.16]",
+          "pass": true,
+          "dLL": 30.86,
+          "ci95": [
+            15.81,
+            45.16
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+30.12 [+15.63, +45.17]",
+          "pass": true,
+          "dLL": 30.12,
+          "ci95": [
+            15.63,
+            45.17
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+31.85 [+17.54, +46.53]",
+          "pass": true,
+          "dLL": 31.85,
+          "ci95": [
+            17.54,
+            46.53
+          ]
+        }
+      }
+    },
+    {
+      "family": "P1",
+      "split": "pooled",
+      "metric": "Harm128Tri2_vs_Dense21",
+      "bar": "Secondary ablation only",
+      "gated": false,
+      "gated_pass": null,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+1420.93 [+1247.78, +1596.40]",
+          "pass": true,
+          "dLL": 1420.93,
+          "ci95": [
+            1247.78,
+            1596.4
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+1350.52 [+1190.01, +1519.36]",
+          "pass": true,
+          "dLL": 1350.52,
+          "ci95": [
+            1190.01,
+            1519.36
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+1500.48 [+1329.02, +1691.91]",
+          "pass": true,
+          "dLL": 1500.48,
+          "ci95": [
+            1329.02,
+            1691.91
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B1_to_B2",
+      "metric": "v06_vs_O1",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+5767.95 [+5132.26, +6430.98]",
+          "pass": true,
+          "dLL": 5767.95,
+          "ci95": [
+            5132.26,
+            6430.98
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+5490.64 [+4858.70, +6152.29]",
+          "pass": true,
+          "dLL": 5490.64,
+          "ci95": [
+            4858.7,
+            6152.29
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+6095.34 [+5418.88, +6804.32]",
+          "pass": true,
+          "dLL": 6095.34,
+          "ci95": [
+            5418.88,
+            6804.32
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B1_to_B2",
+      "metric": "v06_vs_Dense21",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+924.35 [+786.11, +1074.20]",
+          "pass": true,
+          "dLL": 924.35,
+          "ci95": [
+            786.11,
+            1074.2
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+875.77 [+742.74, +1022.85]",
+          "pass": true,
+          "dLL": 875.77,
+          "ci95": [
+            742.74,
+            1022.85
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+986.93 [+835.15, +1147.03]",
+          "pass": true,
+          "dLL": 986.93,
+          "ci95": [
+            835.15,
+            1147.03
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B1_to_B2",
+      "metric": "v06_vs_Dense21_AdjSyn",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+975.15 [+825.90, +1141.54]",
+          "pass": true,
+          "dLL": 975.15,
+          "ci95": [
+            825.9,
+            1141.54
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+925.18 [+781.81, +1089.42]",
+          "pass": true,
+          "dLL": 925.18,
+          "ci95": [
+            781.81,
+            1089.42
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+1041.92 [+881.04, +1224.02]",
+          "pass": true,
+          "dLL": 1041.92,
+          "ci95": [
+            881.04,
+            1224.02
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B1_to_B2",
+      "metric": "v06_vs_DenseTriEPA15",
+      "bar": "dLL > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+200.55 [+119.58, +286.63]",
+          "pass": true,
+          "dLL": 200.55,
+          "ci95": [
+            119.58,
+            286.63
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+182.53 [+106.73, +262.90]",
+          "pass": true,
+          "dLL": 182.53,
+          "ci95": [
+            106.73,
+            262.9
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+223.10 [+134.08, +314.67]",
+          "pass": true,
+          "dLL": 223.1,
+          "ci95": [
+            134.08,
+            314.67
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B1_to_B2",
+      "metric": "v06_vs_v05_Full",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+565.08 [+438.82, +690.55]",
+          "pass": true,
+          "dLL": 565.08,
+          "ci95": [
+            438.82,
+            690.55
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+521.07 [+403.75, +643.36]",
+          "pass": true,
+          "dLL": 521.07,
+          "ci95": [
+            403.75,
+            643.36
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+609.62 [+483.92, +740.17]",
+          "pass": true,
+          "dLL": 609.62,
+          "ci95": [
+            483.92,
+            740.17
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B1_to_B2",
+      "metric": "v06_vs_GBDT",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+1403.51 [+1174.60, +1646.99]",
+          "pass": true,
+          "dLL": 1403.51,
+          "ci95": [
+            1174.6,
+            1646.99
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+1355.22 [+1111.48, +1591.27]",
+          "pass": true,
+          "dLL": 1355.22,
+          "ci95": [
+            1111.48,
+            1591.27
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+1436.11 [+1192.14, +1682.40]",
+          "pass": true,
+          "dLL": 1436.11,
+          "ci95": [
+            1192.14,
+            1682.4
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B1_to_B2",
+      "metric": "v06_vs_MLP_1seed",
+      "bar": "Reported only (T05-S21)",
+      "gated": false,
+      "gated_pass": null,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+89.41 [-101.68, +288.46]",
+          "pass": true,
+          "dLL": 89.41,
+          "ci95": [
+            -101.68,
+            288.46
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+59.16 [-137.55, +253.09]",
+          "pass": true,
+          "dLL": 59.16,
+          "ci95": [
+            -137.55,
+            253.09
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+127.14 [-71.33, +324.91]",
+          "pass": true,
+          "dLL": 127.14,
+          "ci95": [
+            -71.33,
+            324.91
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B1_to_B2",
+      "metric": "v06_vs_MLP_3seed",
+      "bar": "Reported only (T05-S21)",
+      "gated": false,
+      "gated_pass": null,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "-240.66 [-425.67, -56.09]",
+          "pass": true,
+          "dLL": -240.66,
+          "ci95": [
+            -425.67,
+            -56.09
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "-240.13 [-429.58, -43.15]",
+          "pass": true,
+          "dLL": -240.13,
+          "ci95": [
+            -429.58,
+            -43.15
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "-235.82 [-420.79, -40.49]",
+          "pass": true,
+          "dLL": -235.82,
+          "ci95": [
+            -420.79,
+            -40.49
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B1_to_B2",
+      "metric": "Harm128Tri2_vs_Tri2",
+      "bar": "Secondary ablation only",
+      "gated": false,
+      "gated_pass": null,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+28.99 [+14.03, +45.71]",
+          "pass": true,
+          "dLL": 28.99,
+          "ci95": [
+            14.03,
+            45.71
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+30.09 [+14.52, +45.76]",
+          "pass": true,
+          "dLL": 30.09,
+          "ci95": [
+            14.52,
+            45.76
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+29.53 [+13.90, +46.16]",
+          "pass": true,
+          "dLL": 29.53,
+          "ci95": [
+            13.9,
+            46.16
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B2_to_B1",
+      "metric": "v06_vs_O1",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+4548.59 [+4108.29, +5015.26]",
+          "pass": true,
+          "dLL": 4548.59,
+          "ci95": [
+            4108.29,
+            5015.26
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+4361.19 [+3923.29, +4815.76]",
+          "pass": true,
+          "dLL": 4361.19,
+          "ci95": [
+            3923.29,
+            4815.76
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+4753.37 [+4274.57, +5253.53]",
+          "pass": true,
+          "dLL": 4753.37,
+          "ci95": [
+            4274.57,
+            5253.53
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B2_to_B1",
+      "metric": "v06_vs_Dense21",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+584.79 [+494.55, +679.45]",
+          "pass": true,
+          "dLL": 584.79,
+          "ci95": [
+            494.55,
+            679.45
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+558.01 [+469.71, +650.25]",
+          "pass": true,
+          "dLL": 558.01,
+          "ci95": [
+            469.71,
+            650.25
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+608.53 [+513.67, +708.12]",
+          "pass": true,
+          "dLL": 608.53,
+          "ci95": [
+            513.67,
+            708.12
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B2_to_B1",
+      "metric": "v06_vs_Dense21_AdjSyn",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+605.16 [+509.24, +701.10]",
+          "pass": true,
+          "dLL": 605.16,
+          "ci95": [
+            509.24,
+            701.1
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+578.38 [+484.34, +679.00]",
+          "pass": true,
+          "dLL": 578.38,
+          "ci95": [
+            484.34,
+            679.0
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+631.13 [+527.00, +735.07]",
+          "pass": true,
+          "dLL": 631.13,
+          "ci95": [
+            527.0,
+            735.07
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B2_to_B1",
+      "metric": "v06_vs_DenseTriEPA15",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+204.34 [+141.72, +267.83]",
+          "pass": true,
+          "dLL": 204.34,
+          "ci95": [
+            141.72,
+            267.83
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+188.37 [+125.94, +253.63]",
+          "pass": true,
+          "dLL": 188.37,
+          "ci95": [
+            125.94,
+            253.63
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+217.42 [+152.24, +288.37]",
+          "pass": true,
+          "dLL": 217.42,
+          "ci95": [
+            152.24,
+            288.37
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B2_to_B1",
+      "metric": "v06_vs_v05_Full",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+471.62 [+367.80, +578.59]",
+          "pass": true,
+          "dLL": 471.62,
+          "ci95": [
+            367.8,
+            578.59
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+444.12 [+344.97, +548.37]",
+          "pass": true,
+          "dLL": 444.12,
+          "ci95": [
+            344.97,
+            548.37
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+500.72 [+393.90, +609.25]",
+          "pass": true,
+          "dLL": 500.72,
+          "ci95": [
+            393.9,
+            609.25
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B2_to_B1",
+      "metric": "v06_vs_GBDT",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+1312.30 [+1135.52, +1505.12]",
+          "pass": true,
+          "dLL": 1312.3,
+          "ci95": [
+            1135.52,
+            1505.12
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+1253.58 [+1070.58, +1447.13]",
+          "pass": true,
+          "dLL": 1253.58,
+          "ci95": [
+            1070.58,
+            1447.13
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+1349.04 [+1158.32, +1553.08]",
+          "pass": true,
+          "dLL": 1349.04,
+          "ci95": [
+            1158.32,
+            1553.08
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B2_to_B1",
+      "metric": "v06_vs_MLP_1seed",
+      "bar": "ci_lo > 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+1171.42 [+971.77, +1379.56]",
+          "pass": true,
+          "dLL": 1171.42,
+          "ci95": [
+            971.77,
+            1379.56
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+1150.77 [+950.01, +1361.67]",
+          "pass": true,
+          "dLL": 1150.77,
+          "ci95": [
+            950.01,
+            1361.67
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+1221.09 [+1009.21, +1429.65]",
+          "pass": true,
+          "dLL": 1221.09,
+          "ci95": [
+            1009.21,
+            1429.65
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B2_to_B1",
+      "metric": "v06_vs_MLP_3seed",
+      "bar": "Reported only (T05-S21)",
+      "gated": false,
+      "gated_pass": null,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+872.80 [+689.06, +1061.90]",
+          "pass": true,
+          "dLL": 872.8,
+          "ci95": [
+            689.06,
+            1061.9
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+864.01 [+678.61, +1056.99]",
+          "pass": true,
+          "dLL": 864.01,
+          "ci95": [
+            678.61,
+            1056.99
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+902.51 [+704.85, +1094.08]",
+          "pass": true,
+          "dLL": 902.51,
+          "ci95": [
+            704.85,
+            1094.08
+          ]
+        }
+      }
+    },
+    {
+      "family": "P2",
+      "split": "B2_to_B1",
+      "metric": "Harm128Tri2_vs_Tri2",
+      "bar": "Secondary ablation only",
+      "gated": false,
+      "gated_pass": null,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "+25.29 [+10.24, +40.01]",
+          "pass": true,
+          "dLL": 25.29,
+          "ci95": [
+            10.24,
+            40.01
+          ]
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "+23.82 [+10.25, +38.05]",
+          "pass": true,
+          "dLL": 23.82,
+          "ci95": [
+            10.25,
+            38.05
+          ]
+        },
+        "sensitivity_full_unpurged": {
+          "value": "+24.47 [+10.38, +39.31]",
+          "pass": true,
+          "dLL": 24.47,
+          "ci95": [
+            10.38,
+            39.31
+          ]
+        }
+      }
+    },
+    {
+      "family": "S1",
+      "split": "pooled",
+      "metric": "order2_all21_post_o1",
+      "bar": "r >= 0.45; sign >= 18/20; z2 >= 18/20",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "r=0.7020, sign=20/20, z2=20/20",
+          "pass": true,
+          "n_shared_cells": 8185,
+          "pearson_r": 0.702,
+          "spearman_rho": 0.4818,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20",
+          "s22_max_null_r": 0.4348,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "r=0.6958, sign=20/20, z2=20/20",
+          "pass": true,
+          "n_shared_cells": 8156,
+          "pearson_r": 0.6958,
+          "spearman_rho": 0.4759,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20",
+          "s22_max_null_r": 0.432,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_full_unpurged": {
+          "value": "r=0.7093, sign=20/20, z2=20/20",
+          "pass": true,
+          "n_shared_cells": 8201,
+          "pearson_r": 0.7093,
+          "spearman_rho": 0.4889,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20",
+          "s22_max_null_r": 0.4454,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        }
+      }
+    },
+    {
+      "family": "S1",
+      "split": "pooled",
+      "metric": "order3_epa_only_post_uncapped_o2",
+      "bar": "r >= 0.35; sign >= 13/20",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "r=0.5760, sign=20/20, z2=16/20",
+          "pass": true,
+          "n_shared_cells": 1952,
+          "pearson_r": 0.576,
+          "spearman_rho": 0.5168,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "16/20",
+          "s22_max_null_r": 0.232,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "r=0.5772, sign=20/20, z2=16/20",
+          "pass": true,
+          "n_shared_cells": 1868,
+          "pearson_r": 0.5772,
+          "spearman_rho": 0.5212,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "16/20",
+          "s22_max_null_r": 0.2236,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_full_unpurged": {
+          "value": "r=0.5766, sign=20/20, z2=16/20",
+          "pass": true,
+          "n_shared_cells": 2050,
+          "pearson_r": 0.5766,
+          "spearman_rho": 0.5157,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "16/20",
+          "s22_max_null_r": 0.2473,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        }
+      }
+    },
+    {
+      "family": "S1",
+      "split": "pooled",
+      "metric": "order3_tri2_post_uncapped_o2",
+      "bar": "r >= 0.35; sign >= 13/20",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "r=0.5107, sign=20/20, z2=17/20",
+          "pass": true,
+          "n_shared_cells": 3927,
+          "pearson_r": 0.5107,
+          "spearman_rho": 0.4444,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "17/20",
+          "s22_max_null_r": 0.1762,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "r=0.5065, sign=20/20, z2=17/20",
+          "pass": true,
+          "n_shared_cells": 3760,
+          "pearson_r": 0.5065,
+          "spearman_rho": 0.4405,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "17/20",
+          "s22_max_null_r": 0.1651,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_full_unpurged": {
+          "value": "r=0.5119, sign=20/20, z2=17/20",
+          "pass": true,
+          "n_shared_cells": 4130,
+          "pearson_r": 0.5119,
+          "spearman_rho": 0.4455,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "17/20",
+          "s22_max_null_r": 0.1827,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        }
+      }
+    },
+    {
+      "family": "S1",
+      "split": "B1_to_B2",
+      "metric": "order2_all21_post_o1",
+      "bar": "r >= 0.35; sign >= 18/20; z2 >= 18/20",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "r=0.5607, sign=20/20, z2=20/20",
+          "pass": true,
+          "n_shared_cells": 8027,
+          "pearson_r": 0.5607,
+          "spearman_rho": 0.3539,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20",
+          "s22_max_null_r": 0.4348,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "r=0.5528, sign=20/20, z2=20/20",
+          "pass": true,
+          "n_shared_cells": 7976,
+          "pearson_r": 0.5528,
+          "spearman_rho": 0.3487,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20",
+          "s22_max_null_r": 0.432,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_full_unpurged": {
+          "value": "r=0.5684, sign=20/20, z2=20/20",
+          "pass": true,
+          "n_shared_cells": 8062,
+          "pearson_r": 0.5684,
+          "spearman_rho": 0.3586,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20",
+          "s22_max_null_r": 0.4454,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        }
+      }
+    },
+    {
+      "family": "S1",
+      "split": "B1_to_B2",
+      "metric": "order3_epa_only_post_uncapped_o2",
+      "bar": "r >= 0.25; sign >= 13/20",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "r=0.4849, sign=20/20, z2=13/20",
+          "pass": true,
+          "n_shared_cells": 1451,
+          "pearson_r": 0.4849,
+          "spearman_rho": 0.4244,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "13/20",
+          "s22_max_null_r": 0.232,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "r=0.4937, sign=20/20, z2=13/20",
+          "pass": true,
+          "n_shared_cells": 1364,
+          "pearson_r": 0.4937,
+          "spearman_rho": 0.4346,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "13/20",
+          "s22_max_null_r": 0.2236,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_full_unpurged": {
+          "value": "r=0.4880, sign=20/20, z2=13/20",
+          "pass": true,
+          "n_shared_cells": 1549,
+          "pearson_r": 0.488,
+          "spearman_rho": 0.4239,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "13/20",
+          "s22_max_null_r": 0.2473,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        }
+      }
+    },
+    {
+      "family": "S1",
+      "split": "B1_to_B2",
+      "metric": "order3_tri2_post_uncapped_o2",
+      "bar": "r >= 0.25; sign >= 13/20",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "r=0.4272, sign=20/20, z2=14/20",
+          "pass": true,
+          "n_shared_cells": 2904,
+          "pearson_r": 0.4272,
+          "spearman_rho": 0.366,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "14/20",
+          "s22_max_null_r": 0.1762,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "r=0.4277, sign=20/20, z2=14/20",
+          "pass": true,
+          "n_shared_cells": 2717,
+          "pearson_r": 0.4277,
+          "spearman_rho": 0.3665,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "14/20",
+          "s22_max_null_r": 0.1651,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_full_unpurged": {
+          "value": "r=0.4334, sign=20/20, z2=14/20",
+          "pass": true,
+          "n_shared_cells": 3091,
+          "pearson_r": 0.4334,
+          "spearman_rho": 0.3733,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "14/20",
+          "s22_max_null_r": 0.1827,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        }
+      }
+    },
+    {
+      "family": "S1",
+      "split": "B2_to_B1",
+      "metric": "order2_all21_post_o1",
+      "bar": "r >= 0.35; sign >= 18/20; z2 >= 18/20",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "r=0.5789, sign=20/20, z2=20/20",
+          "pass": true,
+          "n_shared_cells": 8176,
+          "pearson_r": 0.5789,
+          "spearman_rho": 0.3667,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20",
+          "s22_max_null_r": 0.4348,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "r=0.5738, sign=20/20, z2=20/20",
+          "pass": true,
+          "n_shared_cells": 8149,
+          "pearson_r": 0.5738,
+          "spearman_rho": 0.3617,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20",
+          "s22_max_null_r": 0.432,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_full_unpurged": {
+          "value": "r=0.5842, sign=20/20, z2=20/20",
+          "pass": true,
+          "n_shared_cells": 8191,
+          "pearson_r": 0.5842,
+          "spearman_rho": 0.3699,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20",
+          "s22_max_null_r": 0.4454,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        }
+      }
+    },
+    {
+      "family": "S1",
+      "split": "B2_to_B1",
+      "metric": "order3_epa_only_post_uncapped_o2",
+      "bar": "r >= 0.25; sign >= 13/20",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "r=0.4693, sign=20/20, z2=14/20",
+          "pass": true,
+          "n_shared_cells": 1894,
+          "pearson_r": 0.4693,
+          "spearman_rho": 0.4044,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "14/20",
+          "s22_max_null_r": 0.232,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "r=0.4755, sign=20/20, z2=15/20",
+          "pass": true,
+          "n_shared_cells": 1813,
+          "pearson_r": 0.4755,
+          "spearman_rho": 0.4127,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "15/20",
+          "s22_max_null_r": 0.2236,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_full_unpurged": {
+          "value": "r=0.4667, sign=20/20, z2=15/20",
+          "pass": true,
+          "n_shared_cells": 1985,
+          "pearson_r": 0.4667,
+          "spearman_rho": 0.4017,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "15/20",
+          "s22_max_null_r": 0.2473,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        }
+      }
+    },
+    {
+      "family": "S1",
+      "split": "B2_to_B1",
+      "metric": "order3_tri2_post_uncapped_o2",
+      "bar": "r >= 0.25; sign >= 13/20",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "r=0.4130, sign=20/20, z2=16/20",
+          "pass": true,
+          "n_shared_cells": 3810,
+          "pearson_r": 0.413,
+          "spearman_rho": 0.3552,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "16/20",
+          "s22_max_null_r": 0.1762,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "r=0.4124, sign=20/20, z2=16/20",
+          "pass": true,
+          "n_shared_cells": 3644,
+          "pearson_r": 0.4124,
+          "spearman_rho": 0.3554,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "16/20",
+          "s22_max_null_r": 0.1651,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        },
+        "sensitivity_full_unpurged": {
+          "value": "r=0.4098, sign=20/20, z2=16/20",
+          "pass": true,
+          "n_shared_cells": 3996,
+          "pearson_r": 0.4098,
+          "spearman_rho": 0.3515,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "16/20",
+          "s22_max_null_r": 0.1827,
+          "s22_max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+          "s22_exceeds_all_nulls": true
+        }
+      }
+    },
+    {
+      "family": "S2",
+      "split": "WT1_vs_WT2",
+      "metric": "v06_vs_O1 & v06_vs_Dense21",
+      "bar": "v06_vs_O1 ci_strictly_pos==False AND v06_vs_Dense21 <= 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "v06_O1=-1383.03; v06_D21=-932.49 [-1085.33, -785.48]",
+          "pass": true,
+          "v06_vs_O1": {
+            "dLL": -1383.03,
+            "ci95": [
+              -1615.68,
+              -1154.67
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 901,
+            "n_eval_families": 900
+          },
+          "v06_vs_Dense21": {
+            "dLL": -932.49,
+            "ci95": [
+              -1085.33,
+              -785.48
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 901,
+            "n_eval_families": 900
+          },
+          "p1_v06_vs_O1": 10049.55
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "v06_O1=-1304.95; v06_D21=-887.53 [-1027.34, -748.87]",
+          "pass": true,
+          "v06_vs_O1": {
+            "dLL": -1304.95,
+            "ci95": [
+              -1525.57,
+              -1073.72
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 888,
+            "n_eval_families": 888
+          },
+          "v06_vs_Dense21": {
+            "dLL": -887.53,
+            "ci95": [
+              -1027.34,
+              -748.87
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 888,
+            "n_eval_families": 888
+          },
+          "p1_v06_vs_O1": 9617.0
+        },
+        "sensitivity_full_unpurged": {
+          "value": "v06_O1=-1341.36; v06_D21=-936.07 [-1081.47, -791.03]",
+          "pass": true,
+          "v06_vs_O1": {
+            "dLL": -1341.36,
+            "ci95": [
+              -1582.44,
+              -1091.17
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 938,
+            "n_eval_families": 929
+          },
+          "v06_vs_Dense21": {
+            "dLL": -936.07,
+            "ci95": [
+              -1081.47,
+              -791.03
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 938,
+            "n_eval_families": 929
+          },
+          "p1_v06_vs_O1": 10546.7
+        }
+      }
+    },
+    {
+      "family": "S2",
+      "split": "d1_vs_d2",
+      "metric": "v06_vs_O1 & v06_vs_Dense21",
+      "bar": "(v06_vs_O1 ci_pos==False OR < 0.10*P1) AND v06_vs_Dense21 <= 0.0",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "v06_O1=-55.50; v06_D21=-347.93 [-431.10, -265.68]",
+          "pass": true,
+          "v06_vs_O1": {
+            "dLL": -55.5,
+            "ci95": [
+              -249.95,
+              134.57
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 953,
+            "n_eval_families": 951
+          },
+          "v06_vs_Dense21": {
+            "dLL": -347.93,
+            "ci95": [
+              -431.1,
+              -265.68
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 953,
+            "n_eval_families": 951
+          },
+          "p1_v06_vs_O1": 10049.55
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "v06_O1=-39.06; v06_D21=-330.07 [-414.54, -247.26]",
+          "pass": true,
+          "v06_vs_O1": {
+            "dLL": -39.06,
+            "ci95": [
+              -220.09,
+              142.05
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 939,
+            "n_eval_families": 938
+          },
+          "v06_vs_Dense21": {
+            "dLL": -330.07,
+            "ci95": [
+              -414.54,
+              -247.26
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 939,
+            "n_eval_families": 938
+          },
+          "p1_v06_vs_O1": 9617.0
+        },
+        "sensitivity_full_unpurged": {
+          "value": "v06_O1=+40.40; v06_D21=-336.42 [-421.64, -253.96]",
+          "pass": true,
+          "v06_vs_O1": {
+            "dLL": 40.4,
+            "ci95": [
+              -143.58,
+              230.14
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 992,
+            "n_eval_families": 981
+          },
+          "v06_vs_Dense21": {
+            "dLL": -336.42,
+            "ci95": [
+              -421.64,
+              -253.96
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 992,
+            "n_eval_families": 981
+          },
+          "p1_v06_vs_O1": 10546.7
+        }
+      }
+    },
+    {
+      "family": "S2",
+      "split": "Swapped_d1WT2_vs_WT1d2",
+      "metric": "v06_vs_O1 & v06_vs_Dense21",
+      "bar": "v06_vs_Dense21 <= 0.0 AND v06_vs_O1 < 0.25*P1",
+      "gated": true,
+      "gated_pass": true,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "value": "v06_O1=+165.61; v06_D21=-700.88 [-839.86, -563.16]",
+          "pass": true,
+          "v06_vs_O1": {
+            "dLL": 165.61,
+            "ci95": [
+              -114.31,
+              435.4
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 954,
+            "n_eval_families": 952
+          },
+          "v06_vs_Dense21": {
+            "dLL": -700.88,
+            "ci95": [
+              -839.86,
+              -563.16
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 954,
+            "n_eval_families": 952
+          },
+          "p1_v06_vs_O1": 10049.55
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "value": "v06_O1=+188.53; v06_D21=-678.27 [-817.41, -542.60]",
+          "pass": true,
+          "v06_vs_O1": {
+            "dLL": 188.53,
+            "ci95": [
+              -70.36,
+              443.49
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 940,
+            "n_eval_families": 939
+          },
+          "v06_vs_Dense21": {
+            "dLL": -678.27,
+            "ci95": [
+              -817.41,
+              -542.6
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 940,
+            "n_eval_families": 939
+          },
+          "p1_v06_vs_O1": 9617.0
+        },
+        "sensitivity_full_unpurged": {
+          "value": "v06_O1=+251.68; v06_D21=-700.95 [-847.39, -564.10]",
+          "pass": true,
+          "v06_vs_O1": {
+            "dLL": 251.68,
+            "ci95": [
+              -41.41,
+              529.86
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 993,
+            "n_eval_families": 982
+          },
+          "v06_vs_Dense21": {
+            "dLL": -700.95,
+            "ci95": [
+              -847.39,
+              -564.1
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 993,
+            "n_eval_families": 982
+          },
+          "p1_v06_vs_O1": 10546.7
+        }
+      }
+    }
+  ]
+}
