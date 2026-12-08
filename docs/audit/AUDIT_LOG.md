@@ -4008,3 +4008,129 @@ No steer carries a `[WAIVED — O.J.R.]` tag.
 **Scope drift:** none. No model auditing, nucleosome phasing or CRISPR data.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 05 (`05_weft_ribo`) — `AUDIT 3` `VAULT_FINAL` pre-unseal check — 2026-12-08 — Verdict: **GO to run `ribo_v06_vault_final_runner.py --mode unseal_vault_final --confirm-audit2-preunseal-go` once, as written in §1 of `VAULT_FINAL_PREREGISTRATION.md`**, scored under the binding readings in `T05-S30`. `T05-S26`–`T05-S29` are resolved.
+
+- **Audited:** commit `58bd9a4`. `HEAD` is `bd986c9`; no Track 05 file differs between them. Handoff: `HANDOFF_05_WEFT_RIBO_VAULT_PREUNSEAL.md`.
+- **Prior steers:** `T05-S26`–`T05-S29` (`AUDIT 2`). The `[WAIVED — O.J.R.]` entries on `S4`/`S5`/`S6` were not re-litigated.
+- **Read-only.** No pipeline file was edited. Auditor runs wrote only to the session scratchpad, with `PYTHONDONTWRITEBYTECODE=1`. `git status` is unchanged by this audit.
+- **No `VAULT_FINAL` footprint was read.** My one script that touches `VAULT_FINAL` ORFs reads sequence and annotation only, and ran with `tarfile.open` replaced by a function that raises.
+
+### Summary
+
+The packet does what `S26` asked. The purge is defined from sequence alone and I recomputed it independently. The training set is declared. The concordance gate is scored against nulls computed in the same run. No MLP contrast is gated. The new runner, pointed at `DEV → VAL_DEV`, reproduces the committed `VAL_DEV` results exactly, and I reproduced that regression myself.
+
+The part of the runner that only executes in unseal mode cannot be covered by the regression. I executed its pre-footprint assertions separately: all hold. Everything after them is the code path the regression exercises.
+
+Nothing blocks the unseal. `T05-S30` fixes how the result is read. `T05-S31` and `T05-S32` are wording.
+
+### 1. Locked digests
+
+These are the files this GO covers. A change to any of them before the run voids it.
+
+| File (`workspaces/05_weft_ribo/`) | SHA256 |
+|---|---|
+| `splits/VAULT_FINAL_PREREGISTRATION.md` | `cc4960ac6efdb9f297efae9c050d852a89cbc9e6a463f28f38fe53d468d44211` |
+| `scripts/ribo_v06_vault_final_runner.py` | `fdc3947ef626aa577b916968716cb2c4eb76a318607445f981bbe2b9c31ae55e` |
+| `splits/vault_final_paralog_purge.json` | `48b4ef3f1003127887cc755279d05897436d900872eab1c84494b6ba31f440e1` |
+| `scripts/ribo_v06_vault_paralog_audit.py` | `49cc452dd17582d8517a5f8228ecab04cc68ae0683dbd7e132be5735a2586622` |
+| `splits/yeast_paralog_clusters.json` | `d09f74993d16487feb4c35d33b9145c86b638aadd8fde53f6dd2be83634ffb01` |
+| `scripts/ribo_v02_harmonic_skat_gate.py` (engine) | `0987c5dc831de868964374b574aff3c6320c915d5c4c95a260061fed6e2662c1` |
+| `scripts/ribo_v06_val_dev_runner.py` | `c82ac13582624ca2de04655262c491b7fcf2f4cf88b003879d34c0dd60dcdd1b` |
+| `scripts/ribo_v06_mlp_gpu_worker.py` | `c1f187451e849cff3d1aeeca38604becef4d25f2c3289b5662a7a93befcaabb2` |
+| `scripts/ribo_v06_yeast_pass3.py` | `90d73f11e6dabac60defbf98bd38573d86cde30f684a477a0d736ea86fafe938` |
+| `results/v06_vault_runner_valdev_regression.json` | `93bf68c627c988d19970ebff018ffb239f067e235c978ce7dbf90cda6191a49c` |
+| `scripts/verify_audit3_preunseal.py` | `67d22bee0d338492305a2ad7e2a00f3a506fb32194b89cdcd55033c0e2b47137` |
+
+All 11 match handoff §1; the nine pinned inside the pre-registration match. `verify_audit3_preunseal.py`: **140/140**, exit 0. It writes nothing.
+
+### 2. Prior-steer verification
+
+| Steer | Status | Basis |
+|---|---|---|
+| `T05-S26` #1 purge | **RESOLVED** | `ribo_v06_vault_paralog_audit.py` opens the genome, the annotation and the paralog map only. Purge rule: the ORF's `family_id` is shared with any `DEV` or `VAL_DEV` ORF. 92 purged, 1,264 kept; AA 7-mer ≥ 0.20 removes 30 more, 1,234 kept. I recomputed the 92 from the paralog map and the AA 7-mer flags with the runner's own function: both equal the manifest ORF by ORF. The 1,264 primary ORFs fall in 1,259 families, none shared with training. The runner asserts every count and the per-ORF flags before it opens a footprint file. |
+| `T05-S26` #2 training set | **RESOLVED** | `DEV + VAL_DEV`, 4,221 ORFs, stated in the pre-registration and asserted in the runner. |
+| `T05-S26` #3 `S1` against in-run nulls | **RESOLVED** | The runner computes the four null contrasts in the same execution on each subset. Gate: real Pearson `r` strictly above the largest null `r`, for 3 statistics × 3 splits. Spearman is computed and reported for every cell. The fixed `r` bars and top-20 sign bars are dropped. |
+| `T05-S26` #4 MLP | **RESOLVED** | No MLP contrast is gated in `score_vault_claims`; all six are reported with intervals. |
+| `T05-S26` #5 dry run | **RESOLVED** | See §3. |
+| `T05-S26` #6 candidate | **RESOLVED** | Primary unchanged. `Harm128Tri2 − Tri2` is three secondary rows that do not enter the verdict. |
+| `T05-S27` `[WORDING]` | **RESOLVED** | `AUDIT_STATE.md`, `STATUS.md`, `LAB_NOTEBOOK.md` and the handoff header each state, beside "32/32", that the MLP gate was demoted before the unseal and would have failed (−253.92 against −43.30). `AUDIT_STATE.md` now carries `[S23 pre-unseal MLP_3seed demotion — O.J.R.]`. Residue → `S31`. |
+| `T05-S28` `[WORDING]` | **RESOLVED in the tables; one sentence wrong → `S31`** | Spearman sits beside Pearson in Tables 2 and 3a; the thin cross-batch Order-2 rank margin (+0.0165) is stated; `Dense21 − O1` is in Table 3b for all three controls and subsets. |
+| `T05-S29` `[WORDING]` | **RESOLVED** | The verifier compares table cells by position (all three subsets, `S2` intervals, sign and `|Z| ≥ 2` counts), recomputes the scorecard in memory and compares it before anything is written, and writes nothing. The stale Pass-3 phrases are absent from the new pre-registration. "Logically sealed" is used throughout. |
+
+### 3. Regression parity — exact
+
+- `v06_vault_runner_valdev_regression.json` equals `v06_val_dev_confirmatory.json` in `P1_pooled`, `P2_cross_batch`, `S1_disjoint_gene_cell_concordance`, `S2_negative_controls`, `subset_counts`, `frozen_hyperparams`, `env` and `engine_sha256`, and equals `v06_val_dev_s22_null_concordance.json` in all four null contrasts. `orf_counts` differs only by the added key `VAULT_FINAL_valid_single_exon: 0`.
+- Its `runner_sha256` is the pinned runner digest. The runner was last written at 12:56:03 and the run began at ≈ 12:56:04 (JSON written 13:13:34, `elapsed_sec` 1,050.2).
+- **Reproduction.** I ran the committed runner in `dev_val_regression` mode with `--out-path` in the scratchpad. The output equals the committed JSON in every field except `elapsed_sec` (1,012.6 s) and `prereg_sha256` (`null` in the committed file, because the pre-registration was finalised after it; `cc4960ac…` in mine).
+- Embedded scorecard on `VAL_DEV`: 30/30 primary gates on both subsets, 3/3 secondary. All 18 real Spearman values also exceed their largest null.
+
+### 4. The unseal-only path
+
+The regression never executes the branch that admits `VAULT_FINAL`. I ran that branch's logic up to the point where footprints are opened, on sequence and annotation only:
+
+| Assertion in the runner | Value found |
+|---|---|
+| `total_nuclear_orfs == 6008`, `vault_final_skipped == 0` | 6,008; 0 |
+| `DEV` / `VAL_DEV` / `VAULT_FINAL` valid ORFs `== 2806 / 1415 / 1356` | 2,806 / 1,415 / 1,356 |
+| training and evaluation ORF sets disjoint | disjoint |
+| manifest keys equal the evaluation ORF set | equal |
+| purged `== 92`, kept `== 1264` | 92; 1,264 |
+| per-ORF AA 7-mer flag equals the manifest; kept `== 1234` | equal for all 1,356; 1,234 |
+
+The unseal run will not stop on its own guards. After these lines the two modes share every statement. The loader is a third copy of the ORF parser; it returns the same `DEV` and `VAL_DEV` sets as the earlier two (regression parity) and the same `VAULT_FINAL` set as the paralog audit's copy (key equality above).
+
+### 5. `VAULT_FINAL` seal — holds
+
+- `results/v06_vault_final_confirmatory.json` and its stdout log do not exist.
+- The regression reports `vault_final_skipped = 1465`, `VAULT_FINAL_valid_single_exon = 0`; the only `VAULT` token in that JSON is that key.
+- Unseal mode refuses without the confirmation flag, refuses `--out-path`, and refuses if the output exists.
+- No builder scratch file dated today reads footprints for `VAULT_FINAL`; the three new ones compare JSONs, render tables and commit.
+- File evidence cannot prove that no unlogged run occurred. I found no trace of one.
+
+### 6. Steers
+
+**`T05-S30` `[BLOCKING]` — Binding readings for `AUDIT 3`.** No file change is needed and none is permitted.
+1. **Inputs.** The runner records `input_sha256s`; it does not check them. `AUDIT 3` must show that the five recorded digests equal §1 above. A mismatch means the result is not the pre-registered one.
+2. **One run.** The first complete execution is the result. A crash is reported with its log and not rerun without O.J.R.'s written decision. The raw JSON and stdout log are committed and pushed before any analysis script is started.
+3. **`S2` scaling.** `P1 v06_vs_O1` in the `d1 vs d2` and `Swapped` rules is the value on the same subset.
+4. **`S1`.** The null maximum is taken per statistic and per subset over the four pooled-design contrasts of the same run, and is compared with the pooled and both cross-batch real values. Pearson decides. Wherever a real Spearman value does not exceed its largest null Spearman value, the report says so in the sentence that states the gate result.
+5. **Convergence.** No refit. If any final L-BFGS fit reports `success = False`, the gates that use that model are reported as unresolved and the run is not described as 30/30.
+6. **Finality.** There is no held-out data after this. No alternative threshold, subset, metric, seed set or model run after the unseal may be described as confirmatory.
+
+**`T05-S31` `[WORDING]` — Three statements in the handoff to correct in the `AUDIT 3` handoff.**
+- §1 note: "the runner asserts and logs" the pre-registration digest. It logs it only (`S30` item 1).
+- §2, `S28` row: "`Dense21` absorbs shared non-biological coverage shifts that `v06` avoids." `v0.6` contains the `Dense21` block; on `Swapped` it is still +165.61 above `O1`. The negative `v0.6 − Dense21` is the overfitting cost of the tripeptide block (`S24`), and `Swapped` is a treatment-by-batch interaction that may contain biology. Say: non-treatment contrasts carry transferable Order-2 structure worth 3–10% of the real Order-2 gain, and no Order-3 structure large enough to outweigh the overfitting cost.
+- §2, `S27` row: "interpretable mechanistic". No mechanism is tested. The model is an additive decomposition into codon, amino-acid-pair and tripeptide terms; "interpretable" is supported, "mechanistic" is not.
+
+**`T05-S32` `[WORDING]` — What the `VAULT_FINAL` result will and will not show.**
+- Every penalty and comparator setting was tuned on training folds of about 2,250 ORFs and is applied unchanged to 4,221. That is the pre-registered design and it applies to the candidate and the comparators alike, but the GBDT gate is against a fold-0 configuration with 19 rounds at 1.9 times its tuning size. Say so where `v06_vs_GBDT` is reported.
+- Pearson was chosen as the `S1` decision metric after `VAL_DEV` showed that the Order-2 cross-batch margin is 0.12–0.14 by Pearson and 0.014–0.030 by Spearman. The choice was made before the vault and is legitimate; state when it was made.
+- The vault run trains on a different set from the `VAL_DEV` run. It tests whether the same claims hold again; the numbers are not expected to match.
+- The record that O.J.R. authorised the `S23` demotion and the `DEV + VAL_DEV` training set is text written in builder commits.
+
+### What holds
+
+- A pre-registration, runner and purge manifest fixed by digest before any `VAULT_FINAL` footprint is read.
+- A purge I reproduced independently, with no family shared between training and the primary evaluation set.
+- A runner that reproduces the committed `VAL_DEV` result exactly, twice.
+- An `S1` gate that carries its own null reference, and a gate list with no comparator chosen by direction.
+- Unseal guards that I have shown will pass, so a stop after footprints are opened is not expected.
+
+### Scope
+
+- **Read in full:** `HANDOFF_05_WEFT_RIBO_VAULT_PREUNSEAL.md`; `VAULT_FINAL_PREREGISTRATION.md`; `ribo_v06_vault_final_runner.py`; `ribo_v06_vault_paralog_audit.py`; `verify_audit3_preunseal.py`; the Track 05 rows and diffs of `AUDIT_STATE.md`, `STATUS.md` and `LAB_NOTEBOOK.md` since `848434d`; my `AUDIT 2` entry.
+- **Read in part:** `v06_vault_runner_valdev_regression.json` (block-by-block equality with the `VAL_DEV` JSONs and with my rerun; metadata; scorecard counts; the real-versus-null summary); `vault_final_paralog_purge.json` (summary and every per-ORF flag, by script); `yeast_paralog_clusters.json` (by script); builder scratch `check_reg.py`, and `render_preunseal_tables.py` and `commit_preunseal.sh` by keyword only (uncommitted).
+- **Not read in this pass:** `ribo_v06_val_dev_runner.py`, the engine, the MLP worker, `ribo_v06_yeast_pass3.py`, `ribo_v05_yeast_paralogs.py` and all `v01`–`v04` scripts (unchanged by digest; the first was read in full at Pass 3); `SPLIT_PROTOCOL.md`; the rest of `LAB_NOTEBOOK.md`.
+- **Run:** `verify_audit3_preunseal.py`; a full reproduction of the regression; the sequence-only pre-flight of the unseal branch; a block-equality comparison of the JSONs.
+- **Not done:** no power estimate for any gate at `VAULT_FINAL` size; no check of how the frozen penalties behave at the larger training size; the unseal mode itself was not executed, and its shared code path is covered only by the regression.
+- **Literature:** none relied on.
+- **Scope drift:** none.
+
+### Go / No-Go
+
+**GO.** Run the authorised command in §1 of `VAULT_FINAL_PREREGISTRATION.md` once, unchanged. Commit and push the raw JSON and stdout log before any analysis. `AUDIT 3` is scored under `T05-S30` and worded under `T05-S27`, `T05-S31` and `T05-S32`.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
