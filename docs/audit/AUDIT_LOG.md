@@ -3000,3 +3000,139 @@ The outcome is a real replication, and it is not uniform. `SBS17b T>G p23` is th
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
 
 ---
+
+## Track 12 (`12_weft_qec`) — `AUDIT 1`, Pass 1 — 2026-12-08 — Verdict: **NO-GO on unsealing `VAL_DEV` for `AUDIT 2`** (narrow; gating `T12-S1`..`T12-S5`). `DEV` freeze verified.
+
+- **Audited:** frozen `1cd19ba5` (`v0.4`). `git diff 1cd19ba HEAD` on the track touches only `LAB_NOTEBOOK.md` and `STATUS.md`. Handoff: `HANDOFF_12_WEFT_QEC_AUDIT_1.md`. Prior steers: none (first pass). Waivers in `AUDIT_STATE.md`: none (the board has no Track 12 row).
+- **Read-only.** No pipeline file was edited and no committed script's `main()` was run (each overwrites its JSON). One auditor script lived outside the repo, ran with `PYTHONDONTWRITEBYTECODE=1`, imported the committed functions unchanged, and wrote nothing into the repo.
+- **No sealed content was opened.** The auditor script read `d7_at_q6_7/{X,Z}/r50` from the `DEV` cache (detection events, both DEMs, `circuit_ideal.stim`) and drew samples from those DEMs.
+
+### Summary
+
+The engine is correct and calibrated where it was tested, the handoff numbers match the JSONs, and the vault is sealed. The case for unsealing fails on four points:
+
+1. **The tests that carry the hardware claims are not the tests that were gated.** Every Class II, Order-4, hotspot and `R_{4/3}` number, and `H1`–`H3`, uses the unstratified 1-sample tests. No gate covers them, and they inflate under bursts that the stratified `dd` test survives (`T12-S1`).
+2. **The real-Willow burst stress test cannot fail.** In the builder's own JSON the unstratified `dd` test also scores `0/200` on the burst-injected data (`T12-S2`).
+3. **The "SOTA" baseline is a wrong standard error, not a competing method.** The delta-method Wald test already in `weft_qec_core.py` is as calibrated as `dd-XOR2` and finds the same hits (`T12-S3`).
+4. **`H1`–`H4` live in a handoff, not a locked file, and `H1` passes under substantial miscalibration** (`T12-S4`).
+
+### Auditor Checks Run (All Read-Only)
+
+| ID | What | Result |
+|---|---|---|
+| E1 | SHA256 of the 2 split files, 8 scripts and 4 JSONs | All 14 match the handoff; `LOCK_SHA256.txt` matches |
+| E2 | Seal inspection | `scratch/tier2_lab/12_weft_qec/` holds 42 files: `r50`/`r70` of `d7_at_q6_7` and `d5_at_q4_7` only, no `obs_flips_*`. No sealed token in `results/*.json`, nor in any script other than `vault_guard.py`. `_cd_index.json` holds archive entry names and sizes only |
+| E3 | Algebra by hand | `Σ_a H[a,s] log c_a = +2^n w_s` holds for `n = 3, 4`. Marginalising an XOR-DEM onto a detector subset sums the weights of every mechanism containing the subset, so `w_123^eff = w_123 + w_1234` exactly and `exact_dem_weights` is right. A mixture `(1-ε)P + ε(P ⊕ iid flips q)` gives `w_1234 = εq^4`, `w_123^eff = εq^3` to first order in `ε`. `boundary_eps` shifts each stratum's `w_123` by `eps/N_s`; at `eps = 0.25` the A-minus-B bias is about `1.5e-4 × (strata/60)`, below one SE on Willow |
+| E4 | True-null panel at Willow geometry: 50k RL-DEM shots against an independent 100k RL-DEM sample, committed table builder and default config, 3 seeds, all 1,236 motifs | `dd-XOR2` stratified: 0 hits in each seed, mean `G2` 0.95 / 1.05 / 1.05, fraction above 3.84 of 0.045 / 0.056 / 0.056. 1-sample `XOR2` on the 996 motifs with `w_RL = 0`: 0 hits, mean 0.99 / 1.05 / 1.06. `dd-XOR3` on 275 quads (one seed): 0 hits, mean 1.02. 1-sample `XOR3` on 225 exact-null quads (one seed): mean 0.82, 3/225 above 3.84 |
+| E5 | Same panel, two Wald tests on the same plug-in `w_123` | Delta-method SE (returned by `xor_dem_w123_plugin`): 0 hits, mean 0.93 / 1.04 / 1.01. Builder's `baseline_plugin_pijk_marginal_wald_dd`: 101 / 111 / 113 hits of 1,236, 37–40% above 3.84 |
+| E6 | Bursts of the `v0.4` shape (`0.45·0.92^k`, 20 rounds, all stabilizers) injected into the null sample of E4 | See `T12-S1`, `T12-S2` |
+| E7 | Real `d7/X/r50`, the 200 distant controls, full distribution | `dd` vs RL: mean 1.00, 9/200 above 3.84, max 7.05. 1-sample: mean 1.01, 11/200, max 9.09. `dd` vs SI1000: mean 1.15, 12/200, 5/200 above 6.63, max 13.87 |
+| E8 | Real `d7/X/r50`, delta-method Wald against `dd-XOR2` | Hits vs RL: `B1` 113 vs 112, `B2` 95 vs 98, `A1` 4 vs 4; `r(z)` 0.993–0.999 |
+| E9 | Cross-basis `r` on `d7`, with baselines | Reproduces the JSON to 4 d.p. (0.9892, 0.8575, 0.9789, 0.9072). Class I: `r(SI_X, SI_Z) = 1.000`, `r(HW, SI) = 0.46` and 0.43, `r` of residuals after regressing on SI 0.986 and 0.974. Within geometry class (distance signature × stabilizer type × round): 0.989, 0.844, 0.976, 0.908 |
+| E10 | `data_leak_only` overlay of `v0.4` Part 4 re-run with the builder's constants, changing only `q_d` | See `T12-S6` |
+| E11 | Handoff ledger against the four JSONs, field by field | Matches, except the items in `T12-S2`, `T12-S7` and `T12-S10` |
+
+### What the `DEV` freeze supports
+
+- **The mathematics.** The Order-3 and Order-4 Walsh–Hadamard inversions, the Schur-complement score and the profile LRT are right (E3), and on a true null at real geometry the `dd` tests and the 1-sample `XOR2` test follow `χ²₁` (E4). The real distant controls agree (E7).
+- **Stratification does what Gate 2 says, at the Willow config.** With 2% and 5% of shots carrying a chip-wide burst, unstratified `dd` gives 62 and 547 false hits of 1,236 and stratified `dd` gives 0 (mean `G2` 0.96 and 1.01).
+- **Class II structure is in the hardware.** Triples and quads with `w_SI = w_RL = 0` carry `w ≈ 3e-4–1.7e-3` at `G2` up to 258, consistent across `X/Z` and `r50/r70`, and the cross-basis correlation survives conditioning on geometry (E9). The `DEV` data have no bursts, so `T12-S1` does not undo this on `DEV`.
+
+### Steers
+
+**[T12-S1] [BLOCKING] — Protect and gate the 1-sample tests before they are run on unseen data.**
+- `xor2_g2_1sample_batch` and `xor3_g2_1sample_batch` are called on `un_hw[:, 0, :]`: all shots and all 11 windows pooled, no strata. They produce every Class I/II hit count, all Order-4 hit counts, the hotspot `Z` values, `R_{4/3}`, and the cross-basis `r`. `H1` (in part), `H2` and `H3` are stated on them.
+- None of the six gates calls either function. Gates 1–4 test `dd_xor2_stratified_batch` only.
+- E6, 1-sample `XOR2` on exact-null motifs after bursts in the sample:
+
+| Burst shots | Unstratified `dd` hits /1236 | Stratified `dd` hits /1236 | 1-sample hits, 996 exact-null motifs | 1-sample, 200 distant controls |
+|---|---|---|---|---|
+| 0.5% (the `v0.4` level) | 0 | 0 | 1 | 1 hit; mean `G2` 2.37; 39/200 above 3.84 |
+| 2% | 62 | 0 | 121 | 90 hits |
+| 5% | 547 | 0 | 679 | 195 hits |
+
+- Handoff §3.1 defers native bursts to `VAL_DEV`. The test that would meet them there is the unprotected one.
+- Required: (a) a stratified 1-sample test on the same `(time_block × remote activity)` strata (per-stratum nuisance, `H0: w = 0` in every stratum), for Order 3 and Order 4; (b) a committed gate at Willow geometry in which the pooled 1-sample test fails and the stratified one holds, with the tail checked at Bonferroni depth; (c) the `DEV` Class II and Order-4 tables regenerated with it. I expect (c) to change little.
+- A burst confined to the neighbourhood of a motif is invisible to strata built from stabilizers at distance ≥ 4, and to a witness chosen as the farthest stabilizer. State that limit; do not claim immunity to it.
+
+**[T12-S2] [BLOCKING] — Replace the `v0.4` burst stress test with one in which the naive estimator fails.**
+- `v04_willow_audit_polish.json` has `ctrl_hits_unstrat_dd = 0` (max 13.31) and `ctrl_hits_k_ijk = 0` on the burst-injected data. The handoff reports `strat_dd = 0/200` and omits both. With 250 shots the burst contributes about `4e-5` to `w_123`, near one SE.
+- The `8/200` for `wald_pijk` is not a burst effect. The same baseline gives `12/200` and `13/200` on the clean data (`v0.2`, `v0.3`).
+- "`1.46x` SE underestimation" is in the handoff and notebook and in no script or JSON.
+- The five "burst decoys" given to `quad_mix2_barrier_dd` have unstratified `G2` of 9.9–13.3, below the 16.85 threshold, so they are not false positives; one of them scores `dLL = +8.48`, which the Gate 4 rule (`dLL > 0`) counts as a true 3-body pass. Gate 4 never ran the barrier on a null triple.
+- Required: raise the burst level until unstratified `dd` and the pooled 1-sample test fail on the controls (2% suffices, E6), report unstratified and stratified side by side, and either generate `1.46x` or delete it. Report the barrier's pass rate on null triples.
+
+**[T12-S3] [BLOCKING] — Add the fair baseline; stop calling the current one SOTA.**
+- `baseline_plugin_pijk_marginal_wald_dd` takes the same plug-in `w_123` as Dual-WEFT and divides by `sqrt(p_i p_j p_k (1/N_A + 1/N_B))`. On a true null it rejects 37–40% of tests at a nominal 5% (E5). Gate 3, and the `12/200`, `13/200`, `9/200` and `8/200` contrasts, measure that formula.
+- The delta-method SE is already computed by `xor_dem_w123_plugin` and discarded. Used as a Wald test it is calibrated on the null panel and reproduces the `dd-XOR2` hit sets on Willow (E5, E8).
+- Required: add delta-method Wald (2-sample and 1-sample) to Gates 1, 3 and 4 and to every Willow table. Claim an advantage for the profile LRT only where the gate shows one; the rare-event regime of Gate 3 (`p = 0.005`) is the place it might exist and it is untested.
+- `LAB_NOTEBOOK.md` Entry 001 calls the Walsh–Hadamard log-ratio a "core mathematical discovery". From memory, and therefore inference: estimating Pauli/DEM hyperedge rates from Fourier moments of syndromes is the standard construction (Wagner, Kampermann, Bruß, Kliesch, 2022–23, and the `p_ij` family). Cite it or state the difference. `PRE_EXEC_EVAL.md` was not read.
+
+**[T12-S4] [BLOCKING] — Lock a `VAL_DEV` pre-registration and a frozen runner, and submit them, before any `VAL_DEV` I/O.**
+- `H1`–`H4` are four bullets in the handoff. No committed code can run them: `vault_guard.py` rejects `r90`–`r150` and is hash-locked.
+- `H1` as written cannot fail short of gross breakage. At `crit ≈ 17` the expected count under the null is 0.008 per 200; with every statistic inflated 1.5× it is still about 0.2. Replace it with a distributional rule on the controls (mean `G2`, count above 3.84 inside a stated binomial band, maximum), for each test used.
+- Freeze, as hashed files written from `DEV`: the motif and quad lists; the Class I/II and `SI_gt0`/`SI_eq0` labels; the `X/r50` top-10 list for `H4`; the covered `B2_df` list for `H3`.
+- Freeze one test configuration (activity edges, time blocks, `min_stratum_n`, `boundary_eps`, `refine_top_k`, `N_sim`, seeds) and run the gates at that configuration. Gate 2 passes at 20 bins, `min_stratum_n = 500`, `eps = 0.1`; Willow is run at 4 × 15 strata, 25, `1e-4`. E4 and E6 show the Willow configuration is calibrated when A and B share a DEM. Against SI1000, where the two activity distributions differ, one control's `G2` moves from 15.09 to 11.67 as `eps` goes from `1e-4` to 0.25, with the threshold at 16.85.
+- Fix `N_sim` or replace the simulated sample by exact DEM marginals. `B1` hits vs RL on the same hardware data are 118 (`v0.2`), 108 (`v0.4`) and 112 (E8) across three simulation seeds.
+- `R_{4/3}`: one definition for both families, no choice of the enclosing quad by largest `|w_1234|`, a shot-bootstrap interval, and the unit of replication stated (the 10 covered triples sit on 7 data qubits).
+- `H4` compares hardware with `RL_DEM`. The RL DEM's 3-body weights are identical at `r50` and `r70` (`rl_dem_pearson_r = 1.0`), so `10/10` across runs partly replicates one prior's misfit (`T12-S7`). State `H4` on Class II 1-sample quantities, or say what it tests.
+- State the multiplicity family, a decision map, fail-not-drop, and what the builder already knows about `VAL_DEV` (round counts, window counts). Runner mechanics as in `T11-S22`: `DEV` mode reproduces the committed JSONs, the `VAL_DEV` mode refuses without an explicit flag, no-overwrite guard, input digests recorded, burst anatomy printed before any test.
+
+**[T12-S5] [BLOCKING] — Commit a gate for the Order-4 engine.**
+- `dd_xor3_stratified_batch` and `xor3_g2_1sample_batch` appear in no gate. The calibration figures in `LAB_NOTEBOOK.md` Entry 004 (FPR 0.06 and 0.04, `SE_plugin/MC_std = 0.975`, power 1.000) come from no committed script.
+- E4 found nothing wrong with `dd-XOR3`. The 1-sample `XOR3` test gave 3/225 above 3.84 against 11 expected, on one draw of overlapping quads; check whether it is conservative.
+- Required: a committed null with all 14 lower-order weights nonzero, tail calibration at the `M4` Bonferroni depth, one planted-`w_1234` power case, and one oracle-fail.
+
+**[T12-S6] [WORDING] — Withdraw the leakage-mechanism conclusion.**
+- The handoff says `data_leak_only` gives `D2_fwd_XZ w4 = +1.3e-5`, "~12x below Willow", and the notebook says this proves the excess "cannot be purely independent symmetric data-qubit leakage" and "implicates correlated multi-body crosstalk".
+- The result is set by one literal. By the builder's own identity `w_1234 = εq^4`, moving `q_d` from 0.25 to 0.5 multiplies it by 16. E10, same code and constants: `q_d = 0.25` gives `+1.6e-5`, 0/25 hits; `q_d = 0.5` gives `+2.1e-4`, 25/25 hits, and `+2.3e-4` on `D2_mixed_SI_eq0`, against Willow's `+1.6e-4` and `+1.4e-4`. A leaked qubit randomising its neighbours' outcomes (`q = 0.5`) is the usual modelling assumption (from memory; inference).
+- `p_ld = 0.0045`, `stay = 0.45`, `q_d = 0.25`, `0.0035`, `0.50`, `0.24` have no source or fit.
+- It is not a 3-level simulation. It is a 2-state flag per qubit that flips detector bits on top of SI1000 samples. A leaked qubit corrupts measurements, and a detector is the XOR of two consecutive measurements.
+- `anc_leak_only` gives `A1 = 39/48`; Willow shows a handful of hotspot stabilizers. No committed comparison supports "reproduces".
+- Keep the ratio identity as algebra, with its conditions: first order in `ε`, conditionally independent flips.
+
+**[T12-S7] [WORDING] — Report hits "vs `RL_DEM`" as a description of the decoder prior.**
+- 9 of the 15 top `v0.2` hits are deficits, the largest included (`delta_hat = −0.0165` at `Z = −62`): there the prior carries 3-body weight the hardware lacks.
+- The orthogonal-basis check failed and is absent from the handoff ledger: 4/10 same sign on `Z/r50`, 3/10 on `Z/r70`. The RL weights correlate at 0.61 across bases where the hardware correlates at 0.99.
+- Whether the RL prior was optimised on these shots is not stated anywhere I read.
+- Scope: the track reads `decoding_results/*/error_model.dem`. These are decoder inputs, and scoring them is the edge of model auditing. No drift into `weft-audit` yet; keep the hardware claims on the Class II and SI1000-structural-zero results and do not headline `118/296`.
+
+**[T12-S8] [WORDING] — "Genuine pure 3-body" overstates the `R_{4/3}` evidence.**
+- `w123_pure = w123_eff − w1234` removes one fourth detector. Hyperedges through any other neighbour stay inside `w123_eff`.
+- The 15 triples are the top 15 by `G2` on the data that supply the denominator; the enclosing quad is picked by largest `|w_1234|`; `D1` uses a different denominator (mean of four sub-triples).
+- 3 of the 10 covered rows have `|Z_boot4| < 1.4`. Row 4 reads `w_1234 = 4.4e-5` on `X50`, `3.1e-4` on `Z50`, `1.8e-4` on `X70`.
+- Say: "not explained by the tested 4-detector term". Drop "~76% genuine pure 3-body".
+
+**[T12-S9] [WORDING] — Cross-basis correlation is a device property, not an estimator advantage.**
+- The JSON holds the naive `κ_ijk` correlations beside the WEFT ones and the handoff omits them. Class I `B1`: 0.984 vs 0.989. Class II `B1`: 0.887 vs 0.858, the baseline higher.
+- E9 clears the concern that Class I's `r` is circuit geometry: within-class `r` is 0.989 and `r(HW, SI)` is 0.46. Report those two numbers; they make the claim stronger than the raw `r`.
+
+**[T12-S10] [WORDING] — Record-keeping.**
+- Gate 5 and the ternary `2×3^3` engine are used on no real data; Willow detection events are binary. Do not list Gate 5 as support for a `DEV` result.
+- Gates pass on "FWER ≤ 0.08 or binomial `p` ≥ 0.05" over 50 replicates; 4/50 has a 95% upper bound near 0.19. Quote the pooled `q999`/`q9999`, which is the stronger evidence.
+- `SPLIT_PROTOCOL.md` says it was locked before any hardware byte was read. The lock and the first real-data JSON entered git in one commit (`157fdde`), so the order cannot be verified.
+- `SEALED_TOKENS` has `obs_flips_predicted` and not `obs_flips_actual`. Neither file is on disk. Add the token when the guard is next re-locked.
+- The four internal-review figures (`68.5449/68.5449`, `52.435521`, and so on) cannot be regenerated from the repo.
+- Add a Track 12 row to `AUDIT_STATE.md`.
+
+### Go/No-Go
+
+**NO-GO on unsealing `VAL_DEV`.** The path is narrow: `T12-S1`–`T12-S5`, all runnable on `DEV` and synthetic data. `VAL_DEV`, `VAULT_FINAL`, `72Q`, `6804040` and `obs_flips_*` stay sealed.
+
+### Scope
+
+**Read in full:** `HANDOFF_12_WEFT_QEC_AUDIT_1.md`; `splits/SPLIT_PROTOCOL.md`; `splits/LOCK_SHA256.txt`; `LAB_NOTEBOOK.md`; `STATUS.md`; `scripts/weft_qec_core.py`, `willow_io.py`, `vault_guard.py`, `v01_qec_oracle_gate.py`, `v02_willow_dev_probe.py`, `v03_willow_hyperedge_tomography.py`, `v04_willow_audit_polish.py`.
+
+**Read in part:** the four `results/*.json` (every field the ledger cites, by script; the per-motif arrays of `v0.2` Part 3/4 and `v0.3` Part 3/4 in full, `data_to_stabs` not); `AUDIT_STATE.md` (searched for Track 12 and waivers); the first lines of one `DEV` `metadata.json` and one `error_model.dem`.
+
+**Not read:** `BRIEF.md`; `PRE_EXEC_EVAL.md`; `IDEATION_INTAKE_2026-12-07_BILINEAR_QEC.md`; `scripts/bitplane_popcnt.c` (digest only; the Willow path does not call it); `AGENTS.md` §2.1 and §3 (a search did not locate them); `docs/META_PLAN.md` and `docs/DEV_INSIGHTS.md` (not re-read this pass); internal reviews `69619c71`, `36b1348c`, `9a9ec99a`, `954b0f2a`; the `d5_at_q4_7` and `r70` cache files; every sealed file.
+
+**Run:** one auditor script (E4–E10), 403 s. **Not run:** any committed `vNN` script. `v0.1` was not regenerated; its numbers were checked against its JSON only.
+
+**Literature:** none verified. The prior-art statement in `T12-S3`, the `q = 0.5` convention in `T12-S6` and anything about how Google trained the RL prior are recalled or unknown, and marked as such.
+
+**Scope drift:** none; boundary note in `T12-S7`. No CRISPR, no nucleosome phasing.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
