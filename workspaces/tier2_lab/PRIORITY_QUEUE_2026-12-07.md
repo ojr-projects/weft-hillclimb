@@ -25,7 +25,12 @@
 
 ---
 
-## 3. Unified Ranked Prioritization Queue (Ready for Future Agents)
+## 3. Unified Ranked Prioritization Queue (MIGRATED TO `~/code/Multicollis-maximalis`)
+
+> [!IMPORTANT]
+> **MIGRATED (2026-12-08) — DO NOT EXECUTE HERE:** Every `UNRUN` (`v0.0`) track and unstarted §3 backlog item below (Ranks 1–15, `META-1`, and `PARK` `F06` / `F07` / `08_weft_spacer`) has been migrated to `~/code/Multicollis-maximalis` (see [`MIGRATED_BACKLOG_TO_MULTICOLLIS.md`](MIGRATED_BACKLOG_TO_MULTICOLLIS.md)). Active/parked `weft-hillclimb` tracks (`11_weft_polbar`, `12_weft_qec`, `16_weft_pepbind`, `17_weft_mirages`) remain here.
+
+Historical queue table (preserved read-only as migration record):
 
 All candidates below are `UNRUN` (`v0.0`) unless noted. Every track requires a pre-exec SOTA/data check (`AGENTS.md` §1), an adversarial `v0.1` oracle-fail gate, and a SHA256-locked `DEV / VAL_DEV / VAULT_FINAL` split before measuring real data (`v0.2+`).
 
