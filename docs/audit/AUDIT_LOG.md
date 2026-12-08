@@ -3277,3 +3277,151 @@ All `dd` runs use `scan_continuous_paired_dd(scale_mode="signal_sd")` with the c
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
 
 ---
+
+## Track 05 (`05_weft_ribo`) — `AUDIT 1`, Pass 3 (`DEV` freeze verification) — 2026-12-08 — Verdict: **GO to run `ribo_v06_val_dev_runner.py --mode unseal_val_dev --confirm-audit1-pass` for `AUDIT 2`**, scored under the binding readings in `T05-S21`. `T05-S14`–`T05-S20` are resolved.
+
+- **Audited:** commit `074cc17` (`WEFT-Ribo v0.6`). `HEAD` is `f0d9bab`; `git diff 074cc17 HEAD` touches no Track 05 file (one unrelated `AUDIT_STATE.md` row for Track 11). Handoff: `HANDOFF_05_WEFT_RIBO_AUDIT_1_PASS3.md`.
+- **Prior steers:** `T05-S14`–`T05-S20` (Pass 2). The `[WAIVED — O.J.R.]` entries on `S4`/`S5`/`S6` in the Track 05 row of `AUDIT_STATE.md` were not re-litigated.
+- **Read-only.** No pipeline file was edited. I ran `verify_handoff_parity.py` (reads only) and two auditor scripts from the session scratchpad, outside the repo, with `PYTHONDONTWRITEBYTECODE=1`; they import the committed functions unchanged and write nothing into the repo. `git status` is unchanged.
+- **No sealed content was opened.** Both auditor scripts load through the runner's own `load_split_single_exon_orfs(..., ("DEV",))` and assert `val_dev_skipped + vault_final_skipped == 2,983` and `VAL_DEV_valid_single_exon == 0`. `results/v06_val_dev_confirmatory.json` does not exist.
+
+### Summary
+
+The Pass-2 blockers are closed. The candidate is now a plain ridge: all-21 amino-acid pairs plus tripeptide indicators at `(-2,-1,0)` and `(-3,-2,-1)`. It is tested against the tripeptide baseline I asked for, the runner is executable and reproduces, and the pre-registration states its statistics in code. The confirmatory claim that matters, Order-3 above full Order-2 on unseen gene families (`v0.6 − Dense21`), is well posed and has a real negative control and a cross-batch design behind it.
+
+Four things need care in how `AUDIT 2` is scored and worded. None needs `VAL_DEV` and none requires a code change before the unseal.
+
+1. **Some bars are written two ways (`S21`).** I fix one reading of each here, before the unseal.
+2. **The `S1` top-20 sign bars cannot discriminate, and the `S1` correlation bars were set at fold-0 scale (`S22`).** On `DEV`, null contrasts meet the Order-3 sign bar in 5 of 8 statistics. The correlation bars do sit above every null value I measured, but `r` grows with evaluation size, so `VAL_DEV` needs the same statistic on the null contrasts beside it.
+3. **`v0.6` does not beat the MLP; it ties it (`S23`).** The pooled margin over the MLP is +54 with three seeds and −54 to −78 with five to ten. The `P1` MLP gate is close to a coin flip on `VAL_DEV`.
+4. **`S2` shows less than the handoff says (`S24`).** `Tri2 − Dense21 ≤ 0` on the nulls is dominated by an overfitting cost of 175–320 ΔLL at fold-0 scale. It rules out a large transferable Order-3 artefact, not a modest one.
+
+### 1. Digests, engine and verifier
+
+- All 19 SHA256 digests in handoff §1, and the three `v06_*.json` digests, match the files on disk. The four digests pinned in `VAL_DEV_PREREGISTRATION.md` match.
+- `engine_sha256` in all 10 post-engine JSONs equals the digest of `ribo_v02_harmonic_skat_gate.py` (`0987c5dc…2662c1`).
+- `verify_handoff_parity.py`: **58/58 passed**, exit 0.
+- Provenance by time: each Pass-3 script was last written 1–5 s before its run began (JSON mtime minus `elapsed_sec`): fresh-seed check 20:50:25 → 20:50:29; `ribo_v06_yeast_pass3.py` 22:14:14 → 22:14:19; runner 23:52:14 → 23:52:15. The per-fold seconds in `v06_ribo_yeast_pass3.json` sum to 5,353 of 5,373 elapsed, so the JSON is one uninterrupted run and no fold was carried in from an earlier checkpoint.
+- The verifier still matches a subset of numbers through wildcards. I checked the rest another way: all 241 decimal numbers in handoff §3A–§3B occur in the five cited JSONs (the one exception, `6.1%`, is 220.72 / 3,622.94). This is a membership check, not a positional one.
+
+### 2. Prior-steer verification
+
+| Steer | Status | Basis |
+|---|---|---|
+| `T05-S14` `[BLOCKING]` | **RESOLVED** | `Dense21_Plus_DenseTriEPA` (`cnt ≥ 15`) is in `run_pass3_fold`, tuned on the inner family split over `{12, 25, 50, 100}`; the choice is 25 or 50 in 15/15 folds, never an edge. It gains +2,074.97 over `Dense21` (my Pass-2 E3 gave +2,074.02 at ridge 50). It is reported in Part A, both directions of D.1 and all three nulls, and is a named comparator in `P1`/`P2`. The candidate changed, was refrozen as `v0.6`, and `v0.5 Full` is reported beside it (+19,580.80). `Tri2_min1` ridge is 50 in 15/15 folds, interior on `{25, 50, 100, 200}`. `Harm128` is demoted to an ablation by a rule coded in the script (needs ≥ 4/5 folds in all three designs; it has 3/5 in `B1→B2`). 195/195 logged CV fits and 33/33 dry-run fits report `success = True`. Residue → `S25`. |
+| `T05-S15` `[BLOCKING]` | **RESOLVED for the MLP; GBDT accepted as disclosed** | MLP: 20-config grid (5 widths × 4 weight decays), early stopping on held-out families, every inner score saved. Chosen width is 512–2,048, weight decay 3e-4 or 1e-3, epochs 7–19 of 35. Where 2,048 won (5 folds) the 3,072 extension was run and lost. The surface is flat: the best config leads the runner-up by 1–50 inner-validation QLL, which is inside seed noise (E6). GBDT: depth 4 is the lower end of the extended grid and wins 8/15; `l2 = 51,200` wins 3/15; the round cap binds in 2/15. All three are disclosed. GBDT sits 2,560 below `Dense21` and 5,251 below the candidate, so its tuning does not decide any gate. Residue → `S23`, `S25`. |
+| `T05-S16` `[BLOCKING]` | **RESOLVED** | **a.** Runner committed and SHA-pinned; `VAULT_FINAL` is refused by an assertion and skipped before sequence is read; `unseal_val_dev` refuses without `--confirm-audit1-pass`; dry-run output committed. **b.** `S1` is defined in `eval_disjoint_gene_cell_concordance` and the bars were read off that statistic. **c.** All three controls are fitted on the `DEV` control contrast and scored on evaluation genes, with the `v0.6 − Dense21` increment. **d.** Bootstrap resamples evaluation families only, percentile interval, seed 202606. **e.** Seeds and environments pinned; I reproduced the MLP numbers to two decimals (E6). **f.** Option A: the AA 7-mer rule is coded, threshold 0.20 fixed. **g.** Decision rule stated. Residue → `S21`, `S22`, `S24`. |
+| `T05-S17` `[WORDING]` | **RESOLVED** | All five `partC` rows are in §3B and match the JSON; the handoff says single-library Order-3 p-values carry no confirmatory weight. |
+| `T05-S18` `[WORDING]` | **RESOLVED** | The fresh-seed script calls the same simulator and the locked test with seeds 950000–950099 / 951000–951099, disjoint from every earlier panel: `Harm64` 0/100, `SKAT1` 6/100, `Omnibus` 3/100. Seed reuse, the non-oracle status of the capped panel and the `disp_scale` floor are stated. `Harm64` at 0/100 (upper limit 0.036) is conservative on this panel; its power was not assessed. |
+| `T05-S19` `[WORDING]` | **RESOLVED** | The gain is credited to the tripeptide block; `Harm128` adds +82.59 / +78.42 (3/5) / +68.33 and +3.96 [−4.14, +12.49] in the dry run; Part A.2 is labelled exploratory; the `AUDIT_STATE.md` row no longer names the candidate after the harmonics. |
+| `T05-S20` `[WORDING]` | **RESOLVED** | §3C has no p-value (verifier check and my reading); the verifier's digest is in §1; `rho_hat` is given for each null; `nit` and `success` are logged for every final fit; the status of `tracks/05_weft_ribo.md` is stated. |
+
+### 3. Vault seal — holds
+
+- `ribo_v06_yeast_pass3.py` loads only through the locked `load_dev_single_exon_orfs` and asserts `sealed_skipped == 2,983`.
+- The runner's loader is new sibling code. In the dry run it returns 2,806 `DEV` ORFs and 173,239 sites (142,986 + 30,253), the same as the locked loader, and `VAL_DEV_valid_single_exon == 0`.
+- The unseal path's two assertions will hold: `yeast_paralog_clusters.json` lists 1,415 `VAL_DEV` entries of which 85 carry `val_dev_paralog_purged`, leaving 1,330. Both assertions run before any footprint file is opened.
+- As in every earlier script, the wig tracks are read genome-wide and only the admitted ORFs are extracted. The seal is logical, as stated.
+
+### 4. Auditor inspections (`DEV` only)
+
+Both use the runner's loader, its dry-run split (2,251 ORFs → 555 ORFs), and the committed functions.
+
+**E5 — the `S1` statistic on null contrasts.** I called `eval_disjoint_gene_cell_concordance` unchanged, pooled design. The real contrast reproduces the committed values exactly.
+
+| Contrast | O2 `r` | O2 top-20 sign / sign and `|Z| ≥ 2` | O3 EPA `r` | O3 EPA top-20 sign | O3 Tri2 `r` | O3 Tri2 top-20 sign |
+|---|---|---|---|---|---|---|
+| `eIF5Ad vs WT` (real) | 0.5604 | 20/20, 20/20 | 0.5015 | 16/20 | 0.4514 | 18/20 |
+| `WT1 vs WT2` | 0.1721 | 20/20, 5/20 | −0.1151 | 8/20 | −0.0262 | 10/20 |
+| `d1 vs d2` | 0.2482 | 20/20, 9/20 | 0.1893 | 13/20 | 0.1215 | 12/20 |
+| `Swapped` | 0.3522 | 20/20, 18/20 | 0.2308 | 14/20 | 0.1331 | 14/20 |
+| `(d1+WT1) vs (d2+WT2)` (batch) | 0.2568 | 20/20, 10/20 | 0.1726 | 16/20 | 0.1169 | 15/20 |
+| Pre-registered pooled bar | ≥ 0.45 | ≥ 18/20, ≥ 18/20 | ≥ 0.35 | ≥ 13/20 | ≥ 0.35 | ≥ 13/20 |
+
+- The O2 sign bar is met 20/20 by every null. The `Swapped` null also meets the O2 `|Z| ≥ 2` bar (18/20).
+- The O3 sign bar (≥ 13/20) is met by 5 of the 8 null statistics. Chance alone gives ≥ 13/20 with probability 0.13.
+- The correlation bars separate real from null at this scale: O2 0.45 against a null maximum of 0.35; O3 0.35 against 0.23.
+- Three of the four library contrasts carry a positive Order-3 correlation (0.12–0.23, on 259–601 shared cells). Only `WT1 vs WT2` is at zero. Sequence-dependent differences between libraries reach Order-3 cells and transfer to unseen genes.
+
+**E6 — MLP ensemble size.** Same frozen MLP config and worker, ten seeds instead of three; the first three are the pinned seeds. `v0.6 − Dense21` reproduces at +444.31 pooled and +262.57 `B1→B2`.
+
+| Ensemble | Pooled: `v0.6 − MLP` | `B1→B2`: `v0.6 − MLP` |
+|---|---|---|
+| 1 seed (pinned first) | +451.27 | −42.39 |
+| 3 seeds (pinned) | +54.03 | −193.56 |
+| 3 seeds (seeds 4–6) | +27.88 | −82.31 |
+| 3 seeds (seeds 7–9) | +92.85 | +144.82 |
+| 5 seeds | −53.99 | −176.29 |
+| 7 seeds | −54.37 | −173.04 |
+| 10 seeds | −78.36 | −84.00 |
+| Single-seed spread (SD of 10) | 93.6 | 175.1 |
+
+- The two pinned-seed rows match the committed dry run to the cent, so the worker is deterministic on this machine.
+- Pooled, the margin changes sign between three and five seeds and stays negative to ten. Every value is inside the committed bootstrap interval for three seeds ([−96.48, +198.57]).
+- The `P1` MLP gate allows a deficit of 0.5% of `Dense21 − O1`, which is 15.89 here. It passes with any of the three 3-seed ensembles and would fail with 5, 7 or 10 seeds.
+- `B1→B2` is noisier still: three disjoint 3-seed ensembles give −194, −82 and +145.
+- The builder's own uncommitted fold-0 exploration (`scratch/05_weft_ribo/diag_fold0_o3_vs_mlp.json`) points the same way: a 3-seed MLP at `[1536, 768]` scored +565.44 over `Dense21` against +541.73 for the double triad.
+
+### 5. Steers
+
+**`T05-S21` `[BLOCKING]` — Binding readings of bars that are written two ways.** This does not gate the unseal and needs no file change. It binds how `AUDIT 2` is scored. If the builder or O.J.R. prefers a different reading, amend `VAL_DEV_PREREGISTRATION.md` before the unseal and resubmit the new digest.
+1. `S2` increment: the **point estimate** of `v06_vs_Dense21` is ≤ 0.0 on each of the three controls, on both subsets. `ci_strictly_pos == False` alone does not pass.
+2. `P2`, `B2→B1`: the gated comparators are those in the requirement column — `O1`, `Dense21`, `Dense21+AdjSyn`, `DenseTriEPA15`, `v0.5_Full`, `GBDT`, `MLP_1seed`, each with `ci_lo > 0`. `MLP_3seed` is reported and not gated in either `P2` direction.
+3. `P2`, `B1→B2`: `ci_lo > 0` against `O1`, `Dense21`, `Dense21+AdjSyn`, `v0.5_Full`, `GBDT`; point estimate > 0 against `DenseTriEPA15`.
+4. `P1` MLP parity: `v06_vs_MLP_3seed` ≥ −0.005 × `Dense21_vs_O1` on the same subset, and `ci_hi > 0`, with the pinned seeds and offset as coded. No other seed set or ensemble size may be substituted after the run.
+5. `S1` Order-3 bars apply to both `order3_epa_only_post_uncapped_o2` and `order3_tri2_post_uncapped_o2`, in all three splits, on both subsets.
+6. `S2` item 3: `v06_vs_O1 < 0.25 ×` the `P1` `v06_vs_O1` of the same subset.
+7. One execution. The JSON from the first complete run is the result. A crashed or repeated run is disclosed with its cause.
+8. The runner computes no verdict. `AUDIT 2` must present a table with one row per gate per subset: statistic, bar, pass or fail.
+
+**`T05-S22` `[BLOCKING]` (an `AUDIT 2` deliverable; does not gate the unseal) — `S1` needs its null reference at `VAL_DEV` scale.**
+Evidence: E5. The top-20 sign bars pass on null contrasts. The correlation bars were calibrated with 555 evaluation ORFs; `VAL_DEV` has 1,330, and a correlation of cell z-scores rises with evaluation size for library structure as well as for biology. The Order-3 null values are already 0.12–0.23 at fold-0 scale against bars of 0.35 pooled and 0.25 cross-batch.
+Required with the `AUDIT 2` handoff: run `eval_disjoint_gene_cell_concordance`, unchanged, on `WT1 vs WT2`, `d1 vs d2`, `Swapped` and the batch contrast `(d1+WT1) vs (d2+WT2)`, `DEV` against `VAL_DEV`, pooled design, on the `primary` and `aa7mer` subsets, with the read thresholds of `S2` (10, 10, 20, 20). Use a committed script that imports the runner's loader and function, or add it to the runner and resubmit the digest before the unseal. Report the values beside `S1`. `S1` may be described as evidence of replication for a given statistic only where the real `r` exceeds every null `r` for that statistic and subset; otherwise say it is not distinguishable from library-level structure. This rule is fixed now and does not change the pre-registered pass or fail of `S1`.
+
+**`T05-S23` `[WORDING]` — `v0.6` ties the MLP; it does not beat it.**
+Evidence: E6; dry-run `B1→B2` `v06_vs_MLP_3seed = −193.56 [−369.15, −27.39]`; Part A margin +116.99 with folds at +47, +95, −93, +12, +56.
+- Handoff §2 (`S14` row) and the notebook say the candidate is "beating" the 3-seed MLP. Say instead that it is indistinguishable from a 3-seed MLP pooled, behind it in the `B1→B2` dry run, and that a 5-to-10-seed ensemble is ahead by 54–78 pooled on the dry-run split, inside the interval.
+- A pass of the `P1` MLP gate licenses only "within 0.5% of a 3-seed MLP at the pinned seeds". It does not license "non-inferior to an MLP".
+- `B2→B1`: the MLP scores below `Dense21` (7,368 against 8,150), a model it can represent. The +1,968 margin there reflects an MLP that did not transfer across batches, and the `MLP_1seed` gates compare against a comparator 1,693 below its own 3-seed ensemble. Do not present either as evidence of method superiority.
+- For O.J.R., before the unseal: on the `DEV` evidence the `P1` MLP gate is close to a coin flip, and under §5 of the pre-registration a miss fails the whole confirmation, including the Order-3 claim it does not bear on. Keeping it is legitimate. Demoting it to a reported comparison, or fixing a larger ensemble, is also legitimate, but only before the unseal and with a new digest.
+
+**`T05-S24` `[WORDING]` — What `S2` shows.**
+Evidence: on the nulls `Tri2 − Dense21` is −312, −175 and −323 in the dry run, with `Tri2` at ridge 50 and `min_cell_n = 1`, values tuned on the real contrast. That is the price of fitting about 15,300 tripeptide columns to a contrast with little Order-3 signal. E5 shows the library contrasts do carry replicable Order-3 structure (`r` 0.12–0.23). A transferable artefact worth up to roughly 175–320 ΔLL at this scale, 40–70% of the real increment of +444, would leave the bar satisfied.
+Required wording: `S2` excludes a transferable Order-3 library artefact larger than the overfitting cost; it does not show there is none. Drop "strictly" and "robust where the single-library test is not" from §3B. The control that isolates treatment from library is `P2` (train on one batch, score the other); say so and lead with it.
+
+**`T05-S25` `[WORDING]` — Accuracy of the handoff and pre-registration text.**
+- **"Mode" configs.** `mode_cfg` takes the most common `(depth, l2, rounds)` and `(hidden, wd, epochs)` tuple. All five Part A tuples differ for both models, so the frozen GBDT (`8, 12800, 19`) and MLP (`[1024, 512], 0.001, 16`) are fold 0's configs, not modes. Depth 4 wins 8/15 folds and width 1,536 wins 3/5 in Part A. Say "fold-0 configuration". The ridge values are true modes.
+- **Dry-run "Fold 0".** The runner splits all 2,806 `DEV` ORFs; Part A splits the 1,983 genes with sites. Same seed, different family list, different partition (30,253 against 34,312 evaluation sites). The dry run is a valid family-disjoint split, but it is not Part A's fold 0.
+- **"Non-circularly frozen".** The double triad was chosen among six Order-3 parameterisations scored on fold 0 (the scratch file above), then confirmed on the Part A totals. The `DEV` margins over `DenseTriEPA15` and the MLP are therefore selection-optimistic. Record the six variants in the notebook and drop "non-circular"; `VAL_DEV` is the clean test.
+- **Double triad against single triad.** `v0.6 − DenseTriEPA15` changes two things: the second triad and `min_cell_n` 15 → 1. By the builder's scratch run on fold 0, `min_cell_n = 1` alone is worth about +29 and the second triad about +116. State the split; the `P1` gloss "proves contiguous double-triad exceeds single EPA triad" needs it.
+- **MLP widths.** `B1→B2` fold 2 chose `[512, 256]`, missing from the list in §2.
+- **"Conservative power floor".** True for ΔLL sums. Not true of the `S1` correlations (`S22`).
+
+### What holds
+
+- Digests, engine lock, 58/58, and single-run provenance of all three `v06_*.json`.
+- Order-3 above full Order-2 on unseen families: `v0.6 − Dense21` +2,688.54 pooled, +1,476.68 and +1,186.39 cross-batch, 5/5 folds each; +444.31 [352.05, 547.15], +262.57 [169.90, 360.85] and +214.69 [161.89, 274.67] in the dry run; unchanged under the AA 7-mer purge.
+- The tripeptide baseline is in the ladder, tuned, interior, and inside the gates.
+- Every final L-BFGS fit converged.
+- The runner is deterministic: I reproduced its pooled and `B1→B2` numbers, including the GPU MLP, exactly.
+- Honest disclosure of the `B1→B2` MLP deficit, the GBDT grid edges, the `Harm128` demotion and all five `partC` rows.
+
+### Scope
+
+- **Read in full:** `HANDOFF_05_WEFT_RIBO_AUDIT_1_PASS3.md`; `VAL_DEV_PREREGISTRATION.md`; `AUDIT_STATE.md`; `ribo_v06_o3_fresh_seed_check.py`; `ribo_v06_mlp_gpu_worker.py`; `ribo_v06_yeast_pass3.py`; `ribo_v06_val_dev_runner.py`; `verify_handoff_parity.py`; `v06_ribo_o3_fresh_seed_check.json`; `v06_val_dev_runner_dev_dryrun.json`; my Pass-2 log entry.
+- **Read in part:** `v06_ribo_yeast_pass3.json` (all summaries; every fold row's tuned configs, ΔLL values, L-BFGS status and inner-validation tables for ridge, MLP and GBDT; not the per-round GBDT values one by one); `v05_ribo_yeast_pass2.json` (`partC` through the verifier and the number-membership check); `yeast_paralog_clusters.json` (policy, summary, split and purge counts over all 5,577 entries); `LAB_NOTEBOOK.md` (Pass-3 section only); `scratch/05_weft_ribo/diag_fold0_o3_vs_mlp.json` (uncommitted; cited as such).
+- **Not read in this pass:** the engine body and all `v01`–`v05` scripts (unchanged by digest; `fit_cond_binomial_sparse_lbfgs`, `fit_cond_binomial_with_gene_fe`, `eval_harmonic_*` and `extract_codon_window_dataset` were called, not re-read); `v02`/`v03` JSONs beyond `engine_sha256`; `v05_ribo_synth_cal_pass2.json` beyond what the verifier matches; `SPLIT_PROTOCOL.md` (digest only); `tracks/05_weft_ribo.md`; `STATUS.md`; `README.md`; the other scratch files; all `v04` files.
+- **Run:** `verify_handoff_parity.py`; E5; E6.
+- **Not done:** no rerun of Part A, D.1 or B; no GBDT number reproduced; E5 on the pooled design only, not cross-batch; E6 on the pooled and `B1→B2` dry-run designs only, with the frozen config; no power estimate for any gate at `VAL_DEV` size; the unseal path of the runner was read and its assertions checked against the paralog map, not executed.
+- **Literature:** none relied on.
+- **Scope drift:** none. The candidate is a sequence model of ribosome footprint contrasts; no model auditing, nucleosome phasing or CRISPR data.
+
+### Go / No-Go
+
+**GO.** Run the authorised command in §1 of `VAL_DEV_PREREGISTRATION.md` once, unchanged, and commit the output JSON before any analysis of it. `AUDIT 2` is scored under `T05-S21`, must carry the `T05-S22` null reference, and is worded under `T05-S23`–`T05-S25`.
+
+The one decision still open is O.J.R.'s, and it cannot be made after the unseal: whether the 3-seed MLP parity gate stays a gate (`S23`).
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
