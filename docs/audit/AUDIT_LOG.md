@@ -3565,3 +3565,147 @@ Interpreter for everything below: `/home/oliver/micromamba/envs/chimera/bin/pyth
 The result is read under `T11-S26` and `T11-S27`: the `H1b` power and false-pass figures in E28 and E29 replace the ones in pre-registration §3, and they are fixed here before the vault is opened.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+## Track 05 (`05_weft_ribo`) — `AUDIT 2` (`VAL_DEV` replication verification) — 2026-12-08 — Verdict: **`VAL_DEV` replication VERIFIED (32/32 gates under the pre-registration as amended before the unseal). GO to prepare the `VAULT_FINAL` pre-unseal check (`AUDIT 3`), subject to `T05-S26`.** This is not a GO to unseal `VAULT_FINAL`.
+
+- **Audited:** `e197f70` (raw unseal output) and `0d0fbca` (handoff, `T05-S22` companion, scorecard); pre-unseal amendment `a7ef4e4`. Handoff: `HANDOFF_05_WEFT_RIBO_AUDIT_2.md`.
+- **Prior steers:** `T05-S21`–`T05-S25` (Pass 3). The `[WAIVED — O.J.R.]` entries on `S4`/`S5`/`S6` were not re-litigated.
+- **Read-only.** No pipeline file was edited. Auditor scripts ran from the session scratchpad with `PYTHONDONTWRITEBYTECODE=1` and wrote all output outside the repo. `git status` is unchanged by this audit.
+
+### Summary
+
+The Order-3 claim replicated on unseen gene families. `v0.6 − Dense21` is +1,390.07 [+1,222.87, +1,564.07] pooled, +924.35 and +584.79 cross-batch, and the increment over the single-triad baseline is +345.39 [+259.05, +434.84] pooled, +200.55 and +204.34 cross-batch. Nothing moves under the AA 7-mer purge. Both result JSONs reproduce exactly from the committed code.
+
+Three things qualify the word "confirmed":
+
+1. **The gate demoted 16 minutes before the run would have failed (`S27`).** `v0.6 − MLP_3seed` is −253.92 [−462.45, −52.39] pooled. The original parity bar allowed −43.30 and required `ci_hi > 0`. The demotion was made before the unseal, on my own `S23` suggestion, and is procedurally clean. But `v0.6` is now measurably behind a 3-seed MLP, not tied with it.
+2. **Order-2 cell concordance is only modestly above library structure across batches (`S28`).** Order-3 concordance is well above it on every measure.
+3. **`VAULT_FINAL` has no paralog purge and the `S1` bars are not calibrated to scale (`S26`).** Both must be fixed in the `AUDIT 3` pre-registration.
+
+### 1. Provenance, digests, verifier
+
+| Check | Result |
+|---|---|
+| Runner digest `c82ac135…dd1b` | Matches the Pass-3 handoff and the pre-registration. Last changed at `074cc17`. |
+| Engine, MLP worker, `ribo_v06_yeast_pass3.py`, paralog map | Match the pre-registration pins. Last changed at `074cc17` or earlier. |
+| `VAL_DEV_PREREGISTRATION.md` `edaf453c…500d` | Matches. Changed once since Pass 3, at `a7ef4e4` (11:38:32): three lines, all about the `P1` MLP gate (status line, the bar, the note). No other bar, threshold or seed changed. |
+| `engine_sha256` | Equal to the engine digest in the confirmatory JSON and the `S22` JSON. The scorecard carries none. |
+| All 12 digests in handoff §1 | Match the files on disk. |
+| `verify_audit2_parity.py` | **121/121**, exit 0, run in a scratch mirror because the default mode rewrites the scorecard. The rewritten scorecard has the committed digest. |
+
+**Order of events** (file times and reflog, UTC): Pass-3 GO 11:05:02 → amendment commit 11:38:32 → run start ≈ 11:54:42 (JSON written 12:07:21, `elapsed_sec` 759.7) → raw commit `e197f70` 12:07:43, on `origin/main` → `S22` script start ≈ 12:08:13 (the runner's `.pyc` was first compiled at that second) → `S22` JSON 12:12:43 → scorecard 12:17:03 → handoff commit 12:17:25. The raw output was committed 22 s after it was written and before the first analysis script started.
+
+**Reproduction.** I ran the committed runner unchanged with the authorised interpreter and thread settings, output redirected to the scratchpad, and did the same for the `S22` script. Both JSONs equal the committed ones in every field except `elapsed_sec` (861.9 s against 759.7; 300.7 s against 269.6). The committed numbers are what the committed code produces on this data.
+
+**What file evidence cannot show:** that the run was executed only once, and that no `VAL_DEV` result was seen before the amendment. The 33 minutes between GO and the amendment are long enough for a 13-minute run. I found no trace of one (no output, log, checkpoint or scratch file dated in that window), and the demotion was the option I had put to O.J.R. in `S23` on `DEV` evidence. The record that O.J.R. authorised it is the builder's commit message and notebook line; `AUDIT_STATE.md` does not record it.
+
+### 2. `VAULT_FINAL` seal — holds
+
+- The runner's loader is unchanged and refuses `VAULT_FINAL` by assertion. The `S22` script loads through the same function with `("DEV", "VAL_DEV")` and asserts `vault_final_skipped == 1465`.
+- Both JSONs report `vault_final_skipped = 1465`, `VAL_DEV_valid_single_exon = 1415`, and contain no `VAULT` token.
+- No script was added or changed since `074cc17` other than the `S22` companion and the verifier. The verifier reads no data.
+- As before, the wig tracks are read genome-wide and only admitted ORFs are extracted. The seal is logical.
+- `1,465` is the number of nuclear ORFs in the hash range. The paralog map lists `1,356` valid single-exon `VAULT_FINAL` ORFs. Both numbers are correct; documents should give both.
+
+### 3. Gates under `T05-S21` — 32/32 on both subsets
+
+I scored the raw JSON with my own script, independent of the builder's scorecard.
+
+| Family | Gates | `primary` | `aa7mer` |
+|---|---|---|---|
+| `P1` pooled, `ci_lo > 0` vs `O1`, `Dense21`, `AdjSyn`, `DenseTriEPA15`, `v0.5_Full`, `GBDT`, `MLP_1seed` | 7 | 7/7 | 7/7 |
+| `P2` `B1→B2`, `ci_lo > 0` vs five comparators; point > 0 vs `DenseTriEPA15` | 6 | 6/6 | 6/6 |
+| `P2` `B2→B1`, `ci_lo > 0` vs seven comparators | 7 | 7/7 | 7/7 |
+| `S1`, three statistics × three splits | 9 | 9/9 | 9/9 |
+| `S2`, three controls, point estimate of `v06 − Dense21 ≤ 0` | 3 | 3/3 | 3/3 |
+
+- The gate list and every bar match the pre-registration as read in `S21` items 1–6. The scorecard uses the point estimate for `S2` (item 1) and the same-subset `P1` value (item 6).
+- No gate is close. The smallest lower bound among the ΔLL gates is +106.73 (`B1→B2`, `v0.6 − DenseTriEPA15`, `aa7mer`), on a gate that only required a positive point estimate.
+- Homology rule of §5: no sign reversal; the `aa7mer` values are 4–11% below `primary`.
+- 33/33 L-BFGS fits report `success = True`.
+- **Handoff §2 against the JSON:** all 84 ΔLL cells of the `P1`/`P2` rows (three subsets) match positionally. All 397 decimal numbers in the handoff occur in the two JSONs, except thresholds, percentages and the three fold-0 scratch values, which match `scratch/05_weft_ribo/diag_fold0_o3_vs_mlp.json`.
+- `S21` items 7 and 8: one run is claimed and nothing contradicts it; the one-row-per-gate table is present.
+
+**The demoted gate, scored as originally written (`S21` item 4):**
+
+| Subset | `v0.6 − MLP_3seed` | Allowed deficit (0.5% of `Dense21 − O1`) | `ci_hi > 0` | Result |
+|---|---|---|---|---|
+| `primary` | −253.92 [−462.45, −52.39] | −43.30 | no | would have **failed** |
+| `aa7mer` | −239.69 [−433.93, −52.83] | −41.48 | no | would have **failed** |
+
+Under §5 as it stood at Pass 3, that would have classified the whole run as failed.
+
+### 4. `T05-S22` null reference — satisfied
+
+The companion script calls `eval_disjoint_gene_cell_concordance` unchanged on the four contrasts I named, `DEV` against `VAL_DEV`, pooled design, read thresholds 10/10/20/20, on all three subsets. 18/18 real Pearson correlations exceed the largest null value for their statistic and subset (the `Swapped` contrast every time).
+
+| Statistic (`primary`) | Real `r`: pooled / `B1→B2` / `B2→B1` | Largest null `r` | Smallest margin | Same, Spearman |
+|---|---|---|---|---|
+| Order 2 | 0.7020 / 0.5607 / 0.5789 | 0.4348 | +0.126 | 0.482 / 0.354 / 0.367 against 0.337: **+0.017** |
+| Order 3, EPA triad | 0.5760 / 0.4849 / 0.4693 | 0.2320 | +0.237 | +0.199 |
+| Order 3, double triad | 0.5107 / 0.4272 / 0.4130 | 0.1762 | +0.237 | +0.197 |
+
+- Order 3 is clear on both measures. On `WT1 vs WT2` the Order-3 null is at zero (0.03–0.04).
+- Order 2 is clear pooled. Across batches the Pearson margin is 0.12–0.14 but the rank margin is 0.014–0.030 (`aa7mer`: 0.3487 / 0.3617 against 0.3352). The Pearson margin rests on the large-|Z| cells.
+- The pre-registered cross-batch Order-2 bar (`r ≥ 0.35`) is below the `Swapped` null (0.4348) and the batch null (0.3566). As I warned in `S22`, the fixed bars did not carry the discrimination; the null reference did.
+- The nulls are scored in the pooled design and compared with cross-batch real values too. That is what `S22` asked for and I take it as the stricter comparison, since a cross-batch null shares no library between training and evaluation. That last point is my inference; it was not measured.
+
+### 5. Wording under `T05-S23`–`T05-S25`
+
+| Steer | Status | Basis |
+|---|---|---|
+| `T05-S23` | **COMPLIED in §4; headline not scoped → `S27`** | §4 says `v0.6` "does not beat" and "trails" the 3-seed MLP, gives both intervals, and declines to read `B2→B1` or the 1-seed gates as superiority. The notebook says the same. |
+| `T05-S24` | **COMPLIED** | §4 leads with `P2` as the design that separates treatment from library and states that `S2` only excludes an artefact larger than the overfitting cost. |
+| `T05-S25` | **COMPLIED in the handoff and notebook; pre-registration text unchanged → `S29`** | "Fold-0 configurations", the `[512, 256]` width, the six scratch variants (now in `LAB_NOTEBOOK.md`, values match the scratch JSON) and the +29 / +116 split are all stated. "Non-circular" is gone. |
+
+### 6. Steers
+
+**`T05-S26` `[BLOCKING]` (gates the `VAULT_FINAL` unseal, not the preparation) — what the `AUDIT 3` pre-registration and runner must contain.**
+1. **Paralog purge for `VAULT_FINAL`.** `yeast_paralog_clusters.json` carries a purge flag only for `VAL_DEV`; all 1,356 `VAULT_FINAL` entries are unflagged. Define the purge against the training set from sequence and annotation only, and the AA 7-mer ≥ 0.20 sensitivity subset, before any footprint is read. Pin the resulting ORF counts as assertions in the runner.
+2. **Training set.** State whether models are fitted on `DEV` alone or on `DEV + VAL_DEV`. Either is legitimate. Hyperparameters stay frozen in both cases.
+3. **`S1` scored against its null in the same run.** The runner computes the four null contrasts itself; the bar for each statistic, split and subset is real `r` above the largest null `r`. Fixed `r` bars may be kept in addition but not instead. State in advance whether Pearson, Spearman or both decide.
+4. **MLP comparisons.** Decide before the digest is taken whether any MLP contrast is a gate. On present evidence `v0.6` is behind the 3-seed MLP pooled and `B1→B2`. A design that gates only the 1-seed MLP, and only where it passes (`B1→B2` 1-seed is +89.41 [−101.68, +288.46] and ungated), is a check chosen by direction. My recommendation: all MLP contrasts reported, none gated, and the claim worded accordingly.
+5. **Dry run.** The new runner, pointed at `DEV → VAL_DEV`, must reproduce `v06_val_dev_confirmatory.json` for every shared statistic before it is pointed at the vault.
+6. **No candidate change.** `Harm128Tri2 − Tri2` is +30.86 [+15.81, +45.16] on `VAL_DEV`, positive on all three designs. It was pre-registered as a secondary ablation and stays one; it may be pre-registered as a secondary claim for `VAULT_FINAL` but may not replace the primary.
+
+**`T05-S27` `[WORDING]` — Scope of "confirmed", and the demoted gate.**
+- Every summary (handoff header, `AUDIT_STATE.md` row, `STATUS.md`, any manuscript text) that says `32/32` or `CONFIRMED` must say in the same sentence that the 3-seed MLP parity gate was demoted to a reported comparison before the unseal and would have failed (−253.92 against an allowance of −43.30).
+- What replicated: tripeptide terms add held-out likelihood over all-pairs Order 2, over the single-triad baseline, over `v0.5` and over the GBDT, pooled and in both cross-batch directions. What did not: parity with a neural comparator. A 3-seed MLP predicts held-out footprints better than `v0.6` pooled and `B1→B2`, with intervals that exclude zero on both subsets.
+- The pre-registration note "statistically tied within CI" described `DEV`. Do not carry it forward.
+- O.J.R.: please record the `S23` decision in the Track 05 row of `AUDIT_STATE.md` so that its authority does not rest on a builder commit message.
+
+**`T05-S28` `[WORDING]` — Order-2 concordance and Order-2 library structure.**
+- Report the Spearman values beside the Pearson values in §3. Say that Order-2 cell concordance exceeds library-level structure clearly in the pooled design and modestly across batches; do not use the `+0.1259..+0.2672` range alone.
+- Report `Dense21 − O1` on the controls, which the handoff omits: `Swapped` +866.48 [+629.33, +1,083.66], `d1 vs d2` +292.43 [+128.93, +445.93], `WT1 vs WT2` −450.53 [−610.81, −292.38]. Transferable Order-2 structure in non-treatment contrasts is 3–10% of the real Order-2 gain of +8,659.48. The `Swapped` contrast is a treatment-by-batch interaction and may contain biology as well as artefact (my inference), so it is an upper reference, not a pure null. The cross-batch `P2` results remain the evidence that the treatment effect is not library-specific.
+
+**`T05-S29` `[WORDING]` — Verifier and document accuracy.**
+- `verify_audit2_parity.py` tests whether each number occurs anywhere in the handoff, not whether it sits in the right cell. It does not check the `full_unpurged` column, the `S2` intervals, the §3 sign and `|Z| ≥ 2` counts or the ancillary baselines. Its default mode rewrites the scorecard and then hashes it, so the scorecard digest check cannot detect a stale scorecard. I covered the gap by hand this time (§3). For `AUDIT 3`, make the verifier compare cells and compare the recomputed scorecard with the committed one before writing.
+- `VAL_DEV_PREREGISTRATION.md` still says "Selected as `DEV` Part-A CV Modes", "proves contiguous double-triad exceeds single EPA triad" and "conservative power floor" (`S25`). It is locked and must not be edited now. Do not copy these into the `VAULT_FINAL` pre-registration.
+- "100% sealed with zero access" should read "logically sealed": the count tracks are read genome-wide in every run.
+
+### What holds
+
+- One raw output, committed before analysis, from a runner and bars whose digests match what was audited, and which I reproduced exactly.
+- 32/32 gates on `primary` and on `aa7mer`, none marginal.
+- `v0.6 − Dense21` at about 2.4 times the evaluation size of the dry run is +1,390 against +444 in the dry run: the increment scaled with data instead of shrinking.
+- Order-3 cell concordance at 0.41–0.58 against nulls of 0.03–0.23.
+- Negative controls: `v0.6 − Dense21` is −932.49, −347.93 and −700.88 with intervals wholly below zero.
+- Honest reporting of the MLP deficit in §4 and of every non-gated row.
+
+### Scope
+
+- **Read in full:** `HANDOFF_05_WEFT_RIBO_AUDIT_2.md`; `VAL_DEV_PREREGISTRATION.md` and its diff at `a7ef4e4`; `AUDIT_STATE.md`; `ribo_v06_val_dev_s22_null_concordance.py`; `verify_audit2_parity.py`; `v06_val_dev_confirmatory_stdout.log`; the `LAB_NOTEBOOK.md` and `STATUS.md` diffs of `a7ef4e4` and `0d0fbca`; my Pass-3 log entry.
+- **Read in part:** `ribo_v06_val_dev_runner.py` (digest-identical to the file I read in full at Pass 3; `main` re-read to line 640); `v06_val_dev_confirmatory.json` and `v06_val_dev_s22_null_concordance.json` (every gated and reported statistic, counts, L-BFGS status, by script; and whole-file equality with my reruns); `yeast_paralog_clusters.json` (policy, summary, split and flag counts); builder scratch files `commit_amend.py`, `commit_raw_unseal.py`, `inspect_audit2.py`, `diag_fold0_o3_vs_mlp.json` (uncommitted; cited as such).
+- **Not read:** `v06_audit2_scorecard.json` line by line (regenerated and compared by digest; gates rescored independently); the engine and all `v01`–`v05` scripts (unchanged by digest); `ribo_v06_mlp_gpu_worker.py` and `ribo_v06_yeast_pass3.py` (unchanged by digest since Pass 3); `SPLIT_PROTOCOL.md`; `tracks/05_weft_ribo.md`; the rest of `LAB_NOTEBOOK.md`.
+- **Run:** `verify_audit2_parity.py` in a scratch mirror; an independent gate scorer and handoff-table check; full reproductions of the confirmatory run and of the `S22` run with output outside the repo. The MLP worker wrote and removed its temporary files in the untracked `scratch/05_weft_ribo/`, as it does in every run.
+- **Not done:** no cross-batch null concordance; no uncertainty interval for real-minus-null `r`; no MLP ensemble larger than the pinned three on `VAL_DEV`; no power estimate for `VAULT_FINAL`.
+- **Literature:** none relied on.
+- **Scope drift:** none.
+
+### Go / No-Go
+
+**GO to prepare the `VAULT_FINAL` pre-unseal check.** `VAULT_FINAL` stays sealed until that check is submitted and passed. The pre-unseal handoff must resolve `T05-S26` and be worded under `T05-S27`–`T05-S29`.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
