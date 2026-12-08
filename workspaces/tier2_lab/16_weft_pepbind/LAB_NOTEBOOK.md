@@ -247,3 +247,24 @@
      - `8mer_ge10`: `NULL24` `unif=1/24`, `dR2_ci>0=1/24`, `dR2=[-0.02647, +0.00312]` (`0/6` parametric/`min_med`, `0/12` marginal-mapped, `1/6` direct replicate; `0/2` no-enzyme) vs **`REAL9` `unif=8/9`, `dR2_ci>0=9/9`, `dR2=[+0.01584, +0.03875]` (`strict_separation=True`, Mann–Whitney `p=6.33e-06`)**. Same on `6mer` (`NULL24` `1/24` vs `REAL9` `9/9`, `p=6.70e-06`).
      - 20-draw `VAL_DEV` cluster subsampling power (`C_q=1,698`, `C_k=540`): `H1=1.00`, `H2_dR2=0.70`, `H2_scan=0.75`, `H3(>=5/6)=0.05` -> used directly to lock realistic pre-registered gates in `splits/VAL_DEV_PREREGISTRATION.md`.
 - **Pass 2 Handoff:** [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1_PASS2.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1_PASS2.md). `VAL_DEV` and `VAULT_FINAL` remain strictly sealed.
+
+
+---
+
+## Entry 008 — `AUDIT 2` One-Shot `VAL_DEV` Confirmatory Execution & Deterministic Scoring (`T16-S10`–`T16-S13`)
+
+**Date:** 2026-12-08  
+**Goal:** Execute one shot of `run_v05_confirmatory.py --split VAL_DEV --unseal-val-dev` under Claude Fable's `AUDIT 1` Pass 2 `GO` (`T16-S10` binding readings), commit the raw output prior to analysis, and score deterministically via committed script `score_v05_audit2_valdev.py`.
+
+### 1. Pre-Unseal Lock (`2dcdb92`) & One-Shot Raw Commit (`30389da`)
+- Verified verbatim SHA256 match for `pepbind_core.py`, `run_v05_confirmatory.py`, `v05_confirmatory_DEV.json`, and `split_hashes.json`.
+- Appended §5 (`T16-S10` Binding Readings & pre-unseal amendment gating H3 Item 3 `mean_0Y < mean_1Y and sd_0Y < sd_1Y` on the 4 DEV-active nonlinear kinases while reporting all 7) to `splits/VAL_DEV_PREREGISTRATION.md`, committed and pushed at `2dcdb92` (`SHA256 = 08864e0ca4c5ffdda643707249a993b46ea6bb0bb2b5326a9b502808f272b50c`) before opening `VAL_DEV`.
+- Executed `run_v05_confirmatory.py --split VAL_DEV --unseal-val-dev` (`exit 0`, `640.38s`) and committed raw `results/v05_confirmatory_VAL_DEV.json` (`3bdeaa5ebe2c962f2820956056c4145dd9e145e29e6e5fbef937fa3d8e7824b5`) + `results/v05_confirmatory_VAL_DEV_stdout.log` (`fc4f5b854c82b9ad1074aeca83944b079885141c53938e3640c6fc59e90f316b`) at commit `30389da` prior to any scoring or inspection script.
+
+### 2. Deterministic Scorecard (`score_v05_audit2_valdev.py`)
+- **`PROVENANCE`: `PASS`** (`git_sha=2dcdb92`, `scripts_dirty=False`, all runtime code & input digests match).
+- **`H1` (`qPISA` Monotone-Floor): `PASS`** — `Ce_DPF3_3site_cov` `+0.0717 [+0.0519, +0.0876]`, `Ce_DPF3_6site_cov` `+0.1269 [+0.1025, +0.1523]`, `Hs_DPP4_6site_cov` `+0.0424 [+0.0325, +0.0532]`; all 4 `Ce_DPF3` residual `dR2_unif` in `+0.00010..+0.00102 < 0.015`.
+- **`H2-Primary` (Differential Pairwise Structure in Paired Contrast, `8mer_ge10` `sym_qmap`): `PASS`** — `dR2_unif = +0.01678 [+0.00930, +0.02558]` vs. max of all 11 split-matched controls `+0.00014` (`120x` margin); **`0/11` controls with `dR2_unif CI>0`** and **`0/11` controls with a unified scan hit**. *(Aggregate pairwise contrast replicated cleanly; latent pocket-rewiring language retired per `T16-S11`.)*
+- **`H2-Secondary` (Pre-Registered Pairs & Driver Sign Test — Non-Gating): `FAIL`** — `8mer_ge10` unified scan hit `P2:P1` (`p_u=0.01198`) rather than pre-registered `P1:P1'` (`0.27545`) or `P1:P2'` (`1.00`), so `loc=FAIL` (`T16-S12`); plain binomial driver sign test scored `8/12` (`66.7%`, `p=0.1938` -> `sign=FAIL`). Pair- and cell-level `dd` claims are retired.
+- **`H3` (`pTyr-Var` Monotone-Link 1D Gain): `PASS`** — `{c-Src, Fyn, Hck, FGFR1}` mean `SIM_1D - OLS_1D = +0.0445 > +0.03`, `3/4` positive, `2/4` `CI95[0] > 0` (`c-Src +0.0579 [+0.0170, +0.1000]`, `FGFR1 +0.0856 [+0.0162, +0.1444]`); `4/4` active and `7/7` total kinases attenuated on `0Y` vs. `1Y`; non-gating `4G10` null (`-0.0028 [-0.0258, +0.0187]`).
+- **Handoff:** [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_2.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_2.md). `VAULT_FINAL` remains strictly sealed.

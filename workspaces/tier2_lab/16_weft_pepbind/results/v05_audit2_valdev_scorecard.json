@@ -1,0 +1,302 @@
+{
+  "provenance": {
+    "passed": true,
+    "checks": {
+      "split_is_VAL_DEV": true,
+      "scripts_dirty_is_False": true,
+      "core_sha256_match": true,
+      "script_sha256_match": true,
+      "dev_ref_sha256_match": true,
+      "split_hashes_sha256_match": true,
+      "input_sha256_qpisa_pxd042089.tsv": true,
+      "input_sha256_PXD042089_PeptideGroups.txt": true,
+      "input_sha256_ptyrvar_kinases.tsv": true,
+      "input_sha256_ptyrvar_sh2.tsv": true,
+      "input_sha256_ptyrvar_tyrfree.tsv": true
+    },
+    "git_sha": "2dcdb92"
+  },
+  "val_dev_sha256": "3bdeaa5ebe2c962f2820956056c4145dd9e145e29e6e5fbef937fa3d8e7824b5",
+  "overall_gating_pass": true,
+  "H1": {
+    "passed": true,
+    "item1_sim_gt_olspair_pass": true,
+    "item1_details": {
+      "Ce_DPF3_3site_clamped_cov": {
+        "est": 0.07167595850142644,
+        "se": 0.0094537556275885,
+        "ci95": [
+          0.051860125500035555,
+          0.08759740906704476
+        ],
+        "p_boot_le0": 0.001996007984031936
+      },
+      "Ce_DPF3_6site_clamped_cov": {
+        "est": 0.12688298590906813,
+        "se": 0.012911145182066756,
+        "ci95": [
+          0.10245237586885686,
+          0.15230734025989287
+        ],
+        "p_boot_le0": 0.001996007984031936
+      },
+      "Hs_DPP4_6site_clamped_cov": {
+        "est": 0.04241043291868342,
+        "se": 0.0051965716602806085,
+        "ci95": [
+          0.0325368797126935,
+          0.053182531344266815
+        ],
+        "p_boot_le0": 0.001996007984031936
+      }
+    },
+    "item2_dpf3_residual_lt_0_015_pass": true,
+    "item2_details": {
+      "Ce_DPF3_3site_clamped_nocov": {
+        "est": 0.00017413128491176316,
+        "se": 0.0005402397919305302,
+        "ci95": [
+          -0.0009001765921840228,
+          0.001285536848814971
+        ],
+        "p_boot_le0": 0.405189620758483
+      },
+      "Ce_DPF3_3site_clamped_cov": {
+        "est": 0.0008233915938049,
+        "se": 0.0006182428874857472,
+        "ci95": [
+          -0.00028024476174821206,
+          0.002169744032346598
+        ],
+        "p_boot_le0": 0.08183632734530938
+      },
+      "Ce_DPF3_6site_clamped_nocov": {
+        "est": 0.0010185688037398133,
+        "se": 0.0005907587430443554,
+        "ci95": [
+          -5.773751573700488e-05,
+          0.0022476814083781274
+        ],
+        "p_boot_le0": 0.03992015968063872
+      },
+      "Ce_DPF3_6site_clamped_cov": {
+        "est": 9.720008336519234e-05,
+        "se": 0.0003789051815763214,
+        "ci95": [
+          -0.0005897385044257203,
+          0.0008988070629483105
+        ],
+        "p_boot_le0": 0.3932135728542914
+      }
+    }
+  },
+  "H2": {
+    "H2_Primary": {
+      "passed": true,
+      "item1_ci_gt0": true,
+      "item2_gt_max_control": true,
+      "item3_t16_s10_guard_pass": true,
+      "primary_dR2_unif": {
+        "est": 0.016779741421994444,
+        "se": 0.004242855388221482,
+        "ci95": [
+          0.009297839326406083,
+          0.025583185969611535
+        ],
+        "p_boot_le0": 0.001996007984031936
+      },
+      "max_control_dR2_unif": 0.00013552087218677837,
+      "n_ctrl_ci_gt0": 0,
+      "n_ctrl_unif_hit_reported_nongating": 0,
+      "primary_sig_pair_labels": [
+        "P2:P1"
+      ],
+      "controls": {
+        "DPP4_r1_vs_r2": {
+          "n_sig_harm": 0,
+          "n_sig_skat": 0,
+          "n_sig_unif": 0,
+          "sig_pair_labels": [],
+          "dR2_unif": -8.296266653227894e-05,
+          "dR2_ci95": [
+            -0.00033256734982466184,
+            0.0001506546176052255
+          ],
+          "dR2_ci_gt0": false
+        },
+        "DPP4_r2_vs_r3": {
+          "n_sig_harm": 1,
+          "n_sig_skat": 0,
+          "n_sig_unif": 0,
+          "sig_pair_labels": [],
+          "dR2_unif": 7.590383026534701e-05,
+          "dR2_ci95": [
+            -0.000964611224274272,
+            0.0010677013492222656
+          ],
+          "dR2_ci_gt0": false
+        },
+        "DPP4_r1_vs_r3": {
+          "n_sig_harm": 0,
+          "n_sig_skat": 0,
+          "n_sig_unif": 0,
+          "sig_pair_labels": [],
+          "dR2_unif": 7.328332881290609e-09,
+          "dR2_ci95": [
+            -1.0967103495859294e-07,
+            1.4040060201255856e-07
+          ],
+          "dR2_ci_gt0": false
+        },
+        "DPF3_r1_vs_r2": {
+          "n_sig_harm": 0,
+          "n_sig_skat": 0,
+          "n_sig_unif": 0,
+          "sig_pair_labels": [],
+          "dR2_unif": -2.69013448520992e-05,
+          "dR2_ci95": [
+            -0.000301099400470284,
+            0.0002380895783299153
+          ],
+          "dR2_ci_gt0": false
+        },
+        "DPF3_r2_vs_r3": {
+          "n_sig_harm": 0,
+          "n_sig_skat": 0,
+          "n_sig_unif": 0,
+          "sig_pair_labels": [],
+          "dR2_unif": -1.5094658200691743e-07,
+          "dR2_ci95": [
+            -2.6354404158707153e-07,
+            -4.69735367136453e-08
+          ],
+          "dR2_ci_gt0": false
+        },
+        "DPF3_r1_vs_r3": {
+          "n_sig_harm": 0,
+          "n_sig_skat": 0,
+          "n_sig_unif": 0,
+          "sig_pair_labels": [],
+          "dR2_unif": -0.00037232870129900623,
+          "dR2_ci95": [
+            -0.0009821641062795097,
+            0.00014005833276198548
+          ],
+          "dR2_ci_gt0": false
+        },
+        "DPP4_r1_vs_T_g15_c010_r2": {
+          "n_sig_harm": 0,
+          "n_sig_skat": 0,
+          "n_sig_unif": 0,
+          "sig_pair_labels": [],
+          "dR2_unif": -0.00031330049719663214,
+          "dR2_ci95": [
+            -0.0007607936228201296,
+            0.00011969546613958427
+          ],
+          "dR2_ci_gt0": false
+        },
+        "DPF3_r1_vs_T_g15_c010_r2": {
+          "n_sig_harm": 0,
+          "n_sig_skat": 0,
+          "n_sig_unif": 0,
+          "sig_pair_labels": [],
+          "dR2_unif": 0.00013552087218677837,
+          "dR2_ci95": [
+            -0.00023794767662976672,
+            0.0006064957743345435
+          ],
+          "dR2_ci_gt0": false
+        },
+        "DPP4_r1_vs_r2_to_DPF3_marg": {
+          "n_sig_harm": 0,
+          "n_sig_skat": 0,
+          "n_sig_unif": 0,
+          "sig_pair_labels": [],
+          "dR2_unif": -0.00017697613896734191,
+          "dR2_ci95": [
+            -0.00039441390946950197,
+            4.1356593493524035e-05
+          ],
+          "dR2_ci_gt0": false
+        },
+        "DPF3_r1_vs_r2_to_DPP4_marg": {
+          "n_sig_harm": 0,
+          "n_sig_skat": 0,
+          "n_sig_unif": 0,
+          "sig_pair_labels": [],
+          "dR2_unif": -0.000493954527183928,
+          "dR2_ci95": [
+            -0.001970892816250608,
+            0.0010910948451505382
+          ],
+          "dR2_ci_gt0": false
+        },
+        "noenz_135_vs_246": {
+          "n_sig_harm": 0,
+          "n_sig_skat": 0,
+          "n_sig_unif": 0,
+          "sig_pair_labels": [],
+          "dR2_unif": -0.00013471009008263714,
+          "dR2_ci95": [
+            -0.001451638269171542,
+            0.0010536945873236153
+          ],
+          "dR2_ci_gt0": false
+        }
+      }
+    },
+    "H2_Secondary": {
+      "localization_prereg_pairs_passed": false,
+      "prereg_target_pairs": [
+        "P1:P1'",
+        "P1:P2'"
+      ],
+      "observed_primary_sig_pairs": [
+        "P2:P1"
+      ],
+      "matched_prereg_pairs": [],
+      "driver_sign_test_binom_passed": false,
+      "driver_sign_test": {
+        "n_same_sign": 8,
+        "n_total": 12,
+        "concordance": 0.6667,
+        "p_binom_one_sided": 0.19384765625
+      }
+    }
+  },
+  "H3": {
+    "passed": true,
+    "item1_active4_pass": true,
+    "active4_kinases": [
+      "c-Src",
+      "Fyn",
+      "Hck",
+      "FGFR1"
+    ],
+    "active4_mean_sim_minus_ols1d": 0.044536,
+    "active4_n_positive": 3,
+    "active4_n_ci_gt0": 2,
+    "item3_tyrfree_active4_pass": true,
+    "tyrfree_all7_attenuated_reported": true,
+    "tyrfree_per_kinase_ok": {
+      "c-Src": true,
+      "Fyn": true,
+      "Hck": true,
+      "c-Abl": true,
+      "AncSZ": true,
+      "FGFR1": true,
+      "EPHB1": true
+    },
+    "ab_4G10_nongating_diff": {
+      "est": -0.0028163533292389757,
+      "se": 0.011867451485984224,
+      "ci95": [
+        -0.025804152391899,
+        0.018746580680441566
+      ],
+      "p_boot_le0": 0.5868263473053892
+    },
+    "ab_4G10_ci95_le0": true
+  }
+}
