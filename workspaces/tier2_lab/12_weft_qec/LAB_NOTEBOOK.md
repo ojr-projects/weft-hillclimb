@@ -123,3 +123,29 @@
 
 
 
+
+---
+
+## Entry 007 — `v0.5` (`AUDIT 1` Pass 2): Closure of All 10 Fable Steers (`T12-S1`–`T12-S10`), Canonical Gates, Unified `DEV` Baseline & Pre-Registered `VAL_DEV` Runner
+- **Date:** 2026-12-08
+- **Frozen Candidate Commit:** `54d25227874209e90519cc52c1c087bfc787fbbc` (`origin/main`)
+- **Objective:** Resolve all 5 `[BLOCKING]` steers (`T12-S1`–`T12-S5`) and 5 `[WORDING]` steers (`T12-S6`–`T12-S10`) from `AUDIT 1` Pass 1 strictly on synthetic + `DEV` (`r50, r70`), freeze `VAL_DEV_PREREG.md` + `LOCK_SHA256.txt` + `run_val_dev_audit2.py`, and clear a fresh internal audit before Pass-2 resubmission.
+
+### Key Implementation & Findings
+1. **Canonical Core & Config (`scripts/weft_qec_core.py`, `scripts/vault_guard.py`, `scripts/willow_io.py`):**
+   - Froze `CANONICAL_CONFIG` (`n_time_blocks=4`, `n_act_bins=15` with fixed `CANONICAL_ACT_EDGES` `0.02..0.50`, `s_max=60`, `min_stratum_n=500`, `boundary_eps=1e-4`, `refine_top_k_o3=256`, `refine_top_k_o4=275`, `rao_pre_thresh=2.0`, `max_iter_h0=80`, `max_iter_h1=80`).
+   - Added active-mask Newton convergence, exact independent-marginal XOR-DEM fallback (curing an H0 stall on high-burst degenerate tables), relative-ULP line searches, stratified 1-sample `xor2_g2_1sample_stratified_batch` / `xor3_g2_1sample_stratified_batch`, and SOTA `baseline_delta_method_wald_{1sample,dd}` alongside labeled-non-SOTA plug-in Wald.
+   - Tightened vault enforcement (`obs_flips_actual` added to permanent blocks, `assert_val_dev_unlocked` added) and `willow_io` `VAL_DEV` fetch/load APIs gating on `confirm_audit1_go=True` + logging exact file SHA256s.
+2. **7-Gate Suite (`scripts/v05_canonical_gates.py` -> `results/v05_canonical_gates.json`, `1404.4s`, `all_passed: true`):**
+   - **Gate 0:** `max_mobius_err = 1.25e-16` (O3) / `1.56e-16` (O4), `C99 diff = 0`, L-BFGS-B parity `1.02e-10` (O3) / `8.73e-11` (O4).
+   - **Gate 1 (`1.35x` pairwise miscal):** `Primal = 1.000` vs `dd-XOR2 = 0.040`, `DMW-2s = 0.040`, `1s-XOR2 = 0.060`.
+   - **Gate 2 (`CANONICAL_CONFIG`, `boundary_eps=1e-4`, drift+`0.3%` bursts+collider):** oracle-fails `1.00/1.00/1.00/0.98` vs `dd = 0.060`, `1s = 0.020`, `DMW-2s = 0.000`.
+   - **Gate 3 (rare skew `p~0.005, N=100k`):** null `naive_pijk = 1.00`, `DMW_1s(pc=0) = 1.00`, `DMW(pc=0.5) = 0.00/0.00`, `WEFT = 0.00/0.00`; rare power (`p3=2.5e-4`): **`LRT-2s = 0.90 vs DMW-2s(pc=0.5) = 0.73`**, **`LRT-1s = 1.00 vs DMW-1s(pc=0.5) = 0.89`**.
+   - **Gate 4:** `dd-XOR2 power = 0.920` (`BG+Y4 FWER = 0.000`) matching `DMW-2s` (`0.920`) vs `k_ijk` (`0.160`, `BG FWER = 1.00`), `M_mix2` `100%` true-pass (`+36.08`) vs `100%` decoy-reject (`-125.77`).
+   - **Gate 5 (`d7/X/r50 RL_DEM`, `M3=1236, M4=275`):** Clean (`O3 strat_1s FWER = 0.0, mean = 1.0244`, `O4 = 0.1, mean = 1.1077`), `2%` bursts (`pooled 1s/DMW/O4 & unstrat_dd FWER = 1.0`, `strat DMW = 0.50` vs **`o3_strat_1s FWER = 0.0, mean = 1.0256, q999 = 10.772`**, `o4_strat_1s FWER = 0.1`), `5%` stress (`pooled = 1.0` vs **`o3_strat_1s FWER = 0.0, mean = 1.1273`**).
+   - **Gate 6 (Formal Order-4, `M4=275, N=550k`):** All-14-nonzero null (`dd-XOR3 FWER = 0.05`, `1s-XOR3 FWER = 0.05` vs `strat DMW FWER = 0.35` Neyman–Scott inflation), power `1.00` (`w4_hat=0.000656`, `w123_eff-w4_hat=0.004996`), oracle-fails `primal16 = 1.00` (`Dual = 0.10`), `pooled_burst = 1.00` (`Strat = 0.05`).
+3. **Unified `DEV` Evaluation (`scripts/v05_willow_dev_unified.py` -> `results/v05_willow_dev_unified.json` & `frozen_dev_manifest_v05.json` SHA256 `3668fe...5163`, `791.7s`):**
+   - Part 1 `2%`/`5%` Willow bursts: `O3` control hits `(pool_1s/strat_1s/unstrat_dd/strat_dd/pool_dmw/strat_dmw) = 118/0/72/0/100/1` (`2%`, `r(w)=0.999981`) and `199/0/192/0/198/0` (`5%`, `r(w)=0.999956`); unfiltered `M_mix2` rejects `20/20` burst FPs (`med=-52.05`), passes `62%` clean nulls slightly (`med=+0.06`), and `2/5` unfiltered `B1` hits (`[2548.79, -11.08, 62.78, -3.80, -4.53]`).
+   - Part 2 `DEV`: `0/200` O3 control Bonferroni hits across all `8` `d7`/`d5` runs (`strat_1s_w0`, vs `3` FPs for `strat_dmw_w0` on `d7`); `within_geom_r >= 0.8398` (`Class II`) / `>= 0.9585` (`Class I`); `weft_si_residual_r >= 0.9470`; every covered top-15 interior `B2_df` (`10/15`, `7` qubits) maps to `1` unique enclosing quad (`9` total); `R_{4/3}` (`B=200` bootstrap) `D1` `0.7603` vs `B2_quads` `0.2426` (`diff +0.5177 [0.4740, 0.5641]` in `X/r50`; `0.7582` vs `0.2825`, `+0.4757 [0.4156, 0.5142]` in `Z/r50`); `Class II` top-10 replicates `10/10` across all 4 `d7` runs (whereas `vs_RL_DEM` shows `10/10` X vs `4/10` Z same-sign decoder-prior asymmetry); hotspots `0` & `26` persist (`13` & `14` emerge at `r70`).
+   - Part 3 & `VAL_DEV` dry run: `R_{4/3}=q` documented purely as exact first-order conditional-independence algebra (physical leakage-mechanism conclusion withdrawn per `T12-S6`, `"not explained by the tested 4-detector term"` wording per `T12-S7`). `run_val_dev_audit2.py --split dev` verified `max_abs_diff = 0.000e+00` (`overall_go=True | H1=True H2=True H3=True H4=True`, `669.0s`), and `--split val_dev` without `--confirm-audit1-go` exits 1 (`PermissionError`).
+4. **Fresh Internal Integrity Audit (`1b93c28f`, `qec_integrity_reviewer`):** Caught & fixed `willow_io.py` `allow_val_dev` propagation bug, widened negative-`w_fix` fallback margin in `weft_qec_core.py`, fixed `w3_mean < 0` clamp in `_compute_quad_r43_vector`, and corrected 4 stale prose values in `VAL_DEV_PREREG.md`. All scripts, parity checks, 7 gates, and `LOCK_SHA256.txt` (`8/8 OK`) were re-executed/re-verified after the final edit.

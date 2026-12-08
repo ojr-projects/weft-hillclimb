@@ -854,19 +854,19 @@ def run_panel10_dd_lownoise_gain_replicate(n_reps: int, n_boot: int) -> Dict:
 
 
 def run_panel11_dd_heavy_tail(n_reps: int, n_boot: int) -> Dict:
-    """Panel 11: Paired dd Null — Heavy-tailed Student-t(df=3) cluster+peptide noise + paralog clusters."""
+    """Panel 11: Paired dd Null — Heavy-tailed Student-t(df=2.5) cluster+peptide noise + paralog clusters."""
     def gen(rng):
-        X, cid = _sample_paralog_l6(rng, n_clusters=800, mean_cluster_size=3.2)
+        X, cid = _sample_paralog_l6(rng, n_clusters=800, mean_cluster_size=4.5)
         eff = rng.normal(0.0, 0.40, size=(6, 20))
         phi = sum(eff[l, X[:, l]] for l in range(6))
         phi = (phi - phi.mean()) / (phi.std() + 1e-8)
         C = int(cid.max()) + 1
-        c_t_a = 0.20 * rng.standard_t(df=3.0, size=C)[cid]
-        c_t_b = 0.20 * rng.standard_t(df=3.0, size=C)[cid]
-        ya = np.maximum(expit(2.5 * phi), 0.20) + c_t_a + 0.12 * rng.standard_t(df=3.0, size=len(X))
-        yb = 0.8 * phi + c_t_b + 0.16 * rng.standard_t(df=3.0, size=len(X))
+        c_t_a = 0.25 * rng.standard_t(df=2.5, size=C)[cid]
+        c_t_b = 0.25 * rng.standard_t(df=2.5, size=C)[cid]
+        ya = np.maximum(expit(2.5 * phi), 0.20) + c_t_a + 0.12 * rng.standard_t(df=2.5, size=len(X))
+        yb = 0.8 * phi + c_t_b + 0.16 * rng.standard_t(df=2.5, size=len(X))
         return X, cid, ya, yb
-    return _eval_dd_null_panel("Panel 11: dd Heavy-Tail Student-t(df=3) Null", n_reps, n_boot, 110000, gen, "unclust_ht")
+    return _eval_dd_null_panel("Panel 11: dd Heavy-Tail Student-t(df=2.5) Null", n_reps, n_boot, 110000, gen, "unclust_ht")
 
 
 def run_panel12_dd_planted_power(n_reps: int, n_boot: int) -> Dict:

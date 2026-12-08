@@ -14,10 +14,12 @@ from pathlib import Path
 DEV_ROUNDS = frozenset({"r01", "r10", "r13", "r30", "r50", "r70"})
 VAL_DEV_ROUNDS = frozenset({"r90", "r110", "r130", "r150"})
 VAULT_FINAL_ROUNDS = frozenset({"r170", "r190", "r210", "r230", "r250"})
+PERMANENTLY_SEALED_TOKENS = frozenset(
+    set(VAULT_FINAL_ROUNDS)
+    | {"72q", "6804040", "repetition", "obs_flips_predicted", "obs_flips_actual", "vault_final"}
+)
 SEALED_TOKENS = frozenset(
-    set(VAL_DEV_ROUNDS)
-    | set(VAULT_FINAL_ROUNDS)
-    | {"72q", "6804040", "repetition", "obs_flips_predicted", "val_dev", "vault_final"}
+    set(VAL_DEV_ROUNDS) | set(PERMANENTLY_SEALED_TOKENS) | {"val_dev"}
 )
 _ROUND_RE = re.compile(r"(?:^|/)(r\d+)(?:/|$)")
 
@@ -28,7 +30,7 @@ def assert_dev_only(path_or_entry: str | Path) -> None:
     s_low = s.lower()
 
     for tok in SEALED_TOKENS:
-        if tok in {"r90", "r110", "r130", "r150", "r170", "r190", "r210", "r230", "r250"}:
+        if tok in VAL_DEV_ROUNDS or tok in VAULT_FINAL_ROUNDS:
             if re.search(rf"(?:^|/){tok}(?:/|$)", s_low):
                 raise PermissionError(f"VAULT SEAL VIOLATION: sealed round '{tok}' in {s}")
         elif tok in s_low:
@@ -38,3 +40,24 @@ def assert_dev_only(path_or_entry: str | Path) -> None:
     for r in rounds:
         if r not in DEV_ROUNDS:
             raise PermissionError(f"VAULT SEAL VIOLATION: non-DEV round '{r}' in {s}")
+
+
+def assert_val_dev_unlocked(path_or_entry: str | Path, allow_val_dev: bool = False) -> None:
+    """Raise PermissionError on permanently sealed tokens, or on VAL_DEV unless unlocked."""
+    if not allow_val_dev:
+        assert_dev_only(path_or_entry)
+        return
+
+    s = str(path_or_entry).replace("\\", "/")
+    s_low = s.lower()
+    for tok in PERMANENTLY_SEALED_TOKENS:
+        if tok in VAULT_FINAL_ROUNDS:
+            if re.search(rf"(?:^|/){tok}(?:/|$)", s_low):
+                raise PermissionError(f"PERMANENT VAULT SEAL VIOLATION: sealed round '{tok}' in {s}")
+        elif tok in s_low:
+            raise PermissionError(f"PERMANENT VAULT SEAL VIOLATION: sealed token '{tok}' in {s}")
+
+    allowed = DEV_ROUNDS | VAL_DEV_ROUNDS
+    for r in _ROUND_RE.findall(s_low):
+        if r not in allowed:
+            raise PermissionError(f"VAULT SEAL VIOLATION: unauthorized round '{r}' in {s}")
