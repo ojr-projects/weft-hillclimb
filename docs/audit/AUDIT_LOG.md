@@ -3709,3 +3709,102 @@ The companion script calls `eval_disjoint_gene_cell_concordance` unchanged on th
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
 
 ---
+
+## Track 12 (`12_weft_qec`) — `AUDIT 1`, Pass 2 — 2026-12-08 — Verdict: **NO-GO on running `run_val_dev_audit2.py --split val_dev` as frozen** (narrow; gating `T12-S11`, `T12-S12`). `T12-S1`–`T12-S10` are closed. `DEV` freeze and vault seal verified.
+
+- **Audited:** frozen `54d2522` (`v0.5`). `git diff 54d2522 HEAD` on the track touches only `LAB_NOTEBOOK.md` and `STATUS.md`. Handoff: `HANDOFF_12_WEFT_QEC_AUDIT_1_PASS2.md`. Waivers in `AUDIT_STATE.md`: none for Track 12.
+- **Read-only.** No pipeline file was edited. One committed script was run, `run_val_dev_audit2.py --split dev`, with `--out` pointed outside the repo and bytecode writing disabled; it wrote nothing into the repo (E14). Two auditor scripts lived outside the repo and imported committed functions unchanged (E15, E18).
+- **No sealed content was opened.** I read `VAL_DEV` entry names and sizes in the cached archive index, which the pre-registration already declares as inspected. I did not execute the runner's `val_dev` branch, with or without the flag; its refusal was verified by reading and by calling `vault_guard` on path strings (E13).
+
+### Summary
+
+Every Pass-1 steer is closed, and closed with substance: the 1-sample tests are stratified and gated at Willow geometry, the burst test now makes the naive estimators fail, the fair baseline is in every table, and the Order-4 engine has a gate. The remaining obstacle is mechanical. The one branch of the runner that the `DEV` dry-run does not exercise would crash after `VAL_DEV` has been read and before any result is written, and the fix changes a hash-locked file. Because the lock must be reissued anyway, `T12-S12` lists the pre-registration items to settle in the same amendment.
+
+| # | Finding | Steer |
+|---|---|---|
+| 1 | `--split val_dev` ends in `TypeError` at `json.dumps`: `fetch_info` is a list of `Path` objects. All 16 runs are read and evaluated first. | `S11` |
+| 2 | The lock omits three imported modules that build every table; the decision map contradicts the runner and the builder's own burst numbers; the `H1` Order-4 bound is not invariant to window count; the output carries no per-motif values. | `S12` |
+| 3 | Order-4 controls are inflated on hardware (mean `G2` 1.28–1.42), and distant controls keep a 20–60% body inflation under bursts while the tail holds. | `S13` |
+
+### Verification of Pass-1 steers
+
+| Steer | Status | Evidence |
+|---|---|---|
+| `T12-S1` [BLOCKING] | **Closed** | `xor2_`/`xor3_g2_1sample_stratified_batch` share strata with the `dd` tests: one common `Δ` over strata, per-stratum nuisance, Rao score for all motifs and LRT refinement for the top ones. Gate 5 at `d7/X/r50` geometry, 2% bursts, 10 seeds: pooled 1-sample FWER 1.0 (mean `G2` 7.86), stratified 0.0 (mean 1.03, `q999` 10.77); Order 4 pooled 1.0, stratified 0.1. Every `DEV` table is regenerated with the stratified tests. Local-burst limit stated in the pre-registration §4. |
+| `T12-S2` [BLOCKING] | **Closed** | Real `d7/X/r50` with 2% injected bursts: control Bonferroni hits pooled 1-sample 118, unstratified `dd` 72, pooled delta-Wald 100, stratified 1-sample 0, stratified `dd` 0. At 5%: 199 / 192 / 198 / 0 / 0. `1.46x` is gone. The barrier is reported on null triples (62% score above 0) and on 5 real `B1` hits (2 of 5 pass), and is demoted to an auxiliary check; it is not used by `H1`–`H4`. |
+| `T12-S3` [BLOCKING] | **Closed** | `baseline_delta_method_wald_{1sample,dd}` added to Gates 1–6 and every Willow table; the old baseline is labelled not-SOTA. Gate 1: delta-Wald and `dd-XOR2` both at FWER 0.04. Real `DEV`: LRT 70/176 and 117/240 Class II hits against pooled delta-Wald 66 and 114. Rare-event advantage re-checked in E15. |
+| `T12-S4` [BLOCKING] | **Closed as written; new defects in `S11`, `S12`** | `VAL_DEV_PREREG.md`, the manifest and the runner are hash-locked (8/8). `H1` is distributional. One `CANONICAL_CONFIG` is used by gates, `DEV` and runner (`vp.ACT_EDGES` equals the canonical edges). Simulated references are replaced by exact DEM weights. `R_{4/3}` has one definition, a unique geometric enclosing quad (asserted), and a shot bootstrap. `H4` is on Class II. Runner thresholds match the pre-registration line by line. |
+| `T12-S5` [BLOCKING] | **Closed** | Gate 6: null with all 14 lower-order weights nonzero, 20 reps × 275: `dd-XOR3` and stratified 1-sample both FWER 0.05, mean 1.02 and 1.01, `q999` 11.1 and 11.9. Power 0.95 and 1.00 at `w4 = 6.5e-4`, `w4_hat = 6.56e-4`. Oracle-fails: 16-cell primal 1.00, pooled under bursts 1.00. The Pass-1 worry that 1-sample `XOR3` is conservative is not borne out. |
+| `T12-S6` [WORDING] | **Closed** | Mechanism conclusion withdrawn; Part 3 keeps the identity as algebra with its conditions. The handoff's "`+2.5e-4` matching Willow" is the algebra row at an arbitrary `ε = 0.004`, not an overlay result; drop the comparison. |
+| `T12-S7` [WORDING] | **Closed** | `vs_RL_DEM` is logged as decoder-prior characterisation and gates nothing. `10/10` in X against `4/10` in Z is in the handoff, the JSON and the pre-registration. |
+| `T12-S8` [WORDING] | **Closed** | "~76% genuine pure 3-body" replaced by "not explained by the tested 4-detector term". |
+| `T12-S9` [WORDING] | **Closed** | Within-geometry and SI-residual `r` are the gated quantities; delta-Wald and naive `κ` correlations sit beside them in the JSON. The naive `κ` is still higher on Class II `B1` (0.887 vs 0.854 at `d7/r50`); print that column in the `AUDIT 2` report. |
+| `T12-S10` [WORDING] | **Closed** | `obs_flips_actual` is in the guard; the ternary gate is separated from the binary Gate 5; quantiles are reported; the `157fdde` ordering is acknowledged; `AUDIT_STATE.md` has a Track 12 row. |
+
+The handoff renumbers the wording steers (its `S7` merges log `S7` and `S8`; its `S10` is the local-burst item from log `S1`). The log numbering governs.
+
+### Auditor checks run (all read-only)
+
+| ID | What | Result |
+|---|---|---|
+| E12 | Digests at `54d2522` and on disk | `shasum -c LOCK_SHA256.txt`: 8/8 OK. All 13 handoff digests match. Every results JSON post-dates the last code edit. |
+| E13 | Seal | `scratch/tier2_lab/12_weft_qec/` holds `bitplane_popcnt.so` and `willow_dev/` (42 files in all; runs `r50`/`r70` only). No `willow_val_dev/`. No sealed token in any `results/*.json`. `vault_guard` on path strings: `r90` and `val_dev` denied by default and allowed only with `allow_val_dev=True`; `r170`, `72Q`, `6804040`, `obs_flips_actual`, `obs_flips_predicted` denied in both modes. The runner raises `PermissionError` before any import-time or run-time I/O on `VAL_DEV` when the flag is absent (by reading). |
+| E14 | `run_val_dev_audit2.py --split dev --out <outside repo>` | Exit 0 in 649 s. `max_abs_diff = 0.0` against `v05_willow_dev_unified.json`; `results` and the `H1`–`H4` block are identical to the committed `dev_dryrun_audit2_results.json`. `overall_go = True`. |
+| E15 | Gate 3 power arm re-run with delta-Wald at pseudocounts 0, 0.05, 0.5 (200 planted, 400 null draws, one triple) | 2-sample power: LRT 0.90; delta-Wald 0.805 (`pc = 0`), 0.80 (0.05), 0.745 (0.5). 1-sample: LRT 1.00; delta-Wald 0.875–0.885, and at `pc ≤ 0.05` it rejects 33% of nulls at `G2 > 6.63`. The LRT advantage is real; against the fair 2-sample comparator it is +0.10, not +0.17. |
+| E16 | `json.dumps` on the object the `val_dev` branch builds | `TypeError: Object of type PosixPath is not JSON serializable` (`S11`). |
+| E17 | Archive index against the fetch list | All 80 `VAL_DEV` entry names exist; the guard accepts all 80 cache paths in unlocked mode. `r90`–`r150` give 21, 26, 31, 36 windows, as pre-registered. |
+| E18 | Runner against pre-registration | `H1`–`H4` thresholds, run sets, strictness of inequalities and the hotspot rule match. `DEV` margins: `H2` minimum 0.947 against 0.90 and 0.840 against 0.70; `H3` `D1` 0.76 against 0.55, `B2` 0.24–0.28 against 0.45; `H4` 10/10 and 10/10. |
+
+### What the freeze supports
+
+- **Calibration of the tests that carry the claims.** At Willow geometry the stratified Order-3 1-sample test follows `χ²₁` on a clean null (mean 1.02, `q999` 10.6 over 12,360 tests) and holds its tail under 2% and 5% bursts while four pooled or unstratified tests fail in every seed. On hardware the 200 distant controls give 0 Bonferroni hits in all 8 `DEV` runs, mean `G2` 0.81–1.14.
+- **Class II structure.** 70–84 of 176 `B1` and 117–153 of 240 `B2` circuit-forbidden triples are Bonferroni-significant on `d7`; the frozen top 10 replicate 10/10 in sign and significance across the four `d7` runs; within-geometry cross-basis `r` is 0.84–0.93.
+- **`R_{4/3}` separation.** `D1` 0.76 against enclosing `B2_df` quads 0.24–0.28, difference interval above 0.41 in both bases, on 9 quads over 7 data qubits.
+
+### Steers
+
+**[T12-S11] [BLOCKING] — The `val_dev` branch of the locked runner cannot write its result.**
+- `fetch_willow_val_dev_runs` returns `List[Path]`. The runner stores it as `out["fetch_info"]` and calls `json.dumps(out, indent=2)` with no `default`. The `dev` branch stores a dict of strings, so the dry-run never meets this (E16).
+- Order of events on the one-shot run: all 80 files fetched, all 16 runs evaluated, bootstrap done, then `TypeError`. `H1`–`H4` verdicts are printed only after the write, so nothing is recorded. The data are unsealed, and the fix edits a file whose hash is in the lock and in the pre-registration.
+- Required:
+  - Fix the serialisation.
+  - Exercise the `val_dev` branch end to end before resubmitting, on `DEV` data: for example a test that calls the same `main()` path with the fetch and loader pointed at the `DEV` cache, through to the written file. The dry-run parity proves only the branch it takes.
+  - Write the per-run results to disk before the final assembly, or wrap the write so a late exception cannot lose the computation.
+  - The no-overwrite guard tests the `--out` path. With `--out other.json` the `val_dev` branch runs again. Drop `--out` for `val_dev`, or test the canonical path regardless.
+  - State the policy for a crash after unsealing: re-run permitted only at unchanged lock digests, and logged.
+
+**[T12-S12] [BLOCKING] — Settle these in the same re-lock; none can be changed after `VAL_DEV` is read.**
+- **Lock coverage.** `evaluate_split_cohort` builds every table with `v02_willow_dev_probe.build_bulk_tensor` and `build_single_dataset_tables`, and `v03_willow_hyperedge_tomography.build_single_dataset_tables_4` and `exact_dem_weights`; `v04` is imported. None of the three files is in `LOCK_SHA256.txt`. They are unchanged since `1cd19ba`, so nothing is wrong today. Add them, have the runner verify every digest in the lock at start, and record the git commit in the output.
+- **Decision map against runner.** The runner sets `overall_go` to the conjunction of `H1`–`H4`. The map calls `NO-GO` only if `H1` fails without bursts or "multiple" of `H2`–`H4` fail, and is silent on one failure among `H2`–`H4` and on an `H1` failure with `BURST_ACTIVE`. State that the runner's verdict binds and that each failed hypothesis is reported as not confirmed.
+- **`H1` under bursts contradicts map item 2.** Item 2 counts a burst-active run as confirmation if the stratified test "stays calibrated". The builder's own injection on real `d7/X/r50` gives stratified control mean `G2` of 1.26 at 2% and 1.61 at 5% (Gate 5: 1.20 and 1.43), against `H1` bounds of 1.25 average and 1.40 per run. A native 2% burst would fail `H1` as coded while meeting item 2 as worded. Choose one rule now: either `H1` applies unchanged and such a run is an `H1` failure, or a burst-active run is scored on Bonferroni hits and `q999` only, with the bound written down.
+- **`H1` Order-4 bound and window count.** The `D4` controls have mean `G2` of 1.28 and 1.31 at 11 windows and 1.34 and 1.42 at 16, with mean `w4_hat` positive in all four runs (`+3e-6` to `+5e-6`). If that excess is a small real correlation it grows in proportion to the number of windows; `VAL_DEV` has 21–36. A linear extrapolation of four points (inference, and weak) puts the average near 1.7, above the 1.60 bound. If the excess is a sparse-stratum artefact it should shrink instead. Either state the bound in a form that does not depend on sample size (on `w4_hat`, or on `G2` per window), or keep 1.60 and record now that an Order-4 failure of `H1` will be read as a failure.
+- **Per-motif output.** The output holds counts and summaries only. `AUDIT 2` cannot then check a hit count, a correlation or `R_{4/3}` without reading `VAL_DEV` again. Write `g2`, `z` and `w_hat` for every motif and quad of every run, and the bootstrap replicates for `H3`, into the result file or a hashed sidecar.
+- **Geometry guard.** The manifest indexes stabilizers by sorted `xy` from `r50`. Assert, per `VAL_DEV` run and before any test, that `xy`, the stabilizer count and the bulk-round layout equal the manifest's. Check each fetched file's size against the archive index.
+
+**[T12-S13] [WORDING] — Calibration statements that go further than the JSONs.**
+- **Order 4 on hardware is not calibrated on the controls.** Mean `G2` 1.28–1.42 over four `DEV` runs, one Bonferroni hit (15.3 against 14.0); the synthetic Gate 5 clean arm gives 1.11 where the pooled test gives 0.99. Call `H1`'s Order-4 clause a bound on inflation. Order-4 hits with `G2` below about 20 (part of `D2_mixed_SI_eq0`, 26–35 of 75) are not secure at the nominal threshold; `H3` does not depend on them.
+- **Bursts: the tail holds, the body does not.** "FWER 0.0" is accurate. The distant controls sit at mean 1.20–1.61 under 2–5% bursts, and the Gate 5 5% arm records `calibrated = false` for Order 3 (`q999` 13.2). The gate passes on a separate, looser rule. Report both.
+- **Rare-event advantage.** Quote the 2-sample gap against delta-Wald without pseudocount (0.90 vs 0.805, E15). The 1-sample gap stands.
+- **`R_{4/3}` interval.** `D1` point estimate 0.7603 with interval [0.7285, 0.7635], and 0.7582 with [0.7236, 0.7610]: the bootstrap distribution sits below the estimate in both bases. Report the bootstrap mean beside the estimate and say the percentile interval is biased low for `D1`.
+- **Parity.** `--split dev` and `v05_willow_dev_unified.py` call the same function on the same manifest. Zero difference shows determinism and that the manifest survives a JSON round trip. It is not an independent reproduction.
+- **Small corrections.** The activity edges are not "uniformly spanning" (steps of 0.02 to 0.20, then 0.24, 0.28, 0.35, 0.50). `load_willow_dev_run` passes `allow_val_dev=True` to the parser and the `.b8` loader; the outer `assert_dev_only` still fires, but the `DEV` loader should pass `False`. The unlock is a caller-supplied boolean, so the evidence of the seal is the absent cache directory, not the flag.
+
+### Go/No-Go
+
+**NO-GO on `run_val_dev_audit2.py --split val_dev --confirm-audit1-go` at runner SHA `11210bf5…`.** The statistics are ready; the runner is not. The path to GO is `T12-S11` and `T12-S12`, both small and both on `DEV`. A Pass 3 limited to the diff of the runner, the lock and the pre-registration, with the end-to-end test output, is enough. `VAL_DEV`, `VAULT_FINAL`, `72Q`, `6804040` and `obs_flips_*` stay sealed.
+
+### Scope
+
+**Read in full:** `HANDOFF_12_WEFT_QEC_AUDIT_1_PASS2.md`; `splits/VAL_DEV_PREREG.md`; `splits/LOCK_SHA256.txt`; `LAB_NOTEBOOK.md` Entry 007; `STATUS.md`; `scripts/vault_guard.py`, `run_val_dev_audit2.py`, `v05_willow_dev_unified.py`; `results/v05_canonical_gates.json` (all fields).
+
+**Read in part:** `scripts/weft_qec_core.py` (`CANONICAL_CONFIG`, the two stratified 1-sample tests, both delta-Wald baselines; the rest of the 556-line diff not line by line, including the Newton fallback and line-search changes); `scripts/willow_io.py` (the full diff against `1cd19ba`, the fetch and index code); `scripts/v05_canonical_gates.py` (`_cal_summary`, Gate 3, Gate 5, pass rules of all gates; Gates 0, 1, 2, 4, 6 bodies not line by line); `v02`/`v03` table builders and `exact_dem_weights`; `results/v05_willow_dev_unified.json` and `dev_dryrun_audit2_results.json` (every summary field); `frozen_dev_manifest_v05.json` (`h3_frozen`, `h4_frozen`, family and class counts; the 1,868 motif records not individually); `AUDIT_STATE.md` (Track 12 row).
+
+**Not read:** `BRIEF.md`; `PRE_EXEC_EVAL.md`; the ideation intake; `bitplane_popcnt.c`; `v04_willow_audit_polish.py` changes (none since Pass 1); `v01_qec_oracle_gate.py` (not re-read); internal review `1b93c28f`; every sealed file.
+
+**Run:** `run_val_dev_audit2.py --split dev` with output outside the repo (E14); two auditor scripts (E15, and the guard and index checks of E13, E17). **Not run:** `v05_canonical_gates.py` (1,404 s; its JSON was checked field by field against the handoff, not regenerated); `v05_willow_dev_unified.py` `main()` (it rewrites the locked manifest); the `val_dev` branch in any form.
+
+**Literature:** none verified. The handoff's prior-art sentence (Wagner et al.) repeats my Pass-1 recollection and remains inference until someone checks the papers.
+
+**Scope drift:** none. Decoder-prior scoring is descriptive and gates nothing. No CRISPR, no nucleosome phasing.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
