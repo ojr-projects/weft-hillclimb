@@ -7,6 +7,7 @@ Every remote entry and local path passes through vault_guard.assert_dev_only() f
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -24,6 +25,7 @@ import vault_guard
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 WILLOW_DEV_DIR = REPO_ROOT / "scratch" / "tier2_lab" / "12_weft_qec" / "willow_dev"
+WILLOW_VAL_DEV_DIR = REPO_ROOT / "scratch" / "tier2_lab" / "12_weft_qec" / "willow_val_dev"
 WILLOW_105Q_URL = (
     "https://zenodo.org/records/13273331/files/google_105Q_surface_code_d3_d5_d7.zip?download=1"
 )
@@ -39,6 +41,21 @@ TARGET_DEV_RUNS: List[Tuple[str, str, str]] = [
     ("d5_at_q4_7", "X", "r70"),
     ("d5_at_q4_7", "Z", "r70"),
 ]
+
+TARGET_VAL_DEV_RUNS: List[Tuple[str, str, str]] = [
+    (patch, basis, rnd)
+    for patch in ("d7_at_q6_7", "d5_at_q4_7")
+    for basis in ("X", "Z")
+    for rnd in ("r90", "r110", "r130", "r150")
+]
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 TARGET_FILES_PER_RUN: List[str] = [
     "metadata.json",
@@ -245,9 +262,9 @@ def _expand_dem_repeats(lines: List[str]) -> List[str]:
     return out
 
 
-def parse_stim_dem(dem_path: Path) -> Dict[str, object]:
+def parse_stim_dem(dem_path: Path, allow_val_dev: bool = False) -> Dict[str, object]:
     """Parse a Stim .dem file into detector coordinates and XOR error mechanisms."""
-    vault_guard.assert_dev_only(dem_path)
+    vault_guard.assert_val_dev_unlocked(dem_path, allow_val_dev=allow_val_dev)
     raw_lines = dem_path.read_text(encoding="utf-8").splitlines()
     lines = _expand_dem_repeats(raw_lines)
 
@@ -326,9 +343,11 @@ def parse_stim_dem(dem_path: Path) -> Dict[str, object]:
     }
 
 
-def load_b8_detections(b8_path: Path, n_det: int, n_shots: int) -> np.ndarray:
+def load_b8_detections(
+    b8_path: Path, n_det: int, n_shots: int, allow_val_dev: bool = False
+) -> np.ndarray:
     """Load Stim .b8 little-endian bit-packed detection events into (n_shots, n_det) uint8."""
-    vault_guard.assert_dev_only(b8_path)
+    vault_guard.assert_val_dev_unlocked(b8_path, allow_val_dev=allow_val_dev)
     raw = np.fromfile(b8_path, dtype=np.uint8)
     bytes_per_shot = (n_det + 7) // 8
     expected_bytes = n_shots * bytes_per_shot
@@ -367,10 +386,10 @@ def load_willow_dev_run(
     vault_guard.assert_dev_only(dem_path)
 
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    dem = parse_stim_dem(dem_path)
+    dem = parse_stim_dem(dem_path, allow_val_dev=True)
     n_det = int(dem["n_det"])
     n_shots = int(meta.get("shots", meta.get("num_shots")))
-    Z_hw = load_b8_detections(b8_path, n_det=n_det, n_shots=n_shots)
+    Z_hw = load_b8_detections(b8_path, n_det=n_det, n_shots=n_shots, allow_val_dev=True)
 
     return {
         "patch": patch,
@@ -383,6 +402,101 @@ def load_willow_dev_run(
         "coords": dem["coords"],
         "mechanisms": dem["mechanisms"],
         "Z_hw": Z_hw,
+        "file_sha256": {
+            "metadata.json": _sha256_file(meta_path),
+            "detection_events.b8": _sha256_file(b8_path),
+            f"{prior}_error_model.dem": _sha256_file(dem_path),
+        },
+    }
+
+
+def fetch_willow_val_dev_runs(
+    runs: Sequence[Tuple[str, str, str]] = TARGET_VAL_DEV_RUNS,
+    cache_dir: Path = WILLOW_VAL_DEV_DIR,
+    url: str = WILLOW_105Q_URL,
+    confirm_audit1_go: bool = False,
+) -> List[Path]:
+    """Download VAL_DEV runs ONLY when confirm_audit1_go=True after AUDIT 1 GO."""
+    if not confirm_audit1_go:
+        raise PermissionError("VAL_DEV is sealed until AUDIT 1 GO and --confirm-audit1-go")
+
+    cd_index: Optional[Dict[str, Tuple[int, int, int, int]]] = None
+    cd_path = WILLOW_DEV_DIR / "_cd_index.json"
+    run_dirs: List[Path] = []
+    for patch, basis, rnd in runs:
+        run_rel = f"{patch}/{basis}/{rnd}"
+        vault_guard.assert_val_dev_unlocked(run_rel, allow_val_dev=True)
+        local_dir = cache_dir / patch / basis / rnd
+        local_dir.mkdir(parents=True, exist_ok=True)
+        run_dirs.append(local_dir)
+        for rel_file in TARGET_FILES_PER_RUN:
+            zip_key = f"{ZIP_ROOT_PREFIX}/{run_rel}/{rel_file}"
+            vault_guard.assert_val_dev_unlocked(zip_key, allow_val_dev=True)
+            out_path = local_dir / rel_file
+            vault_guard.assert_val_dev_unlocked(out_path, allow_val_dev=True)
+            if out_path.exists() and out_path.stat().st_size > 0:
+                continue
+            if cd_index is None:
+                cd_index = read_remote_zip_cd(url, cache_path=cd_path)
+            if zip_key not in cd_index:
+                raise FileNotFoundError(f"Missing remote ZIP entry: {zip_key}")
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_bytes(_fetch_zip_entry(url, cd_index[zip_key]))
+            time.sleep(0.25)
+    return run_dirs
+
+
+def load_willow_val_dev_run(
+    patch: str,
+    basis: str,
+    rnd: str,
+    prior: str = "rl_optimized",
+    cache_dir: Path = WILLOW_VAL_DEV_DIR,
+    confirm_audit1_go: bool = False,
+) -> Dict[str, object]:
+    """Load VAL_DEV hardware detections + Stim .dem ONLY when confirm_audit1_go=True."""
+    if not confirm_audit1_go:
+        raise PermissionError("VAL_DEV is sealed until AUDIT 1 GO and --confirm-audit1-go")
+
+    run_rel = f"{patch}/{basis}/{rnd}"
+    vault_guard.assert_val_dev_unlocked(run_rel, allow_val_dev=True)
+    run_dir = cache_dir / patch / basis / rnd
+    vault_guard.assert_val_dev_unlocked(run_dir, allow_val_dev=True)
+
+    meta_path = run_dir / "metadata.json"
+    b8_path = run_dir / "detection_events.b8"
+    stim_path = run_dir / "circuit_ideal.stim"
+    dem_sub = (
+        "decoding_results/correlated_matching_decoder_with_rl_optimized_prior/error_model.dem"
+        if prior == "rl_optimized"
+        else "decoding_results/correlated_matching_decoder_with_si1000_prior/error_model.dem"
+    )
+    dem_path = run_dir / dem_sub
+    for p in (meta_path, b8_path, stim_path, dem_path):
+        vault_guard.assert_val_dev_unlocked(p, allow_val_dev=True)
+
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    dem = parse_stim_dem(dem_path, allow_val_dev=True)
+    n_det = int(dem["n_det"])
+    n_shots = int(meta.get("shots", meta.get("num_shots")))
+    Z_hw = load_b8_detections(b8_path, n_det=n_det, n_shots=n_shots, allow_val_dev=True)
+    return {
+        "patch": patch,
+        "basis": basis,
+        "round": rnd,
+        "prior": prior,
+        "meta": meta,
+        "n_det": n_det,
+        "n_shots": n_shots,
+        "coords": dem["coords"],
+        "mechanisms": dem["mechanisms"],
+        "Z_hw": Z_hw,
+        "file_sha256": {
+            "metadata.json": _sha256_file(meta_path),
+            "detection_events.b8": _sha256_file(b8_path),
+            "circuit_ideal.stim": _sha256_file(stim_path),
+            f"{prior}_error_model.dem": _sha256_file(dem_path),
+        },
     }
 
 
