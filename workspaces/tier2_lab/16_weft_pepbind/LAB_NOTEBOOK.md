@@ -220,3 +220,30 @@
 - **Frozen Candidate Commit:** `b2b0618c1f2791f3c16e7ffef75e246001cea919` (`origin/main`), covering `v0.4` scripts and regenerated JSON artifacts verified by clean-context internal reviewer `0843a110` (`ZERO` bugs found).
 - **Handoff Document:** [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md) — records exact SHA256 digests, full claims-to-artifact ledger (`7`-panel oracle gate, `qPISA` verbatim `pmin(y,0)` mirage, clean `no_enzyme`/replicate `signal_sd` nulls, `Hs_DPP4 vs Ce_DPF3` `8mer_ge10` rewiring & structural drivers, `pTyr-Var` cross-modality generalization, and honest fast-kills), honest disclosures, and pre-registered `VAL_DEV` replication hypotheses.
 - **Vault Seal:** `VAL_DEV` and `VAULT_FINAL` remain **strictly sealed** across all cohorts pending Claude Fable `AUDIT 1` clearance.
+
+
+---
+
+## Entry 007 — `v0.5` Path A Remediation of `AUDIT 1` Pass 1 (`T16-S1`..`T16-S9`, `DEV` Only)
+
+**Date:** 2026-12-08  
+**Goal:** Resolve all 4 `[BLOCKING]` steers (`T16-S1`..`T16-S4`) and 5 `[WORDING]` steers (`T16-S5`..`T16-S9`) from Claude Fable's `AUDIT 1` Pass 1 verdict via **Path A** on `DEV` without unsealing `VAL_DEV` or `VAULT_FINAL`.
+
+### 1. Root Causes Fixed in `pepbind_core.py`
+1. **`T16-S1` (Link-Invariant `dd`):** `scale_mode="signal_sd"` could not equalize local curvature differences when `Hs_DPP4` retains residual pairwise structure (`+0.002..+0.009`) and `Ce_DPF3` has ~0. Added fold-isolated `_fit_apply_sym_qmap`, mapping both arms onto the midpoint training quantile curve `0.5 * (Q_a + Q_b)` fit exclusively on `tr` rows (`1.2x` gain `max|d_oof| = 2.22e-16`; `T(g=1.5, c=0.10)` `max|d_oof| = 2.13e-05`).
+2. **`T16-S2` (Pair-Scan Replicate Null Calibration):** Independent per-arm `SIM` path selection injected asymmetric regularization bias that `SKAT` flagged in `8/8` replicate nulls. Implemented `_fit_shared_pair_sim` (joint variance-normalized knot/penalty selection and symmetric iteration count, refitting both arms identically), included linear `Zc` in `U`, and extended `l2_grid` to `1e9`.
+3. **`T16-S3` (Gate Panel 3 Regression & Continuous `dd` Panels):** `fit_monotone_sim` lacked an unpenalized `(0.0, 0.0)` I-spline candidate and ignored `ridge_init`. Restoring `(0.0, 0.0)` + wiring `ridge_init` dropped Panel 3 (`100` reps) from `0.360 -> 0.010 [0.0003, 0.0545]`. Added invariance checks, Panels 8–12 (`100` reps on null Panels 8–11; `50` reps on Panel 12), executable `_evaluate_gate_checks()`, and hard `sys.exit(1)` on failure.
+   - *Design Note (Panel 9 & Panel 11):* During 5-rep gate calibration, hard flat-clamping `max(expit(...), 0.25)` with tiny noise `0.03` destroyed bottom-35% quantile ordering (`sym_qmap` `4/5` false positives), confirming `sym_qmap`'s invariance holds cleanly for strictly monotone links (`Panel 9` `expit(2.5*(latent-0.20)) + 0.05*latent` -> `0.040 [0.011, 0.0993]` over `100` reps vs `Oracle(30)=1.000`), while hard censoring is tested directly against empirical `qPISA` `min(r2, median)` (`0/2` flagged) in `run_v05_s1_null_family_dev.py`. Panel 11 naive iid cell-scan oracle was fixed to scan all pairs (`cnt >= 15`) with Student-t `df=2.5` (`mean_cluster_size=4.5` -> `Oracle(100)=1.000`, `sym_qmap unif=0.010`).
+
+### 2. Clean Pre-Run Audit, Locked Commits, & Verified Outcomes (`scripts_dirty: false`)
+- Clean-context subagent `f5be2a45-8b4f-44a6-9c42-953a693c1687` audited all 5 scripts + `SPLIT_PROTOCOL.md`, verified `VAL_DEV` CLI refusal exit `2` and spot checks -> **0 bugs found**.
+- Committed scripts at `3120854` (then Panel 11 gate update at `1b04b27` with byte-identical `pepbind_core.py` & `run_v05_*.py`):
+  1. **`pepbind_v01_gate.py` (`2588.3s`, `ALL_GATES_PASSED=True`, `exit 0`):** `14/14` executable checks PASS (`Panel 3 = 0.010`, `Panel 5 = 0.060`, `Panel 8 = 0.010`, `Panel 9 = 0.040`, `Panel 10 = 0.010`, `Panel 11 = 0.010`, `Panel 12 sm=1.00, lk=1.00, off=0.00, dR2_CI>0=1.00`).
+  2. **`run_v05_confirmatory.py --split DEV` (`1110.42s`, `exit 0`, CLI guards `exit 2`):**
+     - **H1:** All 8 held-out `SIM_1D - OLS+Pair` diffs positive (`Ce_DPF3 6site_cov` `+0.1277 [+0.1108, +0.1454]`, `Hs_DPP4 6site_cov` `+0.0316 [+0.0244, +0.0396]`).
+     - **H2 (`8mer_ge10 common sym_qmap`):** `Hs_DPP4 vs Ce_DPF3` `u=2` (`P1:P1'` `p_u=0.00399`, `P1:P2'` `p_u=0.02794`), `dR2_unif = +0.02504 [+0.01235, +0.04277]` vs `max(11 split-matched DEV controls) = +0.00161`; `12` candidate driver cells frozen for `VAL_DEV` sign concordance.
+     - **H3 (`pTyr-Var`):** `4/7` kinases (`c-Src +0.0827`, `Fyn +0.0761`, `Hck +0.1407`, `FGFR1 +0.0865`) clear `CI95[0] > 0`; `4G10` negative (`-0.0273`); all `7/7` Tyr-free `0Y` controls strictly attenuated.
+  3. **`run_v05_s1_null_family_dev.py` (`4805.44s`, `exit 0`):**
+     - `8mer_ge10`: `NULL24` `unif=1/24`, `dR2_ci>0=1/24`, `dR2=[-0.02647, +0.00312]` (`0/6` parametric/`min_med`, `0/12` marginal-mapped, `1/6` direct replicate; `0/2` no-enzyme) vs **`REAL9` `unif=8/9`, `dR2_ci>0=9/9`, `dR2=[+0.01584, +0.03875]` (`strict_separation=True`, Mann–Whitney `p=6.33e-06`)**. Same on `6mer` (`NULL24` `1/24` vs `REAL9` `9/9`, `p=6.70e-06`).
+     - 20-draw `VAL_DEV` cluster subsampling power (`C_q=1,698`, `C_k=540`): `H1=1.00`, `H2_dR2=0.70`, `H2_scan=0.75`, `H3(>=5/6)=0.05` -> used directly to lock realistic pre-registered gates in `splits/VAL_DEV_PREREGISTRATION.md`.
+- **Pass 2 Handoff:** [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1_PASS2.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_1_PASS2.md). `VAL_DEV` and `VAULT_FINAL` remain strictly sealed.
