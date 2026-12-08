@@ -1,0 +1,8 @@
+[Runtime SHA256] {"run_vault_final_audit3.py": "ffabeea6009ccec27a41d8835a14d9795163336cd028c2a867fcc33e9428f6ce", "frozen_dev_params_v03b.json": "bc814878b4871eda2d0547885a9ec65615405801c01be3c7b75f2767971d2a54", "hg19_bilateral_opp_cache.npz": "ee39a6b076446c7675436f25a9147de692e5cc33b3ccd066ddb3f645bf41a9cf", "WGS_Other.20180413.simple.gz": "38a5bb23ecfb19695b0ed606cfaba640770794fdf799b512877311b9b557e540", "nonPCAWG_WGS_sigProfiler_SBS_signatures_in_samples_2018_04_13.csv": "8dcb1f15d0cee88ab892656063883c0173da5afe95094ee1a55405ac7aea6fc7", "sigProfiler_SBS_signatures_2019_05_22.csv": "511dc55b3afa7038eec76f694242ee9ae35f007cb4433dfbbd0c59a47bb04e40", "1000g_30x_chr20.annotated.vcf.gz": "60fef2bb16db39a3f63366963b95e19614eab79f6f1f1ddfedde04dbb1f27350"}
+[hg19] Loaded 22 autosomes & valid11 mask in 30.6s
+[nonPCAWG] 28,717,344 lines, clean=1,589, active=1,419, p70=7,573,381, p95=2,015,966 (dropped min_dist<10: 50,651)
+  [H1b CLAIM] SBS17b T>G__p23 : M=32, K_eff=17.51, top_share=0.116, share95=0.638, obs_R=1.0473 [1.0205, 1.0767] vs mix_exp_R=0.6825, base_pass=True, fable_pass=True
+  [H1b CLAIM] SBS13 C>G__p23  : M=57, K_eff=18.61, top_share=0.142, share95=0.898, obs_R=1.0399 [1.0084, 1.0906] vs mix_exp_R=0.73, base_pass=True, fable_pass=True
+  [H1b CLAIM] SBS2 C>T__p23   : M=25, K_eff=10.65, top_share=0.197, share95=0.790, obs_R=0.9577 [0.8339, 1.0454] vs mix_exp_R=0.6514, base_pass=True, fable_pass=True
+  [H1b DIAG ] SBS7a C>T__m32  : M=111, K_eff=31.52, top_share=0.116, share95=0.261, obs_R=1.0572 [0.8593, 1.2506] vs mix_exp_R=0.2871, base_pass=True, fable_pass=True
+[DONE] VAULT_FINAL saved -> /home/oliver/code/weft-hillclimb/workspaces/tier2_lab/11_weft_polbar/results/vault_final_audit3_results.json in 1188.4s
