@@ -3808,3 +3808,109 @@ The handoff renumbers the wording steers (its `S7` merges log `S7` and `S8`; its
 **Scope drift:** none. Decoder-prior scoring is descriptive and gates nothing. No CRISPR, no nucleosome phasing.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 16 (`16_weft_pepbind`) — `AUDIT 1`, Pass 2 (`DEV` freeze verification, pre-unseal clearance) — 2026-12-08 — Verdict: **PASS. GO to run `run_v05_confirmatory.py --split VAL_DEV --unseal-val-dev` once, for `AUDIT 2`**, scored under the binding readings in `T16-S10`. `T16-S1`, `T16-S3`–`T16-S9` are closed; `T16-S2` is closed for the gated criteria and carried in `T16-S12` for pair-level statements.
+
+- **Audited:** `3120854` (`v0.5` core and runners), `1b04b27` (Panel 11), `2bd7d90` (deliverables). Handoff: `HANDOFF_16_WEFT_PEPBIND_AUDIT_1_PASS2.md`. Waivers: none (`AUDIT_STATE.md` still has no Track 16 row).
+- **Freeze integrity:** all ten digests in handoff §2 match disk. `pepbind_core.py` and `run_v05_confirmatory.py` are byte-identical at all three commits. All three JSONs record `scripts_dirty: false` and the matching `core_sha256` / `script_sha256`. `VAL_DEV_PREREGISTRATION.md` is `4f43f85f10a40363329b293667c77775f6d8985fe34f0d18c64a95655a27a36e` (not in the handoff ledger; recorded here).
+- **Read-only.** No pipeline file was edited and no committed script was run as committed. Two auditor scripts lived outside the repo and imported the committed functions unchanged (E6, E7). They wrote nothing tracked; the gitignored `scripts/__pycache__/` may have been refreshed.
+- **No sealed content was opened.** E6 and E7 loaded qPISA `DEV` through `load_qpisa_split_with_replicates("DEV", …)`. I did not execute the `VAL_DEV` branch with or without the flag. No `v05_confirmatory_VAL_DEV.json` exists on disk or in git history.
+
+### Summary
+
+The remediation is substantive. The `dd` statistic was rebuilt, and the question that gated Pass 1 — does it respond to a change of link without a change of specificity — now has a clean answer on real data, including for the case the builder's own synthetic panel could not pass. The runner works on the branch nobody had exercised. What remains is text: the pre-registration contradicts itself in one place and leaves two clauses open, and those are fixed here before anything is read.
+
+| # | Finding | Steer |
+|---|---|---|
+| 1 | Eight same-enzyme nulls with the link changed **before** measurement noise give `dR2_unif` within ±0.0006 and 0/8 scan hits at the locked configuration; the real single-replicate contrast run alongside gives +0.0165 [+0.0102, +0.0235]. | closes `S1` |
+| 2 | H2-Primary item 3 states a guard that `DEV` itself fails (3/11 controls with a scan hit against "≤ 2/11"), then a different fail rule. The runner prints no verdict and does not check its own digests. | `S10` |
+| 3 | The claim supported is narrower than "differential rewiring"; `NULL24` is about six independent nulls per window; one null sits at −0.026 with an interval excluding zero. | `S11` |
+| 4 | At the locked configuration 3 of 6 direct replicate controls have a unified scan hit. The handoff's `S2` row quotes the lighter configuration (1/24). | `S12` |
+
+### Verification of Pass-1 steers
+
+| Steer | Status | Evidence |
+|---|---|---|
+| `T16-S1` [BLOCKING] | **Closed** | `_fit_apply_sym_qmap` fits both quantile maps on training rows only, in the outer and the inner loop, and applies them to held-out rows by interpolation. The committed family separates (`8mer_ge10`: nulls −0.026 to +0.003, nine real pairs +0.016 to +0.039; 6-mer: −0.011 to +0.002 against +0.019 to +0.041). That family alone would not have closed the steer, because a monotone map applied after noise is undone by the quantile map by construction. E6 supplies the missing case. |
+| `T16-S2` [BLOCKING] | **Closed for the gated criteria; residual in `S12`** | From 1–9 pairs on 8/8 replicate nulls to: 1/24 (S1 family, knots 25, 15 iterations), 3/11 (locked runner, knots 30, 20 iterations; all three are direct replicates, one pair each), 0/8 (E6), 1–4% on synthetic Panels 8–11. Orthologue hits are no longer SKAT-only (`P1:P2'` has `p_harm` 0.014). H2-Primary does not use the scan. |
+| `T16-S3` [BLOCKING] | **Closed** | Panel 3 at 0.01 [0.0003, 0.055] over 100 replicates. `_evaluate_gate_checks` holds 14 thresholds and the script exits 1 on any failure; the JSON records 14/14 passed. Panels 8–12 call `scan_continuous_paired_dd` under `sym_qmap`, each null with an oracle arm at 1.00, and score both the scan and `dR2_unif` (0.01–0.04 and 0.01–0.02; power 1.00). Not re-run by me (2,588 s). |
+| `T16-S4` [BLOCKING] | **Closed as written; open text in `S10`** | One runner, `--split`, refusal without the flag (exit 2), `--force` refused on `VAL_DEV`, no-overwrite guard, input digests verified against `split_hashes.json` before any row is parsed, `common` as the single primary, subsampling power stated, loader wording corrected. E7 reproduces the committed primary exactly and runs the `VAL_DEV`-only branch through to serialisation. |
+| `T16-S5` [WORDING] | **Closed in the handoff; one heading left** | "Invariant", "crushing" and `8PBA` are gone. Pre-registration §3 is still titled "Differential Rewiring" (`S11`). |
+| `T16-S6` [WORDING] | **Closed** | All 11 `8mer_ge10` controls and the 24 + 2 family carry `n_sig_harm`, `n_sig_skat`, `n_sig_unif` and `dR2_unif` with intervals. |
+| `T16-S7` [WORDING] | **Closed** | Held-out `SIM_1D` against held-out `OLS+Pair` on the same sites, 8/8 intervals above zero (+0.013 to +0.128). The `OLS+Pair` ridge grid was widened, which favours the baseline. The `Hs_DPP4` covariate sensitivity is printed. |
+| `T16-S8` [WORDING] | **Closed** | H3 is the monotone-link gain only; `dd` and SH2 scans are exploratory; all seven Tyr-free rows are reported. |
+| `T16-S9` [WORDING] | **Closed except the `AUDIT_STATE.md` row** | Digests are 64 characters and match; JSONs are clean; `ridge_init` is wired; `SPLIT_PROTOCOL.md` prints 119 (total 264) and takes the cluster count from the data. The row is for O.J.R. to add. |
+
+### Auditor checks run (all read-only, `DEV` only)
+
+**E6 — link changed before noise, real data, locked configuration** (`8mer_ge10`, `common`, `sym_qmap`, covariates, knots 30, 20 iterations, 500 bootstraps, `N = 13,085`). Arm A is one replicate. Arm B is the mean of the other two replicates of the *same* enzyme, passed through a link, with real single-replicate noise from the other enzyme's channels added afterwards (`(r1 − r2)/√2`, sd 0.14–0.15). The quantile map cannot invert this.
+
+| Arm A | Arm B | `h / sk / u` | `dR2_unif` (95% CI) |
+|---|---|---|---|
+| `DPP4 r1` | `s23` + noise (no link change) | 0 / 0 / 0 | +0.00006 [−0.00039, +0.00055] |
+| `DPP4 r1` | `s23` rank-mapped to the `DPF3` marginal, + noise | 0 / 0 / 0 | −0.00056 [−0.00131, +0.00006] |
+| `DPP4 r1` | `T(g=0.5, c=0.10)(s23)` + noise | 0 / 0 / 0 | +0.00021 [−0.00024, +0.00069] |
+| `DPP4 r1` | `T(g=1.5, c=0.10)(s23)` + noise | 0 / 0 / 0 | −0.00008 [−0.00037, +0.00022] |
+| `DPP4 r1` | `min(s23, median)` + noise (hard ceiling, then noise) | 0 / 0 / 0 | +0.00000 [−0.00000, +0.00000] |
+| `DPF3 r1` | `s23` rank-mapped to the `DPP4` marginal, + noise | 0 / 0 / 0 | +0.00022 [−0.00018, +0.00059] |
+| `DPP4 r3` | `s12` rank-mapped to the `DPF3` marginal, + noise | 0 / 0 / 0 | +0.00004 [−0.00014, +0.00021] |
+| `DPF3 r3` | `s12` rank-mapped to the `DPP4` marginal, + noise | 0 / 0 / 0 | −0.00000 [−0.00053, +0.00055] |
+| `DPP4 r1` | `DPF3 r1` (real contrast, same settings) | 1 / 2 / 2 | **+0.01653 [+0.01019, +0.02348]** |
+
+The largest null is about 30 times smaller than the real contrast. The hard-ceiling row matters most: notebook Entry 007 records that a clamp with small noise gave 4/5 false positives in a synthetic draft of Panel 9, after which the panel was changed to a strictly monotone link. On the real data the same construction is null.
+
+**E7 — the `VAL_DEV`-only branch, run on `DEV`.** `scan_continuous_paired_dd` at the runner's arguments returns `dR2_unif = +0.025040339…` and `P1:P1'` 0.00399, `P1:P2'` 0.02794: identical to the committed JSON. `_eval_driver_sign_concordance` with the 12 frozen cells returns 12/12 on `DEV` (as it must), every cell has 39–160 observations, and the result serialises. Fed two replicate nulls it returns 5/12 (`DPP4 r1 vs r3`) and 9/12 (`DPF3 r1 vs r3`).
+
+### What the freeze supports
+
+- **H1.** `SIM_1D` beats held-out `OLS+Pair` in all eight configurations, and the pairwise gain left after the `SIM` on `Ce_DPF3` is at most +0.002.
+- **H2.** At `8mer_ge10` the orthologue contrast carries pairwise structure, +0.025 [+0.012, +0.043], that no same-enzyme contrast reproduces — neither replicates, nor monotone maps after noise, nor link changes before noise (E6). The largest of 11 runner controls is +0.0016.
+- **H3.** Four kinases gain from a monotone link with intervals above zero; `4G10` does not.
+
+### Steers
+
+**[T16-S10] [BLOCKING] — The result is read as follows. This is fixed now and needs no further pass; any amendment the builder prefers must be committed, with its digest, before the unseal.**
+- **H2-Primary item 3 contradicts `DEV`.** It requires "≤ 2/11 have `n_sig_unif > 0`" and prints `DEV = 3/11` in the same sentence, then gives a different fail rule. Reading: H2-Primary passes if item 1 and item 2 hold, and fails in addition if more than 2/11 controls have a `dR2_unif` interval above zero **and** any control reaches 0.25 × the primary estimate. The scan-count clause is reported and does not gate.
+- **H1.** Items 1 and 2 are both required. Item 2 covers the four `Ce_DPF3` configurations.
+- **H3.** Item 1 and item 3 gate, as written. Item 3 requires `sd_0Y < sd_1Y` for all seven kinases; `AncSZ` is 0.569 against 0.612 on 156 peptides and `VAL_DEV` has 120, so this clause can fail by chance on a kinase H3 makes no claim about. That is the builder's to keep or amend before the unseal. The `4G10` clause is reported; an interval above zero there is stated beside H3 and does not fail it.
+- **Verdicts by script.** The runner prints no pass or fail. The `AUDIT 2` handoff must derive every criterion from the output JSON with a committed script, not by hand.
+- **One shot.** Run the command in pre-registration §1 with no `--out` and no `--dev-ref`. The no-overwrite guard tests only the path it is given, and the runner records but does not check the digests of itself, the core and the `DEV` reference. `AUDIT 2` will compare `core_sha256`, `script_sha256` and `dev_ref_sha256` in the output against §1; a mismatch voids the run. Commit the raw output before any analysis.
+- **Crash after unsealing.** Re-run only at unchanged digests, and log it. The `VAL_DEV` loaders have never met `VAL_DEV` rows; they fail closed before any analysis if the replicate merge or reconstruction check does not hold.
+
+**[T16-S11] [WORDING] — Say what H2 shows and what it does not.**
+- Shown: pairwise structure in the paired contrast that a change of link or noise on one enzyme does not produce. Not shown: that the two enzymes differ in latent pairwise terms. The arms correlate at 0.70 (nulls: 0.90–0.97) and have different additive profiles; a pairwise term shared on the latent scale, seen through two different additive indices, would also give a non-zero contrast. No panel has different additive effects with a shared pairwise term. Retitle §3 and keep "rewiring" and any structural reading out of the `AUDIT 2` report.
+- Handoff §3.2 calls `sym_qmap` an exact invariance under strictly monotone links. That holds when the transform acts on the observed value. The evidence for a link acting before noise is E6, which is the auditor's and uncommitted. Commit an equivalent `DEV`-only family before any manuscript, and state in the limitations that the synthetic clamp case failed and was removed from Panel 9.
+- `NULL24` is not 24 nulls. The 18 mapped and transformed members are the six replicate pairs seen again through maps the method undoes. Quote the Mann–Whitney `p` with that said, or drop it.
+- `DPF3_r2_vs_r3_to_DPP4` gives −0.0265 [−0.0435, −0.0126], and 6-mer has −0.0106 [−0.0193, −0.0026]. A null can therefore miss zero by the size of the effect, downwards, with an interval that excludes zero. The bootstrap interval is not the null spread; the comparison against the control family (item 2) is what carries H2.
+
+**[T16-S12] [WORDING] — Pair-level statements stay inside what was named in advance.**
+- At the locked configuration three of six direct replicate controls have one unified hit each (`P1:P6'`, `P2':P3'`, `P3':P6'`; `p_unif` 0.012–0.028). Three of 11 at a nominal 5% has probability 0.015. The handoff's `S2` row cites 1/24 from the lighter configuration and should cite both.
+- On `VAL_DEV`, a hit at `P1:P1'` or `P1:P2'` counts for H2-Secondary. A hit at any other pair is not a finding. Print the controls' hit pairs beside the primary's.
+- The sign test is a plain binomial over 12 cells, not "cluster-adjusted" as §3 says. Eight of the twelve frozen signs are positive, so a common positive offset in the cell means scores 8 before chance; E7 gives 9/12 on a replicate null. Treat 10/12 as descriptive support. `GG` at `P1:P1'` is frozen at −0.034 with `z_bperp` +3.97; its sign is close to a coin.
+
+**[T16-S13] [WORDING] — Record-keeping.**
+- The S1 family ran at knots 25 / 15 iterations and the power draws at 24 / 15 with 200 bootstraps; the runner is locked at 30 / 20 / 500. Say so where the numbers are quoted.
+- Power is given for one of the three H1 gating configurations and for H2 item 1 only. Item 2 has none; the subsampled estimates are 0.000–0.007 in 6 of 20 draws, where a noisy control could exceed them, so 0.70 is an upper bound on H2-Primary.
+- Gate thresholds for null rates are 0.10–0.15 against a nominal 0.05. The observed rates sit inside their intervals around 5%; Panel 2 (0.08 unified, 0.12 harmonic) still rests on 25 replicates.
+- `v01_pepbind_gate.json` records `git_sha fe8b21b`, a later commit on `main`; its script digests match `1b04b27`.
+- Add the Track 16 row to `AUDIT_STATE.md` (O.J.R.; the builder has left it untouched by rule).
+
+### Go/No-Go
+
+**GO.** O.J.R. may authorise one run of `run_v05_confirmatory.py --split VAL_DEV --unseal-val-dev` at runner digest `a7aff5fc…9dc8f62` and core digest `5e840764…baa8f693`, read under `T16-S10`. `VAULT_FINAL` stays sealed.
+
+### Scope
+
+**Read in full:** `HANDOFF_16_WEFT_PEPBIND_AUDIT_1_PASS2.md`; `splits/VAL_DEV_PREREGISTRATION.md`; `scripts/run_v05_confirmatory.py`; `LAB_NOTEBOOK.md` Entry 007; the diff `b2b0618..2bd7d90` of `pepbind_core.py`, `build_v04_ptyrvar_splits.py` and `SPLIT_PROTOCOL.md`; the `1b04b27` diff of the gate.
+
+**Read in part:** `pepbind_v01_gate.py` L639–1002 (Panels 8–12, invariance checks, threshold ledger, `main`); `run_v05_s1_null_family_dev.py` L60–322; the three results JSONs (by script: metadata, gate checks and panel rates, every `dd` control and family member, H1 and H3 tables, driver candidates, power block); `STATUS.md` (search for withdrawn wording); `AUDIT_STATE.md` (search for a Track 16 row).
+
+**Not read:** gate Panels 1–7 as changed since Pass 1 beyond their thresholds and rates; `run_v05_s1_null_family_dev.py` L1–59; unchanged parts of `pepbind_core.py`, relied on from Pass 1; the `v0.2`–`v0.4` scripts and JSONs; the Arm A material; the internal reviewer's report. **Not run:** `pepbind_v01_gate.py`; `run_v05_s1_null_family_dev.py`; `run_v05_confirmatory.py` as a script on either split.
+
+**Literature:** none verified in this pass.
+
+**Scope drift:** none. No model auditing, nucleosome phasing or CRISPR data.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
