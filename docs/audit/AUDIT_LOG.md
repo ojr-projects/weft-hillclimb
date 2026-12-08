@@ -3425,3 +3425,143 @@ The one decision still open is O.J.R.'s, and it cannot be made after the unseal:
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
 
 ---
+
+---
+
+## Track 11 (`11_weft_polbar`) — `VAULT_FINAL` Pre-Unseal Check — 2026-12-08 — Ruling: **GO** (one-shot `run_vault_final_audit3.py --split vault_final --confirm-audit2-preunseal-go` at SHA `ffabeea6…`, under `VAULT_FINAL_PREREG.md` `2fe0688c…`; reporting bound by `T11-S26`–`T11-S29`)
+
+- **Audited:** `55c0459a` and handoff `HANDOFF_11_WEFT_POLBAR_VAULT_PREUNSEAL.md` (`788c659`). All seven handoff §1 digests and the seven engine digests listed in the pre-registration match the files on disk. Between `e408585f` and `55c0459a` no Pass-3 locked file changed.
+- **Prior steers:** `T11-S22` (`[BLOCKING]`), `T11-S23`–`T11-S25` (`[WORDING]`). Waivers in `AUDIT_STATE.md`: none.
+- **Read-only.** No repo file was edited except this log. Auditor scripts and their inputs and outputs lived outside the repo and ran with `PYTHONDONTWRITEBYTECODE=1`. Digests of the runner, the pre-registration and every Track 11 result JSON are unchanged after the audit, and no `vault_final_*` file exists.
+- **Seals hold.** `nonPCAWG` and `chr20` were not opened, listed or hashed. I `stat`-ed four named files (metadata only). The mount is `relatime`. `chr20` access time is still `2026-12-04 20:02:26`. The `nonPCAWG` mutation file and reference-signature file were last accessed `2026-12-05 08:19:52`, so neither has been read since `2026-12-06 08:19`, which covers all of the `v04` work on 2026-12-08. The access time cannot exclude a read in the 24 h before that.
+- **`--split vault_final` was not invoked in any form.** My attempt to run it without the confirm flag, to watch it refuse, was blocked by the session's permission layer, and I did not look for another way. The three guards are verified by reading `main()` L709–717 only (see `T11-S22` below).
+
+### Summary
+
+The packet does what `T11-S22` asked, and the code that will run on the vault is sound. I executed the runner's own vault function on `PCAWG` data rewritten in the `nonPCAWG` file layout: it reproduces the builder's bridge values exactly on `VAL_DEV`, completes on `DEV`, and does not crash on cohorts thinned to 60, 15 and 4 samples (E26). Both regression modes reproduce the committed JSONs with no difference except `elapsed_sec` (E25). The `chr20` `H4` function, run on `chr18`, reproduces the committed `VAL_DEV` `H4` cells (E27).
+
+Two statements in the packet about `H1b` are wrong, and both concern how the result will be read, not what will be run.
+
+1. **The `H1b` power certificate is for a rule without the floor.** `v04_power_certificates_dev_val.py` never applies `M ≥ 7` and `K_eff ≥ 3.0`. Under the rule as locked, `SBS13` at 7 matched donors passes in 36% of draws, not 80% (E28). The locked rule applied to `PCAWG` itself gives `H1b` 2/3 on `DEV` and 1/3 on `VAL_DEV`: a family FAIL on the split that passed 3/4 under the old rule.
+2. **The "0/32 mixture false passes" table is a check that cannot fail.** It requires the synthetic mixture to pass the frozen-direction transfer test, which it never does (0/1000 in my runs), so every draw is rejected before the purity rule is consulted. With that artefact removed, the locked rule passes a calibrated mixture in 0.5–6.5% of draws at the floor (E29).
+
+Neither changes the rule, the arm list or the decision map, and the locked decision map already says what to do when the APOBEC arms fail the floor. The run can go ahead. `T11-S26` and `T11-S27` fix the numbers that must be used when the result is read; they are recorded here before the unseal so that the reading cannot be fitted to the outcome.
+
+### Prior-steer verification
+
+| Steer | Tag | Status | Evidence |
+|---|---|---|---|
+| `T11-S22` | BLOCKING | **Resolved, with residue** | See the itemised list below. Residue → `T11-S26`, `T11-S27`, `T11-S28`. |
+| `T11-S23` | WORDING | **Resolved** | `STATUS.md` and handoff §4 give `M`, `K_eff` and top-donor share for every `H1b` arm on both splits; `SBS17b`'s margin is stated separately; "double-validated" is gone from the new documents; `H1c` and `H2` are labelled as not anti-mixture; `SBS7a C>T m32` is described as "not retained in direction at high purity". |
+| `T11-S24` | WORDING | **Resolved** | Handoff §4 names the committed families, says one seed and 16 replicates, `DEV` geometry only, cites the source of each literal, and cites E24 for `VAL_DEV` geometry. `0.06–0.08` does not appear in the handoff, the pre-registration or the new `STATUS.md` text. |
+| `T11-S25` | WORDING | **Resolved, with residue** | `AUDIT_STATE.md` has a Track 11 row with the seal state. The pre-registration requires committed stdout and pre-run digest files. `chr22`/`chr18`/`chr20` are labelled as the same individuals. `rho` 0.621 is paired with 0.325 (`p` 0.113, withdrawn). Residue: the digest list is written as `sha256sum ...` → `T11-S28`. |
+
+`T11-S22`, item by item:
+
+- **Emulated posterior and filters, validated with zero vault I/O: done.** The bridge JSON shows 20/20 pass/fail agreement with the official results on each split, `SBS7a C>T m32` still failing on `VAL_DEV` (0.727 against 0.709), and contamination per purity bin equal to E22 within 0.004. I confirmed every number in handoff §2 against the JSON. The bridge script was committed before the runner and does not call it; E26 closes that gap.
+- **Pre-registration fixes hypotheses, denominators, floors, cluster unit and decision map: done.** `H3` is omitted. Denominators are fixed in code: an arm below a floor, an empty arm and an `H2` pair with fewer than 5 samples in a class are all scored FAIL and stay in the denominator (checked in E26 on thinned cohorts). `SBS7a C>T m32` is run as a diagnostic outside the `H1b` denominator.
+- **Calibrated `H1b` null at vault geometry: done.** The runner calls the committed `_calibrate_and_sample_arm` with each arm's observed donor count, burden, matched share, contamination and `‖theta_odd‖`. On `VAL_DEV` it returns 0.684, 0.639 and 0.679 for the three claim arms, in line with E24. If both families fail to calibrate the arm fails; if one fails, the bar is set by the other and the error is written to the JSON.
+- **Optional rule adopted:** CI lower bound above the mixture expectation, on all three claim arms, with O.J.R.'s approval per the handoff.
+- **Runner mechanics: done.** Regression parity is exact (E25). `--split vault_final` raises before any file is opened unless the confirm flag is given, raises if `--out-path` is given, and raises if `vault_final_audit3_results.json` exists (read, not executed). Seven input digests are computed and written at run time. No `TBD` placeholder remains; `verify_sha_strict` rejects anything but a 64-character match.
+- **Prior knowledge and `chr20` label: done.** The pre-registration states that the format was learned from the parent extractor and the Track 03 handoff, that no Track 03 vault result was consulted, and that the arms were fixed from `DEV` before `AUDIT 1`.
+- **Power certificates: done for `H1a`, `H1c`, `H2`; wrong for `H1b`** → `T11-S26`.
+
+### Auditor evidence (E25–E29)
+
+Interpreter for everything below: `/home/oliver/micromamba/envs/chimera/bin/python` (Python 3.12.16, numpy 2.5.5, scipy 1.18.1, pandas 3.1.2). The system `python3` has no numpy and cannot run the runner.
+
+- **E25 — regression parity.** `--split discovery --out-path <outside repo>` and `--split validation --confirm-audit1-go --out-path <outside repo>`. Each output equals the committed JSON in every field except `elapsed_sec`. These two modes call the `VAL_DEV` runner's functions, so they show the environment and the locked engine are intact; they do not exercise the vault function.
+- **E26 — the vault function itself, on `PCAWG`.** I wrote `DEV` and `VAL_DEV` to the scratchpad in the layout `eval_nonpcawg_vault` parses (an 11-column mutation file with no filter flags, the `PCAWG` exposure table, and the 96-channel matrix inferred from `DEV` exactly as the bridge script infers it), pointed the runner's three `nonPCAWG` path constants at those files, replaced the `PCAWG`-overlap exclusion with an empty list, and called `eval_nonpcawg_vault` unchanged.
+  - `VAL_DEV`: 942 clean samples, 2,501,438 mutations at `P ≥ 0.70`, 607,940 at `P ≥ 0.95`, 8,780 dropped by the 10-bp rule, all equal to the bridge JSON. Over all 7 `H1a` arms, 5 `H1c` arms, 4 `H2` pairs and 4 `H1b` arms, every count, `K_eff`, `dLL`, AUC, CI, `R_proj` and contamination value equals the bridge's emulated value: 0 mismatches.
+  - Family results under the locked rule: `VAL_DEV` `H1a` 7/7, **`H1b` 1/3**, `H1c` 5/5, `H2` 4/4; `DEV` `H1a` 7/7, **`H1b` 2/3**, `H1c` 5/5, `H2` 4/4.
+
+| Arm | Split | `M` | `K_eff` | `R_proj` [95% CI] | Mixture expectation | Floor | Locked rule |
+|---|---|---|---|---|---|---|---|
+| `SBS17b T>G p23` | `DEV` | 28 | 13.31 | 1.050 [1.019, 1.075] | 0.695 | ok | PASS |
+| `SBS17b T>G p23` | `VAL_DEV` | 28 | 15.54 | 1.046 [1.018, 1.077] | 0.684 | ok | PASS |
+| `SBS13 C>G p23` | `DEV` | 10 | 4.14 | 0.995 [0.918, 1.014] | 0.740 | ok | PASS |
+| `SBS13 C>G p23` | `VAL_DEV` | 7 | 2.12 | 1.002 [0.901, 1.085] | 0.639 | **fails** | FAIL |
+| `SBS2 C>T p23` | `DEV` | 6 | 2.85 | 0.975 [0.922, 1.034] | 0.739 | **fails** | FAIL |
+| `SBS2 C>T p23` | `VAL_DEV` | 5 | 1.87 | 0.948 [0.587, 1.028] | 0.679 | **fails** | FAIL |
+
+  - Thinned `VAL_DEV` cohorts of 60, 15 and 4 samples complete without error, including arms with zero matched samples. Peak memory on one `PCAWG` half was 7.7 GB on a 15 GB machine; one half took about 10 minutes.
+  - Limits. The real file's column layout is not tested; the runner uses the same column indices as the parent extractor and as Track 03's vault runner, which ran on this file (inference from code, not from opening the file). The matrix here is inferred from `PCAWG` posteriors, which makes agreement with those posteriors high by construction; on the vault the matrix is the COSMIC reference file and the exposures come from a separate attribution, so how well the emulated posterior tracks contamination there cannot be checked before the run.
+- **E27 — `chr20` `H4` function.** It is a copy of the `VAL_DEV` `H4` function. A line diff shows only the removed chromosome argument, the removed guard and `chr22` cache check, and the added provenance field. Executed with `chr20` textually replaced by `chr18`, it returns the five committed `VAL_DEV` cells exactly.
+- **E28 — power of the rule as locked.** Official `PCAWG` `DEV + VAL_DEV` matched donors (the builder's loader), 200 draws without replacement per size. Each draw is scored with the floor, the transfer test, the purity rule with 1,000 bootstrap draws, and the CI bound against the mixture expectation computed at that draw's own matched share and `‖theta_odd‖`.
+
+| Arm (pooled donors) | `M` | Floor met | Locked rule passes | Passes given floor met | Builder's certificate (no floor) |
+|---|---|---|---|---|---|
+| `SBS13 C>G p23` (17) | 7 | 0.45 | **0.355** | 0.79 | 0.80 |
+| | 8 | 0.565 | 0.485 | 0.86 | — |
+| | 9 | 0.74 | 0.705 | 0.95 | — |
+| | 10 | 0.83 | 0.79 | 0.95 | 0.967 |
+| | 12 | 0.995 | 0.955 | 0.96 | — |
+| | 15 | 1.00 | 1.00 | 1.00 | 1.00 |
+| `SBS2 C>T p23` (10) | 7 | 0.775 | **0.775** | 1.00 | 1.00 |
+| | 8 | 0.955 | 0.955 | 1.00 | — |
+| | 9 | 1.00 | 1.00 | 1.00 | — |
+
+  The CI rule itself costs almost nothing once the floor is met. The cost is the floor: in `PCAWG` the APOBEC arms are dominated by one or two donors, so `K_eff ≥ 3.0` needs about 10–12 matched donors for `SBS13` and 8 for `SBS2` to be met 80% of the time. Limits: `SBS2` has only 10 pooled donors, so its draws overlap heavily; the pooled set includes the `DEV` donors that defined the frozen directions, which favours passing; `SBS17b` was not simulated (stopped for compute; both real halves pass the floor with `K_eff` above 13).
+- **E29 — false-pass rate of the locked rule under a calibrated mixture.** Builder's two mixture families, calibrated to the pooled `SBS13 C>G p23` geometry (matched share 0.898, contamination 0.012 and 0.103), 200 draws each.
+
+| Family | `M`, design `K_eff` | Transfer test passes | Purity rule passes | Purity rule + CI bound passes |
+|---|---|---|---|---|
+| add + RC-even vs flat | 7, 3.22 | 0/200 | 38/200 | **13/200** |
+| add + RC-even vs flat | 7, 7.0 | 0/200 | 36/200 | 9/200 |
+| add + RC-even vs flat | 10, 4.43 | 0/200 | 21/200 | 5/200 |
+| opposite additive | 7, 3.22 | 0/200 | 3/200 | 2/200 |
+| opposite additive | 7, 7.0 | 0/200 | 1/200 | 1/200 |
+
+  The transfer test rejects every synthetic draw because the synthetic mixture's direction has nothing to do with the frozen `SBS13` direction. That is a property of the simulation, not protection: if the `PCAWG` signal were a labelled mixture, the frozen direction would be that mixture's direction, and the same mixture in `nonPCAWG` would pass the transfer test. The builder's `eval_fpr_under_weights` includes the transfer test, which is why it reports 0/32 at every geometry, including the small equal-donor geometry where E24 found passes. The last column is the honest figure: the CI bound cuts mixture passes by a factor of three to four, to 2.5–6.5% for the stronger family at the floor. Not run: `SBS2`, and the sixth `SBS13` configuration (stopped for compute).
+
+### Steers
+
+**[T11-S26] [WORDING] — Use the locked rule's power, not the certificate's, when reading `H1b`.**
+- Pre-registration §3 and handoff §3 state `SBS13` "`M = 7`: 80.0%" and that the floor plus CI rule "costs 0% genuine power". Those figures come from a rule with no floor. Do not quote them in any new document. Quote E28, or a committed recomputation that applies the floor.
+- Read each `H1b` claim arm in this order, and report which case applies: (a) floor not met → the arm is under-sized and uninformative, not a non-replication; (b) floor met and `max_expected_R_proj ≥ 0.85` → the mixture null is indistinguishable from retention at that matched share, uninformative; (c) floor met, rule fails → non-replication, with power about 0.8–1.0 on `PCAWG`-like donors; (d) pass.
+- State beside the vault result that the locked rule gives `H1b` 2/3 on `DEV` and 1/3 on `VAL_DEV`. A family FAIL through floor failures on both APOBEC arms is therefore the expected outcome for a cohort the size of a `PCAWG` half. Under the locked decision map it restricts the anti-mixture claim to `SBS17b T>G p23`; it is not to be worded as evidence against the APOBEC arms.
+- `H1a`, `H1c`, `H2` certificates stand as rough guides: 30 draws per grid point (several curves are non-monotone), pooled donors that include `DEV`, and the `H2` curve omits the zero-odd control condition. Report each vault arm's sample count beside its `K_80`.
+
+**[T11-S27] [WORDING] — Do not quote "0/32 mixture FPR"; state what the transfer test does not protect against.**
+- The `mixture_fpr_table` in `v04_power_certificates_dev_val.json`, and the "0/32" figures that the pre-registration and handoff take from it, cannot be non-zero (E29). Do not quote them in any new document.
+- For the false-pass rate of the locked rule at the floor, cite E29 as the auditor's (`SBS13` geometry: 2.5–6.5% for the stronger family, 0.5–1% for the other), or commit a simulation that scores the purity rule and CI bound without the transfer test.
+- Where `H1b` is described, do not present `tx_ok` as anti-mixture evidence. It tests agreement with the frozen direction.
+- `SBS13` and `SBS2` are carried by largely the same APOBEC samples. Two APOBEC passes are not two independent confirmations; say so if the family passes on those two arms.
+
+**[T11-S28] [WORDING] — Pin the run procedure before the one-shot run.**
+- Interpreter: use the environment that reproduces E25 (the system `python3` fails at import). Write the interpreter path and the numpy, scipy and pandas versions at the top of the pre-run digest file.
+- The pre-registration's `sha256sum ...` is to cover: the runner, `VAULT_FINAL_PREREG.md`, `frozen_dev_params_v03b.json`, the six imported engine modules, `hg19_bilateral_opp_cache.npz`, and the two `v04` scripts and JSONs. It must not include any `nonPCAWG` or `chr20` file; the runner hashes those itself.
+- Capture stderr with stdout (`> results/vault_final_audit3_stdout.log 2>&1`), so that a refusal or traceback is in the committed log.
+- Run it alone. A `PCAWG` half peaked at 7.7 GB on this 15 GB machine and the size of `nonPCAWG` is unknown; an out-of-memory kill is a crash before the JSON is written, and the crash protocol then applies unchanged: stop, do not edit the runner or pre-registration, report.
+- Commit the digest file, the stdout log and the result JSON before any analysis, and update the Track 11 row in `AUDIT_STATE.md`.
+
+**[T11-S29] [WORDING] — What the `AUDIT 3` handoff must report beside the pass/fail table.**
+- For every `H1b` arm, claim and diagnostic: `M`, `K_eff`, top-sample share, matched share, both contamination values, `floor_ok`, `tx_ok`, base rule, CI bound, `max_expected_R_proj`, and any oracle family error.
+- Sample QC and parse counts (`n_excl_pcawg_overlap`, `n_excl_acc_lt_070`, `n_excl_art_gt_005`, `n_ref_mismatch`, mutations at each threshold). A reference mismatch rate far from the 0 seen on `PCAWG`, or a clean-sample count far from the exposure-row count, is to be reported as a parse or build problem before any hypothesis is discussed.
+- Describe the vault purity strata as emulated: the posterior is computed from sample exposures and the COSMIC reference profiles, and its agreement with a per-mutation `SigProfiler` posterior was shown on `PCAWG` only (E26 limits).
+- The cluster unit is the sample. If sample identifiers show several samples from one donor, say so; `K_eff` and every bootstrap interval then overstate the number of independent units.
+- `T11-S23` continues to apply to the vault result: per-arm strength, `SBS17b`'s margin not lent to other arms, `H1c` and `H2` outside the anti-mixture claim.
+
+### Scope
+
+**Read in full:** `HANDOFF_11_WEFT_POLBAR_VAULT_PREUNSEAL.md`; `splits/VAULT_FINAL_PREREG.md`; `scripts/run_vault_final_audit3.py`; `scripts/v04_validate_nonpcawg_bridge_on_pcawg.py`; `scripts/v04_power_certificates_dev_val.py`; `scripts/v03b_h1b_nested_oracle_fail.py`; the Track 11 row of `AUDIT_STATE.md`; the `STATUS.md` and `LAB_NOTEBOOK.md` (Entry 013) changes since `f1a53dd6`, as a diff; my `AUDIT 2` entry.
+
+**Read in part:** `results/v04_nonpcawg_bridge_validation.json` and `results/v04_power_certificates_dev_val.json` (every arm, pair, concordance block and grid row, printed by script); `scripts/run_val_dev_audit2.py` L60–533; `scripts/v03b_polbar_audit1_pass3.py` (`cluster_concentration`, `run_5fold_mix_cv`, `paired_donor_bootstrap_purity`); `/home/oliver/code/WEFT/benchmarks/a1_nonpcawg_extract.py` L103–165 and L244–300 (parent pipeline code, not data); `workspaces/03_weft_repair/scripts/v04_vault_final_confirmatory.py` (the parse lines, by search); `HANDOFF_03_WEFT_REPAIR_VAULT_PREUNSEAL.md` L1–48.
+
+**Not read:** internal review `71665af0`; `verify_polbar_integrity.py`; `v01_*`, `v02_*`, `weft_phys_ref.py`, `frozen_dev_params_v03b.json` (digests only; used through the code); `VAL_DEV_PREREG.md` and `SPLIT_PROTOCOL.md` (not re-read); any Track 03 result file; every file under `nonpcawg/`; the `chr20` VCF.
+
+**Run:** both regression modes with `--out-path` outside the repo (E25); the runner's `eval_nonpcawg_vault` on `PCAWG`-derived files (E26); the `chr20` `H4` function retargeted to `chr18` (E27); subsampling and mixture simulations that import the builder's committed functions (E28, E29).
+
+**Not run:** `--split vault_final` in any form; `verify_polbar_integrity.py` (builder reports 6/6; I ran it at `AUDIT 2` and the files it covers are unchanged by digest); the two `v04` scripts as committed (each overwrites its JSON; the bridge was reproduced through E26, the power JSON was not regenerated). E28 for `SBS17b` and E29 for `SBS2` were stopped at O.J.R.'s instruction to limit compute.
+
+**Literature:** none relied on. The `nonPCAWG` layout is second-hand from the parent extractor's code and the Track 03 handoff. That `1 − P` measures contamination remains an assumption about `SigProfiler` calibration.
+
+**Scope drift:** none.
+
+### Go / No-Go
+
+**GO.** O.J.R. may authorise one run of `run_vault_final_audit3.py --split vault_final --confirm-audit2-preunseal-go`, at runner SHA `ffabeea6009ccec27a41d8835a14d9795163336cd028c2a867fcc33e9428f6ce`, under the procedure in pre-registration §4 as pinned by `T11-S28`. Nothing in the runner or the pre-registration needs to change, and neither may change after this entry.
+
+The result is read under `T11-S26` and `T11-S27`: the `H1b` power and false-pass figures in E28 and E29 replace the ones in pre-registration §3, and they are fixed here before the vault is opened.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
