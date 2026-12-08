@@ -4134,3 +4134,141 @@ The unseal run will not stop on its own guards. After these lines the two modes 
 **GO.** Run the authorised command in §1 of `VAULT_FINAL_PREREGISTRATION.md` once, unchanged. Commit and push the raw JSON and stdout log before any analysis. `AUDIT 3` is scored under `T05-S30` and worded under `T05-S27`, `T05-S31` and `T05-S32`.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 05 (`05_weft_ribo`) — `AUDIT 3` (`VAULT_FINAL` confirmatory audit) — 2026-12-08 — Verdict: **`VAULT_FINAL` replication VERIFIED: 30/30 pre-registered primary gates pass on both subsets. The Order-3 claim is confirmed. Track 05 clears `AUDIT 3`, with its claims scoped by `T05-S33` and `T05-S34`.**
+
+- **Audited:** raw commit `350e7b1` and handoff commit `9174935`. Handoff: `HANDOFF_05_WEFT_RIBO_AUDIT_3.md`.
+- **Prior steers:** `T05-S30` (binding readings), `T05-S31`, `T05-S32`, and `T05-S27`. The `[WAIVED — O.J.R.]` entries on `S4`/`S5`/`S6` were not re-litigated.
+- **Read-only.** No pipeline file was edited. Auditor runs wrote only to the session scratchpad. `git status` is unchanged by this audit.
+
+### Summary
+
+Tripeptide terms add held-out likelihood over the full amino-acid-pair model on gene families the model never saw, in the pooled design and in both cross-batch directions, and their cell-level effects recur on disjoint genes far above every null contrast. This held on `DEV`, on `VAL_DEV` and now on `VAULT_FINAL`. The result of record reproduces exactly from the locked code.
+
+Two things bound what may be claimed:
+
+1. **Order 2 is weaker evidence than Order 3 (`S34`).** Across batches, Order-2 cell concordance exceeds the largest null by Pearson (+0.10 to +0.12) but falls below it by Spearman. Non-treatment contrasts carry transferable Order-2 structure worth up to 16.7% of the real Order-2 gain. The handoff discloses the Spearman miss accurately.
+2. **A 3-seed MLP predicts better in the pooled design (`S33`).** `v0.6 − MLP_3seed` is −500.97 [−703.41, −312.76], about twice the `VAL_DEV` deficit. Across batches the two are indistinguishable.
+
+### 1. Provenance (`T05-S30` items 1, 2, 6)
+
+| Check | Result |
+|---|---|
+| Five `input_sha256s` in the vault JSON | Equal to the digests pinned in my pre-unseal entry (engine, runner, pre-registration, paralog map, purge manifest). |
+| The 11 locked files on disk | All unchanged since `58bd9a4`. |
+| Raw JSON and log | `3228c5ab…e388` and `56d4f770…2bb1`; identical at `350e7b1` and at `HEAD`. |
+| Order of events (UTC) | Pre-unseal GO 13:41:56 → run start ≈ 13:51:00 (JSON written 14:16:12, `elapsed_sec` 1,511.7) → raw commit 14:16:38 → first analysis script written 14:16:59 → verifier written 14:22:19 → handoff commit 14:23:03. |
+| Counts | 6,008 nuclear ORFs; training 4,221; evaluation 1,356; 92 purged; 1,264 primary; 1,234 after the AA 7-mer screen. All as asserted. 934 genes in 931 families carry ≥ 20 reads in the pooled primary evaluation. |
+| `verify_audit3_confirmatory.py` | **159/159**, exit 0. It writes nothing. |
+
+**Reproduction.** I ran the committed runner in unseal mode, unchanged, with its output directory redirected to the scratchpad. The output equals the committed JSON in every field except `elapsed_sec` (1,523.5 s against 1,511.7). This is a check of the result of record, not a second result.
+
+**What file evidence cannot show:** that the builder's run was the only one. I found no trace of another, and the 9 minutes between the GO and the run start are shorter than one run.
+
+### 2. Convergence (`T05-S30` item 5)
+
+33/33 final L-BFGS fits report `success = True` (7 in each of `P1`, `B1→B2`, `B2→B1`; 4 in each of the three controls). The largest iteration count is 1,402 of 2,500.
+
+### 3. Gates (`T05-S30` items 3, 4) — 30/30 on both subsets
+
+`score_vault_claims` recomputed in memory equals the embedded scorecard. I also scored the raw JSON with my own script.
+
+| Family | Gates | `primary` | `aa7mer` |
+|---|---|---|---|
+| `P1` pooled, `ci_lo > 0` against six comparators | 6 | 6/6 | 6/6 |
+| `P2` `B1→B2` (five by `ci_lo > 0`; `DenseTriEPA15` by point estimate) | 6 | 6/6 | 6/6 |
+| `P2` `B2→B1`, `ci_lo > 0` against six comparators | 6 | 6/6 | 6/6 |
+| `S1`, real Pearson `r` above the largest in-run null, 3 statistics × 3 splits | 9 | 9/9 | 9/9 |
+| `S2`, three controls | 3 | 3/3 | 3/3 |
+
+The claim that matters, on `primary` (three stages for comparison):
+
+| Contrast | `DEV` dry run | `VAL_DEV` | `VAULT_FINAL` |
+|---|---|---|---|
+| `v0.6 − Dense21`, pooled | +444.31 [+352.05, +547.15] | +1,390.07 [+1,222.87, +1,564.07] | **+1,429.47 [+1,266.26, +1,607.11]** |
+| `v0.6 − Dense21`, `B1→B2` | +262.57 | +924.35 | **+907.92 [+762.63, +1,059.71]** |
+| `v0.6 − Dense21`, `B2→B1` | +214.69 | +584.79 | **+676.66 [+575.13, +790.59]** |
+| `v0.6 − DenseTriEPA15`, pooled | +84.01 | +345.39 | **+288.59 [+206.19, +368.11]** |
+
+- No ΔLL gate is close. The smallest lower bound is +88.01 (`B1→B2`, `v0.6 − DenseTriEPA15`), on the one gate that required only a positive point estimate.
+- No sign reversal under the AA 7-mer purge; those values are 2–6% below `primary`.
+- Secondary: `Harm128Tri2 − Tri2` is +24.21 [+12.74, +35.05], +18.08 and +28.24. Positive in all three designs on `VAL_DEV` and again here, and about 2% of the tripeptide increment.
+
+**`S1` on `primary`:**
+
+| Statistic | Real `r`: pooled / `B1→B2` / `B2→B1` | Largest null `r` | Real `ρ` | Largest null `ρ` |
+|---|---|---|---|---|
+| Order 2 | 0.7170 / 0.5719 / 0.5961 | 0.4735 | 0.4843 / **0.3613** / **0.3673** | **0.3708** |
+| Order 3, EPA triad | 0.6518 / 0.5559 / 0.5450 | 0.2674 | 0.6033 / 0.5066 / 0.4865 | 0.2277 |
+| Order 3, double triad | 0.5556 / 0.4695 / 0.4504 | 0.2125 | 0.4856 / 0.4065 / 0.3848 | 0.1832 |
+
+The largest null is the `Swapped` contrast in every case. Order 3 clears it by 0.20–0.38 on either measure.
+
+**`S2` on `primary`:**
+
+| Control | `Dense21 − O1` | `v0.6 − O1` | `v0.6 − Dense21` | Rule that passed |
+|---|---|---|---|---|
+| `WT1 vs WT2` | +36.96 [−98.58, +169.07] | −664.20 | −701.16 [−837.80, −564.34] | interval of `v0.6 − O1` not above zero; increment ≤ 0 |
+| `d1 vs d2` | +557.09 [+390.17, +724.47] | **+194.12 [+14.24, +376.54]** | −362.97 [−455.23, −272.52] | below 10% of `P1` (1.95%); increment ≤ 0 |
+| `Swapped` | +1,425.14 [+1,212.70, +1,649.04] | +931.13 [+701.87, +1,163.44] | −494.01 [−632.19, −360.84] | increment ≤ 0; below 25% of `P1` (9.33%) |
+
+The same-subset `P1` value was used (item 3). On `d1 vs d2` the interval of `v0.6 − O1` is strictly positive, so that control passed through its second clause, as the pre-registration allows.
+
+### 4. Disclosure of the Order-2 Spearman miss (`T05-S30` item 4) — accurate
+
+The handoff states it in the verdict line, in a paragraph of its own, in §2, and in the status cell of both affected rows of Table 2. All 18 quoted values match the JSON (`B1→B2`: 0.3613 / 0.3583 / 0.3669 against 0.3708 / 0.3657 / 0.3812; `B2→B1`: 0.3673 / 0.3631 / 0.3723). The shortfall is 0.003–0.014. `AUDIT_STATE.md`, `STATUS.md` and the notebook carry the same statement beside "30/30".
+
+### 5. Wording steers
+
+| Steer | Status | Basis |
+|---|---|---|
+| `T05-S27` | **COMPLIED** | The `VAL_DEV` "32/32" is accompanied by the demotion and the −253.92 against −43.30 failure in all four documents. |
+| `T05-S31` | **COMPLIED** | "Logs, does not assert" is stated in §1. The `S2` paragraph now says what I asked. "Mechanistic" is gone; the model is described as an interpretable additive decomposition. |
+| `T05-S32` | **COMPLIED** | §2 states the 1.9× training size and the fold-0, 19-round GBDT; that Pearson was chosen after `VAL_DEV` and before the vault; that the run tests the claims, not the numbers; and that O.J.R.'s authorisations are recorded in builder commits. |
+
+Residue → `S33`.
+
+### 6. Steers
+
+**`T05-S33` `[WORDING]` — The neural comparator on `VAULT_FINAL`.**
+- `AUDIT_STATE.md`, `STATUS.md` and the handoff's verdict line give "30/30" for the vault without the vault's own MLP result. Add beside it: `v0.6` trails the 3-seed MLP in the pooled design by −500.97 [−703.41, −312.76] (`aa7mer` −473.89 [−663.70, −286.28]).
+- The notebook says `v0.6` "beats `MLP_3seed` point-wise across batches". The intervals are [−60.68, +300.62] and [−115.67, +217.11]. Say the two are indistinguishable across batches.
+- Table 2 labels the ungated `MLP_1seed` rows "PASS". An ungated row has no pass. The 1-seed margins (+210.31, +337.05, +184.56) are against one seed of a model whose 3-seed ensemble is 711 better in the pooled design; report them as numbers and do not lead with "beats".
+- What may be said: the additive model is interpretable and beats every structured comparator and the GBDT; a small neural ensemble predicts held-out footprints better when both batches are pooled.
+
+**`T05-S34` `[WORDING]` — Order 2 and Order 3 are not confirmed to the same strength.**
+- Order 3: held-out likelihood gain over all pairs in all three designs, no transferable gain on any control, and cell concordance far above every null on both measures. State it without qualification.
+- Order 2: the likelihood gain over codons is large in all three designs (`Dense21 − O1` +8,549.19 pooled, +4,747.86 and +3,987.85 cross-batch). But non-treatment contrasts show transferable Order-2 gain of 6.5% (`d1 vs d2`) and 16.7% (`Swapped`) of the pooled figure, and cross-batch Order-2 cell concordance does not exceed the `Swapped` null by rank. Any manuscript statement about Order-2 cell-level effects must carry both facts. `Swapped` is a treatment-by-batch interaction and may contain biology; that is my inference and is not tested here.
+- The pass of `d1 vs d2` came through the 10% clause with a strictly positive interval for `v0.6 − O1`. Report the interval where that control is cited.
+
+**`T05-S35` `[WORDING]` — Carrying this forward.**
+- Nothing run after `350e7b1` is confirmatory (item 6). That includes any larger MLP ensemble, any other concordance metric and any re-tuned comparator.
+- `Harm128` is a replicated secondary finding of small size. It does not replace the primary model.
+- The verifier's wording checks test whether tokens are present. They do not test what a sentence says; I read the four documents for that.
+- The confirmed scope is yeast `GSE89704`, `eIF5Ad` against `WT`. The *E. coli* cohorts, cross-kingdom transfer and the Amari `2×2` claims remain outside it.
+
+### What holds
+
+- One raw result, committed before analysis, from inputs whose digests match the pre-unseal lock, which I reproduced exactly.
+- 30/30 gates on `primary` and on `aa7mer`, none marginal, all fits converged.
+- The Order-3 increment at three independent stages, in pooled and cross-batch designs, unchanged by homology purging.
+- Controls that behave as controls for Order 3: the tripeptide increment is negative on all three, with intervals wholly below zero.
+- Accurate disclosure of the Spearman miss and of every ungated row.
+
+### Scope
+
+- **Read in full:** `HANDOFF_05_WEFT_RIBO_AUDIT_3.md`; `verify_audit3_confirmatory.py`; `v06_vault_final_confirmatory_stdout.log`; the Track 05 diffs of `AUDIT_STATE.md`, `STATUS.md` and `LAB_NOTEBOOK.md` since `d5edee3`; my pre-unseal entry.
+- **Read in part:** `v06_vault_final_confirmatory.json` (every gated and reported statistic, counts, digests and L-BFGS status by script; whole-file equality with my rerun).
+- **Not read in this pass:** the runner, the pre-registration, the purge manifest and all other locked files (unchanged by digest; read at the pre-unseal check); the builder's uncommitted scratch scripts `render_audit3_tables.py`, `commit_vault_raw.sh`, `commit_audit3_handoff.sh` (timestamps only); the rest of `LAB_NOTEBOOK.md`.
+- **Run:** `verify_audit3_confirmatory.py`; an independent gate scorer; a membership check of all 461 decimal numbers in the handoff against the vault JSON (the exceptions are `VAL_DEV` figures, thresholds and percentages); a full reproduction of the vault run with output outside the repo. The MLP worker wrote and removed its temporary files in the untracked `scratch/05_weft_ribo/`.
+- **Not done:** no uncertainty interval for real-minus-null correlations; no cross-batch null concordance; no MLP ensemble beyond the pinned three; no analysis of why the MLP leads pooled and not across batches.
+- **Literature:** none relied on.
+- **Scope drift:** none. No model auditing, nucleosome phasing or CRISPR data.
+
+### Verdict
+
+**`AUDIT 3` PASSED.** The pre-registered confirmation holds on `VAULT_FINAL`. Track 05 may proceed past `AUDIT 3`; `T05-S33`–`T05-S35` bind the wording of the state files and of any manuscript.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
