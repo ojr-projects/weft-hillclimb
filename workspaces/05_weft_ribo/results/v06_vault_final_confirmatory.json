@@ -1,0 +1,4779 @@
+{
+  "engine_sha256": "0987c5dc831de868964374b574aff3c6320c915d5c4c95a260061fed6e2662c1",
+  "mode": "unseal_vault_final",
+  "elapsed_sec": 1511.7,
+  "input_sha256s": {
+    "engine_sha256": "0987c5dc831de868964374b574aff3c6320c915d5c4c95a260061fed6e2662c1",
+    "runner_sha256": "fdc3947ef626aa577b916968716cb2c4eb76a318607445f981bbe2b9c31ae55e",
+    "prereg_sha256": "cc4960ac6efdb9f297efae9c050d852a89cbc9e6a463f28f38fe53d468d44211",
+    "paralog_clusters_sha256": "d09f74993d16487feb4c35d33b9145c86b638aadd8fde53f6dd2be83634ffb01",
+    "vault_purge_sha256": "48b4ef3f1003127887cc755279d05897436d900872eab1c84494b6ba31f440e1"
+  },
+  "env": {
+    "python_exe": "/home/oliver/venvs/tf_dnacycp/bin/python3",
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "mlp_gpu_worker": "/home/oliver/micromamba/envs/spliceai/bin/python3"
+  },
+  "orf_counts": {
+    "total_nuclear_orfs": 6008,
+    "vault_final_skipped": 0,
+    "val_dev_skipped": 0,
+    "dev_skipped": 0,
+    "DEV_valid_single_exon": 2806,
+    "VAL_DEV_valid_single_exon": 1415,
+    "VAULT_FINAL_valid_single_exon": 1356
+  },
+  "subset_counts": {
+    "n_train_orfs": 4221,
+    "n_eval_orfs_total": 1356,
+    "n_primary_multi_mapping_purged": 1264,
+    "n_aa7mer_sensitivity_ge_020_retained": 1234,
+    "n_dropped_aa7_ge_020_including_mm": 122,
+    "n_dropped_aa7_ge_010_including_mm": 157
+  },
+  "frozen_hyperparams": {
+    "o1_ridge": 40.0,
+    "dense21_ridge": 200.0,
+    "epa15_ridge": 25.0,
+    "tri2_min1_ridge": 50.0,
+    "harm128_ridge": 128000.0,
+    "harm128_tri2_ridge": 50.0,
+    "gbdt": {
+      "max_depth": 8,
+      "l2": 12800.0,
+      "n_rounds": 19,
+      "trees_per_round": 80,
+      "max_leaf_nodes": 127,
+      "learning_rate": 0.1
+    },
+    "mlp": {
+      "hidden": [
+        1024,
+        512
+      ],
+      "wd": 0.001,
+      "epochs": 16,
+      "batch_size": 2048
+    },
+    "pinned_seeds": [
+      101,
+      202,
+      303
+    ],
+    "bootstrap": {
+      "n_boot": 2000,
+      "seed": 202606,
+      "unit": "paralog_family_id",
+      "test_only": true
+    }
+  },
+  "P1_pooled": {
+    "rho_hat": 0.0777,
+    "lbfgs_status": {
+      "O1": {
+        "nit": 421,
+        "success": true
+      },
+      "Dense21": {
+        "nit": 924,
+        "success": true
+      },
+      "v06_Primary": {
+        "nit": 348,
+        "success": true
+      },
+      "v06_Ablation_Harm128_Tri2": {
+        "nit": 376,
+        "success": true
+      },
+      "Dense21_Plus_AdjSyn": {
+        "nit": 293,
+        "success": true
+      },
+      "Dense21_Plus_DenseTriEPA15": {
+        "nit": 321,
+        "success": true
+      },
+      "v05_Full": {
+        "nit": 261,
+        "success": true
+      }
+    },
+    "subsets": {
+      "primary_multi_mapping_purged": {
+        "v06_vs_O1": {
+          "dLL": 9978.67,
+          "ci95": [
+            9012.35,
+            11092.51
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "v06_vs_Dense21": {
+          "dLL": 1429.47,
+          "ci95": [
+            1266.26,
+            1607.11
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "v06_vs_Dense21_AdjSyn": {
+          "dLL": 1395.9,
+          "ci95": [
+            1232.16,
+            1571.54
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "v06_vs_DenseTriEPA15": {
+          "dLL": 288.59,
+          "ci95": [
+            206.19,
+            368.11
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "v06_vs_v05_Full": {
+          "dLL": 713.59,
+          "ci95": [
+            592.11,
+            836.94
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "v06_vs_GBDT": {
+          "dLL": 1322.01,
+          "ci95": [
+            1117.07,
+            1525.12
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "v06_vs_MLP_1seed": {
+          "dLL": 210.31,
+          "ci95": [
+            20.76,
+            385.32
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "v06_vs_MLP_3seed": {
+          "dLL": -500.97,
+          "ci95": [
+            -703.41,
+            -312.76
+          ],
+          "ci_strictly_pos": false,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "Harm128Tri2_vs_Tri2": {
+          "dLL": 24.21,
+          "ci95": [
+            12.74,
+            35.05
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "Harm128Tri2_vs_Dense21": {
+          "dLL": 1453.68,
+          "ci95": [
+            1286.35,
+            1636.74
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "Harm128Tri2_vs_DenseTriEPA15": {
+          "dLL": 312.8,
+          "ci95": [
+            229.99,
+            394.49
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "Harm128Tri2_vs_MLP_3seed": {
+          "dLL": -476.76,
+          "ci95": [
+            -673.54,
+            -291.37
+          ],
+          "ci_strictly_pos": false,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "Dense21_vs_O1": {
+          "dLL": 8549.19,
+          "ci95": [
+            7704.54,
+            9574.3
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "DenseTriEPA15_vs_Dense21": {
+          "dLL": 1140.89,
+          "ci95": [
+            1000.87,
+            1289.09
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "MLP_3seed_vs_O1": {
+          "dLL": 10479.63,
+          "ci95": [
+            9445.94,
+            11733.43
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        },
+        "GBDT_vs_O1": {
+          "dLL": 8656.66,
+          "ci95": [
+            7776.22,
+            9656.92
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 934,
+          "n_eval_families": 931
+        }
+      },
+      "sensitivity_aa7mer_homology_purged": {
+        "v06_vs_O1": {
+          "dLL": 9477.23,
+          "ci95": [
+            8489.1,
+            10584.85
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "v06_vs_Dense21": {
+          "dLL": 1348.82,
+          "ci95": [
+            1186.61,
+            1508.55
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "v06_vs_Dense21_AdjSyn": {
+          "dLL": 1317.62,
+          "ci95": [
+            1156.81,
+            1475.06
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "v06_vs_DenseTriEPA15": {
+          "dLL": 281.77,
+          "ci95": [
+            200.55,
+            361.51
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "v06_vs_v05_Full": {
+          "dLL": 679.51,
+          "ci95": [
+            563.03,
+            801.72
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "v06_vs_GBDT": {
+          "dLL": 1279.85,
+          "ci95": [
+            1077.25,
+            1484.23
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "v06_vs_MLP_1seed": {
+          "dLL": 191.27,
+          "ci95": [
+            8.17,
+            367.07
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "v06_vs_MLP_3seed": {
+          "dLL": -473.89,
+          "ci95": [
+            -663.7,
+            -286.28
+          ],
+          "ci_strictly_pos": false,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "Harm128Tri2_vs_Tri2": {
+          "dLL": 21.53,
+          "ci95": [
+            10.81,
+            32.48
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "Harm128Tri2_vs_Dense21": {
+          "dLL": 1370.35,
+          "ci95": [
+            1203.2,
+            1533.65
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "Harm128Tri2_vs_DenseTriEPA15": {
+          "dLL": 303.3,
+          "ci95": [
+            221.38,
+            384.48
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "Harm128Tri2_vs_MLP_3seed": {
+          "dLL": -452.36,
+          "ci95": [
+            -638.45,
+            -269.87
+          ],
+          "ci_strictly_pos": false,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "Dense21_vs_O1": {
+          "dLL": 8128.41,
+          "ci95": [
+            7245.45,
+            9120.49
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "DenseTriEPA15_vs_Dense21": {
+          "dLL": 1067.05,
+          "ci95": [
+            933.77,
+            1206.79
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "MLP_3seed_vs_O1": {
+          "dLL": 9951.12,
+          "ci95": [
+            8887.79,
+            11138.16
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        },
+        "GBDT_vs_O1": {
+          "dLL": 8197.38,
+          "ci95": [
+            7297.64,
+            9171.06
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 910,
+          "n_eval_families": 907
+        }
+      },
+      "sensitivity_full_unpurged": {
+        "v06_vs_O1": {
+          "dLL": 10552.01,
+          "ci95": [
+            9504.36,
+            11676.63
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "v06_vs_Dense21": {
+          "dLL": 1507.76,
+          "ci95": [
+            1341.03,
+            1688.08
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "v06_vs_Dense21_AdjSyn": {
+          "dLL": 1467.72,
+          "ci95": [
+            1299.2,
+            1648.48
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "v06_vs_DenseTriEPA15": {
+          "dLL": 305.68,
+          "ci95": [
+            227.12,
+            386.45
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "v06_vs_v05_Full": {
+          "dLL": 748.83,
+          "ci95": [
+            628.06,
+            876.78
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "v06_vs_GBDT": {
+          "dLL": 1356.52,
+          "ci95": [
+            1146.3,
+            1587.43
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "v06_vs_MLP_1seed": {
+          "dLL": 217.11,
+          "ci95": [
+            29.91,
+            400.45
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "v06_vs_MLP_3seed": {
+          "dLL": -524.57,
+          "ci95": [
+            -720.89,
+            -334.8
+          ],
+          "ci_strictly_pos": false,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "Harm128Tri2_vs_Tri2": {
+          "dLL": 25.95,
+          "ci95": [
+            14.71,
+            37.52
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "Harm128Tri2_vs_Dense21": {
+          "dLL": 1533.71,
+          "ci95": [
+            1362.67,
+            1716.66
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "Harm128Tri2_vs_DenseTriEPA15": {
+          "dLL": 331.63,
+          "ci95": [
+            251.62,
+            415.87
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "Harm128Tri2_vs_MLP_3seed": {
+          "dLL": -498.61,
+          "ci95": [
+            -693.87,
+            -312.78
+          ],
+          "ci_strictly_pos": false,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "Dense21_vs_O1": {
+          "dLL": 9044.25,
+          "ci95": [
+            8108.3,
+            10052.42
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "DenseTriEPA15_vs_Dense21": {
+          "dLL": 1202.09,
+          "ci95": [
+            1054.17,
+            1356.63
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "MLP_3seed_vs_O1": {
+          "dLL": 11076.58,
+          "ci95": [
+            9920.94,
+            12275.83
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        },
+        "GBDT_vs_O1": {
+          "dLL": 9195.5,
+          "ci95": [
+            8228.48,
+            10187.49
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 970,
+          "n_eval_families": 962
+        }
+      }
+    }
+  },
+  "P2_cross_batch": {
+    "B1_to_B2": {
+      "rho_hat": 0.078,
+      "lbfgs_status": {
+        "O1": {
+          "nit": 499,
+          "success": true
+        },
+        "Dense21": {
+          "nit": 1263,
+          "success": true
+        },
+        "v06_Primary": {
+          "nit": 336,
+          "success": true
+        },
+        "v06_Ablation_Harm128_Tri2": {
+          "nit": 348,
+          "success": true
+        },
+        "Dense21_Plus_AdjSyn": {
+          "nit": 386,
+          "success": true
+        },
+        "Dense21_Plus_DenseTriEPA15": {
+          "nit": 320,
+          "success": true
+        },
+        "v05_Full": {
+          "nit": 284,
+          "success": true
+        }
+      },
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "v06_vs_O1": {
+            "dLL": 5655.78,
+            "ci95": [
+              4961.81,
+              6459.14
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_Dense21": {
+            "dLL": 907.92,
+            "ci95": [
+              762.63,
+              1059.71
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_Dense21_AdjSyn": {
+            "dLL": 909.72,
+            "ci95": [
+              765.08,
+              1059.82
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_DenseTriEPA15": {
+            "dLL": 162.94,
+            "ci95": [
+              88.01,
+              240.48
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_v05_Full": {
+            "dLL": 499.09,
+            "ci95": [
+              386.77,
+              617.89
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_GBDT": {
+            "dLL": 1090.86,
+            "ci95": [
+              849.06,
+              1341.48
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_MLP_1seed": {
+            "dLL": 337.05,
+            "ci95": [
+              129.06,
+              556.33
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_MLP_3seed": {
+            "dLL": 118.56,
+            "ci95": [
+              -60.68,
+              300.62
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Harm128Tri2_vs_Tri2": {
+            "dLL": 18.08,
+            "ci95": [
+              6.43,
+              29.61
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": 926.0,
+            "ci95": [
+              775.32,
+              1079.04
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Harm128Tri2_vs_DenseTriEPA15": {
+            "dLL": 181.01,
+            "ci95": [
+              104.35,
+              259.61
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Harm128Tri2_vs_MLP_3seed": {
+            "dLL": 136.63,
+            "ci95": [
+              -43.59,
+              317.61
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Dense21_vs_O1": {
+            "dLL": 4747.86,
+            "ci95": [
+              4151.89,
+              5447.79
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "DenseTriEPA15_vs_Dense21": {
+            "dLL": 744.99,
+            "ci95": [
+              623.63,
+              869.46
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "MLP_3seed_vs_O1": {
+            "dLL": 5537.22,
+            "ci95": [
+              4842.36,
+              6324.67
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "GBDT_vs_O1": {
+            "dLL": 4564.92,
+            "ci95": [
+              3980.79,
+              5228.99
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          }
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "v06_vs_O1": {
+            "dLL": 5361.18,
+            "ci95": [
+              4673.87,
+              6146.58
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_Dense21": {
+            "dLL": 865.49,
+            "ci95": [
+              734.3,
+              1013.98
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_Dense21_AdjSyn": {
+            "dLL": 874.55,
+            "ci95": [
+              739.02,
+              1025.0
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_DenseTriEPA15": {
+            "dLL": 173.74,
+            "ci95": [
+              97.48,
+              247.39
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_v05_Full": {
+            "dLL": 491.45,
+            "ci95": [
+              377.47,
+              612.5
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_GBDT": {
+            "dLL": 1061.17,
+            "ci95": [
+              832.6,
+              1319.01
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_MLP_1seed": {
+            "dLL": 317.78,
+            "ci95": [
+              115.98,
+              520.96
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_MLP_3seed": {
+            "dLL": 117.23,
+            "ci95": [
+              -61.03,
+              292.99
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Harm128Tri2_vs_Tri2": {
+            "dLL": 17.37,
+            "ci95": [
+              6.21,
+              28.7
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": 882.85,
+            "ci95": [
+              748.77,
+              1032.81
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Harm128Tri2_vs_DenseTriEPA15": {
+            "dLL": 191.11,
+            "ci95": [
+              113.79,
+              266.34
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Harm128Tri2_vs_MLP_3seed": {
+            "dLL": 134.59,
+            "ci95": [
+              -42.15,
+              311.7
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Dense21_vs_O1": {
+            "dLL": 4495.69,
+            "ci95": [
+              3900.13,
+              5176.5
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "DenseTriEPA15_vs_Dense21": {
+            "dLL": 691.75,
+            "ci95": [
+              569.92,
+              813.07
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "MLP_3seed_vs_O1": {
+            "dLL": 5243.95,
+            "ci95": [
+              4569.33,
+              6014.11
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "GBDT_vs_O1": {
+            "dLL": 4300.01,
+            "ci95": [
+              3744.92,
+              4947.95
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          }
+        },
+        "sensitivity_full_unpurged": {
+          "v06_vs_O1": {
+            "dLL": 6017.05,
+            "ci95": [
+              5270.5,
+              6828.25
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_Dense21": {
+            "dLL": 968.55,
+            "ci95": [
+              818.4,
+              1129.69
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_Dense21_AdjSyn": {
+            "dLL": 966.5,
+            "ci95": [
+              817.36,
+              1127.67
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_DenseTriEPA15": {
+            "dLL": 175.75,
+            "ci95": [
+              99.77,
+              253.4
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_v05_Full": {
+            "dLL": 522.67,
+            "ci95": [
+              402.63,
+              650.29
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_GBDT": {
+            "dLL": 1154.06,
+            "ci95": [
+              909.18,
+              1424.9
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_MLP_1seed": {
+            "dLL": 334.48,
+            "ci95": [
+              118.37,
+              560.46
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_MLP_3seed": {
+            "dLL": 100.13,
+            "ci95": [
+              -94.34,
+              289.35
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Harm128Tri2_vs_Tri2": {
+            "dLL": 20.47,
+            "ci95": [
+              8.63,
+              32.42
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": 989.02,
+            "ci95": [
+              834.47,
+              1153.49
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Harm128Tri2_vs_DenseTriEPA15": {
+            "dLL": 196.22,
+            "ci95": [
+              117.0,
+              276.75
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Harm128Tri2_vs_MLP_3seed": {
+            "dLL": 120.61,
+            "ci95": [
+              -71.41,
+              312.74
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Dense21_vs_O1": {
+            "dLL": 5048.5,
+            "ci95": [
+              4384.07,
+              5772.7
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "DenseTriEPA15_vs_Dense21": {
+            "dLL": 792.8,
+            "ci95": [
+              658.52,
+              930.05
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "MLP_3seed_vs_O1": {
+            "dLL": 5916.91,
+            "ci95": [
+              5151.07,
+              6715.74
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "GBDT_vs_O1": {
+            "dLL": 4862.99,
+            "ci95": [
+              4241.33,
+              5533.44
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          }
+        }
+      }
+    },
+    "B2_to_B1": {
+      "rho_hat": 0.1171,
+      "lbfgs_status": {
+        "O1": {
+          "nit": 1402,
+          "success": true
+        },
+        "Dense21": {
+          "nit": 952,
+          "success": true
+        },
+        "v06_Primary": {
+          "nit": 424,
+          "success": true
+        },
+        "v06_Ablation_Harm128_Tri2": {
+          "nit": 497,
+          "success": true
+        },
+        "Dense21_Plus_AdjSyn": {
+          "nit": 313,
+          "success": true
+        },
+        "Dense21_Plus_DenseTriEPA15": {
+          "nit": 569,
+          "success": true
+        },
+        "v05_Full": {
+          "nit": 583,
+          "success": true
+        }
+      },
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "v06_vs_O1": {
+            "dLL": 4664.51,
+            "ci95": [
+              4191.76,
+              5213.37
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_Dense21": {
+            "dLL": 676.66,
+            "ci95": [
+              575.13,
+              790.59
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_Dense21_AdjSyn": {
+            "dLL": 699.44,
+            "ci95": [
+              589.02,
+              820.37
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_DenseTriEPA15": {
+            "dLL": 191.73,
+            "ci95": [
+              129.49,
+              255.73
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_v05_Full": {
+            "dLL": 414.45,
+            "ci95": [
+              309.31,
+              516.34
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_GBDT": {
+            "dLL": 1213.67,
+            "ci95": [
+              1043.99,
+              1401.6
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_MLP_1seed": {
+            "dLL": 184.56,
+            "ci95": [
+              16.36,
+              351.02
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_MLP_3seed": {
+            "dLL": 52.61,
+            "ci95": [
+              -115.67,
+              217.11
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Harm128Tri2_vs_Tri2": {
+            "dLL": 28.24,
+            "ci95": [
+              15.67,
+              40.74
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": 704.91,
+            "ci95": [
+              599.4,
+              823.7
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Harm128Tri2_vs_DenseTriEPA15": {
+            "dLL": 219.98,
+            "ci95": [
+              156.7,
+              288.58
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Harm128Tri2_vs_MLP_3seed": {
+            "dLL": 80.86,
+            "ci95": [
+              -84.13,
+              245.99
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Dense21_vs_O1": {
+            "dLL": 3987.85,
+            "ci95": [
+              3557.57,
+              4500.66
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "DenseTriEPA15_vs_Dense21": {
+            "dLL": 484.93,
+            "ci95": [
+              391.12,
+              582.25
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "MLP_3seed_vs_O1": {
+            "dLL": 4611.9,
+            "ci95": [
+              4076.51,
+              5237.1
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "GBDT_vs_O1": {
+            "dLL": 3450.85,
+            "ci95": [
+              3053.5,
+              3910.04
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          }
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "v06_vs_O1": {
+            "dLL": 4415.8,
+            "ci95": [
+              3916.34,
+              4954.49
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_Dense21": {
+            "dLL": 636.29,
+            "ci95": [
+              535.98,
+              743.94
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_Dense21_AdjSyn": {
+            "dLL": 655.89,
+            "ci95": [
+              546.9,
+              772.28
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_DenseTriEPA15": {
+            "dLL": 184.82,
+            "ci95": [
+              121.8,
+              251.43
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_v05_Full": {
+            "dLL": 394.51,
+            "ci95": [
+              298.76,
+              499.91
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_GBDT": {
+            "dLL": 1160.03,
+            "ci95": [
+              990.23,
+              1341.69
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_MLP_1seed": {
+            "dLL": 171.4,
+            "ci95": [
+              13.13,
+              335.64
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_MLP_3seed": {
+            "dLL": 50.36,
+            "ci95": [
+              -97.48,
+              199.33
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Harm128Tri2_vs_Tri2": {
+            "dLL": 25.1,
+            "ci95": [
+              11.84,
+              38.14
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": 661.39,
+            "ci95": [
+              556.36,
+              773.75
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Harm128Tri2_vs_DenseTriEPA15": {
+            "dLL": 209.92,
+            "ci95": [
+              144.81,
+              281.63
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Harm128Tri2_vs_MLP_3seed": {
+            "dLL": 75.46,
+            "ci95": [
+              -69.65,
+              225.53
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Dense21_vs_O1": {
+            "dLL": 3779.51,
+            "ci95": [
+              3326.37,
+              4271.84
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "DenseTriEPA15_vs_Dense21": {
+            "dLL": 451.47,
+            "ci95": [
+              363.56,
+              545.71
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "MLP_3seed_vs_O1": {
+            "dLL": 4365.44,
+            "ci95": [
+              3834.26,
+              4945.3
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "GBDT_vs_O1": {
+            "dLL": 3255.77,
+            "ci95": [
+              2841.84,
+              3693.1
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          }
+        },
+        "sensitivity_full_unpurged": {
+          "v06_vs_O1": {
+            "dLL": 4909.32,
+            "ci95": [
+              4385.82,
+              5472.61
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_Dense21": {
+            "dLL": 692.7,
+            "ci95": [
+              580.81,
+              804.6
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_Dense21_AdjSyn": {
+            "dLL": 718.31,
+            "ci95": [
+              600.9,
+              838.84
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_DenseTriEPA15": {
+            "dLL": 193.94,
+            "ci95": [
+              127.11,
+              262.64
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_v05_Full": {
+            "dLL": 421.62,
+            "ci95": [
+              314.22,
+              532.21
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_GBDT": {
+            "dLL": 1259.44,
+            "ci95": [
+              1076.77,
+              1451.03
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_MLP_1seed": {
+            "dLL": 213.73,
+            "ci95": [
+              48.48,
+              382.8
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_MLP_3seed": {
+            "dLL": 69.67,
+            "ci95": [
+              -84.16,
+              217.38
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Harm128Tri2_vs_Tri2": {
+            "dLL": 28.28,
+            "ci95": [
+              14.75,
+              42.23
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": 720.99,
+            "ci95": [
+              603.74,
+              836.81
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Harm128Tri2_vs_DenseTriEPA15": {
+            "dLL": 222.22,
+            "ci95": [
+              152.96,
+              293.19
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Harm128Tri2_vs_MLP_3seed": {
+            "dLL": 97.95,
+            "ci95": [
+              -55.6,
+              245.89
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Dense21_vs_O1": {
+            "dLL": 4216.61,
+            "ci95": [
+              3759.19,
+              4697.11
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "DenseTriEPA15_vs_Dense21": {
+            "dLL": 498.77,
+            "ci95": [
+              397.63,
+              604.55
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "MLP_3seed_vs_O1": {
+            "dLL": 4839.65,
+            "ci95": [
+              4266.38,
+              5440.68
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "GBDT_vs_O1": {
+            "dLL": 3649.87,
+            "ci95": [
+              3222.25,
+              4100.11
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          }
+        }
+      }
+    }
+  },
+  "S1_disjoint_gene_cell_concordance": {
+    "primary_multi_mapping_purged": {
+      "pooled": {
+        "order2_all21_post_o1": {
+          "n_shared_cells": 8162,
+          "pearson_r": 0.717,
+          "spearman_rho": 0.4843,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20"
+        },
+        "order3_epa_only_post_uncapped_o2": {
+          "n_shared_cells": 1865,
+          "pearson_r": 0.6518,
+          "spearman_rho": 0.6033,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "17/20"
+        },
+        "order3_tri2_post_uncapped_o2": {
+          "n_shared_cells": 3770,
+          "pearson_r": 0.5556,
+          "spearman_rho": 0.4856,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "17/20"
+        }
+      },
+      "B1_to_B2": {
+        "order2_all21_post_o1": {
+          "n_shared_cells": 8022,
+          "pearson_r": 0.5719,
+          "spearman_rho": 0.3613,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20"
+        },
+        "order3_epa_only_post_uncapped_o2": {
+          "n_shared_cells": 1330,
+          "pearson_r": 0.5559,
+          "spearman_rho": 0.5066,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "14/20"
+        },
+        "order3_tri2_post_uncapped_o2": {
+          "n_shared_cells": 2717,
+          "pearson_r": 0.4695,
+          "spearman_rho": 0.4065,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "16/20"
+        }
+      },
+      "B2_to_B1": {
+        "order2_all21_post_o1": {
+          "n_shared_cells": 8158,
+          "pearson_r": 0.5961,
+          "spearman_rho": 0.3673,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20"
+        },
+        "order3_epa_only_post_uncapped_o2": {
+          "n_shared_cells": 1842,
+          "pearson_r": 0.545,
+          "spearman_rho": 0.4865,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "15/20"
+        },
+        "order3_tri2_post_uncapped_o2": {
+          "n_shared_cells": 3726,
+          "pearson_r": 0.4504,
+          "spearman_rho": 0.3848,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "14/20"
+        }
+      }
+    },
+    "sensitivity_aa7mer_homology_purged": {
+      "pooled": {
+        "order2_all21_post_o1": {
+          "n_shared_cells": 8147,
+          "pearson_r": 0.7109,
+          "spearman_rho": 0.4793,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20"
+        },
+        "order3_epa_only_post_uncapped_o2": {
+          "n_shared_cells": 1740,
+          "pearson_r": 0.6434,
+          "spearman_rho": 0.5948,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "17/20"
+        },
+        "order3_tri2_post_uncapped_o2": {
+          "n_shared_cells": 3522,
+          "pearson_r": 0.5509,
+          "spearman_rho": 0.4807,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "18/20"
+        }
+      },
+      "B1_to_B2": {
+        "order2_all21_post_o1": {
+          "n_shared_cells": 7983,
+          "pearson_r": 0.5657,
+          "spearman_rho": 0.3583,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20"
+        },
+        "order3_epa_only_post_uncapped_o2": {
+          "n_shared_cells": 1218,
+          "pearson_r": 0.5407,
+          "spearman_rho": 0.4924,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "13/20"
+        },
+        "order3_tri2_post_uncapped_o2": {
+          "n_shared_cells": 2482,
+          "pearson_r": 0.4655,
+          "spearman_rho": 0.4036,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "15/20"
+        }
+      },
+      "B2_to_B1": {
+        "order2_all21_post_o1": {
+          "n_shared_cells": 8139,
+          "pearson_r": 0.5902,
+          "spearman_rho": 0.3631,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20"
+        },
+        "order3_epa_only_post_uncapped_o2": {
+          "n_shared_cells": 1716,
+          "pearson_r": 0.5444,
+          "spearman_rho": 0.4867,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "15/20"
+        },
+        "order3_tri2_post_uncapped_o2": {
+          "n_shared_cells": 3473,
+          "pearson_r": 0.4465,
+          "spearman_rho": 0.3819,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "14/20"
+        }
+      }
+    },
+    "sensitivity_full_unpurged": {
+      "pooled": {
+        "order2_all21_post_o1": {
+          "n_shared_cells": 8183,
+          "pearson_r": 0.7258,
+          "spearman_rho": 0.4921,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20"
+        },
+        "order3_epa_only_post_uncapped_o2": {
+          "n_shared_cells": 1969,
+          "pearson_r": 0.6543,
+          "spearman_rho": 0.6055,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "17/20"
+        },
+        "order3_tri2_post_uncapped_o2": {
+          "n_shared_cells": 3988,
+          "pearson_r": 0.5583,
+          "spearman_rho": 0.4893,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "18/20"
+        }
+      },
+      "B1_to_B2": {
+        "order2_all21_post_o1": {
+          "n_shared_cells": 8057,
+          "pearson_r": 0.5801,
+          "spearman_rho": 0.3669,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20"
+        },
+        "order3_epa_only_post_uncapped_o2": {
+          "n_shared_cells": 1432,
+          "pearson_r": 0.5557,
+          "spearman_rho": 0.5076,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "15/20"
+        },
+        "order3_tri2_post_uncapped_o2": {
+          "n_shared_cells": 2952,
+          "pearson_r": 0.466,
+          "spearman_rho": 0.4044,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "17/20"
+        }
+      },
+      "B2_to_B1": {
+        "order2_all21_post_o1": {
+          "n_shared_cells": 8176,
+          "pearson_r": 0.6036,
+          "spearman_rho": 0.3723,
+          "top20_same_sign": "20/20",
+          "top20_same_sign_and_abs_z_ge_2": "20/20"
+        },
+        "order3_epa_only_post_uncapped_o2": {
+          "n_shared_cells": 1940,
+          "pearson_r": 0.5491,
+          "spearman_rho": 0.4903,
+          "top20_same_sign": "19/20",
+          "top20_same_sign_and_abs_z_ge_2": "16/20"
+        },
+        "order3_tri2_post_uncapped_o2": {
+          "n_shared_cells": 3932,
+          "pearson_r": 0.4536,
+          "spearman_rho": 0.3882,
+          "top20_same_sign": "19/20",
+          "top20_same_sign_and_abs_z_ge_2": "16/20"
+        }
+      }
+    }
+  },
+  "S1_null_concordance_pooled_design": {
+    "WT1_vs_WT2": {
+      "min_reads": 10,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 8034,
+            "pearson_r": 0.282,
+            "spearman_rho": 0.2191,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "15/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1252,
+            "pearson_r": 0.0751,
+            "spearman_rho": 0.0592,
+            "top20_same_sign": "10/20",
+            "top20_same_sign_and_abs_z_ge_2": "0/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 2569,
+            "pearson_r": 0.0818,
+            "spearman_rho": 0.0679,
+            "top20_same_sign": "14/20",
+            "top20_same_sign_and_abs_z_ge_2": "1/20"
+          }
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 7991,
+            "pearson_r": 0.276,
+            "spearman_rho": 0.2154,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "14/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1131,
+            "pearson_r": 0.0856,
+            "spearman_rho": 0.0699,
+            "top20_same_sign": "11/20",
+            "top20_same_sign_and_abs_z_ge_2": "0/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 2304,
+            "pearson_r": 0.0808,
+            "spearman_rho": 0.0688,
+            "top20_same_sign": "14/20",
+            "top20_same_sign_and_abs_z_ge_2": "0/20"
+          }
+        },
+        "sensitivity_full_unpurged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 8070,
+            "pearson_r": 0.2902,
+            "spearman_rho": 0.2227,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "16/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1377,
+            "pearson_r": 0.0907,
+            "spearman_rho": 0.071,
+            "top20_same_sign": "8/20",
+            "top20_same_sign_and_abs_z_ge_2": "0/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 2811,
+            "pearson_r": 0.0949,
+            "spearman_rho": 0.08,
+            "top20_same_sign": "13/20",
+            "top20_same_sign_and_abs_z_ge_2": "1/20"
+          }
+        }
+      }
+    },
+    "d1_vs_d2": {
+      "min_reads": 10,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 7986,
+            "pearson_r": 0.3531,
+            "spearman_rho": 0.2658,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "17/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1461,
+            "pearson_r": 0.1448,
+            "spearman_rho": 0.1422,
+            "top20_same_sign": "17/20",
+            "top20_same_sign_and_abs_z_ge_2": "2/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 2922,
+            "pearson_r": 0.1069,
+            "spearman_rho": 0.1084,
+            "top20_same_sign": "14/20",
+            "top20_same_sign_and_abs_z_ge_2": "2/20"
+          }
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 7958,
+            "pearson_r": 0.3472,
+            "spearman_rho": 0.2604,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "17/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1352,
+            "pearson_r": 0.1463,
+            "spearman_rho": 0.1455,
+            "top20_same_sign": "17/20",
+            "top20_same_sign_and_abs_z_ge_2": "1/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 2708,
+            "pearson_r": 0.1049,
+            "spearman_rho": 0.1101,
+            "top20_same_sign": "16/20",
+            "top20_same_sign_and_abs_z_ge_2": "1/20"
+          }
+        },
+        "sensitivity_full_unpurged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 8022,
+            "pearson_r": 0.3633,
+            "spearman_rho": 0.2748,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "17/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1552,
+            "pearson_r": 0.159,
+            "spearman_rho": 0.1559,
+            "top20_same_sign": "16/20",
+            "top20_same_sign_and_abs_z_ge_2": "3/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 3134,
+            "pearson_r": 0.1214,
+            "spearman_rho": 0.1214,
+            "top20_same_sign": "14/20",
+            "top20_same_sign_and_abs_z_ge_2": "2/20"
+          }
+        }
+      }
+    },
+    "Swapped_d1WT2_vs_WT1d2": {
+      "min_reads": 20,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 8162,
+            "pearson_r": 0.4735,
+            "spearman_rho": 0.3708,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "20/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1865,
+            "pearson_r": 0.2674,
+            "spearman_rho": 0.2277,
+            "top20_same_sign": "19/20",
+            "top20_same_sign_and_abs_z_ge_2": "5/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 3770,
+            "pearson_r": 0.2125,
+            "spearman_rho": 0.1832,
+            "top20_same_sign": "18/20",
+            "top20_same_sign_and_abs_z_ge_2": "4/20"
+          }
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 8147,
+            "pearson_r": 0.4666,
+            "spearman_rho": 0.3657,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "20/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1740,
+            "pearson_r": 0.2584,
+            "spearman_rho": 0.2187,
+            "top20_same_sign": "19/20",
+            "top20_same_sign_and_abs_z_ge_2": "4/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 3522,
+            "pearson_r": 0.2009,
+            "spearman_rho": 0.1744,
+            "top20_same_sign": "18/20",
+            "top20_same_sign_and_abs_z_ge_2": "4/20"
+          }
+        },
+        "sensitivity_full_unpurged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 8183,
+            "pearson_r": 0.4829,
+            "spearman_rho": 0.3812,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "20/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1969,
+            "pearson_r": 0.2678,
+            "spearman_rho": 0.2282,
+            "top20_same_sign": "18/20",
+            "top20_same_sign_and_abs_z_ge_2": "4/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 3988,
+            "pearson_r": 0.2112,
+            "spearman_rho": 0.1845,
+            "top20_same_sign": "17/20",
+            "top20_same_sign_and_abs_z_ge_2": "5/20"
+          }
+        }
+      }
+    },
+    "Batch_B1_vs_B2": {
+      "min_reads": 20,
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 8162,
+            "pearson_r": 0.3884,
+            "spearman_rho": 0.296,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "16/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1865,
+            "pearson_r": 0.1388,
+            "spearman_rho": 0.1296,
+            "top20_same_sign": "12/20",
+            "top20_same_sign_and_abs_z_ge_2": "1/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 3770,
+            "pearson_r": 0.1,
+            "spearman_rho": 0.094,
+            "top20_same_sign": "10/20",
+            "top20_same_sign_and_abs_z_ge_2": "1/20"
+          }
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 8147,
+            "pearson_r": 0.3818,
+            "spearman_rho": 0.2905,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "16/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1740,
+            "pearson_r": 0.1401,
+            "spearman_rho": 0.1305,
+            "top20_same_sign": "13/20",
+            "top20_same_sign_and_abs_z_ge_2": "1/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 3522,
+            "pearson_r": 0.0996,
+            "spearman_rho": 0.0932,
+            "top20_same_sign": "10/20",
+            "top20_same_sign_and_abs_z_ge_2": "1/20"
+          }
+        },
+        "sensitivity_full_unpurged": {
+          "order2_all21_post_o1": {
+            "n_shared_cells": 8183,
+            "pearson_r": 0.3987,
+            "spearman_rho": 0.3071,
+            "top20_same_sign": "20/20",
+            "top20_same_sign_and_abs_z_ge_2": "16/20"
+          },
+          "order3_epa_only_post_uncapped_o2": {
+            "n_shared_cells": 1969,
+            "pearson_r": 0.1556,
+            "spearman_rho": 0.1467,
+            "top20_same_sign": "13/20",
+            "top20_same_sign_and_abs_z_ge_2": "1/20"
+          },
+          "order3_tri2_post_uncapped_o2": {
+            "n_shared_cells": 3988,
+            "pearson_r": 0.1124,
+            "spearman_rho": 0.1066,
+            "top20_same_sign": "11/20",
+            "top20_same_sign_and_abs_z_ge_2": "1/20"
+          }
+        }
+      }
+    }
+  },
+  "S1_real_vs_max_null_summary": {
+    "primary_multi_mapping_purged": {
+      "order2_all21_post_o1": {
+        "null_r_by_contrast": {
+          "WT1_vs_WT2": 0.282,
+          "d1_vs_d2": 0.3531,
+          "Swapped_d1WT2_vs_WT1d2": 0.4735,
+          "Batch_B1_vs_B2": 0.3884
+        },
+        "null_spearman_rho_by_contrast": {
+          "WT1_vs_WT2": 0.2191,
+          "d1_vs_d2": 0.2658,
+          "Swapped_d1WT2_vs_WT1d2": 0.3708,
+          "Batch_B1_vs_B2": 0.296
+        },
+        "max_null_r": 0.4735,
+        "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "max_null_spearman_rho": 0.3708,
+        "max_null_spearman_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "splits": {
+          "pooled": {
+            "real_r": 0.717,
+            "real_spearman_rho": 0.4843,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B1_to_B2": {
+            "real_r": 0.5719,
+            "real_spearman_rho": 0.3613,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": false
+          },
+          "B2_to_B1": {
+            "real_r": 0.5961,
+            "real_spearman_rho": 0.3673,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": false
+          }
+        }
+      },
+      "order3_epa_only_post_uncapped_o2": {
+        "null_r_by_contrast": {
+          "WT1_vs_WT2": 0.0751,
+          "d1_vs_d2": 0.1448,
+          "Swapped_d1WT2_vs_WT1d2": 0.2674,
+          "Batch_B1_vs_B2": 0.1388
+        },
+        "null_spearman_rho_by_contrast": {
+          "WT1_vs_WT2": 0.0592,
+          "d1_vs_d2": 0.1422,
+          "Swapped_d1WT2_vs_WT1d2": 0.2277,
+          "Batch_B1_vs_B2": 0.1296
+        },
+        "max_null_r": 0.2674,
+        "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "max_null_spearman_rho": 0.2277,
+        "max_null_spearman_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "splits": {
+          "pooled": {
+            "real_r": 0.6518,
+            "real_spearman_rho": 0.6033,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B1_to_B2": {
+            "real_r": 0.5559,
+            "real_spearman_rho": 0.5066,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B2_to_B1": {
+            "real_r": 0.545,
+            "real_spearman_rho": 0.4865,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          }
+        }
+      },
+      "order3_tri2_post_uncapped_o2": {
+        "null_r_by_contrast": {
+          "WT1_vs_WT2": 0.0818,
+          "d1_vs_d2": 0.1069,
+          "Swapped_d1WT2_vs_WT1d2": 0.2125,
+          "Batch_B1_vs_B2": 0.1
+        },
+        "null_spearman_rho_by_contrast": {
+          "WT1_vs_WT2": 0.0679,
+          "d1_vs_d2": 0.1084,
+          "Swapped_d1WT2_vs_WT1d2": 0.1832,
+          "Batch_B1_vs_B2": 0.094
+        },
+        "max_null_r": 0.2125,
+        "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "max_null_spearman_rho": 0.1832,
+        "max_null_spearman_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "splits": {
+          "pooled": {
+            "real_r": 0.5556,
+            "real_spearman_rho": 0.4856,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B1_to_B2": {
+            "real_r": 0.4695,
+            "real_spearman_rho": 0.4065,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B2_to_B1": {
+            "real_r": 0.4504,
+            "real_spearman_rho": 0.3848,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          }
+        }
+      }
+    },
+    "sensitivity_aa7mer_homology_purged": {
+      "order2_all21_post_o1": {
+        "null_r_by_contrast": {
+          "WT1_vs_WT2": 0.276,
+          "d1_vs_d2": 0.3472,
+          "Swapped_d1WT2_vs_WT1d2": 0.4666,
+          "Batch_B1_vs_B2": 0.3818
+        },
+        "null_spearman_rho_by_contrast": {
+          "WT1_vs_WT2": 0.2154,
+          "d1_vs_d2": 0.2604,
+          "Swapped_d1WT2_vs_WT1d2": 0.3657,
+          "Batch_B1_vs_B2": 0.2905
+        },
+        "max_null_r": 0.4666,
+        "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "max_null_spearman_rho": 0.3657,
+        "max_null_spearman_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "splits": {
+          "pooled": {
+            "real_r": 0.7109,
+            "real_spearman_rho": 0.4793,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B1_to_B2": {
+            "real_r": 0.5657,
+            "real_spearman_rho": 0.3583,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": false
+          },
+          "B2_to_B1": {
+            "real_r": 0.5902,
+            "real_spearman_rho": 0.3631,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": false
+          }
+        }
+      },
+      "order3_epa_only_post_uncapped_o2": {
+        "null_r_by_contrast": {
+          "WT1_vs_WT2": 0.0856,
+          "d1_vs_d2": 0.1463,
+          "Swapped_d1WT2_vs_WT1d2": 0.2584,
+          "Batch_B1_vs_B2": 0.1401
+        },
+        "null_spearman_rho_by_contrast": {
+          "WT1_vs_WT2": 0.0699,
+          "d1_vs_d2": 0.1455,
+          "Swapped_d1WT2_vs_WT1d2": 0.2187,
+          "Batch_B1_vs_B2": 0.1305
+        },
+        "max_null_r": 0.2584,
+        "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "max_null_spearman_rho": 0.2187,
+        "max_null_spearman_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "splits": {
+          "pooled": {
+            "real_r": 0.6434,
+            "real_spearman_rho": 0.5948,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B1_to_B2": {
+            "real_r": 0.5407,
+            "real_spearman_rho": 0.4924,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B2_to_B1": {
+            "real_r": 0.5444,
+            "real_spearman_rho": 0.4867,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          }
+        }
+      },
+      "order3_tri2_post_uncapped_o2": {
+        "null_r_by_contrast": {
+          "WT1_vs_WT2": 0.0808,
+          "d1_vs_d2": 0.1049,
+          "Swapped_d1WT2_vs_WT1d2": 0.2009,
+          "Batch_B1_vs_B2": 0.0996
+        },
+        "null_spearman_rho_by_contrast": {
+          "WT1_vs_WT2": 0.0688,
+          "d1_vs_d2": 0.1101,
+          "Swapped_d1WT2_vs_WT1d2": 0.1744,
+          "Batch_B1_vs_B2": 0.0932
+        },
+        "max_null_r": 0.2009,
+        "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "max_null_spearman_rho": 0.1744,
+        "max_null_spearman_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "splits": {
+          "pooled": {
+            "real_r": 0.5509,
+            "real_spearman_rho": 0.4807,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B1_to_B2": {
+            "real_r": 0.4655,
+            "real_spearman_rho": 0.4036,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B2_to_B1": {
+            "real_r": 0.4465,
+            "real_spearman_rho": 0.3819,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          }
+        }
+      }
+    },
+    "sensitivity_full_unpurged": {
+      "order2_all21_post_o1": {
+        "null_r_by_contrast": {
+          "WT1_vs_WT2": 0.2902,
+          "d1_vs_d2": 0.3633,
+          "Swapped_d1WT2_vs_WT1d2": 0.4829,
+          "Batch_B1_vs_B2": 0.3987
+        },
+        "null_spearman_rho_by_contrast": {
+          "WT1_vs_WT2": 0.2227,
+          "d1_vs_d2": 0.2748,
+          "Swapped_d1WT2_vs_WT1d2": 0.3812,
+          "Batch_B1_vs_B2": 0.3071
+        },
+        "max_null_r": 0.4829,
+        "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "max_null_spearman_rho": 0.3812,
+        "max_null_spearman_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "splits": {
+          "pooled": {
+            "real_r": 0.7258,
+            "real_spearman_rho": 0.4921,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B1_to_B2": {
+            "real_r": 0.5801,
+            "real_spearman_rho": 0.3669,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": false
+          },
+          "B2_to_B1": {
+            "real_r": 0.6036,
+            "real_spearman_rho": 0.3723,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": false
+          }
+        }
+      },
+      "order3_epa_only_post_uncapped_o2": {
+        "null_r_by_contrast": {
+          "WT1_vs_WT2": 0.0907,
+          "d1_vs_d2": 0.159,
+          "Swapped_d1WT2_vs_WT1d2": 0.2678,
+          "Batch_B1_vs_B2": 0.1556
+        },
+        "null_spearman_rho_by_contrast": {
+          "WT1_vs_WT2": 0.071,
+          "d1_vs_d2": 0.1559,
+          "Swapped_d1WT2_vs_WT1d2": 0.2282,
+          "Batch_B1_vs_B2": 0.1467
+        },
+        "max_null_r": 0.2678,
+        "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "max_null_spearman_rho": 0.2282,
+        "max_null_spearman_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "splits": {
+          "pooled": {
+            "real_r": 0.6543,
+            "real_spearman_rho": 0.6055,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B1_to_B2": {
+            "real_r": 0.5557,
+            "real_spearman_rho": 0.5076,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B2_to_B1": {
+            "real_r": 0.5491,
+            "real_spearman_rho": 0.4903,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          }
+        }
+      },
+      "order3_tri2_post_uncapped_o2": {
+        "null_r_by_contrast": {
+          "WT1_vs_WT2": 0.0949,
+          "d1_vs_d2": 0.1214,
+          "Swapped_d1WT2_vs_WT1d2": 0.2112,
+          "Batch_B1_vs_B2": 0.1124
+        },
+        "null_spearman_rho_by_contrast": {
+          "WT1_vs_WT2": 0.08,
+          "d1_vs_d2": 0.1214,
+          "Swapped_d1WT2_vs_WT1d2": 0.1845,
+          "Batch_B1_vs_B2": 0.1066
+        },
+        "max_null_r": 0.2112,
+        "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "max_null_spearman_rho": 0.1845,
+        "max_null_spearman_contrast": "Swapped_d1WT2_vs_WT1d2",
+        "splits": {
+          "pooled": {
+            "real_r": 0.5583,
+            "real_spearman_rho": 0.4893,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B1_to_B2": {
+            "real_r": 0.466,
+            "real_spearman_rho": 0.4044,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          },
+          "B2_to_B1": {
+            "real_r": 0.4536,
+            "real_spearman_rho": 0.3882,
+            "exceeds_all_null_r": true,
+            "exceeds_all_null_rho": true
+          }
+        }
+      }
+    }
+  },
+  "S2_negative_controls": {
+    "WT1_vs_WT2": {
+      "rho_hat": 0.0243,
+      "lbfgs_status": {
+        "O1": {
+          "nit": 457,
+          "success": true
+        },
+        "Dense21": {
+          "nit": 522,
+          "success": true
+        },
+        "v06_Primary": {
+          "nit": 541,
+          "success": true
+        },
+        "v06_Ablation_Harm128_Tri2": {
+          "nit": 325,
+          "success": true
+        }
+      },
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "v06_vs_O1": {
+            "dLL": -664.2,
+            "ci95": [
+              -868.15,
+              -476.62
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 877,
+            "n_eval_families": 874
+          },
+          "Dense21_vs_O1": {
+            "dLL": 36.96,
+            "ci95": [
+              -98.58,
+              169.07
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 877,
+            "n_eval_families": 874
+          },
+          "v06_vs_Dense21": {
+            "dLL": -701.16,
+            "ci95": [
+              -837.8,
+              -564.34
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 877,
+            "n_eval_families": 874
+          },
+          "Harm128Tri2_vs_O1": {
+            "dLL": -669.78,
+            "ci95": [
+              -874.94,
+              -479.91
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 877,
+            "n_eval_families": 874
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": -706.74,
+            "ci95": [
+              -845.18,
+              -569.23
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 877,
+            "n_eval_families": 874
+          }
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "v06_vs_O1": {
+            "dLL": -613.04,
+            "ci95": [
+              -793.62,
+              -439.39
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 858,
+            "n_eval_families": 855
+          },
+          "Dense21_vs_O1": {
+            "dLL": 41.72,
+            "ci95": [
+              -83.29,
+              173.41
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 858,
+            "n_eval_families": 855
+          },
+          "v06_vs_Dense21": {
+            "dLL": -654.76,
+            "ci95": [
+              -784.06,
+              -530.07
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 858,
+            "n_eval_families": 855
+          },
+          "Harm128Tri2_vs_O1": {
+            "dLL": -617.28,
+            "ci95": [
+              -798.43,
+              -443.44
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 858,
+            "n_eval_families": 855
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": -659.0,
+            "ci95": [
+              -789.7,
+              -534.62
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 858,
+            "n_eval_families": 855
+          }
+        },
+        "sensitivity_full_unpurged": {
+          "v06_vs_O1": {
+            "dLL": -646.46,
+            "ci95": [
+              -854.63,
+              -452.58
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 912,
+            "n_eval_families": 905
+          },
+          "Dense21_vs_O1": {
+            "dLL": 57.51,
+            "ci95": [
+              -85.47,
+              206.16
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 912,
+            "n_eval_families": 905
+          },
+          "v06_vs_Dense21": {
+            "dLL": -703.97,
+            "ci95": [
+              -854.64,
+              -573.78
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 912,
+            "n_eval_families": 905
+          },
+          "Harm128Tri2_vs_O1": {
+            "dLL": -651.97,
+            "ci95": [
+              -861.69,
+              -457.22
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 912,
+            "n_eval_families": 905
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": -709.48,
+            "ci95": [
+              -860.47,
+              -577.3
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 912,
+            "n_eval_families": 905
+          }
+        }
+      }
+    },
+    "d1_vs_d2": {
+      "rho_hat": 0.0805,
+      "lbfgs_status": {
+        "O1": {
+          "nit": 393,
+          "success": true
+        },
+        "Dense21": {
+          "nit": 1089,
+          "success": true
+        },
+        "v06_Primary": {
+          "nit": 315,
+          "success": true
+        },
+        "v06_Ablation_Harm128_Tri2": {
+          "nit": 294,
+          "success": true
+        }
+      },
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "v06_vs_O1": {
+            "dLL": 194.12,
+            "ci95": [
+              14.24,
+              376.54
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 932,
+            "n_eval_families": 929
+          },
+          "Dense21_vs_O1": {
+            "dLL": 557.09,
+            "ci95": [
+              390.17,
+              724.47
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 932,
+            "n_eval_families": 929
+          },
+          "v06_vs_Dense21": {
+            "dLL": -362.97,
+            "ci95": [
+              -455.23,
+              -272.52
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 932,
+            "n_eval_families": 929
+          },
+          "Harm128Tri2_vs_O1": {
+            "dLL": 184.78,
+            "ci95": [
+              4.71,
+              367.14
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 932,
+            "n_eval_families": 929
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": -372.31,
+            "ci95": [
+              -465.8,
+              -280.76
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 932,
+            "n_eval_families": 929
+          }
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "v06_vs_O1": {
+            "dLL": 182.25,
+            "ci95": [
+              12.5,
+              351.12
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 908,
+            "n_eval_families": 905
+          },
+          "Dense21_vs_O1": {
+            "dLL": 529.92,
+            "ci95": [
+              375.78,
+              686.99
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 908,
+            "n_eval_families": 905
+          },
+          "v06_vs_Dense21": {
+            "dLL": -347.67,
+            "ci95": [
+              -434.81,
+              -266.32
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 908,
+            "n_eval_families": 905
+          },
+          "Harm128Tri2_vs_O1": {
+            "dLL": 172.9,
+            "ci95": [
+              2.97,
+              342.27
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 908,
+            "n_eval_families": 905
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": -357.02,
+            "ci95": [
+              -443.12,
+              -276.19
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 908,
+            "n_eval_families": 905
+          }
+        },
+        "sensitivity_full_unpurged": {
+          "v06_vs_O1": {
+            "dLL": 283.0,
+            "ci95": [
+              73.64,
+              493.13
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 968,
+            "n_eval_families": 960
+          },
+          "Dense21_vs_O1": {
+            "dLL": 632.52,
+            "ci95": [
+              457.66,
+              814.78
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 968,
+            "n_eval_families": 960
+          },
+          "v06_vs_Dense21": {
+            "dLL": -349.53,
+            "ci95": [
+              -449.89,
+              -256.66
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 968,
+            "n_eval_families": 960
+          },
+          "Harm128Tri2_vs_O1": {
+            "dLL": 274.51,
+            "ci95": [
+              63.55,
+              484.7
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 968,
+            "n_eval_families": 960
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": -358.01,
+            "ci95": [
+              -457.53,
+              -263.87
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 968,
+            "n_eval_families": 960
+          }
+        }
+      }
+    },
+    "Swapped_d1WT2_vs_WT1d2": {
+      "rho_hat": 0.0376,
+      "lbfgs_status": {
+        "O1": {
+          "nit": 347,
+          "success": true
+        },
+        "Dense21": {
+          "nit": 688,
+          "success": true
+        },
+        "v06_Primary": {
+          "nit": 241,
+          "success": true
+        },
+        "v06_Ablation_Harm128_Tri2": {
+          "nit": 370,
+          "success": true
+        }
+      },
+      "subsets": {
+        "primary_multi_mapping_purged": {
+          "v06_vs_O1": {
+            "dLL": 931.13,
+            "ci95": [
+              701.87,
+              1163.44
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Dense21_vs_O1": {
+            "dLL": 1425.14,
+            "ci95": [
+              1212.7,
+              1649.04
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "v06_vs_Dense21": {
+            "dLL": -494.01,
+            "ci95": [
+              -632.19,
+              -360.84
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Harm128Tri2_vs_O1": {
+            "dLL": 923.59,
+            "ci95": [
+              694.16,
+              1156.45
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": -501.55,
+            "ci95": [
+              -640.38,
+              -368.12
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 934,
+            "n_eval_families": 931
+          }
+        },
+        "sensitivity_aa7mer_homology_purged": {
+          "v06_vs_O1": {
+            "dLL": 871.45,
+            "ci95": [
+              650.53,
+              1080.84
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Dense21_vs_O1": {
+            "dLL": 1358.24,
+            "ci95": [
+              1147.68,
+              1565.88
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "v06_vs_Dense21": {
+            "dLL": -486.79,
+            "ci95": [
+              -625.85,
+              -361.08
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Harm128Tri2_vs_O1": {
+            "dLL": 863.18,
+            "ci95": [
+              639.98,
+              1073.83
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": -495.06,
+            "ci95": [
+              -633.55,
+              -368.76
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 910,
+            "n_eval_families": 907
+          }
+        },
+        "sensitivity_full_unpurged": {
+          "v06_vs_O1": {
+            "dLL": 1008.74,
+            "ci95": [
+              764.38,
+              1251.61
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Dense21_vs_O1": {
+            "dLL": 1507.81,
+            "ci95": [
+              1288.89,
+              1725.02
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "v06_vs_Dense21": {
+            "dLL": -499.07,
+            "ci95": [
+              -641.98,
+              -358.3
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Harm128Tri2_vs_O1": {
+            "dLL": 1000.75,
+            "ci95": [
+              756.14,
+              1244.6
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          },
+          "Harm128Tri2_vs_Dense21": {
+            "dLL": -507.06,
+            "ci95": [
+              -651.96,
+              -365.64
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 970,
+            "n_eval_families": 962
+          }
+        }
+      }
+    }
+  },
+  "scorecard": {
+    "verdict": "CONFIRMED \u2014 ALL PRIMARY GATES PASSED JOINTLY",
+    "all_primary_confirmed": true,
+    "aa7_homology_sign_reversal": false,
+    "counts": {
+      "n_primary_gated": 30,
+      "primary_pass": 30,
+      "aa7mer_pass": 30,
+      "joint_pass": 30,
+      "secondary_harm128_joint_pass": 3,
+      "secondary_harm128_total": 3
+    },
+    "primary_rows": [
+      {
+        "family": "P1",
+        "split": "pooled",
+        "metric": "v06_vs_O1",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+9978.67 [+9012.35, +11092.51]",
+            "pass": true,
+            "dLL": 9978.67,
+            "ci95": [
+              9012.35,
+              11092.51
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+9477.23 [+8489.10, +10584.85]",
+            "pass": true,
+            "dLL": 9477.23,
+            "ci95": [
+              8489.1,
+              10584.85
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+10552.01 [+9504.36, +11676.63]",
+            "pass": true,
+            "dLL": 10552.01,
+            "ci95": [
+              9504.36,
+              11676.63
+            ]
+          }
+        }
+      },
+      {
+        "family": "P1",
+        "split": "pooled",
+        "metric": "v06_vs_Dense21",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+1429.47 [+1266.26, +1607.11]",
+            "pass": true,
+            "dLL": 1429.47,
+            "ci95": [
+              1266.26,
+              1607.11
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+1348.82 [+1186.61, +1508.55]",
+            "pass": true,
+            "dLL": 1348.82,
+            "ci95": [
+              1186.61,
+              1508.55
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+1507.76 [+1341.03, +1688.08]",
+            "pass": true,
+            "dLL": 1507.76,
+            "ci95": [
+              1341.03,
+              1688.08
+            ]
+          }
+        }
+      },
+      {
+        "family": "P1",
+        "split": "pooled",
+        "metric": "v06_vs_Dense21_AdjSyn",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+1395.90 [+1232.16, +1571.54]",
+            "pass": true,
+            "dLL": 1395.9,
+            "ci95": [
+              1232.16,
+              1571.54
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+1317.62 [+1156.81, +1475.06]",
+            "pass": true,
+            "dLL": 1317.62,
+            "ci95": [
+              1156.81,
+              1475.06
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+1467.72 [+1299.20, +1648.48]",
+            "pass": true,
+            "dLL": 1467.72,
+            "ci95": [
+              1299.2,
+              1648.48
+            ]
+          }
+        }
+      },
+      {
+        "family": "P1",
+        "split": "pooled",
+        "metric": "v06_vs_DenseTriEPA15",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+288.59 [+206.19, +368.11]",
+            "pass": true,
+            "dLL": 288.59,
+            "ci95": [
+              206.19,
+              368.11
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+281.77 [+200.55, +361.51]",
+            "pass": true,
+            "dLL": 281.77,
+            "ci95": [
+              200.55,
+              361.51
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+305.68 [+227.12, +386.45]",
+            "pass": true,
+            "dLL": 305.68,
+            "ci95": [
+              227.12,
+              386.45
+            ]
+          }
+        }
+      },
+      {
+        "family": "P1",
+        "split": "pooled",
+        "metric": "v06_vs_v05_Full",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+713.59 [+592.11, +836.94]",
+            "pass": true,
+            "dLL": 713.59,
+            "ci95": [
+              592.11,
+              836.94
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+679.51 [+563.03, +801.72]",
+            "pass": true,
+            "dLL": 679.51,
+            "ci95": [
+              563.03,
+              801.72
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+748.83 [+628.06, +876.78]",
+            "pass": true,
+            "dLL": 748.83,
+            "ci95": [
+              628.06,
+              876.78
+            ]
+          }
+        }
+      },
+      {
+        "family": "P1",
+        "split": "pooled",
+        "metric": "v06_vs_GBDT",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+1322.01 [+1117.07, +1525.12]",
+            "pass": true,
+            "dLL": 1322.01,
+            "ci95": [
+              1117.07,
+              1525.12
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+1279.85 [+1077.25, +1484.23]",
+            "pass": true,
+            "dLL": 1279.85,
+            "ci95": [
+              1077.25,
+              1484.23
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+1356.52 [+1146.30, +1587.43]",
+            "pass": true,
+            "dLL": 1356.52,
+            "ci95": [
+              1146.3,
+              1587.43
+            ]
+          }
+        }
+      },
+      {
+        "family": "P1",
+        "split": "pooled",
+        "metric": "v06_vs_MLP_1seed",
+        "bar": "Reported benchmark only (T05-S26 #4)",
+        "gated": false,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+210.31 [+20.76, +385.32]",
+            "pass": true,
+            "dLL": 210.31,
+            "ci95": [
+              20.76,
+              385.32
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+191.27 [+8.17, +367.07]",
+            "pass": true,
+            "dLL": 191.27,
+            "ci95": [
+              8.17,
+              367.07
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+217.11 [+29.91, +400.45]",
+            "pass": true,
+            "dLL": 217.11,
+            "ci95": [
+              29.91,
+              400.45
+            ]
+          }
+        }
+      },
+      {
+        "family": "P1",
+        "split": "pooled",
+        "metric": "v06_vs_MLP_3seed",
+        "bar": "Reported benchmark only (T05-S26 #4)",
+        "gated": false,
+        "joint_prim_aa7_pass": false,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "-500.97 [-703.41, -312.76]",
+            "pass": false,
+            "dLL": -500.97,
+            "ci95": [
+              -703.41,
+              -312.76
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "-473.89 [-663.70, -286.28]",
+            "pass": false,
+            "dLL": -473.89,
+            "ci95": [
+              -663.7,
+              -286.28
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "-524.57 [-720.89, -334.80]",
+            "pass": false,
+            "dLL": -524.57,
+            "ci95": [
+              -720.89,
+              -334.8
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B1_to_B2",
+        "metric": "v06_vs_O1",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+5655.78 [+4961.81, +6459.14]",
+            "pass": true,
+            "dLL": 5655.78,
+            "ci95": [
+              4961.81,
+              6459.14
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+5361.18 [+4673.87, +6146.58]",
+            "pass": true,
+            "dLL": 5361.18,
+            "ci95": [
+              4673.87,
+              6146.58
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+6017.05 [+5270.50, +6828.25]",
+            "pass": true,
+            "dLL": 6017.05,
+            "ci95": [
+              5270.5,
+              6828.25
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B1_to_B2",
+        "metric": "v06_vs_Dense21",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+907.92 [+762.63, +1059.71]",
+            "pass": true,
+            "dLL": 907.92,
+            "ci95": [
+              762.63,
+              1059.71
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+865.49 [+734.30, +1013.98]",
+            "pass": true,
+            "dLL": 865.49,
+            "ci95": [
+              734.3,
+              1013.98
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+968.55 [+818.40, +1129.69]",
+            "pass": true,
+            "dLL": 968.55,
+            "ci95": [
+              818.4,
+              1129.69
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B1_to_B2",
+        "metric": "v06_vs_Dense21_AdjSyn",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+909.72 [+765.08, +1059.82]",
+            "pass": true,
+            "dLL": 909.72,
+            "ci95": [
+              765.08,
+              1059.82
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+874.55 [+739.02, +1025.00]",
+            "pass": true,
+            "dLL": 874.55,
+            "ci95": [
+              739.02,
+              1025.0
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+966.50 [+817.36, +1127.67]",
+            "pass": true,
+            "dLL": 966.5,
+            "ci95": [
+              817.36,
+              1127.67
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B1_to_B2",
+        "metric": "v06_vs_DenseTriEPA15",
+        "bar": "dLL > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+162.94 [+88.01, +240.48]",
+            "pass": true,
+            "dLL": 162.94,
+            "ci95": [
+              88.01,
+              240.48
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+173.74 [+97.48, +247.39]",
+            "pass": true,
+            "dLL": 173.74,
+            "ci95": [
+              97.48,
+              247.39
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+175.75 [+99.77, +253.40]",
+            "pass": true,
+            "dLL": 175.75,
+            "ci95": [
+              99.77,
+              253.4
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B1_to_B2",
+        "metric": "v06_vs_v05_Full",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+499.09 [+386.77, +617.89]",
+            "pass": true,
+            "dLL": 499.09,
+            "ci95": [
+              386.77,
+              617.89
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+491.45 [+377.47, +612.50]",
+            "pass": true,
+            "dLL": 491.45,
+            "ci95": [
+              377.47,
+              612.5
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+522.67 [+402.63, +650.29]",
+            "pass": true,
+            "dLL": 522.67,
+            "ci95": [
+              402.63,
+              650.29
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B1_to_B2",
+        "metric": "v06_vs_GBDT",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+1090.86 [+849.06, +1341.48]",
+            "pass": true,
+            "dLL": 1090.86,
+            "ci95": [
+              849.06,
+              1341.48
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+1061.17 [+832.60, +1319.01]",
+            "pass": true,
+            "dLL": 1061.17,
+            "ci95": [
+              832.6,
+              1319.01
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+1154.06 [+909.18, +1424.90]",
+            "pass": true,
+            "dLL": 1154.06,
+            "ci95": [
+              909.18,
+              1424.9
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B1_to_B2",
+        "metric": "v06_vs_MLP_1seed",
+        "bar": "Reported benchmark only (T05-S26 #4)",
+        "gated": false,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+337.05 [+129.06, +556.33]",
+            "pass": true,
+            "dLL": 337.05,
+            "ci95": [
+              129.06,
+              556.33
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+317.78 [+115.98, +520.96]",
+            "pass": true,
+            "dLL": 317.78,
+            "ci95": [
+              115.98,
+              520.96
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+334.48 [+118.37, +560.46]",
+            "pass": true,
+            "dLL": 334.48,
+            "ci95": [
+              118.37,
+              560.46
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B1_to_B2",
+        "metric": "v06_vs_MLP_3seed",
+        "bar": "Reported benchmark only (T05-S26 #4)",
+        "gated": false,
+        "joint_prim_aa7_pass": false,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+118.56 [-60.68, +300.62]",
+            "pass": false,
+            "dLL": 118.56,
+            "ci95": [
+              -60.68,
+              300.62
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+117.23 [-61.03, +292.99]",
+            "pass": false,
+            "dLL": 117.23,
+            "ci95": [
+              -61.03,
+              292.99
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+100.13 [-94.34, +289.35]",
+            "pass": false,
+            "dLL": 100.13,
+            "ci95": [
+              -94.34,
+              289.35
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B2_to_B1",
+        "metric": "v06_vs_O1",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+4664.51 [+4191.76, +5213.37]",
+            "pass": true,
+            "dLL": 4664.51,
+            "ci95": [
+              4191.76,
+              5213.37
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+4415.80 [+3916.34, +4954.49]",
+            "pass": true,
+            "dLL": 4415.8,
+            "ci95": [
+              3916.34,
+              4954.49
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+4909.32 [+4385.82, +5472.61]",
+            "pass": true,
+            "dLL": 4909.32,
+            "ci95": [
+              4385.82,
+              5472.61
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B2_to_B1",
+        "metric": "v06_vs_Dense21",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+676.66 [+575.13, +790.59]",
+            "pass": true,
+            "dLL": 676.66,
+            "ci95": [
+              575.13,
+              790.59
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+636.29 [+535.98, +743.94]",
+            "pass": true,
+            "dLL": 636.29,
+            "ci95": [
+              535.98,
+              743.94
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+692.70 [+580.81, +804.60]",
+            "pass": true,
+            "dLL": 692.7,
+            "ci95": [
+              580.81,
+              804.6
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B2_to_B1",
+        "metric": "v06_vs_Dense21_AdjSyn",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+699.44 [+589.02, +820.37]",
+            "pass": true,
+            "dLL": 699.44,
+            "ci95": [
+              589.02,
+              820.37
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+655.89 [+546.90, +772.28]",
+            "pass": true,
+            "dLL": 655.89,
+            "ci95": [
+              546.9,
+              772.28
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+718.31 [+600.90, +838.84]",
+            "pass": true,
+            "dLL": 718.31,
+            "ci95": [
+              600.9,
+              838.84
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B2_to_B1",
+        "metric": "v06_vs_DenseTriEPA15",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+191.73 [+129.49, +255.73]",
+            "pass": true,
+            "dLL": 191.73,
+            "ci95": [
+              129.49,
+              255.73
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+184.82 [+121.80, +251.43]",
+            "pass": true,
+            "dLL": 184.82,
+            "ci95": [
+              121.8,
+              251.43
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+193.94 [+127.11, +262.64]",
+            "pass": true,
+            "dLL": 193.94,
+            "ci95": [
+              127.11,
+              262.64
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B2_to_B1",
+        "metric": "v06_vs_v05_Full",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+414.45 [+309.31, +516.34]",
+            "pass": true,
+            "dLL": 414.45,
+            "ci95": [
+              309.31,
+              516.34
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+394.51 [+298.76, +499.91]",
+            "pass": true,
+            "dLL": 394.51,
+            "ci95": [
+              298.76,
+              499.91
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+421.62 [+314.22, +532.21]",
+            "pass": true,
+            "dLL": 421.62,
+            "ci95": [
+              314.22,
+              532.21
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B2_to_B1",
+        "metric": "v06_vs_GBDT",
+        "bar": "ci_lo > 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+1213.67 [+1043.99, +1401.60]",
+            "pass": true,
+            "dLL": 1213.67,
+            "ci95": [
+              1043.99,
+              1401.6
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+1160.03 [+990.23, +1341.69]",
+            "pass": true,
+            "dLL": 1160.03,
+            "ci95": [
+              990.23,
+              1341.69
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+1259.44 [+1076.77, +1451.03]",
+            "pass": true,
+            "dLL": 1259.44,
+            "ci95": [
+              1076.77,
+              1451.03
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B2_to_B1",
+        "metric": "v06_vs_MLP_1seed",
+        "bar": "Reported benchmark only (T05-S26 #4)",
+        "gated": false,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+184.56 [+16.36, +351.02]",
+            "pass": true,
+            "dLL": 184.56,
+            "ci95": [
+              16.36,
+              351.02
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+171.40 [+13.13, +335.64]",
+            "pass": true,
+            "dLL": 171.4,
+            "ci95": [
+              13.13,
+              335.64
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+213.73 [+48.48, +382.80]",
+            "pass": true,
+            "dLL": 213.73,
+            "ci95": [
+              48.48,
+              382.8
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B2_to_B1",
+        "metric": "v06_vs_MLP_3seed",
+        "bar": "Reported benchmark only (T05-S26 #4)",
+        "gated": false,
+        "joint_prim_aa7_pass": false,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+52.61 [-115.67, +217.11]",
+            "pass": false,
+            "dLL": 52.61,
+            "ci95": [
+              -115.67,
+              217.11
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+50.36 [-97.48, +199.33]",
+            "pass": false,
+            "dLL": 50.36,
+            "ci95": [
+              -97.48,
+              199.33
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+69.67 [-84.16, +217.38]",
+            "pass": false,
+            "dLL": 69.67,
+            "ci95": [
+              -84.16,
+              217.38
+            ]
+          }
+        }
+      },
+      {
+        "family": "S1",
+        "split": "pooled",
+        "metric": "order2_all21_post_o1",
+        "bar": "real_pearson_r > max_null_r (in-run T05-S26 #3)",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "r=0.7170 (rho=0.4843) vs max_null_r=0.4735",
+            "pass": true,
+            "pearson_r": 0.717,
+            "spearman_rho": 0.4843,
+            "max_null_r": 0.4735,
+            "max_null_spearman_rho": 0.3708,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2435,
+            "margin_rho": 0.1135
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "r=0.7109 (rho=0.4793) vs max_null_r=0.4666",
+            "pass": true,
+            "pearson_r": 0.7109,
+            "spearman_rho": 0.4793,
+            "max_null_r": 0.4666,
+            "max_null_spearman_rho": 0.3657,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2443,
+            "margin_rho": 0.1136
+          },
+          "sensitivity_full_unpurged": {
+            "value": "r=0.7258 (rho=0.4921) vs max_null_r=0.4829",
+            "pass": true,
+            "pearson_r": 0.7258,
+            "spearman_rho": 0.4921,
+            "max_null_r": 0.4829,
+            "max_null_spearman_rho": 0.3812,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2429,
+            "margin_rho": 0.1109
+          }
+        }
+      },
+      {
+        "family": "S1",
+        "split": "pooled",
+        "metric": "order3_epa_only_post_uncapped_o2",
+        "bar": "real_pearson_r > max_null_r (in-run T05-S26 #3)",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "r=0.6518 (rho=0.6033) vs max_null_r=0.2674",
+            "pass": true,
+            "pearson_r": 0.6518,
+            "spearman_rho": 0.6033,
+            "max_null_r": 0.2674,
+            "max_null_spearman_rho": 0.2277,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.3844,
+            "margin_rho": 0.3756
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "r=0.6434 (rho=0.5948) vs max_null_r=0.2584",
+            "pass": true,
+            "pearson_r": 0.6434,
+            "spearman_rho": 0.5948,
+            "max_null_r": 0.2584,
+            "max_null_spearman_rho": 0.2187,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.385,
+            "margin_rho": 0.3761
+          },
+          "sensitivity_full_unpurged": {
+            "value": "r=0.6543 (rho=0.6055) vs max_null_r=0.2678",
+            "pass": true,
+            "pearson_r": 0.6543,
+            "spearman_rho": 0.6055,
+            "max_null_r": 0.2678,
+            "max_null_spearman_rho": 0.2282,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.3865,
+            "margin_rho": 0.3773
+          }
+        }
+      },
+      {
+        "family": "S1",
+        "split": "pooled",
+        "metric": "order3_tri2_post_uncapped_o2",
+        "bar": "real_pearson_r > max_null_r (in-run T05-S26 #3)",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "r=0.5556 (rho=0.4856) vs max_null_r=0.2125",
+            "pass": true,
+            "pearson_r": 0.5556,
+            "spearman_rho": 0.4856,
+            "max_null_r": 0.2125,
+            "max_null_spearman_rho": 0.1832,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.3431,
+            "margin_rho": 0.3024
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "r=0.5509 (rho=0.4807) vs max_null_r=0.2009",
+            "pass": true,
+            "pearson_r": 0.5509,
+            "spearman_rho": 0.4807,
+            "max_null_r": 0.2009,
+            "max_null_spearman_rho": 0.1744,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.35,
+            "margin_rho": 0.3063
+          },
+          "sensitivity_full_unpurged": {
+            "value": "r=0.5583 (rho=0.4893) vs max_null_r=0.2112",
+            "pass": true,
+            "pearson_r": 0.5583,
+            "spearman_rho": 0.4893,
+            "max_null_r": 0.2112,
+            "max_null_spearman_rho": 0.1845,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.3471,
+            "margin_rho": 0.3048
+          }
+        }
+      },
+      {
+        "family": "S1",
+        "split": "B1_to_B2",
+        "metric": "order2_all21_post_o1",
+        "bar": "real_pearson_r > max_null_r (in-run T05-S26 #3)",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "r=0.5719 (rho=0.3613) vs max_null_r=0.4735",
+            "pass": true,
+            "pearson_r": 0.5719,
+            "spearman_rho": 0.3613,
+            "max_null_r": 0.4735,
+            "max_null_spearman_rho": 0.3708,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.0984,
+            "margin_rho": -0.0095
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "r=0.5657 (rho=0.3583) vs max_null_r=0.4666",
+            "pass": true,
+            "pearson_r": 0.5657,
+            "spearman_rho": 0.3583,
+            "max_null_r": 0.4666,
+            "max_null_spearman_rho": 0.3657,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.0991,
+            "margin_rho": -0.0074
+          },
+          "sensitivity_full_unpurged": {
+            "value": "r=0.5801 (rho=0.3669) vs max_null_r=0.4829",
+            "pass": true,
+            "pearson_r": 0.5801,
+            "spearman_rho": 0.3669,
+            "max_null_r": 0.4829,
+            "max_null_spearman_rho": 0.3812,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.0972,
+            "margin_rho": -0.0143
+          }
+        }
+      },
+      {
+        "family": "S1",
+        "split": "B1_to_B2",
+        "metric": "order3_epa_only_post_uncapped_o2",
+        "bar": "real_pearson_r > max_null_r (in-run T05-S26 #3)",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "r=0.5559 (rho=0.5066) vs max_null_r=0.2674",
+            "pass": true,
+            "pearson_r": 0.5559,
+            "spearman_rho": 0.5066,
+            "max_null_r": 0.2674,
+            "max_null_spearman_rho": 0.2277,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2885,
+            "margin_rho": 0.2789
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "r=0.5407 (rho=0.4924) vs max_null_r=0.2584",
+            "pass": true,
+            "pearson_r": 0.5407,
+            "spearman_rho": 0.4924,
+            "max_null_r": 0.2584,
+            "max_null_spearman_rho": 0.2187,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2823,
+            "margin_rho": 0.2737
+          },
+          "sensitivity_full_unpurged": {
+            "value": "r=0.5557 (rho=0.5076) vs max_null_r=0.2678",
+            "pass": true,
+            "pearson_r": 0.5557,
+            "spearman_rho": 0.5076,
+            "max_null_r": 0.2678,
+            "max_null_spearman_rho": 0.2282,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2879,
+            "margin_rho": 0.2794
+          }
+        }
+      },
+      {
+        "family": "S1",
+        "split": "B1_to_B2",
+        "metric": "order3_tri2_post_uncapped_o2",
+        "bar": "real_pearson_r > max_null_r (in-run T05-S26 #3)",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "r=0.4695 (rho=0.4065) vs max_null_r=0.2125",
+            "pass": true,
+            "pearson_r": 0.4695,
+            "spearman_rho": 0.4065,
+            "max_null_r": 0.2125,
+            "max_null_spearman_rho": 0.1832,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.257,
+            "margin_rho": 0.2233
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "r=0.4655 (rho=0.4036) vs max_null_r=0.2009",
+            "pass": true,
+            "pearson_r": 0.4655,
+            "spearman_rho": 0.4036,
+            "max_null_r": 0.2009,
+            "max_null_spearman_rho": 0.1744,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2646,
+            "margin_rho": 0.2292
+          },
+          "sensitivity_full_unpurged": {
+            "value": "r=0.4660 (rho=0.4044) vs max_null_r=0.2112",
+            "pass": true,
+            "pearson_r": 0.466,
+            "spearman_rho": 0.4044,
+            "max_null_r": 0.2112,
+            "max_null_spearman_rho": 0.1845,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2548,
+            "margin_rho": 0.2199
+          }
+        }
+      },
+      {
+        "family": "S1",
+        "split": "B2_to_B1",
+        "metric": "order2_all21_post_o1",
+        "bar": "real_pearson_r > max_null_r (in-run T05-S26 #3)",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "r=0.5961 (rho=0.3673) vs max_null_r=0.4735",
+            "pass": true,
+            "pearson_r": 0.5961,
+            "spearman_rho": 0.3673,
+            "max_null_r": 0.4735,
+            "max_null_spearman_rho": 0.3708,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.1226,
+            "margin_rho": -0.0035
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "r=0.5902 (rho=0.3631) vs max_null_r=0.4666",
+            "pass": true,
+            "pearson_r": 0.5902,
+            "spearman_rho": 0.3631,
+            "max_null_r": 0.4666,
+            "max_null_spearman_rho": 0.3657,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.1236,
+            "margin_rho": -0.0026
+          },
+          "sensitivity_full_unpurged": {
+            "value": "r=0.6036 (rho=0.3723) vs max_null_r=0.4829",
+            "pass": true,
+            "pearson_r": 0.6036,
+            "spearman_rho": 0.3723,
+            "max_null_r": 0.4829,
+            "max_null_spearman_rho": 0.3812,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.1207,
+            "margin_rho": -0.0089
+          }
+        }
+      },
+      {
+        "family": "S1",
+        "split": "B2_to_B1",
+        "metric": "order3_epa_only_post_uncapped_o2",
+        "bar": "real_pearson_r > max_null_r (in-run T05-S26 #3)",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "r=0.5450 (rho=0.4865) vs max_null_r=0.2674",
+            "pass": true,
+            "pearson_r": 0.545,
+            "spearman_rho": 0.4865,
+            "max_null_r": 0.2674,
+            "max_null_spearman_rho": 0.2277,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2776,
+            "margin_rho": 0.2588
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "r=0.5444 (rho=0.4867) vs max_null_r=0.2584",
+            "pass": true,
+            "pearson_r": 0.5444,
+            "spearman_rho": 0.4867,
+            "max_null_r": 0.2584,
+            "max_null_spearman_rho": 0.2187,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.286,
+            "margin_rho": 0.268
+          },
+          "sensitivity_full_unpurged": {
+            "value": "r=0.5491 (rho=0.4903) vs max_null_r=0.2678",
+            "pass": true,
+            "pearson_r": 0.5491,
+            "spearman_rho": 0.4903,
+            "max_null_r": 0.2678,
+            "max_null_spearman_rho": 0.2282,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2813,
+            "margin_rho": 0.2621
+          }
+        }
+      },
+      {
+        "family": "S1",
+        "split": "B2_to_B1",
+        "metric": "order3_tri2_post_uncapped_o2",
+        "bar": "real_pearson_r > max_null_r (in-run T05-S26 #3)",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "r=0.4504 (rho=0.3848) vs max_null_r=0.2125",
+            "pass": true,
+            "pearson_r": 0.4504,
+            "spearman_rho": 0.3848,
+            "max_null_r": 0.2125,
+            "max_null_spearman_rho": 0.1832,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2379,
+            "margin_rho": 0.2016
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "r=0.4465 (rho=0.3819) vs max_null_r=0.2009",
+            "pass": true,
+            "pearson_r": 0.4465,
+            "spearman_rho": 0.3819,
+            "max_null_r": 0.2009,
+            "max_null_spearman_rho": 0.1744,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2456,
+            "margin_rho": 0.2075
+          },
+          "sensitivity_full_unpurged": {
+            "value": "r=0.4536 (rho=0.3882) vs max_null_r=0.2112",
+            "pass": true,
+            "pearson_r": 0.4536,
+            "spearman_rho": 0.3882,
+            "max_null_r": 0.2112,
+            "max_null_spearman_rho": 0.1845,
+            "max_null_contrast": "Swapped_d1WT2_vs_WT1d2",
+            "margin_r": 0.2424,
+            "margin_rho": 0.2037
+          }
+        }
+      },
+      {
+        "family": "S2",
+        "split": "WT1_vs_WT2",
+        "metric": "v06_vs_O1 & v06_vs_Dense21",
+        "bar": "v06_vs_O1 ci_pos==False AND v06_vs_Dense21 <= 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "v06_O1=-664.20; v06_D21=-701.16; D21_O1=+36.96",
+            "pass": true,
+            "v06_vs_O1": {
+              "dLL": -664.2,
+              "ci95": [
+                -868.15,
+                -476.62
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 877,
+              "n_eval_families": 874
+            },
+            "v06_vs_Dense21": {
+              "dLL": -701.16,
+              "ci95": [
+                -837.8,
+                -564.34
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 877,
+              "n_eval_families": 874
+            },
+            "Dense21_vs_O1": {
+              "dLL": 36.96,
+              "ci95": [
+                -98.58,
+                169.07
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 877,
+              "n_eval_families": 874
+            }
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "v06_O1=-613.04; v06_D21=-654.76; D21_O1=+41.72",
+            "pass": true,
+            "v06_vs_O1": {
+              "dLL": -613.04,
+              "ci95": [
+                -793.62,
+                -439.39
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 858,
+              "n_eval_families": 855
+            },
+            "v06_vs_Dense21": {
+              "dLL": -654.76,
+              "ci95": [
+                -784.06,
+                -530.07
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 858,
+              "n_eval_families": 855
+            },
+            "Dense21_vs_O1": {
+              "dLL": 41.72,
+              "ci95": [
+                -83.29,
+                173.41
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 858,
+              "n_eval_families": 855
+            }
+          },
+          "sensitivity_full_unpurged": {
+            "value": "v06_O1=-646.46; v06_D21=-703.97; D21_O1=+57.51",
+            "pass": true,
+            "v06_vs_O1": {
+              "dLL": -646.46,
+              "ci95": [
+                -854.63,
+                -452.58
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 912,
+              "n_eval_families": 905
+            },
+            "v06_vs_Dense21": {
+              "dLL": -703.97,
+              "ci95": [
+                -854.64,
+                -573.78
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 912,
+              "n_eval_families": 905
+            },
+            "Dense21_vs_O1": {
+              "dLL": 57.51,
+              "ci95": [
+                -85.47,
+                206.16
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 912,
+              "n_eval_families": 905
+            }
+          }
+        }
+      },
+      {
+        "family": "S2",
+        "split": "d1_vs_d2",
+        "metric": "v06_vs_O1 & v06_vs_Dense21",
+        "bar": "(v06_vs_O1 ci_pos==False OR <0.10*P1) AND v06_vs_Dense21 <= 0.0",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "v06_O1=+194.12; v06_D21=-362.97; D21_O1=+557.09",
+            "pass": true,
+            "v06_vs_O1": {
+              "dLL": 194.12,
+              "ci95": [
+                14.24,
+                376.54
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 932,
+              "n_eval_families": 929
+            },
+            "v06_vs_Dense21": {
+              "dLL": -362.97,
+              "ci95": [
+                -455.23,
+                -272.52
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 932,
+              "n_eval_families": 929
+            },
+            "Dense21_vs_O1": {
+              "dLL": 557.09,
+              "ci95": [
+                390.17,
+                724.47
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 932,
+              "n_eval_families": 929
+            }
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "v06_O1=+182.25; v06_D21=-347.67; D21_O1=+529.92",
+            "pass": true,
+            "v06_vs_O1": {
+              "dLL": 182.25,
+              "ci95": [
+                12.5,
+                351.12
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 908,
+              "n_eval_families": 905
+            },
+            "v06_vs_Dense21": {
+              "dLL": -347.67,
+              "ci95": [
+                -434.81,
+                -266.32
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 908,
+              "n_eval_families": 905
+            },
+            "Dense21_vs_O1": {
+              "dLL": 529.92,
+              "ci95": [
+                375.78,
+                686.99
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 908,
+              "n_eval_families": 905
+            }
+          },
+          "sensitivity_full_unpurged": {
+            "value": "v06_O1=+283.00; v06_D21=-349.53; D21_O1=+632.52",
+            "pass": true,
+            "v06_vs_O1": {
+              "dLL": 283.0,
+              "ci95": [
+                73.64,
+                493.13
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 968,
+              "n_eval_families": 960
+            },
+            "v06_vs_Dense21": {
+              "dLL": -349.53,
+              "ci95": [
+                -449.89,
+                -256.66
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 968,
+              "n_eval_families": 960
+            },
+            "Dense21_vs_O1": {
+              "dLL": 632.52,
+              "ci95": [
+                457.66,
+                814.78
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 968,
+              "n_eval_families": 960
+            }
+          }
+        }
+      },
+      {
+        "family": "S2",
+        "split": "Swapped_d1WT2_vs_WT1d2",
+        "metric": "v06_vs_O1 & v06_vs_Dense21",
+        "bar": "v06_vs_Dense21 <= 0.0 AND v06_vs_O1 < 0.25*P1",
+        "gated": true,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "v06_O1=+931.13; v06_D21=-494.01; D21_O1=+1425.14",
+            "pass": true,
+            "v06_vs_O1": {
+              "dLL": 931.13,
+              "ci95": [
+                701.87,
+                1163.44
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 934,
+              "n_eval_families": 931
+            },
+            "v06_vs_Dense21": {
+              "dLL": -494.01,
+              "ci95": [
+                -632.19,
+                -360.84
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 934,
+              "n_eval_families": 931
+            },
+            "Dense21_vs_O1": {
+              "dLL": 1425.14,
+              "ci95": [
+                1212.7,
+                1649.04
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 934,
+              "n_eval_families": 931
+            }
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "v06_O1=+871.45; v06_D21=-486.79; D21_O1=+1358.24",
+            "pass": true,
+            "v06_vs_O1": {
+              "dLL": 871.45,
+              "ci95": [
+                650.53,
+                1080.84
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 910,
+              "n_eval_families": 907
+            },
+            "v06_vs_Dense21": {
+              "dLL": -486.79,
+              "ci95": [
+                -625.85,
+                -361.08
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 910,
+              "n_eval_families": 907
+            },
+            "Dense21_vs_O1": {
+              "dLL": 1358.24,
+              "ci95": [
+                1147.68,
+                1565.88
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 910,
+              "n_eval_families": 907
+            }
+          },
+          "sensitivity_full_unpurged": {
+            "value": "v06_O1=+1008.74; v06_D21=-499.07; D21_O1=+1507.81",
+            "pass": true,
+            "v06_vs_O1": {
+              "dLL": 1008.74,
+              "ci95": [
+                764.38,
+                1251.61
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 970,
+              "n_eval_families": 962
+            },
+            "v06_vs_Dense21": {
+              "dLL": -499.07,
+              "ci95": [
+                -641.98,
+                -358.3
+              ],
+              "ci_strictly_pos": false,
+              "n_eval_genes": 970,
+              "n_eval_families": 962
+            },
+            "Dense21_vs_O1": {
+              "dLL": 1507.81,
+              "ci95": [
+                1288.89,
+                1725.02
+              ],
+              "ci_strictly_pos": true,
+              "n_eval_genes": 970,
+              "n_eval_families": 962
+            }
+          }
+        }
+      }
+    ],
+    "secondary_rows": [
+      {
+        "family": "P1",
+        "split": "pooled",
+        "metric": "Harm128Tri2_vs_Tri2",
+        "bar": "Secondary ablation: ci_lo > 0.0",
+        "gated": false,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+24.21 [+12.74, +35.05]",
+            "pass": true,
+            "dLL": 24.21,
+            "ci95": [
+              12.74,
+              35.05
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+21.53 [+10.81, +32.48]",
+            "pass": true,
+            "dLL": 21.53,
+            "ci95": [
+              10.81,
+              32.48
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+25.95 [+14.71, +37.52]",
+            "pass": true,
+            "dLL": 25.95,
+            "ci95": [
+              14.71,
+              37.52
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B1_to_B2",
+        "metric": "Harm128Tri2_vs_Tri2",
+        "bar": "Secondary ablation: ci_lo > 0.0",
+        "gated": false,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+18.08 [+6.43, +29.61]",
+            "pass": true,
+            "dLL": 18.08,
+            "ci95": [
+              6.43,
+              29.61
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+17.37 [+6.21, +28.70]",
+            "pass": true,
+            "dLL": 17.37,
+            "ci95": [
+              6.21,
+              28.7
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+20.47 [+8.63, +32.42]",
+            "pass": true,
+            "dLL": 20.47,
+            "ci95": [
+              8.63,
+              32.42
+            ]
+          }
+        }
+      },
+      {
+        "family": "P2",
+        "split": "B2_to_B1",
+        "metric": "Harm128Tri2_vs_Tri2",
+        "bar": "Secondary ablation: ci_lo > 0.0",
+        "gated": false,
+        "joint_prim_aa7_pass": true,
+        "subsets": {
+          "primary_multi_mapping_purged": {
+            "value": "+28.24 [+15.67, +40.74]",
+            "pass": true,
+            "dLL": 28.24,
+            "ci95": [
+              15.67,
+              40.74
+            ]
+          },
+          "sensitivity_aa7mer_homology_purged": {
+            "value": "+25.10 [+11.84, +38.14]",
+            "pass": true,
+            "dLL": 25.1,
+            "ci95": [
+              11.84,
+              38.14
+            ]
+          },
+          "sensitivity_full_unpurged": {
+            "value": "+28.28 [+14.75, +42.23]",
+            "pass": true,
+            "dLL": 28.28,
+            "ci95": [
+              14.75,
+              42.23
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+=== Running unseal_vault_final Pooled (P1) ===
+=== Running unseal_vault_final Cross-Batch B1 <-> B2 (P2) ===
+=== Running unseal_vault_final S1 Real Concordance ===
+=== Running unseal_vault_final S1 4-Contrast Null Reference (T05-S26 #3) ===
+=== Running unseal_vault_final S2 Negative Controls ===
+Saved /home/oliver/code/weft-hillclimb/workspaces/05_weft_ribo/results/v06_vault_final_confirmatory.json in 1511.7s; verdict=CONFIRMED — ALL PRIMARY GATES PASSED JOINTLY
