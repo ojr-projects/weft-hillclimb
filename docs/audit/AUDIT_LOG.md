@@ -3136,3 +3136,144 @@ The engine is correct and calibrated where it was tested, the handoff numbers ma
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
 
 ---
+
+## Track 16 (`16_weft_pepbind`) — `AUDIT 1`, Pass 1 — 2026-12-08 — Verdict: **NO-GO on unsealing `VAL_DEV` for `AUDIT 2`** (gating: `T16-S1`..`T16-S4`)
+
+- **Audited:** frozen `b2b0618` (`v0.4`). Handoff: `HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md`. Prior steers: none (first pass). Waivers: none (`AUDIT_STATE.md` has no Track 16 row).
+- **Freeze integrity:** `git diff b2b0618 HEAD` touches only the handoff, `LAB_NOTEBOOK.md` and `STATUS.md` for this track. All file digests in handoff §1 match disk, except that the digest printed for `pepbind_core.py` is 63 characters long (a dropped `e`; the file is `12e50251…0e82475e0187…54a2`).
+- **Read-only.** No pipeline file was edited and no committed script was run as committed. Five auditor scripts lived outside the repo, imported the committed functions unchanged with bytecode writing disabled, and wrote nothing into the repo (E1–E5).
+- **Sealed content.** E1–E3 and E5 loaded qPISA `DEV` through the builder's own `load_qpisa_dev_with_replicates`. For the split check I parsed all rows of the four processed TSVs and kept only `split`, `cluster_id`, `Sequence` and `Gene`. No outcome of a non-`DEV` row was inspected.
+
+### Summary
+
+The splits are sound, the folds are isolated, and the monotone-floor finding is real. The `dd` half of the track is not ready: the statistic that carries the headline cannot tell a change of specificity from a change of link, and the pair-level scan rejects on every real replicate null.
+
+| # | Finding | Steer |
+|---|---|---|
+| 1 | A same-enzyme replicate pair, with one arm passed through a monotone transform, gives `dR2_unif` from −0.024 to +0.034 with intervals excluding zero. The orthologue headline is +0.009 to +0.029. | `S1` |
+| 2 | The `dd` scan reports 1–9 FWER pairs on 8/8 real replicate nulls. Every orthologue pair hit comes from the same component. | `S2` |
+| 3 | The regenerated gate has a null panel at 0.36 and is reported as 7/7 PASS. It has no panel for the continuous paired `dd` and no assertion that can fail. | `S3` |
+| 4 | No locked `VAL_DEV` pre-registration or runner exists; the handoff hypotheses are ambiguous and one of them passes on replicate nulls. | `S4` |
+| 5 | The monotone-floor result holds, including at the published model's own three sites, held out. | `S7` (wording only) |
+| 6 | No `pTyr-Var` `dd` interval excludes zero; the pairwise OLS baseline is inert there. | `S8` |
+
+### What holds
+
+- **Split integrity.** All four processed digests match `split_hashes.json`. Across `DEV`/`VAL_DEV`/`VAULT_FINAL`: `pTyr-Var` has 0 shared sequences, genes, 7-mers and clusters (single-Y alone and jointly with Tyr-free); qPISA has 0 shared clusters, N-terminal 6-mers and 8-mers. Counts match the protocol (`18,709/11,457/11,384`; `3,331/2,036/2,015`; `157/120/93`). Split assignment in `build_v04_ptyrvar_splits.py` uses sequence and gene only. Residual similarity is small: 28 of 3,331 `pTyr-Var` `DEV` peptides share a 6-mer with `VAL_DEV`.
+- **`P6'` filter.** `R/K` at `P6'` is 12.47% for `len ≥ 8` and 0.61% for `len ≥ 10` on `DEV`, as stated.
+- **Fold isolation.** `fit_monotone_sim` selects its path on a cluster-disjoint 20% holdout inside the training fold and refits on that fold only. Centring, covariate standardisation, harmonic tables, cell activation, lock-cell selection and both ridge penalties are fitted on training rows. `cv_dd_r2` trains on inner out-of-fold contrasts and scores outer out-of-fold contrasts, with `signal_sd` scales taken from the corresponding training rows. I found no leak.
+- **Provenance of the headline numbers (E1).** A re-derivation of `cv_dd_r2` from the committed functions gives `+0.02947 [+0.01085, +0.05253]` (`8mer_ge10_common_signal_sd`) and `+0.02860 [+0.01790, +0.03986]` (`6mer_common_signal_sd`), identical to the JSON. Every handoff number I checked against the three JSONs matches.
+- **No first-order leakage (E1).** A ridge of the `dd` contrast on one-hot main effects and covariates adds −0.0003 (`8mer_ge10`) and +0.0017 (`6mer`). The pairwise gain on top of it is unchanged (+0.0294, +0.0292).
+- **Monotone-floor finding (E5).** At six sites, held out, `SIM_1D` beats `OLS+Pair` for both enzymes (JSON). Restricted to `P2`, `P1`, `P1'` with a lighter ridge grid: `Hs_DPP4` `SIM_1D` 0.7011 against `OLS+Pair` 0.6859; `Ce_DPF3` 0.6528 against 0.6110. This claim needs only `S4` and the wording in `S7`.
+
+### Auditor inspections (read-only)
+
+All `dd` runs use `scan_continuous_paired_dd(scale_mode="signal_sd")` with the committed settings (`nk=30`, `iter=20`, `n_boot=500`, `Z_cov`).
+
+**E2 — transform null, `DEV` 6-mer.** Arm A is one replicate; arm B is another replicate of the same enzyme after a monotone map `T(y) = log2((2^(g·y) + c)/(1 + c))` (gain plus a ratio floor). Specificity is identical by construction.
+
+| Contrast | `dR2_unif` (95% CI) | Unified FWER pairs |
+|---|---|---|
+| `DPP4 r1` vs `DPP4 r2` (committed control) | −0.0006 [−0.0019, +0.0009] | 9 |
+| `DPP4 r1` vs `T(DPP4 r2; g=1, c=0.25)` | **+0.0235 [+0.0178, +0.0288]** | 5 |
+| `DPP4 r1` vs `T(DPP4 r2; g=1.5, c=0.10)` | **+0.0336 [+0.0252, +0.0418]** | 5 |
+| `DPP4 r1` vs `min(DPP4 r2, median)` | −0.0016 [−0.0028, −0.0001] | 10 |
+| `DPF3 r1` vs `T(DPF3 r2; g=1, c=0.25)` | −0.0047 [−0.0084, −0.0017] | 4 |
+
+**E3 — link-matched replicate null, `DEV`.** Arm B is a replicate rank-mapped onto the other enzyme's marginal distribution.
+
+| Contrast | `dR2_unif` (95% CI) | Unified FWER pairs |
+|---|---|---|
+| 6-mer `DPP4 r1` vs `DPP4 r2 → DPF3 marginal` | **−0.0242 [−0.0363, −0.0123]** | 4 |
+| 6-mer `DPP4 r3` vs `DPP4 r2 → DPF3 marginal` | **+0.0142 [+0.0092, +0.0192]** | 0 |
+| 6-mer `DPF3 r1` vs `DPF3 r2 → DPP4 marginal` | +0.0011 [−0.0013, +0.0036] | 7 |
+| `8mer_ge10` `DPP4 r1` vs `DPP4 r2 → DPF3 marginal` | +0.0042 [−0.0037, +0.0125] | 0 |
+| 6-mer `DPP4 r1` vs `DPF3 r1` (real, single replicates) | +0.0152 [+0.0107, +0.0195] | 8 |
+| `8mer_ge10` `DPP4 r1` vs `DPF3 r1` (real, single replicates) | +0.0189 [+0.0099, +0.0309] | 6 |
+
+**E4 — synthetic, `L=6`, `N≈6,000`, paralog clusters, arm A steeply saturating, arm B nearly linear, identical specificity.** Purely additive index, 12 replicates: unified scan 0/12 (SKAT alone 2/12), `dR2_unif` interval above zero 0/12. Shared latent pairwise term inside both links, 8 replicates: unified scan 3/8, `dR2_unif` interval above zero 0/8. The method is calibrated when both arms are exact single-index models. E4 did not reproduce the E2 effect at my planted effect size; E2 and E3 are the evidence for `S1`.
+
+### Steers
+
+**[T16-S1] [BLOCKING] — The `dd` statistic does not separate a change of specificity from a change of link. Show that the orthologue contrast exceeds a same-enzyme, different-link null before any `VAL_DEV` `dd` hypothesis is run.**
+- The two arms differ in depth: 10.4% of `DEV` peptides have `y < −1` for `Hs_DPP4` and 6.2% for `Ce_DPF3`. `Hs_DPP4` alone has pairwise structure beyond its `SIM` (+0.002 to +0.009); `Ce_DPF3` has almost none. A contrast between an arm with such structure and the same arm seen through another link is non-zero without any rewiring. E2 shows it at the headline's size.
+- The interval does not describe the null spread. In E3 two replicate choices for the same construction give −0.024 and +0.014, both with intervals excluding zero. The cluster bootstrap conditions on the fitted models and ignores heavy tails (replicate-difference kurtosis 23 and 48).
+- `8mer_ge10` is less clearly affected (one null run, +0.004 [−0.004, +0.012]). One run is not a null distribution.
+- Required, on `DEV` only: (a) a committed link-matched null family — every ordered replicate pair of each enzyme, with arm B mapped to the other enzyme's fitted link or marginal, and at least two parametric transforms — at 6-mer and `8mer_ge10`; (b) the orthologue statistic computed the same way (single replicates, all nine pairs) and placed against that family; (c) either a statistic that is null under (a), for example a contrast on the latent scale restricted to peptides where both fitted derivatives are away from zero, or a claim restated as a difference on the observed scale that makes no statement about pockets.
+- The committed replicate and no-enzyme controls do not test this. Replicates share a link, and the no-enzyme contrasts have almost no 1D signal (`R2` 0.00–0.10).
+
+**[T16-S2] [BLOCKING] — The `dd` scan is not calibrated on real nulls. Remove pair-level and driver claims, or repair the scan and show that it holds.**
+- `expC_replicate_dd_signal_sd`: unified FWER pairs are 9, 9, 9, 1, 2, 5, 4, 5 across the eight replicate runs. `P2:P1` is significant in 7/8 and `P1:P2'` in 3/8. Of the 44 hits, 43 have `p_harm > 0.025` and so come from SKAT alone.
+- `expD_orthologue_dd_polish`: 22 of the 23 unified pair hits across the six configurations have `p_harm > 0.025`. `P2:P1`, `P1:P1'`, `P1:P2'`, `P2:P6'` are SKAT-only in both `8mer_ge10` configurations.
+- The handoff reports `n_sig_harm = 0` for the replicates and unified pairs for the orthologues. Limitation 1 discloses SKAT flags as "4–9 isolated outlier cells"; they are pairs, and they are the same pairs.
+- E2: a hard ceiling on one arm gives 10/15 pairs with `dR2_unif < 0`. The second barrier removes these; the pair list and the driver cells do not pass through it.
+- A hypothesis, not verified: the two arms select their `SIM` path independently on the internal holdout, so unequal regularisation bias enters the contrast as structure the cluster sign-flip does not resample.
+- Required: unified scan FWER within its binomial interval of 5% on the replicate family, the `S1` null family and the `S3` panels. Until then report no `dd` pair, no driver cell and no pair count.
+
+**[T16-S3] [BLOCKING] — The oracle gate fails a null panel, cannot fail as a script, and does not cover the function that carries the headline.**
+- Panel 3 after the `v0.4` regeneration: `ba_sim_unif = 0.36 [0.18, 0.57]`, `ba_sim_skat = 0.32`. At `2a42ef8` the same panel gave 0.00 and 0.08. The panel's stated criterion is FWER ≤ 0.05. Notebook Entry 005 and `STATUS.md` say 7/7 PASS; the handoff prints `harm=0.080` with the unified rate in parentheses. Internal review `0843a110` reported zero bugs with this JSON on disk.
+- `pepbind_v01_gate.py` has no threshold check. The criteria live in the docstring.
+- The gate never imports `scan_continuous_paired_dd`, `eval_continuous_sim_cv` or `cv_dd_r2`. Panels 2 and 7 exercise the binary mixture engine, which no surviving claim uses. The 1.2× gain check in Entry 005 has no committed script.
+- 25 replicates bound a null rate at 0/25 to [0, 0.137].
+- Required: explain and fix Panel 3; add executable pass/fail thresholds with a non-zero exit; add continuous paired-`dd` panels with an oracle-fail arm each — additive with different links, shared pairwise term with different links, low-noise replicate-like, heavy-tailed noise, and a planted differential pair for power — scoring both the scan and `dR2_unif`; at least 100 replicates for each null rate that a claim depends on.
+
+**[T16-S4] [BLOCKING] — Commit a locked `VAL_DEV` pre-registration and runner, and submit them for a pre-unseal check.**
+- The hypotheses exist only as prose in handoff §3.6. Every committed loader rejects non-`DEV` rows, so nothing committed can run on `VAL_DEV`.
+- Ambiguities to remove: `common_signal_sd` "&" `matched_signal_sd` (both, either, or one primary); whether `VAL_DEV` is cross-validated on its own or scored with `DEV`-frozen fits; "preserved driver sign concordance" (which cells, how many, what statistic); which replicate pairs "the `Hs_DPP4` replicates" are; whether the six `pTyr-Var` arms pass as a family or singly.
+- Criteria that cannot fail or cannot discriminate: "≥ 2 FWER pairs overlapping `{P2:P1, P1:P1', P1:P2', P2:P6'}`" is met by `Hs_DPP4 r1 vs r2` (`S2`); "`dd` remains null with an interval covering 0" on `N = 2,036` passes by lack of power.
+- `matched` subtracts different no-enzyme blocks from the two arms, and the track's own control shows a block residual at 6-mer (+0.0023 [+0.0006, +0.0037]). `P2:P6'` is significant only under `matched`. Make `common` the single primary design.
+- Power: the `8mer_ge10_matched` `DEV` lower bound is +0.0011 at `N = 13,085`. State, from `DEV` cluster subsampling to `VAL_DEV` size, the pass probability of each criterion.
+- Runner: one script, `--split` argument, refusal without an explicit unseal flag, no-overwrite guard, input digests recorded at run time, and `DEV` reproduction of the committed JSONs with no differences other than timing.
+- Loader: `load_qpisa_dev_with_replicates` reads the unsplit raw table (all 41,550 peptides' abundances) into memory and computes channel medians over them before filtering to `DEV`. The medians are label-free and I found no other use of the sealed rows. The `VAL_DEV` runner must do the same and no more, and the documents must stop saying the guard is the first line of every parser.
+- Scope: the monotone-floor hypotheses (qPISA 1; `pTyr-Var` `SIM_1D > OLS_1D`) depend only on this steer. If the builder carries those forward alone and withdraws the `dd` hypotheses, `S1`–`S3` stop gating the unseal. `VAL_DEV` is opened once per cohort either way.
+
+**[T16-S5] [WORDING] — Describe the orthologue contrast as measured.**
+- "Invariant": the same data give +0.0091, +0.0153 and +0.0295 at `8mer_ge10`, and the significant pair set changes with the baseline. Report the range.
+- "Crushing `361-Cell`": `Unif − Cell` excludes zero in 1 of 6 configurations and is negative in 3.
+- "Evolutionary pocket rewiring" and the `PDB 8PBA` residue assignments: no structural analysis is committed. Until `S1` is met, write "differential pairwise structure on the observed scale".
+- Driver cells are the top 8 by `|z|` among all active cells of a pair, without multiplicity control; `|z|` of 3.4–4.4 is near what selection alone gives. Present them as candidates for a frozen sign test.
+- `P2:P6'` (`KE`, `QE`) appears only under the unequal-baseline design. Say so wherever it is named.
+
+**[T16-S6] [WORDING] — Report the controls with the same statistics as the claims.**
+- Give `n_sig_unif` and `n_sig_skat` for every replicate and no-enzyme control.
+- Two of five no-enzyme controls have a unified hit (`no123_vs_no456_6mer`, `no1_vs_no2_6mer`); the handoff lists the three that do not.
+- "8/8 `dR2_unif ≤ 0`" is correct. Three of the eight intervals lie wholly below zero, and `Hs_DPP4 r1 vs r2` has `dR2_cell361 = +0.00015 [+0.00009, +0.00020]`. An interval excluding zero is therefore not a sufficient criterion.
+- Exp B runs without `log2_noenz`; Exp C and D run with it. No control was run at `8mer_ge10` in `dd` mode, where the headline sits.
+
+**[T16-S7] [WORDING] — Monotone-floor claim.**
+- "Published 3-site OLS `adj_R2`" are the builder's in-sample recomputations on the 45% `DEV` subset. `determineSpecificity_dpp4.r` is not in the repo, so "verbatim" cannot be checked here.
+- Compare like with like: quote held-out `OLS+Pair` against held-out `SIM_1D` on the same sites (E5 gives the three-site figures).
+- `Hs_DPP4` keeps pairwise gain beyond the `SIM` (+0.0020 without covariates, +0.0094 with). Adding covariates lowers its `SIM_1D` from 0.7113 to 0.7043 and raises the pairwise gain five-fold; that sensitivity should be stated.
+
+**[T16-S8] [WORDING] — `pTyr-Var`.**
+- `OLS+Pair` adds at most +0.0006 over `OLS_1D` in every arm except `c-Abl` (+0.0027). There is no pairwise mirage to remove in this dataset; what transfers is that a monotone link improves the additive fit.
+- No `dd` interval excludes zero in any of the ten runs. "Close paralogues null, diverged clades rewired" is not supported: `FGFR1 vs FGFR3` (+0.0045 [−0.0002, +0.0085]) is nearer to significance than `c-Src vs c-Abl` or `c-Src vs AncSZ`, and `c-Src vs FGFR1` is −0.0001 under `signal_sd`.
+- `Hck`'s two pairs are SKAT-only with `dR2_unif = −0.0001`; by handoff limitation 1 they are not reportable.
+- Tyr-free controls: `c-Abl` (−0.48 against −0.38) and `AncSZ` (−0.27 against −0.10) overlap single-Y almost fully. Report all seven kinases. No scan was run on Tyr-free peptides.
+- The sign-flip check draws its null from the same symmetry the bootstrap assumes, and 1/15 is compatible with rates from 0.2% to 32%.
+
+**[T16-S9] [WORDING] — Record-keeping.**
+- Correct the `pepbind_core.py` digest in the handoff.
+- All three primary JSONs record `git_sha 3f65801`, `scripts_dirty: true`. E1 reproduced two numbers from the committed code; regenerate at a clean commit or record script digests in the metadata.
+- The seal is logical: one TSV per cohort holds all three splits and a row filter excludes two. Replace "physically excluded".
+- `SPLIT_PROTOCOL.md` §4: `1,918` is a literal in the builder script (it matches the manifest); the Tyr-free row prints total clusters (264) under `DEV C` (the `DEV` value is 119).
+- `fit_monotone_sim` ignores its `ridge_init` argument.
+- Add a Track 16 row to `AUDIT_STATE.md`.
+
+### Scope
+
+**Read in full:** `HANDOFF_16_WEFT_PEPBIND_AUDIT_1.md`; `splits/SPLIT_PROTOCOL.md`; `LAB_NOTEBOOK.md` (Entries 001–006); `STATUS.md`; `pepbind_v01_gate.py`; `build_v04_ptyrvar_splits.py`; `run_v04_qpisa_polish.py`; `run_v04_ptyrvar_dev.py`; `results/v01_pepbind_gate.json`, `v04_qpisa_polish.json`, `v04_ptyrvar_dev.json` (by script, every key used above).
+
+**Read in part:** `pepbind_core.py` L92–200, L712–732, L1040–1731, L2036–2095, L2384–3057 (the continuous `SIM`, scan, CV, paired `dd` and driver code); `splits/split_hashes.json` (by script); the `2a42ef8` version of the gate JSON (Panels 2, 3, 5); `AUDIT_STATE.md` (search for a Track 16 row).
+
+**Not read:** `pepbind_core.py` L200–712, L732–1040, L1734–2036, L2095–2384 (the binary mixture engine and its evaluators); `build_v02_splits.py`; `run_v02_dev_smoke.py`, `run_v03_qpisa_deep.py`, `run_v03_arma_antimirage.py` (searched for the guard line only); `v02_dev_smoke.json`, `v03_qpisa_deep.json`, `v03_arma_antimirage.json`; `BRIEF.md`; `PRE_EXEC_EVAL.md`; the ideation intake; `docs/META_PLAN.md`; `docs/DEV_INSIGHTS.md`; `AGENTS.md`; the internal review records; the raw xlsx/mzid files. The Arm A fast-kills and all `v0.2`/`v0.3` numbers are therefore unaudited.
+
+**Run:** E1 (re-derivation of `cv_dd_r2` with an added first-order baseline, two configurations); E2 (four transform nulls); E3 (four link-matched nulls and two single-replicate orthologue contrasts); E4 (20 synthetic replicates); E5 (three-site held-out comparison); a split-disjointness and digest check. **Not run:** any committed script as committed; the gate.
+
+**Literature:** none relied on. The form of `T` in E2 is motivated by TMT ratio compression, recalled from memory (inference). Statements about Gudipati et al., Li & Shah and `PDB 8PBA` are the builder's and were not checked.
+
+**Scope drift:** none.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
