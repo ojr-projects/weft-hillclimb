@@ -1,10 +1,10 @@
 # Track Status — `12_weft_qec` (`WEFT-QEC`)
 
 - **Track:** `12_weft_qec` (`WEFT-QEC`: Exact Pure Order-3 & Order-4 Hardware Crosstalk & Multi-Round Leakage Cascades in QEC Syndromes)
-- **Mode:** `SANDBOX — READY FOR CONFIRMATORY AUDIT 1 (v0.4 POLISH COMPLETE)`
-- **Current Version:** `v0.4` *(v0.1 6/6 synthetic oracle gates + v0.2/v0.3 Willow 105Q `DEV` tomography + v0.4 audit-proofing polish all PASSED after clean-context internal review `954b0f2a`)*
+- **Mode:** `CONFIRMATORY — AWAITING AUDIT 1`
+- **Current Version:** `v0.4` *(Frozen candidate commit `1cd19ba5321dac0d963f7eba7b7886af0e7e19e1`; handoff packet [`docs/audit/HANDOFF_12_WEFT_QEC_AUDIT_1.md`](../../../docs/audit/HANDOFF_12_WEFT_QEC_AUDIT_1.md))*
 - **Held-Out Vaults (`VAL_DEV` / `VAULT_FINAL`):** `SEALED (SHA256-locked)` in [`splits/SPLIT_PROTOCOL.md`](splits/SPLIT_PROTOCOL.md) + [`splits/LOCK_SHA256.txt`](splits/LOCK_SHA256.txt) + [`scripts/vault_guard.py`](scripts/vault_guard.py) (`DEV = {r01, r10, r13, r30, r50, r70}`, `VAL_DEV = {r90, r110, r130, r150}`, `VAULT_FINAL = {r170, r190, r210, r230, r250}`; `72Q` & Sycamore `6804040` sealed)
 - **Pre-Exec Evaluation:** [`PRE_EXEC_EVAL.md`](PRE_EXEC_EVAL.md) (`GO TO v0.1`, Primal–Dual Möbius Duality verified)
 - **Last Internal Review:** `954b0f2a` (`qec_integrity_reviewer`, `v0.4` `boundary_eps` sweep, `275` deduplicated quads / `D2_mixed`, `0.5%` burst stress test, Möbius theorem & 3-level ablations, core identities, and vault seal ALL `PASS`; minor `0.3%->0.5%` label fixed in `v04_willow_audit_polish.py`)
 - **Latest `v0.4` Key Metrics (`d7_at_q6_7` `DEV`):** `boundary_eps = 1e-4..0.25` invariance `r(g2) >= 0.999985` & `0/200` controls (`RL` & `SI1000`); `275` unique quads (`D4_distant_ctrl4 = 0/100`, `D2_mixed_SI_gt0` `25/25`, `r(X,Z) = 0.9867`, `D2_mixed_SI_eq0` `26/75`, `dd_RL = 17/75`); $R_{4/3}$ separates `D1` (`0.760`) vs `B2_df` (`0.244`, `10/10` interior coverage); `0.5%` 20-round burst injection yields `0/200` `strat_dd` & `r(delta) = 0.99995` recovery vs `8/200` `wald`; `anc_leak_only` ablation reproduces `A1` (`39/48`) & `B1` collinear (`17/60`).
-- **Next Concrete Action:** Freeze `v0.4` commit on `DEV` and prepare `docs/audit/HANDOFF_12_WEFT_QEC_AUDIT_1.md` to self-submit `12_weft_qec` for Claude Fable `AUDIT 1` upon O.J.R. confirmation.
+- **Next Concrete Action:** Awaiting Claude Fable `CONFIRMATORY AUDIT 1` (`DEV` Freeze Verification); `VAL_DEV`, `VAULT_FINAL`, `72Q`, and Sycamore `6804040` remain sealed.

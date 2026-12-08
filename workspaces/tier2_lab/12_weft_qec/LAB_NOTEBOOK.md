@@ -111,6 +111,15 @@
   - Reviewer `qec_integrity_reviewer` ([`954b0f2a`](conversation://954b0f2a-6e2e-4e58-a028-c05b6ce37330)) verified all 4 parts + core identities + zero sealed tokens in `results/v04_willow_audit_polish.json` (`PASS` on Parts 1, 2, 4, Vault Seal; fixed 2 `0.3% -> 0.5%` docstring/print string labels in `v04_willow_audit_polish.py` verified via `py_compile`, zero JSON change).
 - **Verdict:** **`DEV` SANDBOX COMPLETE — READY TO FREEZE FOR `CONFIRMATORY AUDIT 1`** *(awaiting O.J.R. go-ahead to write `docs/audit/HANDOFF_12_WEFT_QEC_AUDIT_1.md` and submit to Claude Fable; `VAL_DEV`, `VAULT_FINAL`, `72Q`, and `6804040` remain 100% sealed).*
 
+---
+
+## Entry 006 — 2026-12-08 — `[12_weft_qec]` `CONFIRMATORY AUDIT 1` Self-Submission
+
+- **Frozen Candidate Commit (`origin/main`):** `1cd19ba5321dac0d963f7eba7b7886af0e7e19e1` (`v0.4`, zero code/JSON changes after freeze).
+- **Handoff Packet:** [`docs/audit/HANDOFF_12_WEFT_QEC_AUDIT_1.md`](../../../docs/audit/HANDOFF_12_WEFT_QEC_AUDIT_1.md) (4 sections: review history, locked SHA256 digest table for all scripts/results, claims-to-artifact ledger across `v0.1`–`v0.4`, honest disclosures + pre-registered `VAL_DEV` hypotheses, and Claude Fable `AUDIT 1` prompt).
+- **Pre-Commit Verification:** `LOCK_SHA256` match, `py_compile` across all 7 `.py` scripts, and `0` sealed-token verification across `scratch/tier2_lab/12_weft_qec/` and all 4 `results/*.json` artifacts.
+- **Status Transition:** Flipped `STATUS.md` to `CONFIRMATORY — AWAITING AUDIT 1`. (`VAL_DEV`, `VAULT_FINAL`, `72Q`, Sycamore `6804040`, and `obs_flips_{predicted,actual}.b8` remain strictly sealed.)
+
 
 
 
