@@ -322,3 +322,24 @@
 - **Locked Package:** [`splits/VAULT_FINAL_PREREGISTRATION.md`](splits/VAULT_FINAL_PREREGISTRATION.md), [`scripts/score_v06_audit3_vault_final.py`](scripts/score_v06_audit3_vault_final.py) (asserts §2 eval sizes, `--check-lock-only` exit `0`), and [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3_PREUNSEAL.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3_PREUNSEAL.md). `VAULT_FINAL` remains 100% sealed.
 
 
+---
+
+## Entry 011 — `AUDIT 3` One-Shot `VAULT_FINAL` Confirmatory Execution & Deterministic `PASS` (`T16-S10`, `T16-S18`)
+
+**Date:** 2026-12-09  
+**Goal:** Execute one single shot of `run_v06_vault_final.py --mode unseal_vault_final --confirm-audit3-preunseal-go` under Claude Fable's `AUDIT 3 PRE-UNSEAL GO` (`c01b588`), commit and push raw outputs before analysis (`T16-S10`), score deterministically with `score_v06_audit3_vault_final.py`, and document all `T16-S18` disclosures in [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3.md).
+
+### 1. Pre-Unseal Lock & `T16-S10` Raw Output Commit
+1. Verified clean tree (`HEAD = c01b588`) and `score_v06_audit3_vault_final.py --check-lock-only` -> `DISK_LOCK_OK` (`exit 0`).
+2. Executed single shot (`772.75s`, `exit 0`) producing [`v06_vault_final_confirmatory.json`](results/v06_vault_final_confirmatory.json) (`e59e5cec...`) and [`v06_vault_final_confirmatory_stdout.log`](results/v06_vault_final_confirmatory_stdout.log) (`da02b40d...`).
+3. Committed and pushed raw files immediately at `3254cf639379f8338286a1a5d2ef23b16d67a7c0` before running any scoring script.
+
+### 2. Deterministic Scorecard (`v06_audit3_scorecard.json`, `OVERALL_AUDIT3_PASS = True`)
+- **Provenance (`22/22` checks):** `PASS` (`git_sha=c01b588`, `scripts_dirty=False`, exact SHA256s, `11` H2 controls, exact `eval` sizes `qPISA 6mer = 11,384 / 1,564`, `8mer_ge10 = 7,919 / 1,394`, `pTyr-Var = 2,015 / 537`, `Tyr-Free = 93 / 72`).
+- **`H1` (`qPISA` Monotone-Floor):** **`PASS`** — `Ce_DPF3_3site_cov` `+0.05335 [+0.03784, +0.06998]` (`eval_resid = +0.00044`), `Ce_DPF3_6site_cov` `+0.07984 [+0.06201, +0.09585]` (`eval_resid = +0.00047`), `Hs_DPP4_6site_cov` `+0.01826 [+0.00647, +0.02852]` vs `OLS+Pair` (`+0.10452 [+0.09114, +0.11814]` vs `OLS-1D`; standalone `VAULT_FINAL` residual `+0.00950 [+0.00581, +0.01331]`).
+- **`H2_Primary` (`>= 10`-aa `8mer_ge10`, Block-Separated OOS):** **`PASS`** — `PRIMARY dR2_unif = +0.00614 [+0.00469, +0.00789]` (`expvar = +0.001574`, alongside leftover `add_only = +0.01568 [+0.01029, +0.02162]`) vs **`0/11` controls `CI95_low > 0`** (`9/11` snapped to `0.00000 [0.0, 0.0]` by inner-CV null selection + clamp; max control UB `+0.00117`, `expvar <= +0.000022`). Non-gating exploratory scan recovered `P1:P1'` (`p_unif = 0.00399`); non-gating 6-mer sensitivity gave `+0.05780 [+0.03989, +0.07487]`.
+- **`H3` (`pTyr-Var` Monotone-Link 1D Gain):** **`PASS`** — Active-4 mean `+0.14599 > 0.02`, `4/4` positive (`c-Src +0.1704`, `Fyn +0.1515`, `Hck +0.1874`, `FGFR1 +0.0746 [-0.00288, +0.15731]`), `3/4` `CI95_low > 0`, plus `EPHB1 +0.0917 [+0.02005, +0.17471]`, `SHP2-C +0.0433`, `Grb2 +0.0448`, `4G10` null `-0.0074 [-0.01380, -0.00062]`, and all `7/7` Tyr-free `0Y` data-integrity checks pass.
+- **Disclosures (`T16-S18` #1–#5):** All recorded verbatim in [`HANDOFF_16_WEFT_PEPBIND_AUDIT_3.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3.md).
+
+
+
