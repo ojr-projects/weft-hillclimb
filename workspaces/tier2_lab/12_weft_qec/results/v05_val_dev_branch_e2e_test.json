@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "negative_guard_tests": {
+    "missing_flag_permission_error": "VAULT SEAL VIOLATION: sealed token 'val_dev' in willow_val_dev_r90_to_r150",
+    "out_override_value_error": "--out is prohibited for --split val_dev; canonical output path is enforced.",
+    "existing_out_file_exists_error": "One-shot confirmatory guard: VAL_DEV output already exists (/var/folders/yr/8thzjdcs0rs3ghxwmwtxrfvm0000gn/T/weft_qec_e2e_eheboyl3/val_dev_e2e_out.json / /var/folders/yr/8thzjdcs0rs3ghxwmwtxrfvm0000gn/T/weft_qec_e2e_eheboyl3/val_dev_e2e_sidecar.json). Never overwrite.",
+    "existing_sidecar_file_exists_error": "One-shot confirmatory guard: VAL_DEV output already exists (/var/folders/yr/8thzjdcs0rs3ghxwmwtxrfvm0000gn/T/weft_qec_e2e_eheboyl3/val_dev_e2e_out.json / /var/folders/yr/8thzjdcs0rs3ghxwmwtxrfvm0000gn/T/weft_qec_e2e_eheboyl3/val_dev_e2e_sidecar.json). Never overwrite.",
+    "val_dev_loader_sealed_permission_error": "VAL_DEV is sealed until AUDIT 1 GO and --confirm-audit1-go"
+  },
+  "lock_sha256_verified": true,
+  "n_locked_files": 11,
+  "fetch_run_dirs_count": 8,
+  "file_size_verified_count": 40,
+  "max_diff_vs_dev_unified": 0.0,
+  "overall_go": true,
+  "sidecar_sha256_verified": true,
+  "sidecar_sizes": {
+    "d7_o3_motifs": 1236,
+    "d5_o3_motifs": 632,
+    "d7_o4_quads": 275,
+    "r43_boot_reps": 200
+  }
+}

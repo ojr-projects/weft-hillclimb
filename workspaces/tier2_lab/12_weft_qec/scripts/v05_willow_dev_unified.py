@@ -83,8 +83,19 @@ def _ctrl_dist_stats(g2: np.ndarray, crit_g2: float) -> Dict[str, object]:
         "mean_g2": round(float(arr.mean()), 4),
         "n_gt_384": int(np.sum(arr > 3.841458820694124)),
         "max_g2": round(float(arr.max()), 3),
+        "emp_q999": round(float(np.quantile(arr, 0.999)), 3),
         "hits_bonf": int(np.sum(arr > crit_g2)),
     }
+
+
+def _write_checkpoint(checkpoint_dir: Optional[Path], name: str, payload: Dict[str, object]) -> None:
+    if checkpoint_dir is None:
+        return
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    tmp = checkpoint_dir / f".{name}.tmp"
+    dest = checkpoint_dir / f"{name}.json"
+    tmp.write_text(json.dumps(payload, indent=2, allow_nan=False), encoding="utf-8")
+    tmp.replace(dest)
 
 
 def _naive_k_ijk(un_counts: np.ndarray) -> np.ndarray:
@@ -262,7 +273,8 @@ def _boot_r43_d1_vs_b2(
     t_starts: Sequence[int],
     B_boot: int,
     seed: int,
-) -> Dict[str, object]:
+    return_replicates: bool = False,
+) -> object:
     """Simultaneous B=200 shot-cluster bootstrap CIs for D1 R43, B2_df R43, and D1 - B2_df diff."""
     rng_b = np.random.default_rng(seed)
     n_shots, _, n_stab = Z_3d.shape
@@ -319,17 +331,29 @@ def _boot_r43_d1_vs_b2(
         b2_boots[b] = b2_m
         diff_boots[b] = d1_m - b2_m
 
-    return {
+    summary: Dict[str, object] = {
         "n_d1_quads": n_d1,
         "n_b2_enclosing_quads": len(b2_q_indices),
         "B_boot": B_boot,
         "D1_mean": round(m_d1_full, 4),
+        "D1_boot_mean": round(float(np.mean(d1_boots)), 4),
         "D1_boot_ci95": [round(float(np.quantile(d1_boots, 0.025)), 4), round(float(np.quantile(d1_boots, 0.975)), 4)],
         "B2_quads_mean": round(m_b2_full, 4),
+        "B2_quads_boot_mean": round(float(np.mean(b2_boots)), 4),
         "B2_quads_boot_ci95": [round(float(np.quantile(b2_boots, 0.025)), 4), round(float(np.quantile(b2_boots, 0.975)), 4)],
         "diff_D1_minus_B2": round(m_d1_full - m_b2_full, 4),
+        "diff_boot_mean": round(float(np.mean(diff_boots)), 4),
         "diff_boot_ci95": [round(float(np.quantile(diff_boots, 0.025)), 4), round(float(np.quantile(diff_boots, 0.975)), 4)],
     }
+    if return_replicates:
+        reps = {
+            "r_full": [round(float(x), 6) for x in r_full],
+            "d1_boots": [round(float(x), 6) for x in d1_boots],
+            "b2_boots": [round(float(x), 6) for x in b2_boots],
+            "diff_boots": [round(float(x), 6) for x in diff_boots],
+        }
+        return summary, reps
+    return summary
 
 
 # ---------------------------------------------------------------------------
@@ -520,7 +544,9 @@ def evaluate_split_cohort(
     manifest: Dict[str, object],
     loader_fn: Callable[..., Dict[str, object]],
     loader_kwargs: Optional[Dict[str, object]] = None,
-) -> Dict[str, object]:
+    checkpoint_dir: Optional[Path] = None,
+    return_sidecar: bool = False,
+) -> object:
     """Deterministic unified evaluator for Order-3, Order-4, R43, and A1/A4 across DEV or VAL_DEV."""
     lkw = dict(loader_kwargs or {})
     rounds = tuple(rounds)
@@ -537,25 +563,32 @@ def evaluate_split_cohort(
 
     file_digests: Dict[str, Dict[str, str]] = {}
     burst_anatomies: Dict[str, Dict[str, object]] = {}
+    sidecar_o3: Dict[str, Dict[str, object]] = {"d7_at_q6_7": {}, "d5_at_q4_7": {}}
+    sidecar_o4: Dict[str, Dict[str, object]] = {}
 
     def _run_o3_patch(patch: str, spec: Dict[str, object], r_list: Sequence[str], crit: float) -> Dict[str, object]:
         motifs = spec["motifs"]
+        exp_xy = np.asarray(spec["xy"], dtype=np.float64)
         fams = np.array([m["family"] for m in motifs])
         c_lbl = np.array([m["class_label"] for m in motifs])
         geom_keys = [m["geom_key"] for m in motifs]
-        w_si_vec = np.array([m["w_si_ref"] for m in motifs], dtype=np.float64)
-        w_rlx_vec = np.array([m["w_rl_x_ref"] for m in motifs], dtype=np.float64)
-        w_rlz_vec = np.array([m["w_rl_z_ref"] for m in motifs], dtype=np.float64)
 
         per_run = {}
         raw_vectors = {}
         for rnd in r_list:
+            exp_rnd = int(rnd[1:])
             for basis in ("X", "Z"):
                 key = f"{patch}/{basis}/{rnd}"
                 run_obj = loader_fn(patch, basis, rnd, prior="rl_optimized", **lkw)
                 run_si = loader_fn(patch, basis, rnd, prior="si1000", **lkw)
                 file_digests[key] = {**run_obj.get("file_sha256", {}), "si1000_dem": run_si.get("file_sha256", {}).get("si1000_error_model.dem", "")}
                 blk = vp.build_bulk_tensor(run_obj)
+                if blk["xy"].shape != exp_xy.shape or not np.allclose(blk["xy"], exp_xy, atol=1e-9):
+                    raise ValueError(f"Geometry xy mismatch on {key}: {blk['xy'].shape} vs {exp_xy.shape}")
+                if blk["Z_hw_3d"].shape[2] != exp_xy.shape[0]:
+                    raise ValueError(f"Stabilizer count mismatch on {key}: {blk['Z_hw_3d'].shape[2]} vs {exp_xy.shape[0]}")
+                if blk["bulk_ts"] != list(range(1, exp_rnd)):
+                    raise ValueError(f"Bulk round layout mismatch on {key}: len={len(blk['bulk_ts'])} for {rnd}")
                 anat = compute_burst_anatomy(blk["Z_hw_3d"])
                 burst_anatomies[key] = anat
                 print(
@@ -565,6 +598,8 @@ def evaluate_split_cohort(
                     flush=True,
                 )
                 t_st = list(range(2, len(blk["bulk_ts"]) - 3, 4))
+                if len(t_st) != len(range(2, exp_rnd - 4, 4)):
+                    raise ValueError(f"Window count mismatch on {key}: {len(t_st)} != {len(range(2, exp_rnd - 4, 4))}")
                 m_objs = [{"family": m["family"], "nodes": [tuple(x) for x in m["nodes"]], "rem_stabs": np.asarray(m["rem_stabs"], dtype=np.int64)} for m in motifs]
                 tabs, un = vp.build_single_dataset_tables(blk["Z_hw_3d"], m_objs, t_st)
 
@@ -582,8 +617,10 @@ def evaluate_split_cohort(
                 k3_vec = _naive_k_ijk(un[:, 0, :])
 
                 cm = fams == "C_distant_ctrl"
-                per_run[f"{basis}/{rnd}"] = {
+                run_entry = {
                     "n_windows": len(t_st),
+                    "n_stab": int(blk["xy"].shape[0]),
+                    "geometry_verified": True,
                     "controls_200": {
                         "strat_1s_w0": _ctrl_dist_stats(r_w0["g2"][cm], crit),
                         "strat_1s_wSI": _ctrl_dist_stats(r_wsi["g2"][cm], crit),
@@ -628,6 +665,24 @@ def evaluate_split_cohort(
                         },
                     },
                 }
+                per_run[f"{basis}/{rnd}"] = run_entry
+                _write_checkpoint(checkpoint_dir, f"o3_{patch}_{basis}_{rnd}", {"anatomy": anat, "summary": run_entry})
+                if return_sidecar:
+                    def _pack(res_obj: Dict[str, np.ndarray]) -> Dict[str, List[float]]:
+                        return {
+                            "g2": [round(float(x), 5) for x in res_obj["g2"]],
+                            "z": [round(float(x), 5) for x in res_obj["z"]],
+                            "w_hat": [round(float(x), 8) for x in res_obj["w_hat"]],
+                        }
+                    sidecar_o3[patch][f"{basis}/{rnd}"] = {
+                        "strat_1s_w0": _pack(r_w0),
+                        "strat_1s_wSI": _pack(r_wsi),
+                        "strat_1s_wRL": _pack(r_wrl),
+                        "strat_dmw_w0": _pack(r_dmw0),
+                        "pooled_dmw_w0": _pack(r_pool_dmw0),
+                        "naive_k3": [round(float(x), 8) for x in k3_vec],
+                        "w_si_run": [round(float(x), 8) for x in w_si_run],
+                    }
                 raw_vectors[f"{basis}/{rnd}"] = {
                     "r_w0": r_w0, "r_wrl": r_wrl, "r_dmw0": r_dmw0, "r_pool_dmw0": r_pool_dmw0, "k3": k3_vec, "w_si": w_si_run, "blk": blk, "t_st": t_st,
                 }
@@ -694,14 +749,33 @@ def evaluate_split_cohort(
                     "max_g2_w0": round(float(r4_w0["g2"][fm].max()), 2),
                 }
             d4m = fams4 == "D4_distant_ctrl4"
-            o4_by_run[rk] = {
+            ctrl4_w0 = _ctrl_dist_stats(r4_w0["g2"][d4m], crit4_d7)
+            ctrl4_w0["mean_w4_hat"] = round(float(r4_w0["w_hat"][d4m].mean()), 8)
+            o4_entry = {
+                "n_windows": len(t_st),
                 "controls_100": {
-                    "strat_1s_w0": _ctrl_dist_stats(r4_w0["g2"][d4m], crit4_d7),
+                    "strat_1s_w0": ctrl4_w0,
                     "strat_1s_wRL": _ctrl_dist_stats(r4_wrl["g2"][d4m], crit4_d7),
                     "strat_dmw_w0": _ctrl_dist_stats(r4_dmw0["g2"][d4m], crit4_d7),
                 },
                 "by_family": fam_rec,
             }
+            o4_by_run[rk] = o4_entry
+            _write_checkpoint(checkpoint_dir, f"o4_d7_{basis}_{rnd}", o4_entry)
+            if return_sidecar:
+                def _pack4(res_obj: Dict[str, np.ndarray]) -> Dict[str, List[float]]:
+                    return {
+                        "g2": [round(float(x), 5) for x in res_obj["g2"]],
+                        "z": [round(float(x), 5) for x in res_obj["z"]],
+                        "w_hat": [round(float(x), 8) for x in res_obj["w_hat"]],
+                    }
+                sidecar_o4[rk] = {
+                    "strat_1s_w0": _pack4(r4_w0),
+                    "strat_1s_wSI": _pack4(r4_wsi),
+                    "strat_1s_wRL": _pack4(r4_wrl),
+                    "strat_dmw_w0": _pack4(r4_dmw0),
+                    "w4_si_run": [round(float(x), 8) for x in w4_si_run],
+                }
             raw_o4[rk] = {"r4_w0": r4_w0, "r4_dmw0": r4_dmw0, "tabs4": tabs4, "blk": blk, "t_st": t_st}
 
     # Cross-basis Order-4 correlation
@@ -721,15 +795,24 @@ def evaluate_split_cohort(
     d1_indices = manifest["h3_frozen"]["d1_quad_indices"]
     b2_q_indices = manifest["h3_frozen"]["b2_unique_quad_indices"]
     rv_primary = raw_o4[f"X/{rA}"]
-    r43_primary = _boot_r43_d1_vs_b2(
+    r43_x_res = _boot_r43_d1_vs_b2(
         rv_primary["blk"]["Z_hw_3d"], q_objs, d1_indices, b2_q_indices, rv_primary["t_st"],
-        B_boot=200, seed=2026120801,
+        B_boot=200, seed=2026120801, return_replicates=return_sidecar,
     )
     rv_secondary = raw_o4[f"Z/{rA}"]
-    r43_z_primary = _boot_r43_d1_vs_b2(
+    r43_z_res = _boot_r43_d1_vs_b2(
         rv_secondary["blk"]["Z_hw_3d"], q_objs, d1_indices, b2_q_indices, rv_secondary["t_st"],
-        B_boot=200, seed=2026120802,
+        B_boot=200, seed=2026120802, return_replicates=return_sidecar,
     )
+    if return_sidecar:
+        r43_primary, r43_x_reps = r43_x_res
+        r43_z_primary, r43_z_reps = r43_z_res
+    else:
+        r43_primary = r43_x_res
+        r43_z_primary = r43_z_res
+        r43_x_reps = None
+        r43_z_reps = None
+    _write_checkpoint(checkpoint_dir, "r43_unified", {"X_primary": r43_primary, "Z_primary": r43_z_primary})
 
     # H4: Frozen Class II Top-10 cross-run replication + Persistent A1/A4 Hotspots + Decoder-Prior RL_DEM note
     all_run_keys = [f"{basis}/{rnd}" for rnd in rounds for basis in ("X", "Z")]
@@ -783,7 +866,8 @@ def evaluate_split_cohort(
                 "A4_sig_48": bool(r_a4["g2"][s] > crit48),
             }
 
-    return {
+    _write_checkpoint(checkpoint_dir, "h4_class2_and_hotspots", {"class2_top10_rep": h4_c2_rep, "persistent_hotspots": hotspot_summary})
+    summary_out = {
         "canonical_config": CFG,
         "rounds_evaluated": list(rounds),
         "file_sha256": file_digests,
@@ -795,6 +879,15 @@ def evaluate_split_cohort(
         "h4_class2_and_hotspots": {"class2_top10_rep": h4_c2_rep, "persistent_hotspots": hotspot_summary},
         "decoder_prior_characterization_vs_RL_DEM": {"top10_rl_rep": rl_prior_rep},
     }
+    if return_sidecar:
+        sidecar_out = {
+            "rounds_evaluated": list(rounds),
+            "order3_per_motif": sidecar_o3,
+            "order4_per_quad": sidecar_o4,
+            "r43_bootstrap_replicates": {"X_primary": r43_x_reps, "Z_primary": r43_z_reps},
+        }
+        return summary_out, sidecar_out
+    return summary_out
 
 
 def build_frozen_dev_manifest() -> Dict[str, object]:

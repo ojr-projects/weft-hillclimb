@@ -386,10 +386,10 @@ def load_willow_dev_run(
     vault_guard.assert_dev_only(dem_path)
 
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    dem = parse_stim_dem(dem_path, allow_val_dev=True)
+    dem = parse_stim_dem(dem_path, allow_val_dev=False)
     n_det = int(dem["n_det"])
     n_shots = int(meta.get("shots", meta.get("num_shots")))
-    Z_hw = load_b8_detections(b8_path, n_det=n_det, n_shots=n_shots, allow_val_dev=True)
+    Z_hw = load_b8_detections(b8_path, n_det=n_det, n_shots=n_shots, allow_val_dev=False)
 
     return {
         "patch": patch,
@@ -410,6 +410,47 @@ def load_willow_dev_run(
     }
 
 
+def verify_run_file_sizes(
+    runs: Sequence[Tuple[str, str, str]],
+    cache_dir: Path,
+    cd_path: Path = WILLOW_DEV_DIR / "_cd_index.json",
+    allow_val_dev: bool = False,
+) -> Dict[str, object]:
+    """Verify every cached run file exists and matches its Zip64 central-directory uncompressed byte size."""
+    if not cd_path.exists():
+        raise FileNotFoundError(f"Missing Zip64 central-directory index: {cd_path}")
+    cd_raw = json.loads(cd_path.read_text(encoding="utf-8"))
+    cd_index = {k: tuple(v) for k, v in cd_raw.items()}
+    checked_files: Dict[str, Dict[str, int]] = {}
+    for patch, basis, rnd in runs:
+        run_rel = f"{patch}/{basis}/{rnd}"
+        vault_guard.assert_val_dev_unlocked(run_rel, allow_val_dev=allow_val_dev)
+        for rel_file in TARGET_FILES_PER_RUN:
+            zip_key = f"{ZIP_ROOT_PREFIX}/{run_rel}/{rel_file}"
+            if zip_key not in cd_index:
+                raise FileNotFoundError(f"Missing Zip64 central-directory entry: {zip_key}")
+            local_path = cache_dir / patch / basis / rnd / rel_file
+            vault_guard.assert_val_dev_unlocked(local_path, allow_val_dev=allow_val_dev)
+            if not local_path.exists():
+                raise FileNotFoundError(f"Missing cached file: {local_path}")
+            actual = int(local_path.stat().st_size)
+            expected = int(cd_index[zip_key][2])
+            if actual != expected:
+                raise ValueError(
+                    f"Byte-size mismatch for {run_rel}/{rel_file}: actual={actual} != cd_index={expected}"
+                )
+            checked_files[f"{run_rel}/{rel_file}"] = {
+                "actual_bytes": actual,
+                "expected_bytes": expected,
+            }
+    return {
+        "n_files_verified": len(checked_files),
+        "all_sizes_match": True,
+        "cd_index_path": str(cd_path),
+        "files": checked_files,
+    }
+
+
 def fetch_willow_val_dev_runs(
     runs: Sequence[Tuple[str, str, str]] = TARGET_VAL_DEV_RUNS,
     cache_dir: Path = WILLOW_VAL_DEV_DIR,
@@ -420,8 +461,8 @@ def fetch_willow_val_dev_runs(
     if not confirm_audit1_go:
         raise PermissionError("VAL_DEV is sealed until AUDIT 1 GO and --confirm-audit1-go")
 
-    cd_index: Optional[Dict[str, Tuple[int, int, int, int]]] = None
     cd_path = WILLOW_DEV_DIR / "_cd_index.json"
+    cd_index = read_remote_zip_cd(url, cache_path=cd_path)
     run_dirs: List[Path] = []
     for patch, basis, rnd in runs:
         run_rel = f"{patch}/{basis}/{rnd}"
@@ -434,14 +475,24 @@ def fetch_willow_val_dev_runs(
             vault_guard.assert_val_dev_unlocked(zip_key, allow_val_dev=True)
             out_path = local_dir / rel_file
             vault_guard.assert_val_dev_unlocked(out_path, allow_val_dev=True)
-            if out_path.exists() and out_path.stat().st_size > 0:
-                continue
-            if cd_index is None:
-                cd_index = read_remote_zip_cd(url, cache_path=cd_path)
             if zip_key not in cd_index:
                 raise FileNotFoundError(f"Missing remote ZIP entry: {zip_key}")
+            expected_size = int(cd_index[zip_key][2])
+            if out_path.exists() and int(out_path.stat().st_size) == expected_size:
+                continue
             out_path.parent.mkdir(parents=True, exist_ok=True)
-            out_path.write_bytes(_fetch_zip_entry(url, cd_index[zip_key]))
+            data = _fetch_zip_entry(url, cd_index[zip_key])
+            if len(data) != expected_size:
+                raise ValueError(
+                    f"Fetched size mismatch for {zip_key}: got {len(data)} bytes != expected {expected_size}"
+                )
+            tmp_path = out_path.with_name(f".{out_path.name}.tmp")
+            tmp_path.write_bytes(data)
+            tmp_path.replace(out_path)
+            if int(out_path.stat().st_size) != expected_size:
+                raise ValueError(
+                    f"Post-write size mismatch for {out_path}: {out_path.stat().st_size} != {expected_size}"
+                )
             time.sleep(0.25)
     return run_dirs
 

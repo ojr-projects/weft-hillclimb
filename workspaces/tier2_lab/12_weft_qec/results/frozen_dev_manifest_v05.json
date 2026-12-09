@@ -97493,16 +97493,19 @@
       "n_b2_enclosing_quads": 9,
       "B_boot": 200,
       "D1_mean": 0.7603,
+      "D1_boot_mean": 0.7579,
       "D1_boot_ci95": [
         0.7285,
         0.7635
       ],
       "B2_quads_mean": 0.2426,
+      "B2_quads_boot_mean": 0.24,
       "B2_quads_boot_ci95": [
         0.1949,
         0.2829
       ],
       "diff_D1_minus_B2": 0.5177,
+      "diff_boot_mean": 0.518,
       "diff_boot_ci95": [
         0.474,
         0.5641
@@ -97513,16 +97516,19 @@
       "n_b2_enclosing_quads": 9,
       "B_boot": 200,
       "D1_mean": 0.7582,
+      "D1_boot_mean": 0.7516,
       "D1_boot_ci95": [
         0.7236,
         0.761
       ],
       "B2_quads_mean": 0.2825,
+      "B2_quads_boot_mean": 0.2807,
       "B2_quads_boot_ci95": [
         0.2427,
         0.316
       ],
       "diff_D1_minus_B2": 0.4757,
+      "diff_boot_mean": 0.4709,
       "diff_boot_ci95": [
         0.4156,
         0.5142
