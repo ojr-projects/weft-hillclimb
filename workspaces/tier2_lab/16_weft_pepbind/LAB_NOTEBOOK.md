@@ -296,3 +296,29 @@
 
 - **Locked Artifacts:** [`splits/VAULT_FINAL_PREREGISTRATION.md`](splits/VAULT_FINAL_PREREGISTRATION.md), [`scripts/score_v06_audit3_vault_final.py`](scripts/score_v06_audit3_vault_final.py) (`--check-lock-only` exit `0`), and [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3_PREUNSEAL.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3_PREUNSEAL.md). `VAULT_FINAL` remains 100% sealed.
 
+
+---
+
+## Entry 010 — `v0.6.3` `T16-S16` / `T16-S17` Remediation Package (`AUDIT 3` Pre-Unseal Re-Check)
+
+**Date:** 2026-12-09  
+**Goal:** Resolve Claude Fable's narrow pre-unseal `NO-GO` (`T16-S16` [BLOCKING] additive leakage inside `eval_out_of_split_paired_dd` + `T16-S17` [WORDING]) while keeping `pepbind_core.py`, H1, H3, controls list, `8mer_ge10` window, and gate thresholds untouched and `VAULT_FINAL` 100% sealed.
+
+### 1. Root Cause Diagnosed & Fixed (`T16-S16`)
+- Claude Fable's checks E8–E10 proved `best_l2_u = 1e9` in every `v0.6.2` run because the 354 slope-interaction columns inflated inner-CV error under a single ridge penalty on 565 columns `U`, rendering `U` inert and letting an additive sequence shift in `DPF3_r1_vs_r3` (`add_only = +0.0254`) leak into `dR2_unif` (`+0.0073`).
+- Even with additive-only columns `[Z1_c, Ze]` under a single penalty, `Z8` covariate outliers (`max |Z8| = 65.9`) forced `l2 = 5000`, still shrinking bounded `Z1_c` (`{0, 1}` 1D AA indicators) weakly.
+- Separating the nuisance step in `eval_out_of_split_paired_dd` (`run_v06_vault_final.py`, `38f5538`) into **Block 1 (`Z1_c`, mandatory finite ridge grid `(1, 5, 20, 80)`)** followed by **Block 2 (`Ze`, separate ridge grid `(50, 250, 1000, 5000, 25000, 1e9)`)** and recording `best_l2_z1`, `best_l2_ext`, `dR2_add_only_vs_null`, `dR2_unif_minus_add_only`, `var_d_raw`, `var_d_orth`, and absolute `explained_var_*` cleanly eliminated the leak without hurting planted or primary signal.
+
+### 2. Clean `v0.6.3` Verification Results (`scripts_dirty: False`, Reviewed by `ed3986c4`)
+1. `run_v06_oos_dd_gate.py` -> [`v06_oos_dd_gate.json`](results/v06_oos_dd_gate.json) (`ALL_OOS_DD_GATES_PASSED=True`, `367.44s`):
+   - `Panel 8 OOS (50)`: `0.020 [0.0005, 0.1065]`; `Panel 9 (50)`: `0.000 [0.0, 0.0711]`; `Panel 10 (50)`: `0.000 [0.0, 0.0711]`; `Panel 11 (50)`: `0.040 [0.0049, 0.1371]`; `Panel 12 OOS (30)`: `0.967 [0.8278, 0.9992]` (`med dR2 = +0.14179`); **`Panel 13 OOS (50, Diff Additive Profiles + Offset, Zero Pairwise)`**: `0.040 [0.0049, 0.1371]`.
+   - `DEV` 60/40 OOS Pre-Noise Nulls (`8/8`): **`0/8` `CI95_low > 0`** (`7/8` exact `0.00000 [0.0, 0.0]`, `max null UB = +0.000615`), vs `REAL r1 = +0.00312 [-0.00069, +0.00692]` (`est > max_null_ub`) and `REAL common = +0.00169 [+0.00052, +0.00274]` (`p = 0.0060`).
+2. `run_v06_vault_final.py --mode dev_to_valdev_parity --force` -> [`v06_dev_to_valdev_parity.json`](results/v06_dev_to_valdev_parity.json) (`609.48s`):
+   - `PRIMARY 8mer_ge10` (`>= 10` aa, `l2=(80, 1e9)`): **`dR2_unif = +0.02212 [+0.01543, +0.02958]`** (`add_only = +0.02427`, `unif_over_add = +0.02155`, **`expvar = +0.006240`**).
+   - **All `11/11` controls have `CI95_low <= 0`:** **`DPF3_r1_vs_r3` `add_only = +0.02531 [+0.01258, +0.03932]` -> `dR2_unif = +0.00000 [0.0, 0.0]` (`p=1.000`, `expvar=0.000000`)**, `7/11` exact `0.00000`, max control UB `+0.00144` (`expvar <= +0.000055`). Non-gating 6-mer sensitivity: `+0.02236 [+0.01721, +0.02735]` (`expvar = +0.006343`).
+3. `run_v06_vault_power.py` -> [`v06_vault_power.json`](results/v06_vault_power.json) (`1724.34s`, 20-draw upper bounds):
+   - **`H2_Primary`: `1.00` (`20/20`, `lb > max_3ctrl_ub = 1.00`)**; `H1`: `0.80` (Item 2 fails 4/20); `H3`: `0.95`; **Joint all-3 upper bound = `0.80`**.
+
+- **Locked Package:** [`splits/VAULT_FINAL_PREREGISTRATION.md`](splits/VAULT_FINAL_PREREGISTRATION.md), [`scripts/score_v06_audit3_vault_final.py`](scripts/score_v06_audit3_vault_final.py) (asserts §2 eval sizes, `--check-lock-only` exit `0`), and [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3_PREUNSEAL.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3_PREUNSEAL.md). `VAULT_FINAL` remains 100% sealed.
+
+
