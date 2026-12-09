@@ -4471,3 +4471,86 @@ The H2 function fits a nuisance baseline `U` by ridge with one penalty chosen by
 - **Scope drift:** none.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 16 (`16_weft_pepbind`) — `AUDIT 3` pre-unseal re-check (`v0.6.3`) — 2026-12-09 — Verdict: **`AUDIT 3 PRE-UNSEAL GO`.** `T16-S16` is closed: the additive block is now always removed, the real control that leaked reads exactly zero, and the primary survives at the size predicted in the last pass. `T16-S17` is closed. The single-shot run `run_v06_vault_final.py --mode unseal_vault_final --confirm-audit3-preunseal-go` is authorized at the locked digests below, once, under prereg §5. `VAULT_FINAL` is still sealed.
+
+- **Audited commit:** `3755b74` (runner locked at `38f5538`; `c2b0dfc` and `3755b74` do not touch the runner or the core).
+- **Mode:** read-only. No pipeline file edited. Unseal mode was not invoked in any form.
+
+### Locked digests this GO applies to
+
+| File | SHA256 | Check |
+|---|---|---|
+| `scripts/pepbind_core.py` | `2536e793ac10d1f1c75ee7baf752746e52bebcd876ea1eb84785f5a99de5f866` | unchanged since `AUDIT 3` first submission |
+| `scripts/run_v06_vault_final.py` | `e84c3e4899f072bb78ca84f188e3ac91b9659cb2012fea137f162da71249d905` | matches scorer `LOCK` and handoff |
+| `splits/VAULT_FINAL_PREREGISTRATION.md` | `273a82cd53ec5da614af821222393c50afb171ba6b7db69542fda73e30a3e224` | matches scorer `LOCK` and handoff |
+| `splits/split_hashes.json` | `29a8af8a7df87e18ee5aa89d80520fdc8ddd11c89c1ff290634e4ebce3334161` | unchanged |
+| `scripts/score_v06_audit3_vault_final.py` | `413bee0af4c33db829bda7d29f899bfe60e48e1d2d981670f9beb33c06ef1c53` | `--check-lock-only` run by the auditor: exit 0 |
+
+The five result artifacts in handoff §2 hash to the printed values. `v06_oos_dd_gate.json`, `v06_dev_to_valdev_parity.json` and `v06_vault_power.json` carry `git_sha = c2b0dfc`, `scripts_dirty = False` and the locked runner/core digests. Any change to a locked file before the run voids this GO.
+
+### `T16-S16` [BLOCKING] — closed
+
+| Item | Found | Status |
+|---|---|---|
+| Only the nuisance step changed | Diff `bb03991..HEAD` of the runner touches `eval_out_of_split_paired_dd` step 3, the returned read-outs, and two print lines. H1, H3, the 11 controls, the window, seeds and `30/20/500` settings are byte-identical. Scorer rules for H1/H2/H3 are unchanged; the scorer gained three size checks and the new `LOCK`. | PASS |
+| Additive block always removed | 1D sequence block has its own ridge on grid `(1, 5, 20, 80)` with no "off" value; covariates have a separate optional grid; the slope-interaction and hinge columns are dropped. Selected sequence penalty is finite in all 13 parity contrasts and all 10 `DEV`-internal runs. | PASS |
+| Read-outs written | `best_l2_z1`, `best_l2_ext`, `dR2_add_only_vs_null`, `dR2_unif_minus_add_only` (both with cluster intervals), `var_d_raw`, `var_d_orth`, three absolute explained-variance fields, for the primary, the 6-mer run and every control. | PASS |
+| `DPF3_r1_vs_r3` no longer above zero | Committed: additive-only `+0.0253 [+0.0126, +0.0393]`, gated statistic `0.0000 [0, 0]`. Auditor re-run with the locked function (E11): identical. `0/11` controls have an interval above zero; largest control `+0.0007 [−0.0000, +0.0014]`. | PASS |
+| Primary under the fixed estimator | Committed `+0.0221 [+0.0154, +0.0296]`, absolute explained variance `0.00624` of `0.289`. E11 reproduces it to the last digit. The last pass predicted `+0.0219` from the forced-additive check. | PASS |
+| New synthetic null (Panel 13) | Different additive profiles per arm (profile correlation about 0.5), a saturating link on one arm, a linear link plus offset on the other, no pairwise term: `2/50` intervals above zero, median `0.0000`. | PASS |
+| Planted power (Panel 12) | `29/30`. | PASS |
+| Gate, parity, power re-run; prereg §1.3 corrected | Done; prereg §1.3 now describes what the code does, and the `DPF3_r1_vs_r3` result is stated as an additive shift. | PASS |
+
+**Auditor check E11 (`DEV → VAL_DEV`, locked `v0.6.3` function, `30/20/500`).** Besides the two reproductions above, a real-scale null: each arm is its own fitted monotone 1D model on the real data (separate additive profiles and links, fitted-profile correlation 0.78) plus permuted real residuals, with no pairwise term. Ten draws: nine give exactly `0.0000 [0, 0]`, one gives `−0.0005 [−0.0011, +0.0001]`. None is above zero.
+
+**Open item from the last pass, closed by reading.** `_fit_shared_pair_sim` fits a separate additive index and link per arm and shares only the regularization choice. The "first-order index error" worry (one shared index forced on two enzymes) therefore does not arise.
+
+### `T16-S17` [WORDING] — closed
+
+| Item | Found | Status |
+|---|---|---|
+| Handoff §3A `v0.5 VAL_DEV` column | All eight rows now match `v05_confirmatory_VAL_DEV.json` (`Fyn −0.0017 [−0.0661, +0.0661]`, etc.). | PASS |
+| 6-mer sensitivity disclosed; H2 scoped to peptides of 10 or more residues | In prereg §1, §3, §4 and handoff §3B. Under the fixed estimator the 6-mer run gives `+0.0224 [+0.0172, +0.0274]`, so the earlier collapse to `+0.0020` was a product of the old nuisance step. | PASS |
+| Power stated as an upper bound | Prereg §3 footnote and handoff §4. | PASS |
+| H3 parity is not a replication of `v0.6` | Prereg §1.1 and handoff §3A. | PASS |
+| H1 `Hs_DPP4` gate and interval | Stated with the ungated interval. | PASS |
+| `2/8` standalone nulls above zero, one scan hit | Prereg §4.3 and handoff §4. | PASS |
+| Absolute explained variance | In the runner output, prereg and handoff. | PASS |
+| Replication is across peptides, not tubes | Prereg §1.2 and handoff §3B. | PASS |
+| Scorer asserts sizes; docstring version | Three exact size checks added; runner emits the matching `sizes` keys; docstring says `v0.6.3`. | PASS |
+| `AUDIT_STATE.md` Track 16 row | Still absent. This is O.J.R.'s file; noted, not a builder item. | OPEN (O.J.R.) |
+
+### Seal
+
+- No `v06_vault_final_confirmatory*` file on disk or in any commit on any branch.
+- `run_v06_oos_dd_gate.py` loads `DEV` only; `run_v06_vault_power.py` loads `DEV` and `VAL_DEV` only; the runner reads `VAULT_FINAL` only in unseal mode, behind the confirm flag, the no-`--force` rule and the output-exists refusal (read, not executed).
+- Working tree clean at `3755b74`.
+
+### Steers
+
+**`[T16-S18]` [WORDING]** — for the post-unseal handoff and any later write-up. **Do not edit the locked pre-registration to apply these; an edit changes its digest and voids the lock.**
+
+1. **A pre-unseal gate was relaxed after the fix.** In `c2b0dfc` the `DEV`-internal check changed from "real single-replicate lower bound above the largest null upper bound" to "point estimate above it", plus a new check on the pooled-replicate contrast. Under the old rule the fixed estimator fails (`+0.0031 [−0.0007, +0.0069]` against a null upper bound of `+0.0006`). The numbers are printed in the handoff; say plainly that the rule changed after the result was seen. It does not touch any vault criterion.
+2. **The H2 effect size depends heavily on the split.** `DEV` 60/40: `+0.0017 [+0.0005, +0.0027]`. `DEV → VAL_DEV`: `+0.0221`. Twenty power draws at vault size: `+0.003` to `+0.023`, median `+0.011`. Report the vault number as it comes and do not describe `+0.022` as the expected value.
+3. **State what H2 shows.** Pairwise features predict the contrast after each arm's own monotone additive model and a further linear additive fit are removed. On the primary the leftover additive part (`+0.0243`) is as large as the pairwise part (`+0.0221`); report both.
+4. **Exact zeros.** Seven of eleven controls read `0.0000 [0, 0]` because inner cross-validation picked the null model and the clamp snapped the prediction. Describe them that way, not as measured zeros with zero-width uncertainty.
+5. **Small mismatches.** Prereg §4.2 annotates Panel 13 with `<= 0.05`; the gate rule is rate `<= 0.10` with a Wilson lower bound `<= 0.05`. The parity artifact embeds the previous pre-registration digest (`949b88aa…`) because it was produced before the text was updated. Handoff §1 says refusal checks "exit 2"; the auditor verified the guards by reading, not by running.
+
+### Go / No-Go
+
+**GO.** Run the unseal exactly once as written in prereg §5: lock check first, the single command with `tee`, commit and push the raw JSON and log before any interpretation (`T16-S10`), then the scorer. No second run, no threshold or subgroup changes, whatever the outcome.
+
+### Scope
+
+- **Read in full:** `HANDOFF_16_WEFT_PEPBIND_AUDIT_3_PREUNSEAL.md`; `VAULT_FINAL_PREREGISTRATION.md`; the full diff of `run_v06_vault_final.py` since `bb03991`; the diffs of `score_v06_audit3_vault_final.py` and `run_v06_oos_dd_gate.py` since `df2b185`; the scorer's lock, H1/H2/H3 and main sections; `_fit_shared_pair_sim` in the core (first 75 lines).
+- **Read by script:** `v06_oos_dd_gate.json`, `v06_dev_to_valdev_parity.json`, `v06_vault_power.json` (all H2 rows, H1/H3 gated values, metadata); `v05_confirmatory_VAL_DEV.json` (H3 rows); digests of `v06_dev_pre_noise_nulls.json` and `v01_pepbind_gate.json`.
+- **Not read:** `STATUS.md`, `LAB_NOTEBOOK.md`; `run_v06_vault_power.py` and `run_v06_dev_pre_noise_nulls.py` beyond their loaders; the rest of the core. The `v0.6` SIM changes behind H1 and H3 remain checked by their outputs only, as in the last pass.
+- **Run (`DEV` and `VAL_DEV` only):** `/private/tmp/claude-501/s/814156005256/scratchpad/t16a3/e11.py` (imports the locked function unmodified); the scorer with `--check-lock-only`. Nothing was written to the repository.
+- **Not run:** the runner in any mode; the gate, parity and power scripts (their artifacts were checked by digest, metadata and the E11 reproductions).
+- **Literature:** none relied on.
+- **Scope drift:** none.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
