@@ -30,7 +30,7 @@ import json
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -143,6 +143,174 @@ def _build_qpisa_covariates_fit_transform(
     return (Z - z_mean) / z_sd, ref_out
 
 
+def _encode_1d_train_test(
+    X_tr: np.ndarray,
+    X_te: np.ndarray,
+    min_count: int = 15,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Train-only 1D additive AA encoding (reference AA and column filtering from X_tr only)."""
+    N_tr, L = X_tr.shape
+    N_te = X_te.shape[0]
+    z_tr_l, z_te_l = [], []
+    for l in range(L):
+        cnt = np.bincount(X_tr[:, l], minlength=20)
+        ref = int(np.argmax(cnt))
+        for a in range(20):
+            if a == ref or cnt[a] < min_count:
+                continue
+            ct = (X_tr[:, l] == a).astype(np.float64)
+            mu_t = float(ct.mean())
+            z_tr_l.append((ct - mu_t)[:, None])
+            z_te_l.append(((X_te[:, l] == a).astype(np.float64) - mu_t)[:, None])
+    Z1_tr = np.hstack(z_tr_l) if z_tr_l else np.zeros((N_tr, 0), dtype=np.float64)
+    Z1_te = np.hstack(z_te_l) if z_te_l else np.zeros((N_te, 0), dtype=np.float64)
+    return Z1_tr, Z1_te
+
+
+def eval_out_of_split_paired_dd(
+    X_tr: np.ndarray,
+    ya_tr: np.ndarray,
+    yb_tr: np.ndarray,
+    cl_tr: np.ndarray,
+    X_te: np.ndarray,
+    ya_te: np.ndarray,
+    yb_te: np.ndarray,
+    cl_te: np.ndarray,
+    scale_mode: str = "sym_qmap",
+    Z_extra_tr: Optional[np.ndarray] = None,
+    Z_extra_te: Optional[np.ndarray] = None,
+    sim_n_knots: int = 30,
+    sim_max_iter: int = 20,
+    n_boot: int = 500,
+    seed: int = 0,
+) -> Dict:
+    """Train paired-dd (1D SIM link + VHSE/sparse-cell residual ridge) strictly on TRAIN and eval ONCE on TEST."""
+    if scale_mode not in {"sym_qmap", "raw", "zscore", "signal_sd"}:
+        raise ValueError(f"Unsupported scale_mode={scale_mode!r}")
+    ya_tr = np.asarray(ya_tr, dtype=np.float64)
+    yb_tr = np.asarray(yb_tr, dtype=np.float64)
+    ya_te = np.asarray(ya_te, dtype=np.float64)
+    yb_te = np.asarray(yb_te, dtype=np.float64)
+    N_tr = len(X_tr)
+    N_te = len(X_te)
+    cid_tr, C_tr = pc._cluster_indices(cl_tr, N_tr)
+    cid_te, C_te = pc._cluster_indices(cl_te, N_te)
+
+    Z1_tr, Z1_te = _encode_1d_train_test(X_tr, X_te, min_count=15)
+    has_ext = Z_extra_tr is not None and Z_extra_tr.shape[1] > 0
+    Z_ext_tr = np.asarray(Z_extra_tr, dtype=np.float64) if has_ext else np.zeros((N_tr, 0), dtype=np.float64)
+    Z_ext_te = np.asarray(Z_extra_te, dtype=np.float64) if has_ext else np.zeros((N_te, 0), dtype=np.float64)
+
+    # 1. Compute 3-fold cluster-OOF paired residual difference r_tr strictly inside TRAIN
+    n_in = min(3, max(2, C_tr))
+    inner_fold = pc._make_cluster_folds(cid_tr, C_tr, n_in, seed + 1200)
+    r_tr = np.empty(N_tr, dtype=np.float64)
+    for kf in range(n_in):
+        itr, iva = inner_fold != kf, inner_fold == kf
+        if not np.any(itr) or not np.any(iva):
+            continue
+        mu_in = Z1_tr[itr].mean(axis=0, keepdims=True)
+        Z_in_tr = Z1_tr[itr] - mu_in
+        Z_in_va = Z1_tr[iva] - mu_in
+        if has_ext:
+            mu_ei = Z_ext_tr[itr].mean(axis=0, keepdims=True)
+            sd_ei = np.where(Z_ext_tr[itr].std(axis=0, keepdims=True) > 1e-8, Z_ext_tr[itr].std(axis=0, keepdims=True), 1.0)
+            Z_in_tr = np.hstack([Z_in_tr, (Z_ext_tr[itr] - mu_ei) / sd_ei])
+            Z_in_va = np.hstack([Z_in_va, (Z_ext_tr[iva] - mu_ei) / sd_ei])
+        if scale_mode == "sym_qmap":
+            yat_i, ybt_i, yav_i, ybv_i = pc._fit_apply_sym_qmap(ya_tr[itr], yb_tr[itr], ya_tr[iva], yb_tr[iva])
+            _, yha_in, _, _, _, yhb_in, _, _ = pc._fit_shared_pair_sim(
+                Z_in_tr, yat_i, ybt_i, Z_in_va, cid_tr[itr], sim_n_knots, sim_max_iter, 8.0
+            )
+            r_tr[iva] = (yav_i - yha_in) - (ybv_i - yhb_in)
+        elif scale_mode == "signal_sd":
+            _, yha_in, _, yha_itr, _, yhb_in, _, yhb_itr = pc._fit_shared_pair_sim(
+                Z_in_tr, ya_tr[itr], yb_tr[itr], Z_in_va, cid_tr[itr], sim_n_knots, sim_max_iter, 8.0
+            )
+            sa_in = max(float(np.std(yha_itr)), 0.1 * float(np.std(ya_tr[itr])), 1e-6)
+            sb_in = max(float(np.std(yhb_itr)), 0.1 * float(np.std(yb_tr[itr])), 1e-6)
+            r_tr[iva] = (ya_tr[iva] - yha_in) / sa_in - (yb_tr[iva] - yhb_in) / sb_in
+        else:
+            sa_in = 1.0 if scale_mode == "raw" else max(float(np.std(ya_tr[itr])), 1e-6)
+            sb_in = 1.0 if scale_mode == "raw" else max(float(np.std(yb_tr[itr])), 1e-6)
+            _, yha_in, _, _, _, yhb_in, _, _ = pc._fit_shared_pair_sim(
+                Z_in_tr, ya_tr[itr] / sa_in, yb_tr[itr] / sb_in, Z_in_va, cid_tr[itr], sim_n_knots, sim_max_iter, 8.0
+            )
+            r_tr[iva] = (ya_tr[iva] / sa_in - yha_in) - (yb_tr[iva] / sb_in - yhb_in)
+
+    # 2. Fit full-TRAIN 1D paired-SIM model and evaluate ONCE on TEST
+    mu_tr = Z1_tr.mean(axis=0, keepdims=True)
+    Ztr = Z1_tr - mu_tr
+    Zte = Z1_te - mu_tr
+    if has_ext:
+        mu_e = Z_ext_tr.mean(axis=0, keepdims=True)
+        sd_e = np.where(Z_ext_tr.std(axis=0, keepdims=True) > 1e-8, Z_ext_tr.std(axis=0, keepdims=True), 1.0)
+        Ztr = np.hstack([Ztr, (Z_ext_tr - mu_e) / sd_e])
+        Zte = np.hstack([Zte, (Z_ext_te - mu_e) / sd_e])
+    if scale_mode == "sym_qmap":
+        yat, ybt, yav, ybv = pc._fit_apply_sym_qmap(ya_tr, yb_tr, ya_te, yb_te)
+        _, yha_te, _, _, _, yhb_te, _, _ = pc._fit_shared_pair_sim(
+            Ztr, yat, ybt, Zte, cid_tr, sim_n_knots, sim_max_iter, 8.0
+        )
+        d_te = (yav - yha_te) - (ybv - yhb_te)
+    elif scale_mode == "signal_sd":
+        _, yha_te, _, yha_tr, _, yhb_te, _, yhb_tr = pc._fit_shared_pair_sim(
+            Ztr, ya_tr, yb_tr, Zte, cid_tr, sim_n_knots, sim_max_iter, 8.0
+        )
+        sa = max(float(np.std(yha_tr)), 0.1 * float(np.std(ya_tr)), 1e-6)
+        sb = max(float(np.std(yhb_tr)), 0.1 * float(np.std(yb_tr)), 1e-6)
+        d_te = (ya_te - yha_te) / sa - (yb_te - yhb_te) / sb
+    else:
+        sa = 1.0 if scale_mode == "raw" else max(float(np.std(ya_tr)), 1e-6)
+        sb = 1.0 if scale_mode == "raw" else max(float(np.std(yb_tr)), 1e-6)
+        _, yha_te, _, _, _, yhb_te, _, _ = pc._fit_shared_pair_sim(
+            Ztr, ya_tr / sa, yb_tr / sb, Zte, cid_tr, sim_n_knots, sim_max_iter, 8.0
+        )
+        d_te = (ya_te / sa - yha_te) - (yb_te / sb - yhb_te)
+
+    # 3. Fit strictly TRAIN-tuned 2D pairwise residual ridge predictors and score TEST once
+    l2_grid = (30.0, 150.0, 600.0, 2500.0, 10000.0, 50000.0, 250000.0, 1e9)
+    pred_0 = np.full(N_te, float(r_tr.mean()), dtype=np.float64)
+
+    tables_tr = pc.fit_site_harmonic_tables(X_tr)
+    Fv_tr = pc._build_pairwise_vhse_matrix(X_tr, tables_tr)
+    Fv_te = pc._build_pairwise_vhse_matrix(X_te, tables_tr)
+    if Fv_tr.shape[1] > 0:
+        mu_fv = Fv_tr.mean(axis=0, keepdims=True)
+        Fv_tr -= mu_fv
+        Fv_te -= mu_fv
+    p_vh_te, best_l2_v, neg_mse_v = pc._fit_ridge_dense_inner_cv(Fv_tr, r_tr, Fv_te, inner_fold, l2_grid)
+
+    S_tr, S_te = pc._build_pairwise_cell_train_val(X_tr, X_te, min_count=10)
+    p_un_te = pc._eval_unif_continuous_cv(
+        Fv_tr, r_tr, Fv_te, S_tr, S_te, cid_tr, C_tr, inner_fold, l2_grid, best_l2_v, neg_mse_v, p_vh_te
+    )
+    if S_tr.shape[1] > 0:
+        p_c3_te, _, _ = pc._fit_ridge_sparse_inner_cv(S_tr, r_tr, S_te, inner_fold, l2_grid)
+    else:
+        p_c3_te = pred_0.copy()
+
+    var_d = float(np.var(d_te)) + 1e-12
+    e0 = (d_te - pred_0) ** 2
+    ev = (d_te - p_vh_te) ** 2
+    eu = (d_te - p_un_te) ** 2
+    ec = (d_te - p_c3_te) ** 2
+    return {
+        "N_tr": int(N_tr),
+        "C_tr": int(C_tr),
+        "N_te": int(N_te),
+        "C_te": int(C_te),
+        "scale_mode": scale_mode,
+        "r2_vhse": float(1.0 - np.mean(ev) / var_d),
+        "r2_unif": float(1.0 - np.mean(eu) / var_d),
+        "r2_cell361": float(1.0 - np.mean(ec) / var_d),
+        "dR2_vhse_vs_null": pc.cluster_paired_boot_ci((e0 - ev) / var_d, cid_te, n_boot=n_boot, seed=seed + 31),
+        "dR2_unif_vs_null": pc.cluster_paired_boot_ci((e0 - eu) / var_d, cid_te, n_boot=n_boot, seed=seed + 32),
+        "dR2_cell361_vs_null": pc.cluster_paired_boot_ci((e0 - ec) / var_d, cid_te, n_boot=n_boot, seed=seed + 33),
+        "dR2_unif_minus_cell361": pc.cluster_paired_boot_ci((ec - eu) / var_d, cid_te, n_boot=n_boot, seed=seed + 34),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["dev_to_valdev_parity", "unseal_vault_final"], default="dev_to_valdev_parity")
@@ -206,12 +374,24 @@ def main() -> None:
     Z6_cov_ev_oos, _ = _build_qpisa_covariates_fit_transform(seqs6_ev, df_q_ev["log2_noenz"].values, ref=cov_ref_tr)
     Z6_cov_ev = build_qpisa_covariates(seqs6_ev, df_q_ev["log2_noenz"].values)
 
+    mask10_tr = df_q_tr["Sequence"].str.len().values >= 10
+    seqs10_tr = df_q_tr.loc[mask10_tr, "Sequence"].tolist()
+    X8_tr = _encode_win(seqs10_tr, 8)
+    cl8_tr = df_q_tr.loc[mask10_tr, "cluster_id"].values.astype(np.int64)
+    Z8_cov_tr, cov8_ref_tr = _build_qpisa_covariates_fit_transform(
+        seqs10_tr, df_q_tr.loc[mask10_tr, "log2_noenz"].values, ref=None
+    )
+    Z8_nonoenz_tr, noenz8_ref_tr = _build_qpisa_covariates_fit_transform(seqs10_tr, None, ref=None)
+
     mask10_ev = df_q_ev["Sequence"].str.len().values >= 10
     seqs10_ev = df_q_ev.loc[mask10_ev, "Sequence"].tolist()
     X8_ev = _encode_win(seqs10_ev, 8)
     cl8_ev = df_q_ev.loc[mask10_ev, "cluster_id"].values.astype(np.int64)
+    Z8_cov_ev_oos, _ = _build_qpisa_covariates_fit_transform(
+        seqs10_ev, df_q_ev.loc[mask10_ev, "log2_noenz"].values, ref=cov8_ref_tr
+    )
+    Z8_nonoenz_ev_oos, _ = _build_qpisa_covariates_fit_transform(seqs10_ev, None, ref=noenz8_ref_tr)
     Z8_cov_ev = build_qpisa_covariates(seqs10_ev, df_q_ev.loc[mask10_ev, "log2_noenz"].values)
-    Z8_nonoenz_ev = build_qpisa_covariates(seqs10_ev, None)
 
     out: Dict = {
         "metadata": {
@@ -226,6 +406,7 @@ def main() -> None:
                 "sim_max_iter_ptyr": 15,
                 "primary_dd_baseline": "common_no1_6",
                 "primary_dd_scale_mode": "sym_qmap",
+                "h2_design": "pooled_oos",
                 "hypotheses": ["H1", "H2_Primary", "H3"],
             }),
             "input_sha256": input_hashes,
@@ -235,6 +416,7 @@ def main() -> None:
         "sizes": {
             "train_qpisa_6mer": {"N": int(len(X6_tr)), "C": int(len(np.unique(cl6_tr)))},
             "eval_qpisa_6mer": {"N": int(len(X6_ev)), "C": int(len(np.unique(cl6_ev)))},
+            "train_qpisa_8mer_ge10": {"N": int(len(X8_tr)), "C": int(len(np.unique(cl8_tr)))},
             "eval_qpisa_8mer_ge10": {"N": int(len(X8_ev)), "C": int(len(np.unique(cl8_ev)))},
             "train_ptyrvar_singleY": {"N": int(len(df_k_tr)), "C": int(df_k_tr["cluster_id"].nunique())},
             "eval_ptyrvar_singleY": {"N": int(len(df_k_ev)), "C": int(df_k_ev["cluster_id"].nunique())},
@@ -285,69 +467,84 @@ def main() -> None:
             flush=True,
         )
 
-    # --- H2-Primary: qPISA 8mer_ge10 Differential Pairwise Structure in Paired Contrast (sym_qmap) ---
-    print(f"=== [{eval_split}] H2-Primary: Differential Pairwise Structure (8mer_ge10, sym_qmap, 30/20/500) ===", flush=True)
-    y8_dpp = df_q_ev.loc[mask10_ev, "y_dpp4_common"].values
-    y8_dpf = df_q_ev.loc[mask10_ev, "y_dpf3_common"].values
-    dd8 = pc.scan_continuous_paired_dd(
-        X8_ev, y8_dpp, y8_dpf, cluster_ids=cl8_ev, scale_mode="sym_qmap", n_boot=500, seed=201,
+    # --- H2-Primary: qPISA 8mer_ge10 Differential Pairwise Structure in Paired Contrast (Pooled OOS, sym_qmap) ---
+    print(f"=== [{args.mode} | train={'+'.join(train_splits)} -> eval={eval_split}] H2-Primary: Paired dd OOS (8mer_ge10, sym_qmap, 30/20/500) ===", flush=True)
+    y8_dpp_tr = df_q_tr.loc[mask10_tr, "y_dpp4_common"].values
+    y8_dpf_tr = df_q_tr.loc[mask10_tr, "y_dpf3_common"].values
+    y8_dpp_ev = df_q_ev.loc[mask10_ev, "y_dpp4_common"].values
+    y8_dpf_ev = df_q_ev.loc[mask10_ev, "y_dpf3_common"].values
+
+    oos_dd8 = eval_out_of_split_paired_dd(
+        X8_tr, y8_dpp_tr, y8_dpf_tr, cl8_tr,
+        X8_ev, y8_dpp_ev, y8_dpf_ev, cl8_ev,
+        scale_mode="sym_qmap", Z_extra_tr=Z8_cov_tr, Z_extra_te=Z8_cov_ev_oos,
+        sim_n_knots=30, sim_max_iter=20, n_boot=500, seed=201,
+    )
+    # Non-gating standalone eval scan for exploratory pair-level attribution only
+    dd8_ev_scan = pc.scan_continuous_paired_dd(
+        X8_ev, y8_dpp_ev, y8_dpf_ev, cluster_ids=cl8_ev, scale_mode="sym_qmap", n_boot=500, seed=201,
         Z_extra=Z8_cov_ev, sim_n_knots=30, sim_max_iter=20,
     )
-    dd8_sc = _summarize_scan(dd8, POS8)
+    dd8_sc = _summarize_scan(dd8_ev_scan, POS8)
     out["H2_qpisa_dd_contrast"]["primary_8mer_ge10"] = {
-        "cv_dd_r2": dd8["cv_dd_r2"],
-        "exploratory_scan": dd8_sc,
+        "oos_dd_r2": oos_dd8,
+        "exploratory_eval_scan": dd8_sc,
+        "exploratory_eval_cv_dR2_unif": dd8_ev_scan["cv_dd_r2"]["dR2_unif_vs_null"],
         "exploratory_sig_pair_labels": _pair_labels(dd8_sc, POS8),
     }
     print(
-        f"  [PRIMARY 8mer_ge10] dR2_u={dd8['cv_dd_r2']['dR2_unif_vs_null']['est']:+.5f} {dd8['cv_dd_r2']['dR2_unif_vs_null']['ci95']} "
+        f"  [PRIMARY 8mer_ge10 OOS] dR2_u={oos_dd8['dR2_unif_vs_null']['est']:+.5f} {oos_dd8['dR2_unif_vs_null']['ci95']} "
         f"| exploratory scan={_pair_labels(dd8_sc, POS8)}",
         flush=True,
     )
 
-    dd6 = pc.scan_continuous_paired_dd(
-        X6_ev, df_q_ev["y_dpp4_common"].values, df_q_ev["y_dpf3_common"].values,
-        cluster_ids=cl6_ev, scale_mode="sym_qmap", n_boot=500, seed=202,
-        Z_extra=Z6_cov_ev, sim_n_knots=30, sim_max_iter=20,
+    oos_dd6 = eval_out_of_split_paired_dd(
+        X6_tr, df_q_tr["y_dpp4_common"].values, df_q_tr["y_dpf3_common"].values, cl6_tr,
+        X6_ev, df_q_ev["y_dpp4_common"].values, df_q_ev["y_dpf3_common"].values, cl6_ev,
+        scale_mode="sym_qmap", Z_extra_tr=Z6_cov_tr, Z_extra_te=Z6_cov_ev_oos,
+        sim_n_knots=30, sim_max_iter=20, n_boot=500, seed=202,
     )
-    dd6_sc = _summarize_scan(dd6, POS6)
     out["H2_qpisa_dd_contrast"]["sensitivity_6mer"] = {
-        "cv_dd_r2": dd6["cv_dd_r2"],
-        "exploratory_scan": dd6_sc,
-        "exploratory_sig_pair_labels": _pair_labels(dd6_sc, POS6),
+        "oos_dd_r2": oos_dd6,
     }
 
-    no_all8 = df_q_ev.loc[mask10_ev, "log2_noenz"].values
-    dpp_r = [df_q_ev.loc[mask10_ev, c].values - no_all8 for c in ("dpp4_1", "dpp4_2", "dpp4_3")]
-    dpf_r = [df_q_ev.loc[mask10_ev, c].values - no_all8 for c in ("dpf3_1", "dpf3_2", "dpf3_3")]
+    no_tr8 = df_q_tr.loc[mask10_tr, "log2_noenz"].values
+    no_ev8 = df_q_ev.loc[mask10_ev, "log2_noenz"].values
+    dpp_tr8 = [df_q_tr.loc[mask10_tr, c].values - no_tr8 for c in ("dpp4_1", "dpp4_2", "dpp4_3")]
+    dpf_tr8 = [df_q_tr.loc[mask10_tr, c].values - no_tr8 for c in ("dpf3_1", "dpf3_2", "dpf3_3")]
+    dpp_ev8 = [df_q_ev.loc[mask10_ev, c].values - no_ev8 for c in ("dpp4_1", "dpp4_2", "dpp4_3")]
+    dpf_ev8 = [df_q_ev.loc[mask10_ev, c].values - no_ev8 for c in ("dpf3_1", "dpf3_2", "dpf3_3")]
+    # Rank maps are computed strictly separately inside train and inside eval (zero split leakage).
     ctrl_specs = [
-        ("DPP4_r1_vs_r2", dpp_r[0], dpp_r[1], Z8_cov_ev, 211),
-        ("DPP4_r2_vs_r3", dpp_r[1], dpp_r[2], Z8_cov_ev, 212),
-        ("DPP4_r1_vs_r3", dpp_r[0], dpp_r[2], Z8_cov_ev, 213),
-        ("DPF3_r1_vs_r2", dpf_r[0], dpf_r[1], Z8_cov_ev, 214),
-        ("DPF3_r2_vs_r3", dpf_r[1], dpf_r[2], Z8_cov_ev, 215),
-        ("DPF3_r1_vs_r3", dpf_r[0], dpf_r[2], Z8_cov_ev, 216),
-        ("DPP4_r1_vs_T_g15_c010_r2", dpp_r[0], _T_monotone(dpp_r[1], 1.5, 0.10), Z8_cov_ev, 217),
-        ("DPF3_r1_vs_T_g15_c010_r2", dpf_r[0], _T_monotone(dpf_r[1], 1.5, 0.10), Z8_cov_ev, 218),
-        ("DPP4_r1_vs_r2_to_DPF3_marg", dpp_r[0], _rank_map(dpp_r[1], y8_dpf), Z8_cov_ev, 219),
-        ("DPF3_r1_vs_r2_to_DPP4_marg", dpf_r[0], _rank_map(dpf_r[1], y8_dpp), Z8_cov_ev, 220),
-        ("noenz_135_vs_246", df_q_ev.loc[mask10_ev, ["no1", "no3", "no5"]].mean(axis=1).values,
-         df_q_ev.loc[mask10_ev, ["no2", "no4", "no6"]].mean(axis=1).values, Z8_nonoenz_ev, 221),
+        ("DPP4_r1_vs_r2", dpp_tr8[0], dpp_tr8[1], dpp_ev8[0], dpp_ev8[1], Z8_cov_tr, Z8_cov_ev_oos, 211),
+        ("DPP4_r2_vs_r3", dpp_tr8[1], dpp_tr8[2], dpp_ev8[1], dpp_ev8[2], Z8_cov_tr, Z8_cov_ev_oos, 212),
+        ("DPP4_r1_vs_r3", dpp_tr8[0], dpp_tr8[2], dpp_ev8[0], dpp_ev8[2], Z8_cov_tr, Z8_cov_ev_oos, 213),
+        ("DPF3_r1_vs_r2", dpf_tr8[0], dpf_tr8[1], dpf_ev8[0], dpf_ev8[1], Z8_cov_tr, Z8_cov_ev_oos, 214),
+        ("DPF3_r2_vs_r3", dpf_tr8[1], dpf_tr8[2], dpf_ev8[1], dpf_ev8[2], Z8_cov_tr, Z8_cov_ev_oos, 215),
+        ("DPF3_r1_vs_r3", dpf_tr8[0], dpf_tr8[2], dpf_ev8[0], dpf_ev8[2], Z8_cov_tr, Z8_cov_ev_oos, 216),
+        ("DPP4_r1_vs_T_g15_c010_r2", dpp_tr8[0], _T_monotone(dpp_tr8[1], 1.5, 0.10), dpp_ev8[0], _T_monotone(dpp_ev8[1], 1.5, 0.10), Z8_cov_tr, Z8_cov_ev_oos, 217),
+        ("DPF3_r1_vs_T_g15_c010_r2", dpf_tr8[0], _T_monotone(dpf_tr8[1], 1.5, 0.10), dpf_ev8[0], _T_monotone(dpf_ev8[1], 1.5, 0.10), Z8_cov_tr, Z8_cov_ev_oos, 218),
+        ("DPP4_r1_vs_r2_to_DPF3_marg", dpp_tr8[0], _rank_map(dpp_tr8[1], y8_dpf_tr), dpp_ev8[0], _rank_map(dpp_ev8[1], y8_dpf_ev), Z8_cov_tr, Z8_cov_ev_oos, 219),
+        ("DPF3_r1_vs_r2_to_DPP4_marg", dpf_tr8[0], _rank_map(dpf_tr8[1], y8_dpp_tr), dpf_ev8[0], _rank_map(dpf_ev8[1], y8_dpp_ev), Z8_cov_tr, Z8_cov_ev_oos, 220),
+        ("noenz_135_vs_246",
+         df_q_tr.loc[mask10_tr, ["no1", "no3", "no5"]].mean(axis=1).values,
+         df_q_tr.loc[mask10_tr, ["no2", "no4", "no6"]].mean(axis=1).values,
+         df_q_ev.loc[mask10_ev, ["no1", "no3", "no5"]].mean(axis=1).values,
+         df_q_ev.loc[mask10_ev, ["no2", "no4", "no6"]].mean(axis=1).values,
+         Z8_nonoenz_tr, Z8_nonoenz_ev_oos, 221),
     ]
-    for lbl, ya, yb, Zw, sd in ctrl_specs:
-        rc = pc.scan_continuous_paired_dd(
-            X8_ev, ya, yb, cluster_ids=cl8_ev, scale_mode="sym_qmap", n_boot=500, seed=sd,
-            Z_extra=Zw, sim_n_knots=30, sim_max_iter=20,
+    for lbl, ya_tr, yb_tr, ya_ev, yb_ev, Zw_tr, Zw_ev, sd in ctrl_specs:
+        rc = eval_out_of_split_paired_dd(
+            X8_tr, ya_tr, yb_tr, cl8_tr,
+            X8_ev, ya_ev, yb_ev, cl8_ev,
+            scale_mode="sym_qmap", Z_extra_tr=Zw_tr, Z_extra_te=Zw_ev,
+            sim_n_knots=30, sim_max_iter=20, n_boot=500, seed=sd,
         )
-        rsc = _summarize_scan(rc, POS8)
         out["H2_qpisa_dd_contrast"]["controls"][lbl] = {
-            "cv_dd_r2": rc["cv_dd_r2"],
-            "scan": rsc,
-            "sig_pair_labels": _pair_labels(rsc, POS8),
+            "oos_dd_r2": rc,
         }
         print(
-            f"  [CTRL {lbl:27s}] u={rsc['n_sig_unif']} pairs={_pair_labels(rsc, POS8)} "
-            f"dR2_u={rc['cv_dd_r2']['dR2_unif_vs_null']['est']:+.5f} {rc['cv_dd_r2']['dR2_unif_vs_null']['ci95']}",
+            f"  [CTRL OOS {lbl:27s}] dR2_u={rc['dR2_unif_vs_null']['est']:+.5f} {rc['dR2_unif_vs_null']['ci95']} p={rc['dR2_unif_vs_null']['p_boot_le0']:.4f}",
             flush=True,
         )
 
