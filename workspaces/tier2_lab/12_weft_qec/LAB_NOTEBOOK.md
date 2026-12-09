@@ -149,3 +149,25 @@
    - Part 2 `DEV`: `0/200` O3 control Bonferroni hits across all `8` `d7`/`d5` runs (`strat_1s_w0`, vs `3` FPs for `strat_dmw_w0` on `d7`); `within_geom_r >= 0.8398` (`Class II`) / `>= 0.9585` (`Class I`); `weft_si_residual_r >= 0.9470`; every covered top-15 interior `B2_df` (`10/15`, `7` qubits) maps to `1` unique enclosing quad (`9` total); `R_{4/3}` (`B=200` bootstrap) `D1` `0.7603` vs `B2_quads` `0.2426` (`diff +0.5177 [0.4740, 0.5641]` in `X/r50`; `0.7582` vs `0.2825`, `+0.4757 [0.4156, 0.5142]` in `Z/r50`); `Class II` top-10 replicates `10/10` across all 4 `d7` runs (whereas `vs_RL_DEM` shows `10/10` X vs `4/10` Z same-sign decoder-prior asymmetry); hotspots `0` & `26` persist (`13` & `14` emerge at `r70`).
    - Part 3 & `VAL_DEV` dry run: `R_{4/3}=q` documented purely as exact first-order conditional-independence algebra (physical leakage-mechanism conclusion withdrawn per `T12-S6`, `"not explained by the tested 4-detector term"` wording per `T12-S7`). `run_val_dev_audit2.py --split dev` verified `max_abs_diff = 0.000e+00` (`overall_go=True | H1=True H2=True H3=True H4=True`, `669.0s`), and `--split val_dev` without `--confirm-audit1-go` exits 1 (`PermissionError`).
 4. **Fresh Internal Integrity Audit (`1b93c28f`, `qec_integrity_reviewer`):** Caught & fixed `willow_io.py` `allow_val_dev` propagation bug, widened negative-`w_fix` fallback margin in `weft_qec_core.py`, fixed `w3_mean < 0` clamp in `_compute_quad_r43_vector`, and corrected 4 stale prose values in `VAL_DEV_PREREG.md`. All scripts, parity checks, 7 gates, and `LOCK_SHA256.txt` (`8/8 OK`) were re-executed/re-verified after the final edit.
+
+---
+
+## Entry 008 — `v0.5` (`AUDIT 1` Pass 3): Closure of `T12-S11`–`T12-S13` (Runner Serialization, 11-File Lock, Sidecar, E2E Test & Amended Preregistration)
+- **Date:** 2026-12-09
+- **Frozen Pass-3 Candidate Commit:** `f03307e383107395fff1a5195a1f294a68fdfe20` (`origin/main`; `weft_qec_core.py` & `v05_canonical_gates.py` unchanged from `54d2522`)
+- **Objective:** Resolve all Pass-2 Fable steers (`T12-S11` `[BLOCKING]`, `T12-S12` `[BLOCKING]`, `T12-S13` `[WORDING]`) strictly on `DEV` without touching sealed `VAL_DEV`/`VAULT_FINAL`.
+
+### Key Changes & Verifications
+1. **Runner Serialization, Crash Recovery & `--out` Guard (`T12-S11`, `scripts/run_val_dev_audit2.py`):**
+   - Fixed `fetch_info["run_dirs"]` (`[str(p) for p in run_dirs]`) with `json.dumps(..., allow_nan=False)` atomic main & sidecar writes (`.tmp -> replace`), per-run atomic checkpoints inside `scratch/tier2_lab/12_weft_qec/runner_checkpoints/<split>/`, and emergency recovery JSON dump on exceptions.
+   - Prohibited `--out` for `--split val_dev` (`ValueError`) and extended the non-overwrite guard (`FileExistsError`) to check both `val_dev_audit2_results.json` and `val_dev_audit2_sidecar.json`.
+   - Documented post-unseal crash recovery policy in `splits/VAL_DEV_PREREG.md` (completion re-run permitted only at unchanged 11-file `LOCK_SHA256.txt` digests).
+2. **11-File Lock, Geometry/Size Guards, Sidecar & Amended `H1` (`T12-S12`, `willow_io.py`, `v05_willow_dev_unified.py`, `VAL_DEV_PREREG.md`):**
+   - Added `v02`, `v03`, and `v04` to `LOCK_SHA256.txt` (`11/11 OK`), enforced `verify_all_locked_digests()` at runner startup, and logged `git_commit` / `git_track12_dirty`.
+   - Added `verify_run_file_sizes()` against `_cd_index.json` (`40/40` `DEV` verified) and per-run `(xy, n_stab, bulk_ts, len(t_st))` assertions (`geometry_verified: True`).
+   - Added full per-motif/per-quad/bootstrap sidecar export (`results/dev_dryrun_audit2_results_sidecar.json`, `2.9M`, `sidecar_sha256` embedded in main JSON) plus `emp_q999`, `boot_mean`, `mean_w4_hat`, and `n_windows`.
+   - Aligned `VAL_DEV_PREREG.md` and `run_val_dev_audit2.py`: binding `overall_go = H1 and H2 and H3 and H4` Decision Map, burst-aware Order-3 `H1` (`total_bonf_hits <= 1`, clean `<= 1.25/1.40`, burst `<= 2.00` & pooled `emp_q999 <= 12.8`), and window-count-invariant Order-4 inflation bound (`(avg_mean_g2 - 1.0) / mean_W <= 0.040`, `max |mean w4_hat| <= 1.5e-5`; `DEV` `0.024848` & `5.38e-6`).
+3. **E2E `val_dev` Branch Test, Internal Review & Wording (`T12-S13`):**
+   - Built `scripts/test_val_dev_branch_e2e.py` verifying all 5 negative/loader guards plus full `--split val_dev --confirm-audit1-go` execution redirected to `DEV` cache (`results/v05_val_dev_branch_e2e_test.json`, `passed: true`, `max_diff = 0.0`).
+   - Fresh Pass-3 `qec_integrity_reviewer` (`a22572f0`) caught & fixed `allow_val_dev=True` propagation in `load_willow_val_dev_run()` (keeping `load_willow_dev_run()` strictly `allow_val_dev=False`), added atomic writes in `fetch_willow_val_dev_runs()`, isolated E2E checkpoints, and tested synthetic `willow_val_dev` loading.
+   - Re-verified `shasum -a 256 -c splits/LOCK_SHA256.txt` (`11/11 OK`), `test_val_dev_branch_e2e.py` (`PASSED`), and `run_val_dev_audit2.py --split dev` (`650.1s`, `max_diff = 0.000e+00`, `overall_go = True`) after final edits, and applied all `T12-S13` wording clarifications in `HANDOFF_12_WEFT_QEC_AUDIT_1_PASS3.md` & `VAL_DEV_PREREG.md`.
