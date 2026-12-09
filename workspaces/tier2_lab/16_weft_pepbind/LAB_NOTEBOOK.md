@@ -367,5 +367,20 @@
 - Saved verbatim 3-paragraph overview in [`PLAIN_ENGLISH_OVERVIEW.md`](PLAIN_ENGLISH_OVERVIEW.md).
 
 
+---
+
+## Entry 013 — Promoted to Standalone Repository [`ojr-projects/MonoPep`](https://github.com/ojr-projects/MonoPep)
+
+**Date:** 2026-12-09  
+**Goal:** Promote cleared Track `16_weft_pepbind` (`WEFT-PepBind`, `AUDIT 3` `PASS` at `832d33e`) into the standalone repository `../MonoPep` (`ojr-projects/MonoPep`).
+
+### 1. Promotion Summary
+- Promoted all `v0.1`–`v0.6.3` `scripts/`, `splits/`, `results/` (including `*_stdout.log`), `docs/audit/` handoffs, verbatim Track 16 entries from [`docs/audit/AUDIT_LOG.md`](../../../docs/audit/AUDIT_LOG.md) (`docs/audit/AUDIT_LOG_UPSTREAM_TRACK16.md`), `MANUSCRIPT_PROTOCOL.md`, `BRIEF.md`/`PRE_EXEC_EVAL.md`, `PLAIN_ENGLISH_OVERVIEW.md`, and gitignored local `data/raw/` & `data/processed/`.
+- Verified **`35/35` SHA256 checks matched** (`8/8` locked confirmatory files + `20/20` processed TSVs + `7/7` raw inputs) via `MonoPep/scripts/verify_promotion_integrity.py --check-data`.
+- Initialized standalone `MonoPep` commit & push on `main`: **`401dcf80d119ef791041626685c41c5d36c1a344`**.
+- This `workspaces/tier2_lab/16_weft_pepbind/` directory remains preserved byte-identically as an immutable upstream confirmatory audit archive (`VAULT_FINAL` spent). Mode C (`M1`–`M7`) now proceeds inside `../MonoPep`.
+
+
+
 
 
