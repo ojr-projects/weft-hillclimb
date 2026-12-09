@@ -4554,3 +4554,74 @@ The five result artifacts in handoff §2 hash to the printed values. `v06_oos_dd
 - **Scope drift:** none.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 16 (`16_weft_pepbind`) — `AUDIT 3` final confirmation (`v0.6.3`, `VAULT_FINAL`) — 2026-12-09 — Verdict: **PASS.** The one-shot unseal ran on the locked code and pre-registration, the raw output was committed before scoring, and the committed scorecard is byte-identical to the auditor's own re-score: provenance, H1, H2-Primary and H3 all pass. Track 16 is cleared for Mode C drafting and for O.J.R.'s promotion decision, within the scope and wording in `T16-S19`.
+
+- **Audited commit:** `6be1f38` (raw unseal output at `3254cf6`; run stamped `git_sha = c01b588`, `scripts_dirty = False`).
+- **Mode:** read-only. No pipeline file edited; the runner was not executed.
+
+### Provenance and `T16-S10`
+
+| Check | Found | Status |
+|---|---|---|
+| Locked files unchanged | Core `2536e793…f866`, runner `e84c3e48…d905`, scorer `413bee0a…1c53`, prereg `273a82cd…e224`, split manifest `29a8af8a…4161`: all equal the digests in the pre-unseal GO entry. `git diff c01b588..HEAD` over `scripts/` and `splits/` is empty. | PASS |
+| Run metadata | The vault JSON embeds the same runner, core, prereg and manifest digests; mode `unseal_vault_final`; 22 of 22 scorer provenance checks true, including the three exact cohort sizes (`11384/1564`, `2015/537`, `93/72`). | PASS |
+| Raw output committed before scoring | `3254cf6` (15:14:18) adds only the raw JSON and stdout log. The scorecard first appears in `6be1f38` (15:15:36). Both raw files are byte-identical at `HEAD`. | PASS |
+| Output digests | JSON `e59e5cec…0d79`, log `da02b40d…69f2`, scorecard `ee9ccf06…911f`: match the handoff; the scorecard's embedded vault digest matches. | PASS |
+| Scorecard is script-derived | Auditor re-score (`rescore3.py`, importing the locked scorer's functions, writing nothing) serializes to exactly the committed scorecard bytes. `OVERALL_AUDIT3_PASS = True`. | PASS |
+| Log agrees with JSON | Every H1, H2 and H3 figure in the stdout log matches the JSON. | PASS |
+| Single shot | GO pushed 14:51:29; raw commit 15:14:18; run time 772.75 s. The 22.8-minute window cannot hold two complete runs (25.8 min). The runner refuses when the output exists and refuses `--force`. No other vault output exists in history. | PASS (by timing and code; a discarded partial run cannot be excluded from the repository alone) |
+
+### Results as scored (`DEV + VAL_DEV → VAULT_FINAL`)
+
+| Hypothesis | Gated quantity | Result | Rule |
+|---|---|---|---|
+| H1 item 1 | `Ce_DPF3` 3-site, SIM − OLS+Pair | `+0.0534 [+0.0378, +0.0700]` | interval > 0 |
+| | `Ce_DPF3` 6-site, SIM − OLS+Pair | `+0.0798 [+0.0620, +0.0959]` | interval > 0 |
+| | `Hs_DPP4` 6-site, SIM − OLS+Pair | `+0.0183 [+0.0065, +0.0285]` | estimate > 0 (interval also clears) |
+| | `Hs_DPP4` 6-site, SIM − OLS-1D | `+0.1045 [+0.0911, +0.1181]` | interval > 0 |
+| H1 item 2 | `Ce_DPF3` residual pairwise gain | `+0.0004`, `+0.0005` | both < 0.015 |
+| H2 item 1 | Primary pairwise `dR2` | `+0.0061 [+0.0047, +0.0079]` | interval > 0 |
+| H2 item 2 | Largest of 11 controls | `+0.0003` (upper bound `+0.0012`) | primary larger |
+| H2 item 3 | Controls with interval > 0 | `0/11` | guard passes |
+| H3 item 1 | Active-4 mean SIM − OLS-1D | `+0.1460`; 4/4 positive; 3/4 interval > 0 | > 0.02, ≥ 3, ≥ 2 |
+| H3 item 2 | Tyr-free data check | 4/4 | all pass |
+
+### `T16-S18` [WORDING] — closed
+
+| # | Item | Found in handoff §3 | Status |
+|---|---|---|---|
+| 1 | Gate rule relaxed after the result was seen | Stated plainly, with the old-rule failure and the numbers. | PASS |
+| 2 | Effect size varies by split; vault value reported as it came | `+0.0017`, `+0.0221`, power range and the vault `+0.0061` given side by side. | PASS |
+| 3 | What H2 shows; additive and pairwise parts both reported | `+0.0157` additive beside `+0.0061` pairwise. | PASS |
+| 4 | Exact zeros described as null-model selections | Nine of eleven, labelled row by row (count verified). | PASS |
+| 5 | Small mismatches | Panel 13 annotation, the older digest in the parity artifact and the refusal-check statement all corrected. The locked prereg was not edited. | PASS |
+
+### Steers
+
+**`[T16-S19]` [WORDING]** — binds the Mode C manuscript and any promotion summary.
+
+1. **H2 is a detection, not a magnitude.** The confirmed pairwise part is `+0.0061` of the contrast variance (absolute `0.0016` of `0.260`). That is about a quarter of the `DEV → VAL_DEV` figure (`+0.0221`) and less than half the leftover additive part (`+0.0157`). State the vault number as the estimate; do not quote `+0.022` or the power-draw median as the effect size.
+2. **The 6-mer sensitivity result is not a headline.** It reads `+0.0578 [+0.0399, +0.0749]`, nine times the pre-registered primary, and its gain comes from the sparse-cell term (`+0.022`) that contributes nothing in the primary (`−0.0006`). On `DEV → VAL_DEV` the two runs agreed (`+0.0224` vs `+0.0221`). It is non-gating, unexplained and unstable across splits; report it as exploratory with that caveat, and do not use it to enlarge H2.
+3. **No pair-level claim.** The exploratory scan names `P1:P1'` on the vault and named `P2:P1` on `VAL_DEV`. The localization claims retired at `AUDIT 2` stay retired.
+4. **H1 "pairwise dissipation" is a `Ce_DPF3` statement.** `Hs_DPP4` keeps a residual pairwise gain with an interval above zero (`+0.0095 [+0.0058, +0.0133]`), and the `Hs_DPP4` 3-site covariate fit does not beat OLS+Pair (`+0.0060 [−0.0039, +0.0160]`).
+5. **H3 is three of four by interval.** `FGFR1` is `+0.0746 [−0.0029, +0.1573]`. `c-Abl` and `AncSZ` show no gain. The `4G10` antibody interval lies wholly below zero (`−0.0074 [−0.0138, −0.0006]`): the monotone model is slightly worse there, which is the expected direction for a null but is not "no difference".
+6. **Replication scope.** As pre-registered: unseen peptide clusters from one experiment, not new enzyme preparations.
+7. **Governance record.** The estimator changed once between the first pre-unseal submission and the unseal (`T16-S16`), on `DEV`/`VAL_DEV` evidence only; the `v0.6` SIM changes were motivated by `VAL_DEV`. Methods §X.1 and `edfig1_governance` must show both.
+
+### Clearance
+
+**Cleared for Mode C (M1 onward) and for promotion, scoped to:** H1 (monotone-floor gap on both enzymes; dissipation on `Ce_DPF3`), H2-Primary (differential pairwise structure in the `Hs_DPP4` vs `Ce_DPF3` contrast, peptides of 10 or more residues, detection-level), and H3 (monotone-link gain on the four pre-registered kinases). Not cleared: pair or driver-cell localization, any claim built on the 6-mer sensitivity run, generalization to new enzyme preparations. `VAULT_FINAL` is now spent; no further confirmatory use. Promotion itself and the Track 16 row in root `AUDIT_STATE.md` are O.J.R.'s.
+
+### Scope
+
+- **Read in full:** `HANDOFF_16_WEFT_PEPBIND_AUDIT_3.md`; `v06_vault_final_confirmatory_stdout.log`.
+- **Read by script:** `v06_vault_final_confirmatory.json` (metadata, sizes, all H1 gated fits, all H2 rows, all H3 kinases and `4G10`); `v06_audit3_scorecard.json` (byte comparison).
+- **Not read:** `STATUS.md`, `LAB_NOTEBOOK.md`; H1 non-gating fits and SH2 rows in the JSON beyond the log lines; the handoff's `R²` columns and Tyr-free means were not individually cross-checked against the JSON.
+- **Run:** `/private/tmp/claude-501/s/814156005256/scratchpad/t16a3/rescore3.py` (reads the committed vault output and scorecard; writes nothing). Not run: the runner; the scorer's `main` (it would rewrite the scorecard).
+- **Literature:** none relied on.
+- **Scope drift:** none.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
