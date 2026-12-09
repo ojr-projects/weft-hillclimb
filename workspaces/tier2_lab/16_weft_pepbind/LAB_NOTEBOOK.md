@@ -342,4 +342,30 @@
 - **Disclosures (`T16-S18` #1–#5):** All recorded verbatim in [`HANDOFF_16_WEFT_PEPBIND_AUDIT_3.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3.md).
 
 
+---
+
+## Entry 012 — `AUDIT 3` Final Confirmation `PASS` (`832d33e`) & `T16-S19` Mode C Scope
+
+**Date:** 2026-12-09  
+**Goal:** Record Claude Fable's final `AUDIT 3` confirmation verdict ([`docs/audit/AUDIT_LOG.md`](../../../docs/audit/AUDIT_LOG.md), commit `832d33e`) and save the general-audience overview in [`PLAIN_ENGLISH_OVERVIEW.md`](PLAIN_ENGLISH_OVERVIEW.md).
+
+### 1. Audit Outcome (`832d33e`)
+- **Verdict:** **`PASS`** — provenance, `T16-S10` raw-commit ordering (`3254cf6` -> `6be1f38`), `H1`, `H2-Primary`, and `H3` all pass, and Claude Fable's independent re-score reproduced [`v06_audit3_scorecard.json`](results/v06_audit3_scorecard.json) (`ee9ccf06...`) byte-identically (`OVERALL_AUDIT3_PASS = True`).
+- **Disclosures Closed:** All 5 `T16-S18` [WORDING] items closed (`PASS`). Zero `[BLOCKING]` steers logged.
+- **Clearance:** Cleared for **Mode C (`M1` onward)** and O.J.R.'s standalone promotion decision. **`VAULT_FINAL` is now spent** (no further confirmatory use).
+
+### 2. Binding Mode C / Promotion Wording Steers (`[T16-S19]` [WORDING])
+1. **H2 is a detection, not a magnitude:** Quote the vault `+0.0061` (`expvar = +0.0016` of `0.260`, vs leftover additive `+0.0157`) as the estimate—do not quote `+0.022` or power-draw medians as the effect size.
+2. **6-mer sensitivity (`+0.0578 [+0.0399, +0.0749]`) is exploratory only:** Unstable across splits (`+0.0224` on `VAL_DEV`), driven by the sparse-cell term (`+0.022` vs `-0.0006` in primary); never use it as a headline or to enlarge H2.
+3. **No pair-level localization claim:** `P1:P1'` (vault) vs `P2:P1` (`VAL_DEV`); localization claims remain retired since `AUDIT 2`.
+4. **H1 "pairwise dissipation" is `Ce_DPF3`-specific:** `Hs_DPP4` retains a residual pairwise gain (`+0.0095 [+0.0058, +0.0133]`), and `Hs_DPP4` 3-site covariate SIM does not clear OLS+Pair (`+0.0060 [-0.0039, +0.0160]`).
+5. **H3 is 3 of 4 active kinases by CI:** `FGFR1` is `+0.0746 [-0.0029, +0.1573]`; `c-Abl` and `AncSZ` show no gain; `4G10` null lies wholly below zero (`-0.0074 [-0.0138, -0.0006]`).
+6. **Replication scope:** Generalization is across unseen peptide clusters from one experiment, not new enzyme preparations.
+7. **Governance record:** Methods §X.1 and `edfig1_governance` must show both the `v0.6` SIM updates (`VAL_DEV`-motivated) and the `T16-S16` `v0.6.3` estimator change (`DEV`/`VAL_DEV`-only).
+
+### 3. General-Audience Overview Saved
+- Saved verbatim 3-paragraph overview in [`PLAIN_ENGLISH_OVERVIEW.md`](PLAIN_ENGLISH_OVERVIEW.md).
+
+
+
 
