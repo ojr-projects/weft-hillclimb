@@ -4272,3 +4272,96 @@ Residue → `S33`.
 **`AUDIT 3` PASSED.** The pre-registered confirmation holds on `VAULT_FINAL`. Track 05 may proceed past `AUDIT 3`; `T05-S33`–`T05-S35` bind the wording of the state files and of any manuscript.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 16 (`16_weft_pepbind`) — `AUDIT 2` (`VAL_DEV` confirmatory replication) — 2026-12-09 — Verdict: **PASS. GO to draft the `VAULT_FINAL` pre-registration for `AUDIT 3`**, under `T16-S14`. H1, H2-Primary and H3 pass as pre-registered; H2-Secondary failed and is not carried forward. `VAULT_FINAL` stays sealed until that pre-registration has been audited.
+
+- **Audited:** `2dcdb92` (pre-unseal addendum), `30389da` (raw one-shot output), `551fd96` (scorer, scorecard, handoff), against `HANDOFF_16_WEFT_PEPBIND_AUDIT_2.md`. Prior steers: `T16-S1`–`T16-S13`. Waivers: none for Track 16.
+
+### Provenance
+
+| Check | Result |
+|---|---|
+| On-disk SHA256 of all 9 files in handoff §2 | All match |
+| `core_sha256`, `script_sha256`, `dev_ref_sha256` in the output JSON | Match the Pass 2 lock (`5e840764…`, `a7aff5fc…`, `dc5f8373…`); runner and core unchanged since `2bd7d90` |
+| `input_sha256` (5 files) | Match `split_hashes.json` and are identical to the `DEV` run's |
+| `scripts_dirty`, `git_sha`, config | `false`, `2dcdb92`; config differs from `DEV` only in `split` |
+| Pre-registration before unseal | Addendum committed 15:19:27; the 640 s run ends by 15:30; raw output committed 15:30:44; scorecard written 15:31, committed 15:32 |
+| One shot | Only one `VAL_DEV` output exists in any commit or on disk; the log writes to the default path. The repository cannot prove that no earlier run was deleted, but the timeline leaves no room for one at these digests |
+| `VAULT_FINAL` | No vault path in history or on disk |
+
+### Pre-unseal addendum (`2dcdb92`)
+
+§5 copies the `T16-S10` readings for H1, H2-Primary and the `4G10` clause verbatim. It narrows H3 item 3 to the four kinases H3 is about, which `T16-S10` allowed, and it was committed before the run. It loosens nothing else.
+
+### Verdicts
+
+`score_v05_audit2_valdev.py` reads the raw JSON and fails closed on a digest mismatch. Loaded without letting it write, it reproduces the committed scorecard exactly. I recomputed each criterion separately from the raw JSON, including the binomial `p` (794/4096 = 0.1938).
+
+| Hypothesis | Gates | `VAL_DEV` | `DEV` | Result |
+|---|---|---|---|---|
+| H1 item 1, `SIM_1D − OLS+Pair` lower bound > 0 | yes | `+0.0519`, `+0.1025`, `+0.0325` | — | PASS (positive in all 8 configurations) |
+| H1 item 2, `Ce_DPF3` `dR2_unif` < 0.015 | yes | max `+0.00102` | — | PASS |
+| H2-Primary item 1, `dR2_unif` lower bound > 0 | yes | `+0.01678 [+0.00930, +0.02558]` | `+0.02504 [+0.01235, +0.04277]` | PASS |
+| H2-Primary item 2, above every control | yes | max control `+0.00014` | `+0.00161` | PASS |
+| H2-Primary `T16-S10` guard | yes | 0/11 controls with interval > 0 | 2/11 | PASS |
+| H2-Secondary localization | not declared | hit `P2:P1` only | `P1:P1'`, `P1:P2'` | FAIL |
+| H2-Secondary sign test | descriptive | 8/12, `p` = 0.194 | — | FAIL |
+| H3 item 1 (`c-Src`, `Fyn`, `Hck`, `FGFR1`) | yes | mean `+0.0445`, 3/4 positive, 2/4 lower bound > 0 | mean `+0.0965`, 4/4, 4/4 | PASS |
+| H3 item 3, Tyr-free, four kinases | yes | 4/4 (7/7 reported) | — | PASS |
+
+**The replication is real.**
+- **H2-Primary** is about two thirds of its `DEV` size. That fits the `VAL_DEV`-size subsampling median of `+0.0142`. Every control interval is below `+0.0011`, against a primary lower bound of `+0.0093`. My `DEV` check E6 put link-before-noise nulls within ±0.0006.
+- **H1** holds with margin.
+- **H3 passes, but only at the class level.** See `T16-S15`.
+
+### `T16-S10`–`T16-S13` compliance
+
+| Steer | Status |
+|---|---|
+| `T16-S10` [BLOCKING] | **Met.** Readings locked before the unseal; verdicts by committed script; default `--out` and `--dev-ref`; raw output committed first; digests checked. The scorer compares the digests recorded in the JSON, not the files on disk; I hashed the files on disk myself. |
+| `T16-S11` [WORDING] | **Partly met.** The handoff, `STATUS.md` and Entry 008 use the shown/not-shown wording and drop "rewiring". §3 of the pre-registration is still titled "Differential Rewiring". It is locked now and stays as it is; the title does not carry forward (`T16-S14`). The committed link-before-noise `DEV` family is still outstanding and now gates the vault (`T16-S14`). |
+| `T16-S12` [WORDING] | **Met.** Only `P1:P1'` or `P1:P2'` counted; the sign test was treated as descriptive; the `DEV` 3/11 replicate hits are disclosed. |
+| `T16-S13` [WORDING] | **Met except `AUDIT_STATE.md`.** The configuration mismatch, the 0.70 upper bound and the gate `git_sha` are disclosed. The root `AUDIT_STATE.md` still has no Track 16 row; that is for O.J.R. |
+
+### Steers
+
+**[T16-S14] [BLOCKING] — Contents of the `VAULT_FINAL` pre-registration. `AUDIT 3` checks it before any unseal.**
+1. **Carry forward H1, H2-Primary and H3 only.** H2-Secondary is not carried forward. `P2:P1` was not named in advance, and it is also the smallest-`p` pair in the `DPP4_r2_vs_r3` replicate control (`p_u` = 0.060). It may appear only as labelled exploratory output.
+2. **State for every item whether it gates, and the rule for the overall verdict.** The `VAL_DEV` pre-registration never said whether H2-Secondary gated.
+3. **Set the H3 thresholds and power from effect sizes at `VAL_DEV` scale, not `DEV` scale.** The four kinases were chosen as the active ones on `DEV`, and their mean gain halved on `VAL_DEV`. Give `C` and `N` for `VAULT_FINAL` and a power figure for every gate at those sizes. If the kinase set changes, say why; choosing it on `VAL_DEV` is allowed only if declared.
+4. **Commit the `DEV`-only link-before-noise null family before the lock** (the `T16-S11` item that replaces my uncommitted E6). The pre-registration must cite its result, at the locked configuration (`30/20/500`).
+5. **Scorer.** Commit the `VAULT_FINAL` scorer before the unseal. It must hash the core, runner and pre-registration on disk, and assert `git_sha`, 11 controls and the hypothesis list.
+6. **Wording.** No "rewiring" in any title or hypothesis name.
+7. **One shot and crash handling as in `T16-S10`.**
+
+**[T16-S15] [WORDING] — Claim discipline from `VAL_DEV`.**
+- **H3.**
+  - Gain replicates per kinase only for `c-Src` (`+0.058 [+0.017, +0.100]`) and `FGFR1` (`+0.086 [+0.016, +0.144]`).
+  - `Fyn` is `−0.002` (`DEV +0.076`), and `Hck`'s interval spans zero.
+  - Write "the class-level mean gain replicated at about half its `DEV` size", not "H3 replicated across the active kinases".
+  - The Tyr-free result is a data check: peptides without a tyrosine enrich less in a pTyr assay. It is not evidence for the monotone link, so do not cite "7/7" as support.
+- **H2.**
+  - Report `VAL_DEV` beside `DEV` (`+0.0168` against `+0.0250`).
+  - Drop the "120x margin" against the controls. Controls whose fits select the maximum penalty sit at exactly zero (`DPP4_r1_vs_r3`, `DPF3_r2_vs_r3`, intervals within ±3e-7), so the ratio is not meaningful. Compare the primary's lower bound (`+0.0093`) with the largest control upper bound (`+0.0011`).
+  - Report the localization as a pre-registered secondary that failed, not one that was "retired".
+  - The 8/12 is 4/6 cells at `P1:P1'` and 4/6 at `P1:P2'`.
+- **H1.**
+  - The `Hs_DPP4` residual pairwise gain replicates. `dR2_unif` intervals lie above zero in both `+cov` configurations (`+0.0033 [+0.0010, +0.0057]`, `+0.0038 [+0.0009, +0.0070]`).
+  - The `T16-S7` limit on `DPP4` therefore stands: the monotone link explains most of the pairwise structure, not all of it.
+
+### Go / No-Go
+
+**GO to draft and submit the `VAULT_FINAL` pre-registration under `T16-S14`, for a pre-unseal check at `AUDIT 3`.** It is not a GO to unseal `VAULT_FINAL`.
+
+### Scope
+
+- **Read in full:** `HANDOFF_16_WEFT_PEPBIND_AUDIT_2.md`; `score_v05_audit2_valdev.py`; `v05_confirmatory_VAL_DEV_stdout.log`; the `2dcdb92` diff; pre-registration §§3–5 and its headings; the `551fd96` diff of `LAB_NOTEBOOK.md` (Entry 008); `T16-S10`–`S12` in this log.
+- **Read in part:** `v05_confirmatory_VAL_DEV.json` (metadata, sizes, every gated and reported statistic, the sign-test cells, by script); `v05_confirmatory_DEV.json` (same fields, for comparison); the `STATUS.md` lines naming H2; `AUDIT_STATE.md` (search for Track 16).
+- **Not read in this pass:** pre-registration §§1–2 beyond the hashes; `pepbind_core.py` and `run_v05_confirmatory.py` (unchanged by digest, read at Pass 2); the gate and null-family scripts; the rest of `STATUS.md` and `LAB_NOTEBOOK.md`.
+- **Run:** SHA256 of the nine handoff files; a git-history search for `VAL_DEV` and vault paths; `/private/tmp/claude-501/s/814156005256/scratchpad/t16a2/rescore.py`. It imports the scorer without letting it write, compares the result with the committed scorecard, and recomputes the criteria and the `DEV` comparison independently. No `VAL_DEV` or `VAULT_FINAL` analysis was rerun.
+- **Literature:** none relied on.
+- **Scope drift:** none.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
