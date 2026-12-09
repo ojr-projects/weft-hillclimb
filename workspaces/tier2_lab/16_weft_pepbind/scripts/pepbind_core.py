@@ -1150,9 +1150,12 @@ def _fit_sim_path(
     sp_reg: float,
     Zva: Optional[np.ndarray] = None,
     yva: Optional[np.ndarray] = None,
-) -> Tuple[np.ndarray, float, np.ndarray, float, np.ndarray, np.ndarray, np.ndarray, np.ndarray, int, float]:
+    n_clusters: Optional[int] = None,
+    return_curve: bool = False,
+):
     """Run penalized Gauss-Newton SIM path with optional early-stopping tracking on (Zva, yva)."""
     N, P = Z.shape
+    n_eff_cl = min(float(N), 2.5 * float(max(n_clusters, 1))) if n_clusters is not None else float(N)
     y_mean = float(y.mean())
     y_c = y - y_mean
     y_sd = max(float(np.std(y_c)), 1e-8)
@@ -1194,7 +1197,7 @@ def _fit_sim_path(
         dc = np.minimum(deriv, np.quantile(deriv, 0.99) + 1e-8)
         d2 = max(float(np.mean(dc * dc)), 1e-8)
         kurt = max(1.0, float(np.mean((dc * dc) ** 2)) / (d2 * d2))
-        n_act = float(N) / kurt
+        n_act = n_eff_cl / kurt
         mult = max(1.0, 6.0 * (float(P) / max(n_act, 1.0))) if P > 0 else 1.0
         lam_eff = float(lam_fixed) if lam_fixed is not None else float(lam_base) * d2 * mult
         bn = b / sd_p if P > 0 else b
@@ -1216,10 +1219,14 @@ def _fit_sim_path(
         beta = beta / sd_p
 
     best_it = 0
-    best_val = eval_val(beta, knots, c0, coef) if (Zva is not None and yva is not None) else np.inf
+    has_val = Zva is not None and yva is not None
+    best_val = eval_val(beta, knots, c0, coef) if has_val else np.inf
+    curve = [best_val] if has_val else []
 
     for it in range(1, max_iter + 1):
         if P == 0:
+            if has_val:
+                curve.extend([curve[-1]] * (max_iter - it + 1))
             break
         r = y - yhat
         d_cap = np.minimum(deriv, np.quantile(deriv, 0.99) + 1e-8)
@@ -1227,6 +1234,8 @@ def _fit_sim_path(
         JtJ = J.T @ J
         diag_scale = float(np.trace(JtJ)) / max(P, 1)
         if diag_scale < 1e-14:
+            if has_val:
+                curve.extend([curve[-1]] * (max_iter - it + 1))
             break
         g_pen = J.T @ r - lam_eff * beta
         improved = False
@@ -1241,21 +1250,26 @@ def _fit_sim_path(
                 if res_try[8] < obj * (1.0 - 1e-6):
                     phi, mu_p, sd_p, knots, c0, coef, yhat, deriv, obj, _, d2_new, k_new = res_try
                     beta = b_try / sd_p
-                    n_act_n = float(N) / k_new
+                    n_act_n = n_eff_cl / k_new
                     lam_eff = max(lam_eff, float(lam_base) * d2_new * max(1.0, 6.0 * (float(P) / max(n_act_n, 1.0))))
                     improved = True
                     break
             if improved:
                 break
         if not improved:
+            if has_val:
+                curve.extend([curve[-1]] * (max_iter - it + 1))
             break
-        if Zva is not None and yva is not None:
+        if has_val:
             vm = eval_val(beta, knots, c0, coef)
+            curve.append(vm)
             if vm < best_val:
                 best_val = vm
                 best_it = it
 
     mu_p = float((Z @ beta).mean()) if P > 0 else 0.0
+    if return_curve:
+        return beta, mu_p, knots, c0, coef, phi, yhat, deriv, best_it, best_val, curve
     return beta, mu_p, knots, c0, coef, phi, yhat, deriv, best_it, best_val
 
 
@@ -1281,6 +1295,67 @@ def _fit_linear_monotone_ridge(Z: np.ndarray, y: np.ndarray, lam_b: float) -> Tu
     return beta, mu_p, y_mean, c1, phi, yhat
 
 
+def _fit_2stage_oof_iso(
+    Z: np.ndarray,
+    y: np.ndarray,
+    cluster_ids: Optional[np.ndarray],
+    lam_lin: float,
+) -> Dict:
+    """Two-stage OOF-Ridge linear index + monotone isotonic link (bounded tail extrapolation)."""
+    from sklearn.isotonic import IsotonicRegression
+
+    N, P = Z.shape
+    y = np.asarray(y, dtype=np.float64)
+    y_mean = float(y.mean())
+    if P == 0:
+        return {
+            "beta": np.zeros(0, dtype=np.float64),
+            "mu_p": 0.0,
+            "phi": np.zeros(N, dtype=np.float64),
+            "yhat": np.full(N, y_mean, dtype=np.float64),
+            "iso_x": np.array([0.0], dtype=np.float64),
+            "iso_y": np.array([y_mean], dtype=np.float64),
+            "iso_slopes": np.zeros(0, dtype=np.float64),
+        }
+
+    cid, C = _cluster_indices(cluster_ids, N)
+    n_folds = min(5, max(2, C)) if C >= 2 else 2
+    folds = _make_cluster_folds(cid, max(C, 2), n_folds, seed=779) if C >= 2 else (np.arange(N) % 2)
+    b_full = np.linalg.solve(Z.T @ Z + lam_lin * np.eye(P), Z.T @ (y - y_mean))
+    mu_p = float((Z @ b_full).mean())
+    phi_full = (Z @ b_full) - mu_p
+
+    phi_oof = np.zeros(N, dtype=np.float64)
+    for j in range(int(folds.max()) + 1):
+        jt, jv = folds != j, folds == j
+        if not np.any(jt) or not np.any(jv):
+            continue
+        mj = Z[jt].mean(axis=0, keepdims=True)
+        Zt, Zv = Z[jt] - mj, Z[jv] - mj
+        yt_m = float(y[jt].mean())
+        bj = np.linalg.solve(Zt.T @ Zt + lam_lin * np.eye(P), Zt.T @ (y[jt] - yt_m))
+        phi_oof[jv] = (Zv @ bj) - float((Zt @ bj).mean())
+
+    iso = IsotonicRegression(out_of_bounds="clip").fit(phi_oof, y)
+    iso_x = np.asarray(iso.X_thresholds_, dtype=np.float64)
+    iso_y = np.asarray(iso.y_thresholds_, dtype=np.float64)
+    iso_slopes = (
+        np.diff(iso_y) / np.maximum(np.diff(iso_x), 1e-8)
+        if len(iso_x) >= 2
+        else np.zeros(0, dtype=np.float64)
+    )
+    yhat = np.interp(phi_full, iso_x, iso_y)
+    return {
+        "beta": b_full,
+        "mu_p": mu_p,
+        "phi": phi_full,
+        "yhat": yhat,
+        "iso_x": iso_x,
+        "iso_y": iso_y,
+        "iso_slopes": iso_slopes,
+    }
+
+
 def fit_monotone_sim(
     Z: np.ndarray,
     y: np.ndarray,
@@ -1289,9 +1364,14 @@ def fit_monotone_sim(
     ridge_init: float = 8.0,
     cluster_ids: Optional[np.ndarray] = None,
 ) -> Dict:
-    """Fit nested-linear + internal cluster-holdout regularized monotone SIM y = g(Z @ beta) + eps."""
+    """Fit curve-aligned 3-fold cluster-CV regularized monotone SIM (Linear, 2-Stage OOF Isotonic, and Joint GN)."""
     N, P = Z.shape
     y = np.asarray(y, dtype=np.float64)
+    model_kind = "linear"
+    is_iso = False
+    iso_x = np.zeros(0, dtype=np.float64)
+    iso_y = np.zeros(0, dtype=np.float64)
+    iso_slopes = np.zeros(0, dtype=np.float64)
 
     if P == 0:
         y_mean = float(y.mean())
@@ -1306,51 +1386,93 @@ def fit_monotone_sim(
         coef = np.zeros(0, dtype=np.float64)
     else:
         cid_loc, C_loc = _cluster_indices(cluster_ids, N)
-        if C_loc >= 5:
-            in_fold = _make_cluster_folds(cid_loc, C_loc, 5, seed=777)
-            iva = in_fold == 0
+        n_cv = 3 if C_loc >= 15 else (2 if C_loc >= 6 else 1)
+        if n_cv >= 2:
+            in_fold = _make_cluster_folds(cid_loc, C_loc, n_cv, seed=777)
+            fold_masks = [in_fold == k for k in range(n_cv)]
         else:
-            iva = (np.arange(N) % 5) == 0
-        itr = ~iva
-        mu_i = Z[itr].mean(axis=0, keepdims=True)
-        Zi_tr = Z[itr] - mu_i
-        Zi_va = Z[iva] - mu_i
-        yi_tr, yi_va = y[itr], y[iva]
+            fold_masks = [(np.arange(N) % 5) == 0]
+
+        splits = []
+        for iva in fold_masks:
+            itr = ~iva
+            mu_i = Z[itr].mean(axis=0, keepdims=True)
+            splits.append((Z[itr] - mu_i, Z[iva] - mu_i, y[itr], y[iva], cid_loc[itr]))
 
         best_mse = np.inf
         best_spec: Tuple = ("spline", 8.0, 1e-2, 0)
         lin_base = max(float(ridge_init), 1e-2)
 
-        for lam_lin in (lin_base, 5.0 * lin_base):
-            b_l, mp_l, c0_l, c1_l, _, _ = _fit_linear_monotone_ridge(Zi_tr, yi_tr, lam_lin)
-            pred_va = c0_l + c1_l * ((Zi_va @ b_l) - mp_l)
-            mse_l = float(np.mean((yi_va - pred_va) ** 2))
+        for lam_lin in (lin_base, 5.0 * lin_base, 20.0 * lin_base):
+            mses = []
+            for Ztr, Zva, ytr, yva, _ in splits:
+                b_l, mp_l, c0_l, c1_l, _, _ = _fit_linear_monotone_ridge(Ztr, ytr, lam_lin)
+                pred_va = c0_l + c1_l * ((Zva @ b_l) - mp_l)
+                mses.append(float(np.mean((yva - pred_va) ** 2)))
+            mse_l = float(np.mean(mses))
             if mse_l < best_mse:
                 best_mse = mse_l
                 best_spec = ("linear", lam_lin, 0.0, 0)
 
-        for lam_b, sp_r in ((0.0, 0.0), (0.5, 1e-4), (8.0, 1e-2), (40.0, 5e-2)):
-            _, _, _, _, _, _, _, _, bit, bval = _fit_sim_path(
-                Zi_tr, yi_tr, n_knots, max_iter, lam_b, sp_r, Zva=Zi_va, yva=yi_va
-            )
+        for lam_lin in (15.0, 40.0, 120.0):
+            mses = []
+            for Ztr, Zva, ytr, yva, ctr in splits:
+                m2 = _fit_2stage_oof_iso(Ztr, ytr, ctr, lam_lin)
+                pred_va = np.interp((Zva @ m2["beta"]) - m2["mu_p"], m2["iso_x"], m2["iso_y"])
+                mses.append(float(np.mean((yva - pred_va) ** 2)))
+            mse_i = float(np.mean(mses))
+            if mse_i < best_mse:
+                best_mse = mse_i
+                best_spec = ("iso2", lam_lin, 0.0, 0)
+
+        gn_grid = [(0.5, 1e-4), (8.0, 1e-2), (40.0, 5e-2), (120.0, 0.15)]
+        if C_loc >= 3 * P:
+            gn_grid = [(0.0, 0.0)] + gn_grid
+        for lam_b, sp_r in gn_grid:
+            curves = []
+            for Ztr, Zva, ytr, yva, ctr in splits:
+                _, c_tr = _cluster_indices(ctr, len(ytr))
+                _, _, _, _, _, _, _, _, _, _, crv = _fit_sim_path(
+                    Ztr, ytr, n_knots, max_iter, lam_b, sp_r, Zva=Zva, yva=yva, n_clusters=c_tr, return_curve=True
+                )
+                curves.append(crv)
+            mean_curve = np.mean(np.array(curves, dtype=np.float64), axis=0)
+            bit = int(np.argmin(mean_curve))
+            bval = float(mean_curve[bit])
             if bval < best_mse:
                 best_mse = bval
                 best_spec = ("spline", lam_b, sp_r, bit)
 
+        model_kind = str(best_spec[0])
         if best_spec[0] == "linear":
             is_lin = True
             beta, mu_p, c0, c1, phi, yhat = _fit_linear_monotone_ridge(Z, y, best_spec[1])
             knots = make_quantile_knots(phi, n_knots=min(10, n_knots))
             coef = np.zeros(0, dtype=np.float64)
+        elif best_spec[0] == "iso2":
+            is_lin = False
+            is_iso = True
+            c1 = 0.0
+            c0 = 0.0
+            coef = np.zeros(0, dtype=np.float64)
+            m2_full = _fit_2stage_oof_iso(Z, y, cid_loc, best_spec[1])
+            beta, mu_p, phi, yhat = m2_full["beta"], m2_full["mu_p"], m2_full["phi"], m2_full["yhat"]
+            iso_x, iso_y, iso_slopes = m2_full["iso_x"], m2_full["iso_y"], m2_full["iso_slopes"]
+            knots = make_quantile_knots(phi, n_knots=min(10, n_knots))
         else:
             is_lin = False
             c1 = 0.0
             beta, mu_p, knots, c0, coef, phi, yhat, _, _, _ = _fit_sim_path(
-                Z, y, n_knots, best_spec[3], best_spec[1], best_spec[2]
+                Z, y, n_knots, best_spec[3], best_spec[1], best_spec[2], n_clusters=C_loc
             )
 
     r2 = (y - yhat) ** 2
-    phi_v = np.clip(phi, knots[0], knots[-1]) if not is_lin else phi
+    if is_iso and len(iso_x) >= 2:
+        phi_v = np.clip(phi, iso_x[0], iso_x[-1])
+    elif not is_lin:
+        phi_v = np.clip(phi, knots[0], knots[-1])
+    else:
+        phi_v = phi
     var_knots = make_quantile_knots(phi_v, n_knots=10)
     H_var = np.column_stack([np.ones(N), eval_hinge_basis(phi_v, var_knots)])
     med_r2 = float(np.median(r2)) + 1e-10
@@ -1371,6 +1493,11 @@ def fit_monotone_sim(
         "c0": c0,
         "coef": coef,
         "is_linear": is_lin,
+        "is_iso": is_iso,
+        "model_kind": model_kind,
+        "iso_x": iso_x,
+        "iso_y": iso_y,
+        "iso_slopes": iso_slopes,
         "c1": float(c1),
         "var_knots": var_knots,
         "var_coef": var_coef,
@@ -1380,12 +1507,23 @@ def fit_monotone_sim(
 
 
 def predict_monotone_sim(model: Dict, Z: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Predict (phi, yhat, deriv, sigma_hat) on Z (supporting nested linear link or clamped spline)."""
+    """Predict (phi, yhat, deriv, sigma_hat) on Z (supporting linear, 2-stage isotonic, or clamped spline)."""
     phi = (Z @ model["beta"] - model["mu_p"]) if Z.shape[1] > 0 else np.zeros(Z.shape[0], dtype=np.float64)
     if model.get("is_linear", False):
         c1 = float(model.get("c1", 0.0))
         yhat = model["c0"] + c1 * phi
         deriv = np.full(len(phi), c1, dtype=np.float64)
+        phi_c = np.clip(phi, model["var_knots"][0], model["var_knots"][-1])
+    elif model.get("is_iso", False):
+        ix = model["iso_x"]
+        iy = model["iso_y"]
+        sl = model["iso_slopes"]
+        yhat = np.interp(phi, ix, iy)
+        if len(sl) > 0:
+            idx = np.clip(np.searchsorted(ix, phi, side="right") - 1, 0, len(sl) - 1)
+            deriv = np.where((phi >= ix[0]) & (phi <= ix[-1]), sl[idx], 0.0)
+        else:
+            deriv = np.zeros(len(phi), dtype=np.float64)
         phi_c = np.clip(phi, model["var_knots"][0], model["var_knots"][-1])
     else:
         phi_c = np.clip(phi, model["knots"][0], model["knots"][-1])
@@ -3186,3 +3324,118 @@ def extract_continuous_epistasis_drivers(
     return out
 
 
+
+
+def eval_out_of_split_sim(
+    X_tr: np.ndarray,
+    y_tr: np.ndarray,
+    cl_tr: np.ndarray,
+    X_te: np.ndarray,
+    y_te: np.ndarray,
+    cl_te: np.ndarray,
+    Z_extra_tr: Optional[np.ndarray] = None,
+    Z_extra_te: Optional[np.ndarray] = None,
+    sim_n_knots: int = 20,
+    sim_max_iter: int = 15,
+    n_boot_ci: int = 500,
+    seed: int = 0,
+    ols1d_grid: Tuple[float, ...] = (0.5, 2.0, 5.0, 15.0, 40.0, 120.0, 400.0),
+    ols_pair_l2_grid: Optional[Tuple[float, ...]] = None,
+) -> Dict:
+    """Train strictly on (X_tr, y_tr, cl_tr) and evaluate once out-of-split on (X_te, y_te, cl_te)."""
+    y_tr = np.asarray(y_tr, dtype=np.float64)
+    y_te = np.asarray(y_te, dtype=np.float64)
+    N_tr, L = X_tr.shape
+    N_te = X_te.shape[0]
+    cid_tr, C_tr = _cluster_indices(cl_tr, N_tr)
+    cid_te, C_te = _cluster_indices(cl_te, N_te)
+    inner_fold = _make_cluster_folds(cid_tr, C_tr, min(5, max(2, C_tr)), seed + 901)
+
+    z_tr_l, z_te_l = [], []
+    for l in range(L):
+        cnt = np.bincount(X_tr[:, l], minlength=20)
+        ref = int(np.argmax(cnt))
+        for a in range(20):
+            if a == ref or cnt[a] < 15:
+                continue
+            ct = (X_tr[:, l] == a).astype(np.float64)
+            mu_t = float(ct.mean())
+            z_tr_l.append((ct - mu_t)[:, None])
+            z_te_l.append(((X_te[:, l] == a).astype(np.float64) - mu_t)[:, None])
+    Z1_tr = np.hstack(z_tr_l) if z_tr_l else np.zeros((N_tr, 0), dtype=np.float64)
+    Z1_te = np.hstack(z_te_l) if z_te_l else np.zeros((N_te, 0), dtype=np.float64)
+    if Z_extra_tr is not None and Z_extra_tr.shape[1] > 0:
+        Z_ex_tr = np.asarray(Z_extra_tr, dtype=np.float64)
+        Z_ex_te = np.asarray(Z_extra_te, dtype=np.float64)
+        mu_e = Z_ex_tr.mean(axis=0, keepdims=True)
+        sd_e = np.where(Z_ex_tr.std(axis=0, keepdims=True) > 1e-8, Z_ex_tr.std(axis=0, keepdims=True), 1.0)
+        Z1_tr = np.hstack([Z1_tr, (Z_ex_tr - mu_e) / sd_e])
+        Z1_te = np.hstack([Z1_te, (Z_ex_te - mu_e) / sd_e])
+
+    # 1. Tune OLS_1D inside tr
+    P1 = Z1_tr.shape[1]
+    y_tr_mean = float(y_tr.mean())
+    best_a1 = float(ols1d_grid[0])
+    if P1 > 0:
+        n_kf = int(inner_fold.max()) + 1
+        folds_pre = []
+        for kf in range(n_kf):
+            itr, iva = inner_fold != kf, inner_fold == kf
+            mf = Z1_tr[itr].mean(axis=0, keepdims=True)
+            ym = float(y_tr[itr].mean())
+            Zt_k = Z1_tr[itr] - mf
+            folds_pre.append((Zt_k.T @ Zt_k, Zt_k.T @ (y_tr[itr] - ym), Z1_tr[iva] - mf, y_tr[iva] - ym))
+        eye1 = np.eye(P1, dtype=np.float64)
+        best_mse1 = np.inf
+        for a1 in ols1d_grid:
+            se = 0.0
+            for G, rhs, Zva_k, yva_k in folds_pre:
+                w = scipy.linalg.solve(G + float(a1) * eye1, rhs, assume_a="pos")
+                d = yva_k - Zva_k @ w
+                se += float(np.dot(d, d))
+            mse = se / max(N_tr, 1)
+            if mse < best_mse1:
+                best_mse1 = mse
+                best_a1 = float(a1)
+        mu1 = Z1_tr.mean(axis=0, keepdims=True)
+        w_full = scipy.linalg.solve((Z1_tr - mu1).T @ (Z1_tr - mu1) + best_a1 * eye1, (Z1_tr - mu1).T @ (y_tr - y_tr_mean), assume_a="pos")
+        p_o1_tr = y_tr_mean + (Z1_tr - mu1) @ w_full
+        p_o1_te = y_tr_mean + (Z1_te - mu1) @ w_full
+    else:
+        p_o1_tr = np.full(N_tr, y_tr_mean, dtype=np.float64)
+        p_o1_te = np.full(N_te, y_tr_mean, dtype=np.float64)
+
+    # 2. Tune OLS_1D + OLS_Pair inside tr
+    S_tr, S_te = _build_pairwise_cell_train_val(X_tr, X_te, min_count=10)
+    op_grid = ols_pair_l2_grid if ols_pair_l2_grid is not None else (0.5, 2.0, 10.0, 50.0, 250.0, 1000.0, 5000.0, 25000.0, 1e9)
+    p_op_te, best_op_l2, _ = _fit_ridge_sparse_inner_cv(S_tr, y_tr - p_o1_tr, S_te, inner_fold, op_grid)
+    pred_ols_pair = p_o1_te + p_op_te
+
+    # 3. v0.6 Monotone-SIM strictly on tr -> te
+    sim_m = fit_monotone_sim(Z1_tr, y_tr, n_knots=sim_n_knots, max_iter=sim_max_iter, ridge_init=8.0, cluster_ids=cid_tr)
+    _, pred_sim_1d, _, _ = predict_monotone_sim(sim_m, Z1_te)
+
+    var_y = float(np.var(y_te)) + 1e-12
+    def _r2(p: np.ndarray) -> float:
+        return float(1.0 - np.mean((y_te - p) ** 2) / var_y)
+
+    e_o1 = (y_te - p_o1_te) ** 2
+    e_op = (y_te - pred_ols_pair) ** 2
+    e_s1 = (y_te - pred_sim_1d) ** 2
+    icc_sim = _cluster_icc(y_te - pred_sim_1d, cid_te, C_te)
+
+    return {
+        "N_tr": int(N_tr),
+        "C_tr": int(C_tr),
+        "N_te": int(N_te),
+        "C_te": int(C_te),
+        "emp_icc_sim1d": round(icc_sim, 5),
+        "best_ols1d_alpha": best_a1,
+        "best_olspair_l2": float(best_op_l2),
+        "sim_model_kind": str(sim_m.get("model_kind", "spline")),
+        "r2_ols_1d": _r2(p_o1_te),
+        "r2_ols_pair": _r2(pred_ols_pair),
+        "r2_sim_1d": _r2(pred_sim_1d),
+        "boot_diff_sim_vs_olspair": cluster_paired_boot_ci((e_op - e_s1) / var_y, cid_te, n_boot=n_boot_ci, seed=seed + 26),
+        "boot_diff_sim_vs_ols1d": cluster_paired_boot_ci((e_o1 - e_s1) / var_y, cid_te, n_boot=n_boot_ci, seed=seed + 27),
+    }
