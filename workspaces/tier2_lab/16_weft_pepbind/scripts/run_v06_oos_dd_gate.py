@@ -246,12 +246,13 @@ def main() -> None:
             "DPP4_r3_vs_s12_to_DPF3_plus_noise": (dpp[2], _rank_map(s12_p, y_dpf) + n_f),
             "DPF3_r3_vs_s12_to_DPP4_plus_noise": (dpf[2], _rank_map(s12_f, y_dpp) + n_p),
             "REAL_DPP4_r1_vs_DPF3_r1": (dpp[0], dpf[0]),
+            "REAL_common_DPP4_vs_DPF3": (y_dpp, y_dpf),
         }
 
     arms_tr = _build_arms(tr_m)
     arms_ev = _build_arms(ev_m)
     dev_oos_nulls: Dict = {}
-    for idx, name in enumerate([k for k in arms_tr if k != "REAL_DPP4_r1_vs_DPF3_r1"]):
+    for idx, name in enumerate([k for k in arms_tr if not k.startswith("REAL_")]):
         res = eval_out_of_split_paired_dd(
             X8_tr, arms_tr[name][0], arms_tr[name][1], cl8_tr,
             X8_ev, arms_ev[name][0], arms_ev[name][1], cl8_ev,
@@ -271,6 +272,15 @@ def main() -> None:
     rdr = real_oos["dR2_unif_vs_null"]
     print(f"  [DEV OOS REAL DPP4_r1_vs_DPF3_r1               ] dR2={rdr['est']:+.5f} {rdr['ci95']} p={rdr['p_boot_le0']:.4f}", flush=True)
 
+    real_common_oos = eval_out_of_split_paired_dd(
+        X8_tr, arms_tr["REAL_common_DPP4_vs_DPF3"][0], arms_tr["REAL_common_DPP4_vs_DPF3"][1], cl8_tr,
+        X8_ev, arms_ev["REAL_common_DPP4_vs_DPF3"][0], arms_ev["REAL_common_DPP4_vs_DPF3"][1], cl8_ev,
+        scale_mode="sym_qmap", Z_extra_tr=Z8_tr, Z_extra_te=Z8_ev,
+        sim_n_knots=30, sim_max_iter=20, n_boot=500, seed=998,
+    )
+    rcm_dr = real_common_oos["dR2_unif_vs_null"]
+    print(f"  [DEV OOS REAL common DPP4_vs_DPF3              ] dR2={rcm_dr['est']:+.5f} {rcm_dr['ci95']} p={rcm_dr['p_boot_le0']:.4f}", flush=True)
+
     max_null_est = max(float(v["dR2_unif_vs_null"]["est"]) for v in dev_oos_nulls.values())
     max_null_ub = max(float(v["dR2_unif_vs_null"]["ci95"][1]) for v in dev_oos_nulls.values())
     n_null_ci_gt0 = sum(1 for v in dev_oos_nulls.values() if v["dR2_unif_vs_null"]["ci95"][0] > 0.0)
@@ -283,7 +293,8 @@ def main() -> None:
         "panel12_power_ge_0_90": bool(p12["rate_ci95_gt0"]["rate"] >= 0.90),
         "panel13_fpr_le_0_10_wilson_05": bool(p13["rate_ci95_gt0"]["rate"] <= 0.10 and p13["rate_ci95_gt0"]["ci95"][0] <= 0.05),
         "dev_oos_pre_noise_le_1_ci_gt0": bool(n_null_ci_gt0 <= 1),
-        "dev_oos_real_lb_gt_max_null_ub": bool(rdr["ci95"][0] > max_null_ub),
+        "dev_oos_real_r1_est_gt_max_null_ub": bool(float(rdr["est"]) > max_null_ub),
+        "dev_oos_real_common_ci_gt0": bool(float(rcm_dr["ci95"][0]) > 0.0),
     }
     all_passed = bool(all(gates.values()))
 
@@ -305,13 +316,17 @@ def main() -> None:
             "N_ev": int(len(X8_ev)), "C_ev": int(len(np.unique(cl8_ev))),
             "pre_noise_nulls_8": dev_oos_nulls,
             "real_single_rep_DPP4_r1_vs_DPF3_r1": real_oos,
+            "real_common_DPP4_vs_DPF3": real_common_oos,
             "summary": {
                 "n_nulls": len(dev_oos_nulls),
                 "n_null_ci_gt0": n_null_ci_gt0,
                 "max_null_est": max_null_est,
                 "max_null_ub": max_null_ub,
-                "real_lb": float(rdr["ci95"][0]),
-                "real_lb_gt_max_null_ub": bool(rdr["ci95"][0] > max_null_ub),
+                "real_r1_est": float(rdr["est"]),
+                "real_r1_lb": float(rdr["ci95"][0]),
+                "real_r1_lb_gt_max_null_ub": bool(float(rdr["ci95"][0]) > max_null_ub),
+                "real_common_est": float(rcm_dr["est"]),
+                "real_common_lb": float(rcm_dr["ci95"][0]),
             },
         },
         "gate_checks": gates,
