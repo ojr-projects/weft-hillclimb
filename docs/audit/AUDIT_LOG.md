@@ -4365,3 +4365,109 @@ Residue → `S33`.
 - **Scope drift:** none.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 16 (`16_weft_pepbind`) — `AUDIT 3` pre-unseal check (`v0.6.2`) — 2026-12-09 — Verdict: **NO-GO on running `run_v06_vault_final.py --mode unseal_vault_final --confirm-audit3-preunseal-go` (narrow: the H2-Primary estimator only).** The locked estimator scores an additive difference as pairwise structure on a real control, and the step the pre-registration says prevents this never acts. H1, H3, provenance, the scorer and the seal are clear. One fix to the H2 nuisance step and a re-lock (`T16-S16`) would clear it. `VAULT_FINAL` stays sealed.
+
+- **Audited:** `c6d5464`, `200f300`, `bb03991` (locked scripts), `ab81018` (package), against `HANDOFF_16_WEFT_PEPBIND_AUDIT_3_PREUNSEAL.md` and `VAULT_FINAL_PREREGISTRATION.md`. Prior steers: `T16-S14`, `T16-S15`. Waivers: none for Track 16.
+- **Numbering.** The handoff's `T16-S14` #1–#7 are not the seven items as logged (its #3 adds a "≥ 0.70" power floor I did not set; its #7 is "scripts clean", mine was the one-shot rule). I checked against the items as logged.
+
+### What is clear
+
+| Check | Result |
+|---|---|
+| Ten SHA256 digests in handoff §2 | All match on disk |
+| Parity, gate and power JSONs | `scripts_dirty: false`, `git_sha bb03991`, core `2536e793…`; the parity run used the locked runner `3d1bf5b4…` |
+| `VAULT_FINAL` sealed | No vault output on disk or in history. Every other `v0.6` script loads `DEV` or `VAL_DEV` only. The runner's default mode is `DEV → VAL_DEV` |
+| Runner guards (read, not executed) | Unseal mode exits 2 without the confirm flag, with `--force`, without the pre-registration, or if the output exists. Train/eval cluster overlap raises |
+| Train-only fitting in `eval_out_of_split_paired_dd` | Encoding, covariate scaling, `sym_qmap`, SIM, nuisance and pairwise fits all use training rows; evaluation rows are scored once |
+| Scorer | Hashes core, runner, pre-registration and split manifest on disk; checks git ancestry, 11 controls and the hypothesis list. Its H1, H2 and H3 rules match pre-registration §3 line for line |
+| H1, H3 gates | Stated, gated or not, with an overall rule. No objection (wording in `T16-S17`) |
+
+### `T16-S14` / `T16-S15` as logged
+
+| Item | Status |
+|---|---|
+| S14.1 carry H1, H2-Primary, H3 only | Met |
+| S14.2 gating stated per item, overall rule | Met |
+| S14.3 H3 thresholds and power at `VAL_DEV` scale; sizes | Partly. Sizes given (8-mer approximate). Power is an upper bound (`T16-S17`); item 3 of H2 has no power figure |
+| S14.4 committed `DEV` link-before-noise family at `30/20/500` | Met for what it tests. It does not test an additive difference between arms (`T16-S16`) |
+| S14.5 scorer | Met |
+| S14.6 no "rewiring" | Met |
+| S14.7 one shot | Met in code and in §5 |
+| S15 | Met in the pre-registration, except the `DPF3_r1_vs_r3` explanation (`T16-S16`) |
+
+### The finding (auditor checks E8–E10, `DEV → VAL_DEV`, locked function, `30/20/500`)
+
+The H2 function fits a nuisance baseline `U` by ridge with one penalty chosen by inner CV, then asks whether pairwise features predict what is left. Pre-registration §1.3 says this step removes residual 1D structure.
+
+1. **The step is inert.** `best_l2_u = 1e9` in the primary, the 6-mer run, all 11 controls and all 9 `DEV` out-of-split runs in `v06_oos_dd_gate.json`. At that penalty the baseline is a constant. `U` has 565 columns under one penalty; the 354 slope-interaction columns cost more variance than the 177 additive columns gain, so CV rejects the whole block.
+2. **An additive difference then scores as pairwise.** On the `DPF3_r1_vs_r3` control:
+
+| Read-out | `dR2` |
+|---|---|
+| Locked `dR2_unif` (the gated statistic) | `+0.0073 [+0.0014, +0.0140]` |
+| Additive-only ridge on the same residual | `+0.0254 [+0.0155, +0.0377]` |
+| Locked function with `U` = additive block only, small penalty | `0.0000 [0, 0]` |
+
+   The control's "pairwise" score is additive leakage through the cell indicators, which span main effects. The pre-registration attributes it to lower dispersion in tube 3; `sym_qmap` removes dispersion, and the evidence says additive.
+3. **The primary is not affected on `DEV → VAL_DEV`.**
+
+| Read-out on the primary | `dR2_unif` |
+|---|---|
+| Locked | `+0.0311 [+0.0193, +0.0447]` |
+| Additive-only ridge | `0.0000` |
+| `U` = link hinges only, forced | `+0.0315 [+0.0223, +0.0419]` |
+| `U` = additive block only, forced | `+0.0219 [+0.0152, +0.0290]` |
+| Full `U`, forced (penalty ≤ 200) | `+0.0016` — not informative: the same setting returns exactly 0 on a planted pure pairwise signal, 4 of 4 |
+
+4. **Supporting checks.**
+   - *Different additive profiles, no pairwise term* (each arm set to its own fitted SIM plus permuted residuals; no committed panel has this): 9 draws, locked `dR2_unif` between `−0.0020` and `+0.0023`. Two of nine intervals exclude zero on the positive side, so the bootstrap interval is not the null spread.
+   - *Planted structured pairwise signal, 4 % of variance:* locked `+0.0142`, `+0.0071`, `+0.0116`; additive block forced `+0.0118`, `+0.0060`, `+0.0087`. Forcing the additive block costs about a fifth of the estimate.
+   - *Single-replicate real contrasts:* `+0.0177`, `+0.0184`, `+0.0090`, all with intervals above zero.
+   - *Scale:* the residual variance is 0.29 for the primary and 0.05 for a replicate control, so `dR2` is not like for like. In absolute terms the primary explains 0.0090 and `DPF3_r1_vs_r3` explains 0.0004.
+
+**Why this blocks.** A positive `dR2_unif` from the locked runner does not by itself show pairwise structure; on one real control it is entirely additive. The vault output carries no read-out that tells the two apart, and anything computed on `VAULT_FINAL` afterwards would be post hoc. The same leak inflates the controls that item 3 counts: `DEV → VAL_DEV` passes item 3 at 2 of 2 allowed controls and 0.0073 against a limit of 0.0078, so the locked run could also fail H2 for a reason unrelated to H2. My earlier passes did not test this path; the `v0.5` `VAL_DEV` record is not reopened.
+
+### Steers
+
+**[T16-S16] [BLOCKING] — Make the H2 statistic unable to score an additive difference, show it, and re-lock.**
+1. Change only the nuisance step of `eval_out_of_split_paired_dd`, so that the additive block (1D encoding plus covariates) is removed whether or not the slope-interaction block helps. The design is the builder's (separate penalties, a two-stage fit, or exact train-only projection).
+2. The runner must write, for the primary and each control: the penalty chosen per block, an additive-only `dR2`, and `dR2_unif` minus additive-only, each with its interval.
+3. Evidence before the lock, all on `DEV` / `VAL_DEV`:
+   - `DPF3_r1_vs_r3` at `DEV → VAL_DEV` no longer has a `dR2_unif` interval above zero;
+   - a synthetic out-of-split null panel in which the two arms have different additive profiles and an additive offset between them, with no pairwise term;
+   - the planted-power panel still passes.
+4. Re-run the gate, parity and power artifacts; re-stamp the scorer; correct §1.3 and the `DPF3_r1_vs_r3` note to say what the artifacts show.
+5. H1, H3, the control list, the primary window and the gate thresholds stay as locked. A change to any of them needs a full pass, not a re-check.
+6. Resubmit for a short pre-unseal re-check. I expect the primary near `+0.02` and the controls near zero on `DEV → VAL_DEV`.
+
+**[T16-S17] [WORDING] — Corrections to the package.**
+- **Handoff §3A, "`v0.5` `VAL_DEV` standalone" column.** Five rows do not match the committed `v05_confirmatory_VAL_DEV.json`: `Fyn` is printed `+0.0320`, committed `−0.0017 [−0.0661, +0.0661]`; `Hck` `+0.0024` against `+0.0364`; `AncSZ`, `EPHB1` and the `c-Abl` interval also differ. No committed artifact holds the printed values. Replace them with the committed ones or name their source.
+- **6-mer sensitivity.** Out of split it is `+0.0020 [+0.0013, +0.0025]` against `+0.0311` for the primary, and the handoff does not report it. The window is not the cause: the first six positions on the ≥ 10-residue peptides give `+0.0436`. The signal is lost when shorter peptides are added. Report this and scope H2 to peptides of 10 or more residues.
+- **Power.** The joint 0.80 leaves out H2 item 3, uses 3 of 11 controls for item 2, and is computed on data the method was tuned on. Call it an upper bound. H1 item 2 fails in 4 of 20 draws.
+- **H3.** The `v0.6` changes were motivated by `VAL_DEV`, so `DEV → VAL_DEV` parity is not a replication of `v0.6`. The `VAL_DEV` record remains the `AUDIT 2` result; `VAULT_FINAL` is the only clean test.
+- **H1 on `DPP4`.** The gate is now a positive point estimate against `OLS+Pair`. If the ungated interval does not clear zero, say so. The standalone residual pairwise gain is `+0.0082 [+0.0046, +0.0123]`.
+- **Standalone nulls.** `v06_dev_pre_noise_nulls.json` records 2 of 8 nulls with an interval above zero and one scan hit; the handoff quotes the maximum only.
+- **Scale.** Report absolute explained variance beside `dR2` for the primary and the controls.
+- **Replication scope.** The three splits are peptides from one experiment with three tubes per enzyme. `VAULT_FINAL` tests new peptides, not new tubes.
+- **Scorer.** Assert the evaluation sizes in §2; the docstring says `v0.6.1`.
+- **`AUDIT_STATE.md`** still has no Track 16 row (O.J.R.).
+
+### Go / No-Go
+
+**NO-GO now.** It becomes a GO at a re-check once `T16-S16` is met. Nothing else in the package blocks.
+
+### Scope
+
+- **Read in full:** the handoff; `VAULT_FINAL_PREREGISTRATION.md`; `run_v06_vault_final.py`; `score_v06_audit3_vault_final.py`; `run_v06_oos_dd_gate.py` L55–196; `_fit_ridge_dense_inner_cv` in the core; the two loaders' split filters in `run_v05_confirmatory.py`.
+- **Read in part, by script:** the four `v06_*.json` artifacts and `v01_pepbind_gate.json` (metadata only); grep of the three other `v0.6` scripts for split names.
+- **Not read:** the `v0.6` diff of `pepbind_core.py` (305 lines) beyond the one function; `run_v06_vault_power.py` and `run_v06_dev_pre_noise_nulls.py` beyond their loaders; the rest of `run_v06_oos_dd_gate.py`; the gate script; `STATUS.md`; `LAB_NOTEBOOK.md`. The `v0.6` SIM changes behind H1 and H3 are therefore checked by their outputs only.
+- **Run (`DEV` and `VAL_DEV` only):** `e8.py`, `e9.py`, `e10.py` in `/private/tmp/claude-501/s/814156005256/scratchpad/t16a3/`. Each imports the locked function and re-executes its source with read-outs added or the `U` blocks changed, as named above. E8 reproduces the committed primary exactly. Nothing was written to the repository.
+- **Not run:** the runner's refusal paths (I did not invoke unseal mode in any form); the scorer; the gate, parity and power scripts.
+- **Not done:** no test of whether the primary is a first-order index error (the slope-interaction block erases planted signal, so it cannot answer); no reason found for the 6-mer loss.
+- **Literature:** none relied on.
+- **Scope drift:** none.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
