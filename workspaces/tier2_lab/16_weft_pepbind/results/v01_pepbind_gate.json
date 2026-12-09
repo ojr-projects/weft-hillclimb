@@ -1,9 +1,9 @@
 {
   "metadata": {
     "script": "pepbind_v01_gate.py",
-    "git_sha": "fe8b21b",
+    "git_sha": "2589cab",
     "scripts_dirty": false,
-    "core_sha256": "5e840764d70cff8b788853e195c7e4f0dc9d20646afe8fb88e593e29baa8f693",
+    "core_sha256": "2536e793ac10d1f1c75ee7baf752746e52bebcd876ea1eb84785f5a99de5f866",
     "script_sha256": "8bd1f192dd11acb974a6e685b8357d78244d5716d23c0626a136aa70660f8535",
     "python_version": "3.10.18",
     "numpy_version": "2.2.6",
@@ -23,7 +23,7 @@
     "fast": false,
     "alpha": 0.05
   },
-  "elapsed_sec": 2588.27,
+  "elapsed_sec": 3405.51,
   "all_gates_passed": true,
   "gate_checks": {
     "invariance_gain_1_2x": {
@@ -66,7 +66,7 @@
         "raw_el_vs_ba_dd": 1.0,
         "raw_el_vs_ba_p2p9_hit": 1.0,
         "ba_sim_harm": 0.01,
-        "ba_sim_skat": 0.01,
+        "ba_sim_skat": 0.02,
         "ba_sim_unif": 0.01
       }
     },
@@ -180,7 +180,7 @@
     "n_reps": 25,
     "mean_N_peptides": 4392.8,
     "mean_cv_dLL_mix2_vs_add_first3": 1498.3,
-    "elapsed_sec": 40.31,
+    "elapsed_sec": 42.17,
     "rates": {
       "oracle_K1_add": 1.0,
       "oracle_unclustered": 1.0,
@@ -239,7 +239,7 @@
   "panel2_varpi_dd_null": {
     "panel": "Panel 2: Two-Arm M_mix2_varPi (Delta-pi 0.10->0.50) dd Null",
     "n_reps": 25,
-    "elapsed_sec": 50.75,
+    "elapsed_sec": 52.19,
     "rates": {
       "oracle_sep_arm_diff": 1.0,
       "oracle_unclustered": 1.0,
@@ -298,12 +298,12 @@
   "panel3_berkson_collider": {
     "panel": "Panel 3: BA Berkson Pre-Selection Collider Null",
     "n_reps": 100,
-    "elapsed_sec": 235.58,
+    "elapsed_sec": 432.95,
     "rates": {
       "raw_el_vs_ba_dd": 1.0,
       "raw_el_vs_ba_p2p9_hit": 1.0,
       "ba_sim_harm": 0.01,
-      "ba_sim_skat": 0.01,
+      "ba_sim_skat": 0.02,
       "ba_sim_unif": 0.01
     },
     "rates_ci95": {
@@ -335,12 +335,12 @@
         ]
       },
       "ba_sim_skat": {
-        "k": 1,
+        "k": 2,
         "n": 100,
-        "rate": 0.01,
+        "rate": 0.02,
         "ci95": [
-          0.0003,
-          0.0545
+          0.0024,
+          0.0704
         ]
       },
       "ba_sim_unif": {
@@ -357,7 +357,7 @@
   "panel4_ms_flyability_null": {
     "panel": "Panel 4: MS Cys/Q_net^2/GRAVY^2 Flyability Dropout Null",
     "n_reps": 25,
-    "elapsed_sec": 25.48,
+    "elapsed_sec": 24.6,
     "rates": {
       "oracle_unadjusted_dd": 0.92,
       "ms_ctrl_harm": 0.0,
@@ -406,7 +406,7 @@
   "panel5_continuous_sim_null": {
     "panel": "Panel 5: Continuous Steep Sigmoid + 30% Floor + Paralogs Null",
     "n_reps": 100,
-    "elapsed_sec": 305.8,
+    "elapsed_sec": 690.36,
     "rates": {
       "oracle_linear_ols": 0.98,
       "oracle_sim_unclustered": 1.0,
@@ -465,7 +465,7 @@
   "panel6_power_gate4": {
     "panel": "Panel 6: Smooth Biophysical + Lock-and-Key Power & Gate-4",
     "n_reps": 50,
-    "elapsed_sec": 162.43,
+    "elapsed_sec": 350.41,
     "single_arm_mix2_smooth_rates": {
       "harm_target": 1.0,
       "harm_offtarget": 0.08,
@@ -636,17 +636,17 @@
     },
     "continuous_sim_rates": {
       "harm_smooth": 1.0,
-      "harm_lock": 0.02,
-      "harm_offtarget": 0.0,
-      "skat_smooth": 0.36,
+      "harm_lock": 0.04,
+      "harm_offtarget": 0.02,
+      "skat_smooth": 0.32,
       "skat_lock": 0.94,
-      "skat_offtarget": 0.04,
+      "skat_offtarget": 0.1,
       "unif_smooth": 1.0,
       "unif_lock": 0.9,
-      "unif_offtarget": 0.02,
+      "unif_offtarget": 0.06,
       "cell361_smooth": 0.94,
       "cell361_lock": 0.0,
-      "cell361_offtarget": 0.04
+      "cell361_offtarget": 0.08
     },
     "continuous_sim_ci95": {
       "harm_smooth": {
@@ -659,6 +659,15 @@
         ]
       },
       "harm_lock": {
+        "k": 2,
+        "n": 50,
+        "rate": 0.04,
+        "ci95": [
+          0.0049,
+          0.1371
+        ]
+      },
+      "harm_offtarget": {
         "k": 1,
         "n": 50,
         "rate": 0.02,
@@ -667,22 +676,13 @@
           0.1065
         ]
       },
-      "harm_offtarget": {
-        "k": 0,
-        "n": 50,
-        "rate": 0.0,
-        "ci95": [
-          0.0,
-          0.0711
-        ]
-      },
       "skat_smooth": {
-        "k": 18,
+        "k": 16,
         "n": 50,
-        "rate": 0.36,
+        "rate": 0.32,
         "ci95": [
-          0.2292,
-          0.5081
+          0.1952,
+          0.467
         ]
       },
       "skat_lock": {
@@ -695,12 +695,12 @@
         ]
       },
       "skat_offtarget": {
-        "k": 2,
+        "k": 5,
         "n": 50,
-        "rate": 0.04,
+        "rate": 0.1,
         "ci95": [
-          0.0049,
-          0.1371
+          0.0333,
+          0.2181
         ]
       },
       "unif_smooth": {
@@ -722,12 +722,12 @@
         ]
       },
       "unif_offtarget": {
-        "k": 1,
+        "k": 3,
         "n": 50,
-        "rate": 0.02,
+        "rate": 0.06,
         "ci95": [
-          0.0005,
-          0.1065
+          0.0125,
+          0.1655
         ]
       },
       "cell361_smooth": {
@@ -749,12 +749,12 @@
         ]
       },
       "cell361_offtarget": {
-        "k": 2,
+        "k": 4,
         "n": 50,
-        "rate": 0.04,
+        "rate": 0.08,
         "ci95": [
-          0.0049,
-          0.1371
+          0.0222,
+          0.1923
         ]
       }
     }
@@ -762,7 +762,7 @@
   "panel7_dd_power": {
     "panel": "Panel 7: Causal dd Power under M_mix2_varPi + Paralogs",
     "n_reps": 25,
-    "elapsed_sec": 21.05,
+    "elapsed_sec": 22.1,
     "rates": {
       "harm_smooth": 1.0,
       "harm_lock": 0.0,
@@ -892,7 +892,7 @@
     "panel": "Panel 8: dd Additive Different-Links Null",
     "n_reps": 100,
     "n_oracle_reps": 100,
-    "elapsed_sec": 303.39,
+    "elapsed_sec": 308.22,
     "rates": {
       "oracle": 1.0,
       "harm": 0.0,
@@ -952,7 +952,7 @@
     "panel": "Panel 9: dd Shared Epistasis Different-Links Null",
     "n_reps": 100,
     "n_oracle_reps": 30,
-    "elapsed_sec": 427.58,
+    "elapsed_sec": 440.14,
     "rates": {
       "oracle": 1.0,
       "harm": 0.02,
@@ -1012,7 +1012,7 @@
     "panel": "Panel 10: dd Low-Noise Replicate + 60% Gain Null",
     "n_reps": 100,
     "n_oracle_reps": 30,
-    "elapsed_sec": 409.58,
+    "elapsed_sec": 423.59,
     "rates": {
       "oracle": 1.0,
       "harm": 0.01,
@@ -1072,7 +1072,7 @@
     "panel": "Panel 11: dd Heavy-Tail Student-t(df=2.5) Null",
     "n_reps": 100,
     "n_oracle_reps": 100,
-    "elapsed_sec": 429.86,
+    "elapsed_sec": 440.05,
     "rates": {
       "oracle": 1.0,
       "harm": 0.01,
@@ -1131,7 +1131,7 @@
   "panel12_dd_planted_power": {
     "panel": "Panel 12: dd Planted Differential Power (Different Links)",
     "n_reps": 50,
-    "elapsed_sec": 172.61,
+    "elapsed_sec": 174.75,
     "rates": {
       "unif_smooth": 1.0,
       "unif_lock": 1.0,

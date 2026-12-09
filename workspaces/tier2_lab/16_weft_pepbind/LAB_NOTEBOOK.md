@@ -268,3 +268,31 @@
 - **`H2-Secondary` (Pre-Registered Pairs & Driver Sign Test — Non-Gating): `FAIL`** — `8mer_ge10` unified scan hit `P2:P1` (`p_u=0.01198`) rather than pre-registered `P1:P1'` (`0.27545`) or `P1:P2'` (`1.00`), so `loc=FAIL` (`T16-S12`); plain binomial driver sign test scored `8/12` (`66.7%`, `p=0.1938` -> `sign=FAIL`). Pair- and cell-level `dd` claims are retired.
 - **`H3` (`pTyr-Var` Monotone-Link 1D Gain): `PASS`** — `{c-Src, Fyn, Hck, FGFR1}` mean `SIM_1D - OLS_1D = +0.0445 > +0.03`, `3/4` positive, `2/4` `CI95[0] > 0` (`c-Src +0.0579 [+0.0170, +0.1000]`, `FGFR1 +0.0856 [+0.0162, +0.1444]`); `4/4` active and `7/7` total kinases attenuated on `0Y` vs. `1Y`; non-gating `4G10` null (`-0.0028 [-0.0258, +0.0187]`).
 - **Handoff:** [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_2.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_2.md). `VAULT_FINAL` remains strictly sealed.
+
+
+---
+
+## Entry 009 — `v0.6` -> `v0.6.2` Path 2 Methods Upgrade & `AUDIT 3` Pre-Unseal Package (`VAULT_FINAL` Sealed)
+
+**Date:** 2026-12-09  
+**Goal:** Execute Path 2 following `AUDIT 2` (`T16-S14` #1–#7 & `T16-S15`): fix the `fit_monotone_sim` small-$N$/high-kurtosis tail-Jacobian defect (`c-Abl`/`EPHB1`/`Hck` under-powering on `VAL_DEV`), unify `H1`, `H2_Primary`, and `H3` onto a pooled `DEV + VAL_DEV -> VAULT_FINAL` out-of-split architecture after standalone `VAULT_FINAL`-scale `H2` CV showed `0.55` power, and lock `VAULT_FINAL_PREREGISTRATION.md` + `score_v06_audit3_vault_final.py` with empirical power `>= 0.80` on every gating criterion while keeping `VAULT_FINAL` 100% unread.
+
+### 1. Root Causes Diagnosed & Fixed Without Mutating Frozen `pepbind_core.py`
+1. **Tail-Jacobian Overfitting + `iso2` Fallback (`v0.6`, `pepbind_core.py`, locked `c6d5464`, `SHA256 = 2536e793...`):**
+   - Replaced raw `$N$` with `$n_{\text{eff,cl}} = \min(N, 2.5 \cdot C)$`, gated unpenalized `(0.0, 0.0)` I-spline fits on `$C_{\text{loc}} \ge 3P$`, curve-aligned inner 3-fold cluster CV, and added a 2-stage out-of-fold PAVA isotonic candidate (`iso2`). On `DEV -> VAL_DEV` OOS, **all 7/7 kinases** cleared `CI95_low > 0` (`c-Abl` `-0.0715 -> +0.0566 [+0.0034, +0.1151]` via `iso2`, `EPHB1` `+0.0002 -> +0.0838`, `Hck` `+0.0024 -> +0.1502`, Active-4 mean `+0.1229`).
+2. **Power Rescue & Calibration of Pooled OOS `H2_Primary` (`v0.6` -> `v0.6.2`, `run_v06_vault_final.py`, locked `bb03991`):**
+   - Standalone 5-fold CV `H2_Primary` inside `C_q = 1,564` total clusters had only `0.55` empirical power (`v06_vault_power` run 1). Moving `H2_Primary` + all 11 controls to pooled OOS (`eval_out_of_split_paired_dd`) raised signal, but initial `v0.6.1` left 1.4%–6.0% pure 1D + marginal-spline variance inside `d_te`, causing `3/11` OOS controls (`DPF3_r1_vs_r3`, `DPP4_r1_vs_T_g15`, `DPF3_r1_vs_T_g15`) to clear `CI95_low > 0`.
+   - Adding a strictly train-only inner-CV ridge baseline on Neyman nuisance basis `U = [Z, cap(da)*Z, cap(db)*Z, hinge(phi_a), hinge(phi_b)]` + clamping near-zero predictions (`< 1e-5 * sqrt(var_d)`) to `p0_orth` (`v0.6.2`) eliminated `DPP4_r1_vs_T_g15` (`+0.00231 -> 0.00000`), snapped `5/11` controls cleanly to `0.00000`, achieved **`PRIMARY = +0.03112 [+0.01926, +0.04469]` vs `max_ctrl_ub = +0.01397`**, and brought conservative `H2_Primary` power at `VAULT_FINAL` scale from `0.55 -> 0.95` (`0.90` for `primary_lb > max_ctrl_ub`).
+3. **`H1` Gating Calibration (`Hs_DPP4` Residual Epistasis):**
+   - Because `Hs_DPP4` carries genuine pairwise epistasis (boosting `OLS+Pair` `0.6132 -> 0.6801`), `SIM-1D - OLS+Pair` has smaller margin (`0.65` power for `CI95_low > 0` at `C_tr=2,805`) while clearing `OLS+Pair` point estimate (`1.00`) and `OLS-1D CI95_low > 0` (`1.00`) plus `Ce_DPF3` `3site`/`6site` `vs OLS+Pair CI95_low > 0` (`0.95`/`1.00`). Pre-registered `H1 Item 1` accordingly at `0.95` power (with `Hs_DPP4 vs OLS+Pair CI95` reported non-gating).
+
+### 2. Clean Pre-Unseal Verification Suite (`scripts_dirty: False` Across All 5 Runs)
+- Independent code/leakage subagents (`b2318333`, `9dac349d`, `a62ef822`) reviewed all scripts, fixed a `C_tr < 2` inner-fold guard edge case in `eval_out_of_split_paired_dd`, and verified zero train->test leakage and zero `VAULT_FINAL` access.
+1. `pepbind_v01_gate.py` -> [`v01_pepbind_gate.json`](results/v01_pepbind_gate.json) (`14/14` `PASS`, `ALL_GATES_PASSED=True`).
+2. `run_v06_dev_pre_noise_nulls.py` -> [`v06_dev_pre_noise_nulls.json`](results/v06_dev_pre_noise_nulls.json) (`max null UB = +0.00175` vs real `r1` `+0.02107 [+0.01440, +0.02903]`).
+3. `run_v06_oos_dd_gate.py` -> [`v06_oos_dd_gate.json`](results/v06_oos_dd_gate.json) (`ALL_OOS_DD_GATES_PASSED=True`: `P8 OOS = 0.020`, `P9=P10=P11 OOS = 0.000`, `P12 OOS = 1.000 [0.8843, 1.0]`, `0/8` `DEV` OOS pre-noise hits vs real `r1` `+0.00537 [+0.00090, +0.00938]`).
+4. `run_v06_vault_final.py --mode dev_to_valdev_parity` -> [`v06_dev_to_valdev_parity.json`](results/v06_dev_to_valdev_parity.json) (plus all 3 `unseal_vault_final` CLI refusals exit `2`).
+5. `run_v06_vault_power.py` -> [`v06_vault_power.json`](results/v06_vault_power.json) (`H1=0.80`, `H2_Primary=0.95`, `H3=0.95`, **joint all-3 = `0.80`**).
+
+- **Locked Artifacts:** [`splits/VAULT_FINAL_PREREGISTRATION.md`](splits/VAULT_FINAL_PREREGISTRATION.md), [`scripts/score_v06_audit3_vault_final.py`](scripts/score_v06_audit3_vault_final.py) (`--check-lock-only` exit `0`), and [`docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3_PREUNSEAL.md`](../../../docs/audit/HANDOFF_16_WEFT_PEPBIND_AUDIT_3_PREUNSEAL.md). `VAULT_FINAL` remains 100% sealed.
+

@@ -41,10 +41,10 @@ LOCKED_REPO_PATHS = [
 
 # Stamped at Step 6 pre-unseal freeze immediately after committing VAULT_FINAL_PREREGISTRATION.md.
 LOCK = {
-    "locked_scripts_git_sha": "UNSET_PREUNSEAL",
-    "core_sha256": "UNSET_PREUNSEAL",
-    "runner_sha256": "UNSET_PREUNSEAL",
-    "prereg_sha256": "UNSET_PREUNSEAL",
+    "locked_scripts_git_sha": "bb03991c348253994d85c622d3e164c654eb0757",
+    "core_sha256": "2536e793ac10d1f1c75ee7baf752746e52bebcd876ea1eb84785f5a99de5f866",
+    "runner_sha256": "3d1bf5b49ccbc888cd68fc907f851fe3ade51ea0ce381e60f1e52bfa13f8b526",
+    "prereg_sha256": "949b88aa1e6f0c4f1808e2e3c3842c11823560c96bafdc2ef6a97b4ea430d734",
     "split_hashes_sha256": "29a8af8a7df87e18ee5aa89d80520fdc8ddd11c89c1ff290634e4ebce3334161",
 }
 
