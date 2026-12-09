@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic AUDIT 3 Scorer for Track 16 (`WEFT-PepBind` v0.6.1 `VAULT_FINAL`).
+Deterministic AUDIT 3 Scorer for Track 16 (`WEFT-PepBind` v0.6.3 `VAULT_FINAL`).
 
 Implements `T16-S14` #5:
   - Hashes `pepbind_core.py`, `run_v06_vault_final.py`, `VAULT_FINAL_PREREGISTRATION.md`,
@@ -39,12 +39,12 @@ LOCKED_REPO_PATHS = [
     "workspaces/tier2_lab/16_weft_pepbind/splits/split_hashes.json",
 ]
 
-# Stamped at Step 6 pre-unseal freeze immediately after committing VAULT_FINAL_PREREGISTRATION.md.
+# Stamped at Step 5 pre-unseal freeze immediately after committing updated VAULT_FINAL_PREREGISTRATION.md.
 LOCK = {
-    "locked_scripts_git_sha": "bb03991c348253994d85c622d3e164c654eb0757",
+    "locked_scripts_git_sha": "UNSET_PREUNSEAL",
     "core_sha256": "2536e793ac10d1f1c75ee7baf752746e52bebcd876ea1eb84785f5a99de5f866",
-    "runner_sha256": "3d1bf5b49ccbc888cd68fc907f851fe3ade51ea0ce381e60f1e52bfa13f8b526",
-    "prereg_sha256": "949b88aa1e6f0c4f1808e2e3c3842c11823560c96bafdc2ef6a97b4ea430d734",
+    "runner_sha256": "UNSET_PREUNSEAL",
+    "prereg_sha256": "UNSET_PREUNSEAL",
     "split_hashes_sha256": "29a8af8a7df87e18ee5aa89d80520fdc8ddd11c89c1ff290634e4ebce3334161",
 }
 
@@ -103,6 +103,7 @@ def verify_vault_provenance(vault: Dict, disk_hashes: Dict[str, str], manifest: 
     git_ancestor_ok = git_commit_exists and _git_ok(["merge-base", "--is-ancestor", locked_sha, obs_sha])
     git_diff_clean = git_ancestor_ok and _git_ok(["diff", "--quiet", locked_sha, obs_sha, "--", *LOCKED_REPO_PATHS])
 
+    obs_sizes = vault.get("sizes", {})
     checks = {
         "mode_is_unseal_vault_final": cfg.get("mode") == "unseal_vault_final",
         "eval_split_is_VAULT_FINAL": cfg.get("eval_split") == "VAULT_FINAL",
@@ -118,6 +119,9 @@ def verify_vault_provenance(vault: Dict, disk_hashes: Dict[str, str], manifest: 
         "split_hashes_sha256_match": meta.get("split_hashes_sha256") == disk_hashes["split_hashes_sha256"],
         "hypotheses_list_exact": cfg.get("hypotheses") == EXPECTED_HYPOTHESES,
         "exactly_11_h2_controls": len(ctrls) == 11,
+        "eval_qpisa_6mer_size_exact": obs_sizes.get("eval_qpisa_6mer") == {"N": 11384, "C": 1564},
+        "eval_ptyrvar_singleY_size_exact": obs_sizes.get("eval_ptyrvar_singleY") == {"N": 2015, "C": 537},
+        "eval_ptyrvar_tyrfree_size_exact": obs_sizes.get("eval_ptyrvar_tyrfree") == {"N": 93, "C": 72},
     }
     for k, exp in exp_inputs.items():
         checks[f"input_sha256_{k}"] = obs_inputs.get(k) == exp

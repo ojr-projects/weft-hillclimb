@@ -202,7 +202,7 @@ def eval_out_of_split_paired_dd(
     Z_ext_tr = np.asarray(Z_extra_tr, dtype=np.float64) if has_ext else np.zeros((N_tr, 0), dtype=np.float64)
     Z_ext_te = np.asarray(Z_extra_te, dtype=np.float64) if has_ext else np.zeros((N_te, 0), dtype=np.float64)
 
-    # 1. Compute 3-fold cluster-OOF paired residual difference r_tr & OOF SIM states strictly inside TRAIN
+    # 1. Compute 3-fold cluster-OOF paired residual difference r_tr strictly inside TRAIN
     if C_tr >= 2:
         n_in = min(3, C_tr)
         inner_fold = pc._make_cluster_folds(cid_tr, C_tr, n_in, seed + 1200)
@@ -212,10 +212,6 @@ def eval_out_of_split_paired_dd(
         n_in = min(3, N_tr)
         inner_fold = np.arange(N_tr, dtype=np.int32) % n_in
     r_tr = np.empty(N_tr, dtype=np.float64)
-    pa_oof = np.empty(N_tr, dtype=np.float64)
-    pb_oof = np.empty(N_tr, dtype=np.float64)
-    da_oof = np.empty(N_tr, dtype=np.float64)
-    db_oof = np.empty(N_tr, dtype=np.float64)
     for kf in range(n_in):
         itr, iva = inner_fold != kf, inner_fold == kf
         if not np.any(itr) or not np.any(iva):
@@ -230,104 +226,120 @@ def eval_out_of_split_paired_dd(
             Z_in_va = np.hstack([Z_in_va, (Z_ext_tr[iva] - mu_ei) / sd_ei])
         if scale_mode == "sym_qmap":
             yat_i, ybt_i, yav_i, ybv_i = pc._fit_apply_sym_qmap(ya_tr[itr], yb_tr[itr], ya_tr[iva], yb_tr[iva])
-            pa_i, yha_in, da_i, _, pb_i, yhb_in, db_i, _ = pc._fit_shared_pair_sim(
+            _, yha_in, _, _, _, yhb_in, _, _ = pc._fit_shared_pair_sim(
                 Z_in_tr, yat_i, ybt_i, Z_in_va, cid_tr[itr], sim_n_knots, sim_max_iter, 8.0
             )
-            pa_oof[iva], da_oof[iva] = pa_i, da_i
-            pb_oof[iva], db_oof[iva] = pb_i, db_i
             r_tr[iva] = (yav_i - yha_in) - (ybv_i - yhb_in)
         elif scale_mode == "signal_sd":
-            pa_i, yha_in, da_i, yha_itr, pb_i, yhb_in, db_i, yhb_itr = pc._fit_shared_pair_sim(
+            _, yha_in, _, yha_itr, _, yhb_in, _, yhb_itr = pc._fit_shared_pair_sim(
                 Z_in_tr, ya_tr[itr], yb_tr[itr], Z_in_va, cid_tr[itr], sim_n_knots, sim_max_iter, 8.0
             )
             sa_in = max(float(np.std(yha_itr)), 0.1 * float(np.std(ya_tr[itr])), 1e-6)
             sb_in = max(float(np.std(yhb_itr)), 0.1 * float(np.std(yb_tr[itr])), 1e-6)
-            pa_oof[iva], da_oof[iva] = pa_i, da_i / sa_in
-            pb_oof[iva], db_oof[iva] = pb_i, db_i / sb_in
             r_tr[iva] = (ya_tr[iva] - yha_in) / sa_in - (yb_tr[iva] - yhb_in) / sb_in
         else:
             sa_in = 1.0 if scale_mode == "raw" else max(float(np.std(ya_tr[itr])), 1e-6)
             sb_in = 1.0 if scale_mode == "raw" else max(float(np.std(yb_tr[itr])), 1e-6)
-            pa_i, yha_in, da_i, _, pb_i, yhb_in, db_i, _ = pc._fit_shared_pair_sim(
+            _, yha_in, _, _, _, yhb_in, _, _ = pc._fit_shared_pair_sim(
                 Z_in_tr, ya_tr[itr] / sa_in, yb_tr[itr] / sb_in, Z_in_va, cid_tr[itr], sim_n_knots, sim_max_iter, 8.0
             )
-            pa_oof[iva], da_oof[iva] = pa_i, da_i
-            pb_oof[iva], db_oof[iva] = pb_i, db_i
             r_tr[iva] = (ya_tr[iva] / sa_in - yha_in) - (yb_tr[iva] / sb_in - yhb_in)
 
     # 2. Fit full-TRAIN 1D paired-SIM model and evaluate ONCE on TEST
     mu_tr = Z1_tr.mean(axis=0, keepdims=True)
-    Ztr = Z1_tr - mu_tr
-    Zte = Z1_te - mu_tr
+    Z1_c_tr = Z1_tr - mu_tr
+    Z1_c_te = Z1_te - mu_tr
     if has_ext:
         mu_e = Z_ext_tr.mean(axis=0, keepdims=True)
         sd_e = np.where(Z_ext_tr.std(axis=0, keepdims=True) > 1e-8, Z_ext_tr.std(axis=0, keepdims=True), 1.0)
-        Ztr = np.hstack([Ztr, (Z_ext_tr - mu_e) / sd_e])
-        Zte = np.hstack([Zte, (Z_ext_te - mu_e) / sd_e])
+        Ze_tr = (Z_ext_tr - mu_e) / sd_e
+        Ze_te = (Z_ext_te - mu_e) / sd_e
+        Ztr = np.hstack([Z1_c_tr, Ze_tr])
+        Zte = np.hstack([Z1_c_te, Ze_te])
+    else:
+        Ze_tr = np.zeros((N_tr, 0), dtype=np.float64)
+        Ze_te = np.zeros((N_te, 0), dtype=np.float64)
+        Ztr = Z1_c_tr
+        Zte = Z1_c_te
+
     if scale_mode == "sym_qmap":
         yat, ybt, yav, ybv = pc._fit_apply_sym_qmap(ya_tr, yb_tr, ya_te, yb_te)
-        pa_te, yha_te, da_te, _, pb_te, yhb_te, db_te, _ = pc._fit_shared_pair_sim(
+        _, yha_te, _, _, _, yhb_te, _, _ = pc._fit_shared_pair_sim(
             Ztr, yat, ybt, Zte, cid_tr, sim_n_knots, sim_max_iter, 8.0
         )
         d_te = (yav - yha_te) - (ybv - yhb_te)
     elif scale_mode == "signal_sd":
-        pa_te, yha_te, da_te, yha_tr, pb_te, yhb_te, db_te, yhb_tr = pc._fit_shared_pair_sim(
+        _, yha_te, _, yha_tr, _, yhb_te, _, yhb_tr = pc._fit_shared_pair_sim(
             Ztr, ya_tr, yb_tr, Zte, cid_tr, sim_n_knots, sim_max_iter, 8.0
         )
         sa = max(float(np.std(yha_tr)), 0.1 * float(np.std(ya_tr)), 1e-6)
         sb = max(float(np.std(yhb_tr)), 0.1 * float(np.std(yb_tr)), 1e-6)
-        da_te = da_te / sa
-        db_te = db_te / sb
         d_te = (ya_te - yha_te) / sa - (yb_te - yhb_te) / sb
     else:
         sa = 1.0 if scale_mode == "raw" else max(float(np.std(ya_tr)), 1e-6)
         sb = 1.0 if scale_mode == "raw" else max(float(np.std(yb_tr)), 1e-6)
-        pa_te, yha_te, da_te, _, pb_te, yhb_te, db_te, _ = pc._fit_shared_pair_sim(
+        _, yha_te, _, _, _, yhb_te, _, _ = pc._fit_shared_pair_sim(
             Ztr, ya_tr / sa, yb_tr / sb, Zte, cid_tr, sim_n_knots, sim_max_iter, 8.0
         )
         d_te = (ya_te / sa - yha_te) - (yb_te / sb - yhb_te)
 
-    # 3. Train-only Neyman-orthogonal nuisance baseline U -> residualize r_tr (OOF) and d_te
-    cap_a = float(np.quantile(da_oof, 0.99)) + 1e-8
-    cap_b = float(np.quantile(db_oof, 0.99)) + 1e-8
-    da_tr_c = np.minimum(da_oof, cap_a)
-    db_tr_c = np.minimum(db_oof, cap_b)
-    da_te_c = np.minimum(da_te, cap_a)
-    db_te_c = np.minimum(db_te, cap_b)
-    n_k_u = min(18, max(6, sim_n_knots))
-    ka = pc.make_quantile_knots(pa_oof, n_k_u)
-    kb = pc.make_quantile_knots(pb_oof, n_k_u)
-    u_blocks_tr = []
-    u_blocks_te = []
-    if Ztr.shape[1] > 0:
-        u_blocks_tr.extend([Ztr, da_tr_c[:, None] * Ztr, db_tr_c[:, None] * Ztr])
-        u_blocks_te.extend([Zte, da_te_c[:, None] * Zte, db_te_c[:, None] * Zte])
-    u_blocks_tr.extend([pc.eval_hinge_basis(pa_oof, ka), pc.eval_hinge_basis(pb_oof, kb)])
-    u_blocks_te.extend([pc.eval_hinge_basis(pa_te, ka), pc.eval_hinge_basis(pb_te, kb)])
-    U_tr = np.column_stack(u_blocks_tr)
-    U_te = np.column_stack(u_blocks_te)
-    mu_u = U_tr.mean(axis=0, keepdims=True)
-    sd_u = np.where(U_tr.std(axis=0, keepdims=True) > 1e-8, U_tr.std(axis=0, keepdims=True), 1.0)
-    U_tr = (U_tr - mu_u) / sd_u
-    U_te = (U_te - mu_u) / sd_u
+    # 3. Train-only block-separated additive nuisance removal (`Z1` mandatory finite grid, `Z_ext` separate)
+    if Z1_c_tr.shape[1] > 0:
+        l2_z1_grid = (1.0, 5.0, 20.0, 80.0)
+        p_z1_te, best_l2_z1, _ = pc._fit_ridge_dense_inner_cv(Z1_c_tr, r_tr, Z1_c_te, inner_fold, l2_z1_grid)
+        r_tr_z1 = np.empty_like(r_tr)
+        eye1 = np.eye(Z1_c_tr.shape[1], dtype=np.float64)
+        for kf in range(n_in):
+            itr, iva = inner_fold != kf, inner_fold == kf
+            if not np.any(itr) or not np.any(iva):
+                continue
+            mk = Z1_c_tr[itr].mean(axis=0, keepdims=True)
+            Ut, Uv = Z1_c_tr[itr] - mk, Z1_c_tr[iva] - mk
+            ym = float(r_tr[itr].mean())
+            wk = scipy.linalg.solve(Ut.T @ Ut + float(best_l2_z1) * eye1, Ut.T @ (r_tr[itr] - ym), assume_a="pos")
+            r_tr_z1[iva] = r_tr[iva] - (ym + Uv @ wk)
+        d_te_z1 = d_te - p_z1_te
+    else:
+        best_l2_z1 = 1e9
+        p_z1_te = np.full(N_te, float(r_tr.mean()), dtype=np.float64)
+        r_tr_z1 = np.empty_like(r_tr)
+        for kf in range(n_in):
+            itr, iva = inner_fold != kf, inner_fold == kf
+            if not np.any(itr) or not np.any(iva):
+                continue
+            r_tr_z1[iva] = r_tr[iva] - float(r_tr[itr].mean())
+        d_te_z1 = d_te - p_z1_te
 
-    u_grid = (10.0, 50.0, 200.0, 1000.0, 5000.0, 25000.0, 1e9)
-    pred_0_te, best_l2_u, _ = pc._fit_ridge_dense_inner_cv(U_tr, r_tr, U_te, inner_fold, u_grid)
-    r_tr_orth = np.empty_like(r_tr)
-    eye_u = np.eye(U_tr.shape[1], dtype=np.float64)
-    for kf in range(n_in):
-        itr, iva = inner_fold != kf, inner_fold == kf
-        if not np.any(itr) or not np.any(iva):
-            continue
-        mu_k = U_tr[itr].mean(axis=0, keepdims=True)
-        Uk_t, Uk_v = U_tr[itr] - mu_k, U_tr[iva] - mu_k
-        yk_m = float(r_tr[itr].mean())
-        if Uk_t.shape[1] == 0:
-            r_tr_orth[iva] = r_tr[iva] - yk_m
+    if has_ext:
+        l2_ext_grid = (50.0, 250.0, 1000.0, 5000.0, 25000.0, 1e9)
+        p_ext_te, best_l2_ext, _ = pc._fit_ridge_dense_inner_cv(Ze_tr, r_tr_z1, Ze_te, inner_fold, l2_ext_grid)
+        if float(best_l2_ext) >= 1e8:
+            p_ext_te = np.full(N_te, float(r_tr_z1.mean()), dtype=np.float64)
+            r_tr_orth = np.empty_like(r_tr_z1)
+            for kf in range(n_in):
+                itr, iva = inner_fold != kf, inner_fold == kf
+                if not np.any(itr) or not np.any(iva):
+                    continue
+                r_tr_orth[iva] = r_tr_z1[iva] - float(r_tr_z1[itr].mean())
         else:
-            w_k = scipy.linalg.solve(Uk_t.T @ Uk_t + float(best_l2_u) * eye_u, Uk_t.T @ (r_tr[itr] - yk_m), assume_a="pos")
-            r_tr_orth[iva] = r_tr[iva] - (yk_m + Uk_v @ w_k)
-    d_te_orth = d_te - pred_0_te
+            r_tr_orth = np.empty_like(r_tr_z1)
+            eye_e = np.eye(Ze_tr.shape[1], dtype=np.float64)
+            for kf in range(n_in):
+                itr, iva = inner_fold != kf, inner_fold == kf
+                if not np.any(itr) or not np.any(iva):
+                    continue
+                mk = Ze_tr[itr].mean(axis=0, keepdims=True)
+                Ut, Uv = Ze_tr[itr] - mk, Ze_tr[iva] - mk
+                ym = float(r_tr_z1[itr].mean())
+                wk = scipy.linalg.solve(Ut.T @ Ut + float(best_l2_ext) * eye_e, Ut.T @ (r_tr_z1[itr] - ym), assume_a="pos")
+                r_tr_orth[iva] = r_tr_z1[iva] - (ym + Uv @ wk)
+        d_te_orth = d_te_z1 - p_ext_te
+        pred_add_te = p_z1_te + p_ext_te
+    else:
+        best_l2_ext = 1e9
+        r_tr_orth = r_tr_z1
+        d_te_orth = d_te_z1
+        pred_add_te = p_z1_te
 
     # 4. Fit strictly TRAIN-tuned 2D pairwise residual ridge predictors on r_tr_orth and score d_te_orth once
     l2_grid = (30.0, 150.0, 600.0, 2500.0, 10000.0, 50000.0, 250000.0, 1e9)
@@ -364,13 +376,24 @@ def eval_out_of_split_paired_dd(
     ev = (d_te_orth - p_vh_te) ** 2
     eu = (d_te_orth - p_un_te) ** 2
     ec = (d_te_orth - p_c3_te) ** 2
+
+    var_d_raw = float(np.var(d_te)) + 1e-12
+    e0_raw = (d_te - float(r_tr.mean())) ** 2
+    e_add = (d_te - pred_add_te) ** 2
+    e_tot = (d_te - (pred_add_te + p_un_te)) ** 2
     return {
         "N_tr": int(N_tr),
         "C_tr": int(C_tr),
         "N_te": int(N_te),
         "C_te": int(C_te),
         "scale_mode": scale_mode,
-        "best_l2_u": float(best_l2_u),
+        "best_l2_z1": float(best_l2_z1),
+        "best_l2_ext": float(best_l2_ext),
+        "var_d_raw": float(var_d_raw),
+        "var_d_orth": float(var_d),
+        "explained_var_add_only": float(np.mean(e0_raw - e_add)),
+        "explained_var_unif": float(np.mean(e0 - eu)),
+        "explained_var_unif_above_add": float(np.mean(e_add - e_tot)),
         "r2_vhse": float(1.0 - np.mean(ev) / var_d),
         "r2_unif": float(1.0 - np.mean(eu) / var_d),
         "r2_cell361": float(1.0 - np.mean(ec) / var_d),
@@ -378,6 +401,8 @@ def eval_out_of_split_paired_dd(
         "dR2_unif_vs_null": pc.cluster_paired_boot_ci((e0 - eu) / var_d, cid_te, n_boot=n_boot, seed=seed + 32),
         "dR2_cell361_vs_null": pc.cluster_paired_boot_ci((e0 - ec) / var_d, cid_te, n_boot=n_boot, seed=seed + 33),
         "dR2_unif_minus_cell361": pc.cluster_paired_boot_ci((ec - eu) / var_d, cid_te, n_boot=n_boot, seed=seed + 34),
+        "dR2_add_only_vs_null": pc.cluster_paired_boot_ci((e0_raw - e_add) / var_d_raw, cid_te, n_boot=n_boot, seed=seed + 35),
+        "dR2_unif_minus_add_only": pc.cluster_paired_boot_ci((e_add - e_tot) / var_d_raw, cid_te, n_boot=n_boot, seed=seed + 36),
     }
 
 
@@ -563,8 +588,9 @@ def main() -> None:
         "exploratory_sig_pair_labels": _pair_labels(dd8_sc, POS8),
     }
     print(
-        f"  [PRIMARY 8mer_ge10 OOS] dR2_u={oos_dd8['dR2_unif_vs_null']['est']:+.5f} {oos_dd8['dR2_unif_vs_null']['ci95']} "
-        f"| exploratory scan={_pair_labels(dd8_sc, POS8)}",
+        f"  [PRIMARY 8mer_ge10 OOS] l2=({oos_dd8['best_l2_z1']:.0f},{oos_dd8['best_l2_ext']:.0f}) "
+        f"add={oos_dd8['dR2_add_only_vs_null']['est']:+.5f} dR2_u={oos_dd8['dR2_unif_vs_null']['est']:+.5f} {oos_dd8['dR2_unif_vs_null']['ci95']} "
+        f"expvar={oos_dd8['explained_var_unif']:+.5f} | exploratory scan={_pair_labels(dd8_sc, POS8)}",
         flush=True,
     )
 
@@ -614,7 +640,9 @@ def main() -> None:
             "oos_dd_r2": rc,
         }
         print(
-            f"  [CTRL OOS {lbl:27s}] dR2_u={rc['dR2_unif_vs_null']['est']:+.5f} {rc['dR2_unif_vs_null']['ci95']} p={rc['dR2_unif_vs_null']['p_boot_le0']:.4f}",
+            f"  [CTRL OOS {lbl:27s}] l2=({rc['best_l2_z1']:.0f},{rc['best_l2_ext']:.0f}) "
+            f"add={rc['dR2_add_only_vs_null']['est']:+.5f} dR2_u={rc['dR2_unif_vs_null']['est']:+.5f} {rc['dR2_unif_vs_null']['ci95']} "
+            f"expvar={rc['explained_var_unif']:+.6f} p={rc['dR2_unif_vs_null']['p_boot_le0']:.4f}",
             flush=True,
         )
 

@@ -145,6 +145,20 @@ def _gen_p12(rng: np.random.Generator):
     return X, cid, ya, yb
 
 
+def _gen_p13(rng: np.random.Generator):
+    """Panel 13 OOS: Different 1D additive specificity profiles + additive offset, zero pairwise term."""
+    X, cid = _sample_paralog_l6(rng, n_clusters=800, mean_cluster_size=3.2)
+    eff_a = rng.normal(0.0, 0.50, size=(6, 20))
+    eff_b = 0.5 * eff_a + rng.normal(0.0, 0.45, size=(6, 20))
+    pa = sum(eff_a[l, X[:, l]] for l in range(6))
+    pa = (pa - pa.mean()) / (pa.std() + 1e-8)
+    pb = sum(eff_b[l, X[:, l]] for l in range(6))
+    pb = (pb - pb.mean()) / (pb.std() + 1e-8)
+    ya = np.maximum(expit(3.0 * (pa - 0.20)), 0.20) + rng.normal(0.0, 0.05, size=len(X))
+    yb = 0.9 * pb + 0.40 + rng.normal(0.0, 0.12, size=len(X))
+    return X, cid, ya, yb
+
+
 def _run_synth_panel(name: str, gen_fn, n_reps: int, seed_base: int) -> Dict:
     t0 = time.time()
     n_ci_gt0 = 0
@@ -187,12 +201,13 @@ def main() -> None:
         manifest = json.load(f)
     input_hashes = _verify_all_input_hashes(manifest)
 
-    print("=== Synthetic OOS Paired-dd Gate (Panels 8-12, 65% train / 35% eval clusters) ===", flush=True)
+    print("=== Synthetic OOS Paired-dd Gate (Panels 8-13, 65% train / 35% eval clusters) ===", flush=True)
     p8 = _run_synth_panel("Panel 8 OOS: Additive Diff Links", _gen_p8, 50, 81000)
     p9 = _run_synth_panel("Panel 9 OOS: Shared Epistasis Diff Links", _gen_p9, 50, 91000)
     p10 = _run_synth_panel("Panel 10 OOS: Low-Noise Replicate + Gain", _gen_p10, 50, 101000)
     p11 = _run_synth_panel("Panel 11 OOS: Heavy-Tail Student-t", _gen_p11, 50, 111000)
     p12 = _run_synth_panel("Panel 12 OOS: Planted Differential Power", _gen_p12, 30, 121000)
+    p13 = _run_synth_panel("Panel 13 OOS: Diff Additive Profiles + Offset", _gen_p13, 50, 131000)
 
     print("\n=== DEV-Internal 60/40 OOS Pre-Noise Null Family (8 Nulls vs Real r1) ===", flush=True)
     df_q = load_qpisa_split_with_replicates("DEV", manifest)
@@ -266,6 +281,7 @@ def main() -> None:
         "panel10_fpr_le_0_10_wilson_05": bool(p10["rate_ci95_gt0"]["rate"] <= 0.10 and p10["rate_ci95_gt0"]["ci95"][0] <= 0.05),
         "panel11_fpr_le_0_10_wilson_05": bool(p11["rate_ci95_gt0"]["rate"] <= 0.10 and p11["rate_ci95_gt0"]["ci95"][0] <= 0.05),
         "panel12_power_ge_0_90": bool(p12["rate_ci95_gt0"]["rate"] >= 0.90),
+        "panel13_fpr_le_0_10_wilson_05": bool(p13["rate_ci95_gt0"]["rate"] <= 0.10 and p13["rate_ci95_gt0"]["ci95"][0] <= 0.05),
         "dev_oos_pre_noise_le_1_ci_gt0": bool(n_null_ci_gt0 <= 1),
         "dev_oos_real_lb_gt_max_null_ub": bool(rdr["ci95"][0] > max_null_ub),
     }
@@ -283,7 +299,7 @@ def main() -> None:
             }),
             "input_sha256": input_hashes,
         },
-        "synthetic_panels": {"panel8": p8, "panel9": p9, "panel10": p10, "panel11": p11, "panel12": p12},
+        "synthetic_panels": {"panel8": p8, "panel9": p9, "panel10": p10, "panel11": p11, "panel12": p12, "panel13": p13},
         "dev_internal_oos": {
             "N_tr": int(len(X8_tr)), "C_tr": int(len(np.unique(cl8_tr))),
             "N_ev": int(len(X8_ev)), "C_ev": int(len(np.unique(cl8_ev))),
