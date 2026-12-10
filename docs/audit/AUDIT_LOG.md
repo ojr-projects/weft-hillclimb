@@ -4836,3 +4836,58 @@ at the 11 digests of `LOCK_SHA256.txt` (lock file SHA `6852431ff47ccba431c3500e9
 **Literature:** none verified. **Scope drift:** none.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 12 (`12_weft_qec`) — `AUDIT 3` (`VAULT_FINAL` confirmatory verification, Route 1) — 2026-12-10 — Verdict: **`AUDIT 3 VERIFIED`** for `{H1, H3, H4}`. `overall_go = True` is reproduced from the sidecar with 0 mismatches, the run was a single execution at the locked digests, and the track is cleared from the audit side for Mode C. The `H2` failure on `VAL_DEV` stands, and `VAULT_FINAL` repeats it descriptively (E48). `T12-S17` is closed. New: `T12-S18` `[WORDING]`, binding on the manuscript.
+
+- **Audited:** raw commit `dafb3f2` (outputs only), launch commit `abfd83e`, frozen package `ffa32b6`, handoff `HANDOFF_12_WEFT_QEC_AUDIT_3.md` at `23ef9a9`. Waivers: none.
+- **Read-only.** No pipeline file was edited and no runner was executed. I did not re-run the `vault_final` branch; per-motif estimates in the sidecar are taken as produced by the locked runner, whose `DEV` round-trip I reproduced at pre-unseal (E38). `VAULT_FINAL` (`r170`–`r250`) is now legitimately unsealed and I read its files for hashing and one raw-rate spot check (E45).
+- **Permanently sealed data not opened:** `72Q`, `6804040`, `repetition`, `obs_flips_*`.
+
+### Verification of `T12-S17`
+
+| Steer | Status | Evidence |
+|---|---|---|
+| `(a)` clean tree, commit and dirty flag quoted | **Closed** | Results JSON records `git_commit = abfd83e…`, `git_track12_dirty = False`; handoff, `STATUS.md` and `AUDIT_STATE.md` quote both. |
+| `(b)` memory and crash policy | **Closed** | One run, exit 0, no re-run (E44). No peak-memory figure is reported; none was required. |
+| `(c)` O4 binding clause | **Closed** | Handoff §3 states the per-window clause allows 3.04 at `W = 51` and that `≤ 1.60` is the test; per-run means and `G2 ≥ 20` counts tabulated and verified (E46). |
+| `(d)` claim wording with the `H2` sentence | **Closed** | "developed on `DEV`, confirmed on `VAL_DEV` and `VAULT_FINAL`" appears with the `H2` failure sentence in the handoff headline, `STATUS.md`, `AUDIT_STATE.md` and Entry 012. Residue in `T12-S18(a)`. |
+| `(e)` margins and tables | **Closed** | Expected hits 0.08 / 0.16 given; hotspot table and the 40-row cross-basis table with `naive_k3_pearson_r` given; all verified (E46–E48). Two literals corrected in `T12-S18(b)`. |
+| `(f)` first live loader run disclosed; raw outputs committed before analysis | **Closed** | `dafb3f2` (11:21:00) contains only the two output files, 24 s after they were written (11:20:36); the handoff commit `23ef9a9` follows at 11:29:22. |
+| `(g)` burst wording; Wagner et al. | **Closed** | All 20 runs `CLEAN_OR_MILD`; the burst-active branch was not exercised and the handoff says so. Reference still flagged as unverified inference. |
+
+### Auditor checks (all read-only)
+
+| # | Check | Result |
+|---|---|---|
+| E42 | Lock and frozen files | `shasum -c LOCK_VAULT_FINAL_SHA256.txt` 11/11 OK; lock SHA `2c022d56…`. `git diff ffa32b6 HEAD` is empty on `scripts/`, `splits/` and the manifest. Manifest SHA `7d897f9d…` equals the value recorded in the output. |
+| E43 | Output identity | Working-tree and `dafb3f2` blobs of both outputs hash to `aa43fefc…` and `e274d853…`; the results JSON records the same sidecar SHA. `lock_sha256_verified = True`, `n_locked_files = 11`, `fetch mode = vault_final_fetch`, `confirmatory_family = [H1, H3, H4]`, `primary_round = r170`. |
+| E44 | Single-run provenance | Launch commit `abfd83e` 10:33:03. First fetched file 10:57:02; 32 checkpoints written in strictly increasing order 11:00:52–11:20:36 (20 O3, 10 O4, `r43_unified`, `h4`); outputs 11:20:36. 11:20:36 − 1414.4 s = 10:57:02, matching `elapsed_sec`. One checkpoint set, no second output, no stray `vault_final_audit3_*` file. |
+| E45 | Raw files | 100 files on disk (20 × `metadata.json`, `detection_events.b8`, `circuit_ideal.stim`, 2 DEMs). 100/100 SHA256 equal `file_sha256` in the output; 100/100 byte sizes equal the ZIP central-directory entries. `.b8` sizes equal 50,000 × rounds × stabilisers / 8 for every run. Raw-rate spot check from the `.b8` bits: `d7/Z/r170` bulk mean 0.078757 and `d5/X/r250` 0.067999, both equal to the recorded `mean_rate` to 6 dp. |
+| E46 | `H1` recomputed from the sidecar | `d7` O3 controls: per-run means 0.8747–1.0421, avg 0.9663 (JSON 0.9662), 0/2,000 Bonferroni hits, max 15.231 < 16.850. `d5`: 0.8351–1.0970, avg 0.9715, 0/2,000, max 11.127 < 15.579. O4 (`D4`, 100 quads × 10 runs): avg 1.1223, per-run 0.8379–1.3477, excess/W 0.002399, max \|mean `w4_hat`\| 1.20e-6, 1/1,000 hit (`Z/r210`, 14.404; 0 at `G2 ≥ 20`). All three O4 clauses hold. Every per-run mean, max and hit count for all five estimator specs matches the JSON. |
+| E47 | `H3` and `H4` recomputed | `H3` from the 200 bootstrap replicates: `X/r170` `D1` 0.7628, `B2` 0.2504, diff CI [0.4918, 0.5348]; `Z/r170` 0.7629, 0.2165, [0.5237, 0.5671]. `H4`: frozen top-10 Class II 10/10 same-sign and 10/10 Bonferroni in all 10 runs (smallest `G2` among them 281.5 against 16.85). Stab 0: 10/10. Stab 26: 9/10; the miss is `Z/r170` at 9.95, and two passes are modest (`X/r190` 14.66, `X/r210` 15.60). Handoff §2–§3 tables match cell for cell. |
+| E48 | Descriptive cross-basis table | All 40 rows × 7 columns match. Applying the withdrawn `H2` rule gives 8 failures, all `d7` `B1` Class I: within-geometry `r` 0.7634, 0.7308, 0.5326, 0.4791 in `r190`–`r250` (only `r170` passes, 0.9584). `naive_k3` fails the same rows (0.46–0.73), so it is again the data and not the estimator. Anatomy (post hoc): `r210` and `r230` are one motif (index 594, stabilisers 27/33/34); dropping it gives 0.974 and 0.988. `r190` is mostly motif 668 (40/44/46): 0.893 without it. `r250` is a cluster on stabilisers 28/34/35/38 (motifs 599–601), the same site as `VAL_DEV` `r150`; dropping two motifs still leaves 0.64. Spearman stays 0.87–0.98. `d5` and `d7` Class II pass everywhere. |
+| E49 | Seal | Filename search of the repo and `scratch/tier2_lab/12_weft_qec/` for `obs_flips`, `72Q`, `6804040`, `repetition`, `sycamore`: 0 files. |
+| E50 | Baselines on the controls | `pooled_dmw_w0`: `d7` avg 0.9677, 0/2,000; `d5` 0.9697, 0/2,000. `strat_dmw_w0`: `d7` 1.3890 with 3 hits, `d5` 1.1917 with 2 hits. See `T12-S18(c)`. |
+
+### Steers
+
+- **[T12-S18] [WORDING] Claim discipline for the manuscript.**
+  - **(a) `H2` on `VAULT_FINAL`.** State the outcome, not only the withdrawal: `d7` `B1` Class I cross-basis agreement is below 0.90 in 4 of 5 final rounds (E48), after 3 of 4 on `VAL_DEV`. Individual Class I weights are not stable between acquisitions on `d7`. The localisation in E48 is post hoc and may be reported as such; the recurrence at stabilisers 28/34/35/38 is an observation, not a confirmed result.
+  - **(b) Two literals.** The 48-test hotspot threshold is `chi2.isf(0.05/48, 1) = 10.752`, not 10.73; the 10.73 in `T12-S17(e)` was my error. No verdict changes (9.95 fails both). The `d5` control body fraction is 86/2,000 = 4.30%, not 4.35%.
+  - **(c) What `H1` supports.** On these 20 runs the pooled Wald baseline is as well calibrated on the controls as the stratified LRT (E50), and no run was burst-active. `VAULT_FINAL` therefore confirms calibration of the method; it does not show an advantage over the pooled baseline, and it does not test burst robustness. The inflated arm is fine-stratified Wald only. O4 remains an inflation bound, not calibration.
+  - **(d) `H3` and `H4` scope.** `H3` is one pre-named round, 25 `D1` quads against 9 `B2` quads on 7 data qubits, with a shot bootstrap. `H4` hotspots are stabilisers 0 and 26 only; stab 26 passes at 9/10 with `A4` 6/10, and stabs 13 (6/10) and 14 (8/10) are descriptive. The decoder-prior top-10 is 4/10 same-sign in every `Z` run and carries no claim.
+  - **(e) Generality.** One device and dataset, one `d7` and one `d5` patch. `72Q`, `6804040` and `repetition` were never tested and stay sealed. The Wagner et al. reference remains unverified inference until read.
+
+### Scope
+
+**Read:** `HANDOFF_12_WEFT_QEC_AUDIT_3.md`; `AUDIT_STATE.md` Track 12 row; diff of `STATUS.md` and `LAB_NOTEBOOK.md` Entry 012 since `dafb3f2`; `VAULT_FINAL_PREREG.md` (hotspot clause re-read; full read at pre-unseal); `LOCK_VAULT_FINAL_SHA256.txt`; `vault_final_audit3_results.json`; `vault_final_audit3_sidecar.json`; `frozen_dev_manifest_v05.json`; checkpoint listing and one checkpoint; the 100 raw `VAULT_FINAL` files (hashed; two `.b8` files decoded for E45); `_cd_index.json`.
+
+**Not read:** internal verifier `56eea78d` output; `LAB_NOTEBOOK.md` Entries 009–011; `BRIEF.md`; `ROADMAP.md`; `circuit_ideal.stim` and DEM contents (hashed only). Scripts were not re-read; they are byte-identical to the versions audited at pre-unseal.
+
+**Not run:** any runner or test.
+
+**Literature:** none verified. **Scope drift:** none.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
