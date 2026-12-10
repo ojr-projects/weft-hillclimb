@@ -264,3 +264,14 @@ OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 MKL_NUM_THREADS=3 PYTHONDONTWRITEBYTECO
     3. `exemplar_tables_and_profile_lrt_curves` (`X/r170`: `top10_class2_0` `g2=1087.902`, `hotspot_stab0_A1` `g2=168.286`, `distant_ctrl_null` `g2_prof=1.254` / `g2_rao=1.230`, `d1_diamond_quad_0` `g2=20566.938`, `b2_enclosing_quad_0` `g2=98.751` — all matching sidecar, 40–41 pt profile-LRT vs quadratic Wald curves),
     4. `synthetic_oracle_fail_g2_samples` (`seed=20261210` Gate 2 null `G2` arrays across `2,024` triples: `unstratified_dd` `mean=8.384, bonf=188`; `inwindow_collider` `mean=1.329, bonf=18`; `quantile_disjoint` `mean=1.875, bonf=3`; `canonical_fixed_width_distant_lrt` `mean=0.948, bonf=0`).
 - **Self-Contained Mode C Bundle (`manuscript/`):** Extracted all `6` verbatim Track 12 audit sections + `T12-S1..T12-S18` into `manuscript/AUDIT_LOG_TRACK12.md` and copied `MANUSCRIPT_CHECKLIST.md`, `MANUSCRIPT_PROTOCOL.md`, `FIGURE_SPEC_TEMPLATE.md`, and all `6` `HANDOFF_12_WEFT_QEC_*.md` files into `manuscript/` / `manuscript/governance/`. Track ready for standalone repository promotion.
+
+
+---
+
+## Entry 014 — `2026-12-10` — `[12_weft_qec]` Promoted to Standalone `ojr-projects/weft-qec` Repo
+
+- Promoted `workspaces/tier2_lab/12_weft_qec/` (`AUDIT 3 VERIFIED` at `a92e7de` / `15e04c8`) into standalone repository `../weft-qec` (`ojr-projects/weft-qec`).
+- Promoted all `v0.1`–`v0.5` `scripts/` (plus `bitplane_popcnt.c`), `splits/`, `results/` (including `val_dev_audit2_*.json`, `vault_final_audit3_*.json`, `frozen_dev_manifest_v05.json`, and `manuscript_plot_cache_raw_diagnostics.json`), `docs/audit/` handoffs and verbatim Track 12 log (`AUDIT_LOG_UPSTREAM_TRACK12.md`), `MANUSCRIPT_PROTOCOL.md` & templates, and origin briefs (`BRIEF.md`, `PRE_EXEC_EVAL.md`, `IDEATION_INTAKE_2026-12-07_BILINEAR_QEC.md`, `UPSTREAM_STATUS_AT_PROMOTION.md`).
+- Verified **`21/21` SHA256 checks matched** and **`0` sealed external-vault files** via `weft-qec/scripts/verify_promotion_integrity.py`.
+- Initialized standalone `weft-qec` promotion commit & push on `main`: **`17160002fe2b8b98c3a6499cd7308c2b85b29b49`** (Mode C `M1` paused awaiting updated manuscript governance docs).
+- This `workspaces/tier2_lab/12_weft_qec/` directory remains preserved byte-identically as an immutable upstream confirmatory audit archive (`VAL_DEV` and `VAULT_FINAL` spent; `72Q`, `6804040`, `repetition`, `obs_flips_*` permanently sealed).
