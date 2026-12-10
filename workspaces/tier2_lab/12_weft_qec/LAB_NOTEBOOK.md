@@ -194,3 +194,17 @@ OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 MKL_NUM_THREADS=3 PYTHONDONTWRITEBYTECO
   /opt/anaconda3/bin/python workspaces/tier2_lab/12_weft_qec/scripts/run_val_dev_audit2.py \
   --split val_dev --confirm-audit1-go
 ```
+
+---
+
+## Entry 010 — `AUDIT 2` (`VAL_DEV` One-Shot Unseal `r90..r150`): `H1, H3, H4 PASS`, `H2 FAIL [NOT CONFIRMED]` (`overall_go = False`)
+- **Date:** 2026-12-10
+- **Launch Checkout & Lock:** Clean Track 12 tree at `a768785b785e2129f08aa9f115988051ecc0b948` (`git_track12_dirty = false`), `LOCK_SHA256.txt` `6852431ff47ccba431c3500e94e1d8f250dd4345d9b31d802201a746de67ebba` (`11/11 OK`).
+- **Raw One-Shot `VAL_DEV` Commit:** `55fd2ac0ee387b09a1eae7dc2685dc6c4dd2400e` (`results/val_dev_audit2_results.json` SHA256 `2a632ca9...96c7c`, `results/val_dev_audit2_sidecar.json` `5.8M` SHA256 `74ca1d64...555e`).
+- **Execution Telemetry:** Uninterrupted single execution (`1046.3s`, exit `0`, zero crash re-runs, zero `NaN` aborts, `80/80` `_cd_index.json` byte sizes verified, `geometry_verified = True` on all `16` runs). `VAULT_FINAL` (`r170..r250`), `72Q`, `6804040`, and `obs_flips_*` remain 100% sealed.
+
+### Confirmatory Results Summary (`VAL_DEV` `r90, r110, r130, r150`)
+1. **`H1` (`PASS`):** All `16` runs had `frac_gt_2x_med = 0.0` (`CLEAN_OR_MILD`, zero `BURST_ACTIVE` runs). `d7_o3` `avg_mean_g2 = 1.0067` (`max_run = 1.2157`, `1/1600` Bonf hit at `Z/r150`); `d5_o3` `avg_mean_g2 = 0.9621` (`max_run = 1.1456`, `1/1600` Bonf hit at `Z/r150`). Order-4 `d7_o4` inflation bound: `avg_mean_g2 = 1.1842` at `mean_W = 28.5` -> `excess/W = 0.006461 <= 0.040`, `max |mean w4_hat| = 2.39e-6 <= 1.5e-5`, `1/800` Bonf hit (`Z/r90 max_g2 = 19.296 < 20`; `0/800` hits at `G2 >= 20`).
+2. **`H2` (`FAIL` — NOT CONFIRMED):** `d5` (`16/16`) and `d7 Class II` (`8/8`, `0.7776–0.9474`) passed all thresholds, while `d7 Class I` missed Pearson `0.90` in `r90` (`B1: 0.7007/0.6652`, `B2: 0.8063/0.7922`), `r130` (`B1: 0.6904/0.6721`), and `r150` (`B1: 0.4723/0.4160`). Post-unseal sidecar inspection showed single-acquisition qubit/stabilizer spikes (notably `stab 14` hitting `A1_z = +38.97` in `Z/r90` vs `+33.05` in `X/r130`, and stabs `28/34/35/38` in `Z/r150`), whereas Spearman rank correlation remained `0.8386–0.9589`. Per `VAL_DEV_PREREG.md` §4 & `T12-S12`, `H2` is strictly reported as not confirmed (`overall_go = False`).
+3. **`H3` (`PASS`):** $R_{4/3}$ on `r90` (`B=200` bootstrap): `X/r90` `D1 = 0.7645` (`boot_mean = 0.7608`, `95% CI [0.7338, 0.7749]`) vs `B2_quads = 0.2504` (`boot_mean = 0.2480`, `[0.2247, 0.2738]`), `diff = +0.5140` (`[0.4825, 0.5406]`); `Z/r90` `D1 = 0.7695` (`boot_mean = 0.7678`, `[0.7393, 0.7723]`) vs `B2_quads = 0.2484` (`boot_mean = 0.2487`, `[0.2187, 0.2808]`), `diff = +0.5212` (`[0.4856, 0.5517]`).
+4. **`H4` (`PASS`):** Frozen `DEV r50` `Class II` top-10 replicated `10/10` same-sign AND `10/10` Bonf sig on **all `8/8` `d7` runs**; hotspot `0 (0,8)` `8/8` (`1.00`) and hotspot `26 (6,12)` `6/8` (`0.75`) cleared `A1_sig_48 >= 0.75`.
