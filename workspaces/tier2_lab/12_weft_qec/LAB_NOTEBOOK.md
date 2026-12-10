@@ -208,3 +208,25 @@ OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 MKL_NUM_THREADS=3 PYTHONDONTWRITEBYTECO
 2. **`H2` (`FAIL` — NOT CONFIRMED):** `d5` (`16/16`) and `d7 Class II` (`8/8`, `0.7776–0.9474`) passed all thresholds, while `d7 Class I` missed Pearson `0.90` in `r90` (`B1: 0.7007/0.6652`, `B2: 0.8063/0.7922`), `r130` (`B1: 0.6904/0.6721`), and `r150` (`B1: 0.4723/0.4160`). Post-unseal sidecar inspection showed single-acquisition qubit/stabilizer spikes (notably `stab 14` hitting `A1_z = +38.97` in `Z/r90` vs `+33.05` in `X/r130`, and stabs `28/34/35/38` in `Z/r150`), whereas Spearman rank correlation remained `0.8386–0.9589`. Per `VAL_DEV_PREREG.md` §4 & `T12-S12`, `H2` is strictly reported as not confirmed (`overall_go = False`).
 3. **`H3` (`PASS`):** $R_{4/3}$ on `r90` (`B=200` bootstrap): `X/r90` `D1 = 0.7645` (`boot_mean = 0.7608`, `95% CI [0.7338, 0.7749]`) vs `B2_quads = 0.2504` (`boot_mean = 0.2480`, `[0.2247, 0.2738]`), `diff = +0.5140` (`[0.4825, 0.5406]`); `Z/r90` `D1 = 0.7695` (`boot_mean = 0.7678`, `[0.7393, 0.7723]`) vs `B2_quads = 0.2484` (`boot_mean = 0.2487`, `[0.2187, 0.2808]`), `diff = +0.5212` (`[0.4856, 0.5517]`).
 4. **`H4` (`PASS`):** Frozen `DEV r50` `Class II` top-10 replicated `10/10` same-sign AND `10/10` Bonf sig on **all `8/8` `d7` runs**; hotspot `0 (0,8)` `8/8` (`1.00`) and hotspot `26 (6,12)` `6/8` (`0.75`) cleared `A1_sig_48 >= 0.75`.
+
+---
+
+## Entry 011 — `T12-S16` Wording Remediation & Route 1 `VAULT_FINAL` (`r170..r250`) Pre-Unseal Package (`T12-S15`)
+- **Date:** 2026-12-10
+- **Fable `AUDIT 2` Reference:** `bad2f9f` (`docs/audit/AUDIT_LOG.md` lines 4698–4778)
+- **Frozen Pre-Unseal Candidate Commit:** `ffa32b6c6618234929b6cedad4eb93928728c90c` (`origin/main`)
+- **Objective:** Apply all `T12-S16` `[WORDING]` fixes to `AUDIT 2` docs and build the pre-registered Route 1 `VAULT_FINAL` (`r170..r250`) pre-unseal package (`T12-S15`) while keeping `VAULT_FINAL`, `72Q`, `6804040`, `repetition`, and `obs_flips_*` 100% sealed.
+
+### Key Changes & Verifications
+1. **Route 1 `VAULT_FINAL` Engineering (`scripts/vault_guard.py`, `scripts/willow_io.py`, `scripts/run_vault_final_audit3.py`):**
+   - Added `assert_vault_final_unlocked()` in `vault_guard.py` and shared `_fetch_scoped_runs` / `_load_scoped_run` + `fetch_willow_vault_final_runs()` / `load_willow_vault_final_run()` in `willow_io.py` (`72q`, `6804040`, `repetition`, `obs_flips_predicted`, `obs_flips_actual` permanently blocked even when `allow_vault_final=True`).
+   - Built `scripts/run_vault_final_audit3.py` (`VAULT_FINAL_ROUNDS = ("r170", "r190", "r210", "r230", "r250")`, primary `H3` round `r170`, `H2` retired/descriptive only, tightened O4 `avg_mean_g2 <= 1.60` alongside `excess/W <= 0.040` and `|w4_hat| <= 1.5e-5`, binding `overall_go = H1 and H3 and H4`, `allow_nan=False`, no `--out` on `vault_final`, 11-file lock startup check, atomic main + sidecar).
+   - `weft_qec_core.py`, `v02`, `v03`, `v04`, `v05_willow_dev_unified.py`, `run_val_dev_audit2.py`, and `frozen_dev_manifest_v05.json` remain byte-identical to `f03307e` (`0` diffs).
+2. **Preregistration, 11-File Lock & Pre-Unseal Tests (`splits/VAULT_FINAL_PREREG.md`, `splits/LOCK_VAULT_FINAL_SHA256.txt`, `scripts/test_vault_final_branch_e2e.py`):**
+   - Checked `_cd_index.json`: `100/100` `VAULT_FINAL` entries verified (`n_shots = 50,000`, `W = 41, 46, 51, 56, 61`, `mean_W = 51.0`; `0` syndrome bytes read).
+   - Verified `shasum -a 256 -c splits/LOCK_VAULT_FINAL_SHA256.txt`: `11/11 OK` (`2c022d56cc475c68189293cc0530a64ec5a53e2f496b52f4ac3ba565169a613c`).
+   - `run_vault_final_audit3.py --split dev` (`610.0s`): `max_diff = 0.000e+00`, `overall_go = True` (`H1=True, H2=WITHDRAWN_POST_VAL_DEV_DESCRIPTIVE_ONLY, H3=True, H4=True`), `2.92 MB` sidecar.
+   - `test_vault_final_branch_e2e.py` (`592.8s`): `PASSED` across all 6 negative/loader/external seal checks + mocked `DEV` end-to-end execution of `--split vault_final --confirm-audit3-preunseal-go` (`max_diff = 0.0`, `11/11` lock, `40/40` sizes).
+3. **Internal Audit (`161cb020`, `qec_audit3_preunseal_verifier`) & `T12-S16` Wording Remediation:**
+   - Verified `0` diffs on the 7 `f03307e` files, exact `VAULT_FINAL_PREREG.md` vs runner parity, `11/11 OK` lock, sidecar recomputation (`0.0` diff), and fail-closed `PermissionError` (`--split vault_final` without flag).
+   - Completed all `T12-S16(a)`–`(f)` fixes in `HANDOFF_12_WEFT_QEC_AUDIT_2.md`, `STATUS.md`, and `AUDIT_STATE.md` (Track 12 row).
