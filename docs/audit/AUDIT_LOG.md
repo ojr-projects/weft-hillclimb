@@ -4776,3 +4776,63 @@ at the 11 digests of `LOCK_SHA256.txt` (lock file SHA `6852431ff47ccba431c3500e9
 **Literature:** none verified; the Wagner et al. reference remains unverified inference. **Scope drift:** none.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 12 (`12_weft_qec`) — `AUDIT 3` pre-unseal check (Route 1) — 2026-12-10 — Verdict: **`AUDIT 3 PRE-UNSEAL GO`** for one run of `run_vault_final_audit3.py --split vault_final --confirm-audit3-preunseal-go` at runner SHA `bdbbe589…`, under `VAULT_FINAL_PREREG.md` `20a2b21d…` and lock `2c022d56…`, **subject to O.J.R.'s launch authorisation**. `T12-S15` and `T12-S16` are closed. Reading bound by `T12-S17`.
+
+- **Audited:** frozen `ffa32b6` (`v0.5`, Route 1); handoff `HANDOFF_12_WEFT_QEC_VAULT_PREUNSEAL.md` at `238e771`. `git diff ffa32b6 HEAD` on the track touches only `LAB_NOTEBOOK.md` and `STATUS.md`. Waivers: none.
+- **Read-only.** No pipeline file was edited. One committed script was run, `run_vault_final_audit3.py --split dev`, with output, sidecar and checkpoints outside the repo (E38). Guard functions and `evaluate_vault_final_hypotheses` were called in memory on path strings and on committed `DEV`/`VAL_DEV` outputs (E36, E39).
+- **No sealed content was opened.** I did not execute the `vault_final` branch or `test_vault_final_branch_e2e.py`; both were audited by reading. For `r170`–`r250` I read only entry names and byte sizes in the ZIP central directory already cached under `willow_dev/`.
+
+### Verification of `T12-S15` and `T12-S16`
+
+| Steer | Status | Evidence |
+|---|---|---|
+| `T12-S15(a)` `H2` closed on `VAL_DEV` | **Closed** | `VAULT_FINAL_PREREG.md` §1 records the failure (3 of 4 `d7` Class I rounds) and requires it to be stated wherever Class I agreement is mentioned. `val_dev_audit2_*.json` unchanged since `55fd2ac`. |
+| `T12-S15(b)` claims withdrawn | **Closed** | §1 item 1 withdraws the stability claim; `d5` 16/16 and `d7` Class II 8/8 are labelled sub-results in the prereg, the `AUDIT 2` handoff and `AUDIT_STATE.md`. |
+| `T12-S15(c)` pre-registration terms | **Closed** | O3, `H3`, `H4` thresholds identical to the `VAL_DEV` runner (`diff` of the two runners, E37). O4 gains `avg_mean_g2 ≤ 1.60`. Hotspot rule is still `frac ≥ 0.75`, which is 8 of 10 runs. Manifest byte-identical. `H3` primary round is `r170` (`rounds[0]` of the hard-coded tuple). Bind rule, `NaN` rule, crash policy and one-shot guards are stated and coded. |
+| `T12-S15(d)` route chosen | **Closed** | Route 1. The `H2` block in the runner has no `passed` field and does not enter `overall_go`; the cross-basis tables are still computed by the unchanged evaluator. |
+| `T12-S16(a)`–`(f)` | **Closed** | Diff of `HANDOFF_12_WEFT_QEC_AUDIT_2.md` against `9a4adf1`: "pre-cleaned" sentence removed; `r90` diagnosis replaced by E33; Spearman moved out of the verdict cell; acquisition-to-acquisition and all-baselines statements added; "replicated cleanly" replaced with the bounds wording and the three margins; O4 per-window caveat added. `AUDIT_STATE.md` row and `STATUS.md` carry no "TLS" or "cleanly". |
+
+### Auditor checks (all read-only)
+
+| # | Check | Result |
+|---|---|---|
+| E34 | Lock | `shasum -c LOCK_VAULT_FINAL_SHA256.txt` 11/11 OK; lock file SHA `2c022d56…`; the 4 unlisted handoff digests (E2E test, dry-run, sidecar, E2E JSON) match. |
+| E35 | Byte-identity to `f03307e` | `weft_qec_core.py`, `v02`, `v03`, `v04`, `v05_willow_dev_unified.py`, `run_val_dev_audit2.py`, `v05_canonical_gates.py`, the manifest, `SPLIT_PROTOCOL.md`, `VAL_DEV_PREREG.md`, `LOCK_SHA256.txt`: empty diff. |
+| E36 | Guards on path strings | Without the flag, `r170`–`r250` paths are refused by `assert_dev_only`, by `assert_val_dev_unlocked(allow_val_dev=True)` and by `assert_vault_final_unlocked()`. With `allow_vault_final=True`: `r170`/`r250` allowed; `r270`, `obs_flips_actual`, `obs_flips_predicted`, `72Q`, `6804040`, `repetition` refused. `fetch_willow_vault_final_runs()` and `load_willow_vault_final_run()` raise without the flag. The `DEV` loader and the `VAL_DEV` loader (with its own flag) refuse `r170`. `TARGET_FILES_PER_RUN` is the same 5 files as before, none an `obs_flips` file. |
+| E37 | Runner diff vs the audited `VAL_DEV` runner | Changes are: lock path, output names, round tuple, flag name, guard call, removal of the `H2` gate, the added `avg_mean_g2 ≤ 1.60` clause, and labels. Nothing else. `willow_io.py`: the `VAL_DEV` fetcher and loader were refactored into shared `_fetch_scoped_runs`/`_load_scoped_run`, so the vault fetch uses the code path that ran live on `VAL_DEV`. |
+| E38 | `--split dev` round-trip, re-run by me | Exit 0 in 589 s; lock 11/11; 40/40 sizes; `max_abs_diff = 0.0`; results and hypotheses equal the committed dry-run; sidecar SHA identical (`b186286f…`); recorded `git_track12_dirty: False` at `238e771`. Peak memory footprint 1.80 GB. The `DEV` results and sidecar are also identical to the `AUDIT 2` runner's dry-run. |
+| E39 | Gate can fail | `evaluate_vault_final_hypotheses` on the committed `VAL_DEV` output returns all-pass; each of these single edits flips `overall_go` to `False` through the right hypothesis: O4 avg 1.61; \|`w4_hat`\| 1.6e-5; a second `d5` Bonferroni hit; one `d7` run mean 1.41; `B2` 0.46; CI lower 0.19; top-10 same-sign 7. With 10 runs, stab 26 at 8/10 passes and at 7/10 fails. `_atomic_write_json` raises on `NaN`. |
+| E40 | Seal | `scratch/tier2_lab/12_weft_qec/` holds `willow_dev/`, `willow_val_dev/`, checkpoints (`dev`, `dev_audit3`, `val_dev`) and the `.so`. No `willow_vault_final/`, no `vault_final_audit3_*`, no `r170`–`r250`, `obs_flips*`, `72Q`, `6804040` or `repetition` file. |
+| E41 | Vault geometry from the ZIP index | 100/100 entries present, 1.25 GB uncompressed. Every `detection_events.b8` size equals 50,000 × `n_stab` × `r` / 8, and `range(2, r − 4, 4)` gives W = 41, 46, 51, 56, 61 as registered. |
+
+### Steers
+
+- **`[T12-S17] [WORDING]` Conditions on the run and its report.**
+  - **(a) Clean tree.** Launch from a checkout whose Track 12 tree is clean, and quote the recorded commit and `git_track12_dirty`. The committed dry-run recorded `True`; the flag is recorded, not enforced.
+  - **(b) Memory.** The evaluator keeps every run's unpacked detection tensor until the end: about 7.6 GB for the 20 vault runs (3.5 GB on `VAL_DEV`), and I estimate a 9–10 GB peak on a 16 GB machine. Run it with other heavy processes closed. An out-of-memory kill is an external interruption under the crash policy: one completion re-run at unchanged digests. If that also fails, report the run as not completed; the code is not patched.
+  - **(c) Order-4 bound.** At mean W = 51 the per-window clause allows an average control `G2` of 3.04, so it cannot bind; the `≤ 1.60` clause is the test. Say so, and report per-run control means and `mean_w4_hat` beside every Order-4 hit count, with `G2 < 20` hits out of headlines.
+  - **(d) Claim on a pass.** `DEV` is where the thresholds and frozen indices were chosen. Write "developed on `DEV`, confirmed on `VAL_DEV` and `VAULT_FINAL`", not "confirmed across `DEV`, `VAL_DEV` and `VAULT_FINAL`". The `H2` sentence of prereg §4.3 accompanies it every time.
+  - **(e) Margins.** Report Bonferroni control hits against the number expected under exact calibration (0.08 for `d7`, 0.16 for `d5` over 2,000 tests each), the per-run hotspot table with `G2` beside the 10.73 threshold, and the descriptive cross-basis table including `naive_k3_pearson_r`, with no adjective.
+  - **(f) First live execution.** The E2E test substitutes the fetch and the loader with `DEV` stand-ins. The real vault loader and W = 41–61 first execute on the unseal. Commit the raw outputs before any analysis, as was done for `VAL_DEV`.
+  - **(g)** A burst-active pass, if any run is flagged, is tail control and not calibration (prereg §3). The Wagner et al. reference remains unverified inference.
+
+### Go/No-Go
+
+- **`AUDIT 3 PRE-UNSEAL GO`.** One execution of the command in `VAULT_FINAL_PREREG.md` §5, at the 11 digests in `LOCK_VAULT_FINAL_SHA256.txt`. Nothing in the lock may change. A second execution only under the registered crash policy.
+- **O.J.R. authorises the launch.** The handoff says O.J.R. chose Route 1; I have no artifact for that, and the launch signal is the record.
+- `72Q`, `6804040`, `repetition` and `obs_flips_*` stay sealed permanently.
+
+### Scope
+
+**Read:** `HANDOFF_12_WEFT_QEC_VAULT_PREUNSEAL.md`; `VAULT_FINAL_PREREG.md`; `LOCK_VAULT_FINAL_SHA256.txt`; `vault_guard.py` (full); `willow_io.py` (diff vs `f03307e`); `run_vault_final_audit3.py` (diff vs `run_val_dev_audit2.py`, and lines 333–470); `test_vault_final_branch_e2e.py` (full); `v05_vault_final_branch_e2e_test.json`; `dev_dryrun_audit3_results.json` and its sidecar (programmatically); the diff of `HANDOFF_12_WEFT_QEC_AUDIT_2.md`; `AUDIT_STATE.md` Track 12 row; `STATUS.md` (grep); `v05_willow_dev_unified.py` lines 541–600 and `v02_willow_dev_probe.py` `build_bulk_tensor` (memory); `_cd_index.json` (names and sizes of vault entries).
+
+**Not read:** `LAB_NOTEBOOK.md` Entries 009–012; the internal verifier `161cb020`; `BRIEF.md`; `ROADMAP.md`.
+
+**Run:** `run_vault_final_audit3.py --split dev` with outputs outside the repo. **Not run:** the `vault_final` branch; `test_vault_final_branch_e2e.py`.
+
+**Literature:** none verified. **Scope drift:** none.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
