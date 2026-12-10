@@ -26,6 +26,7 @@ import vault_guard
 REPO_ROOT = Path(__file__).resolve().parents[4]
 WILLOW_DEV_DIR = REPO_ROOT / "scratch" / "tier2_lab" / "12_weft_qec" / "willow_dev"
 WILLOW_VAL_DEV_DIR = REPO_ROOT / "scratch" / "tier2_lab" / "12_weft_qec" / "willow_val_dev"
+WILLOW_VAULT_FINAL_DIR = REPO_ROOT / "scratch" / "tier2_lab" / "12_weft_qec" / "willow_vault_final"
 WILLOW_105Q_URL = (
     "https://zenodo.org/records/13273331/files/google_105Q_surface_code_d3_d5_d7.zip?download=1"
 )
@@ -47,6 +48,13 @@ TARGET_VAL_DEV_RUNS: List[Tuple[str, str, str]] = [
     for patch in ("d7_at_q6_7", "d5_at_q4_7")
     for basis in ("X", "Z")
     for rnd in ("r90", "r110", "r130", "r150")
+]
+
+TARGET_VAULT_FINAL_RUNS: List[Tuple[str, str, str]] = [
+    (patch, basis, rnd)
+    for patch in ("d7_at_q6_7", "d5_at_q4_7")
+    for basis in ("X", "Z")
+    for rnd in ("r170", "r190", "r210", "r230", "r250")
 ]
 
 
@@ -262,9 +270,22 @@ def _expand_dem_repeats(lines: List[str]) -> List[str]:
     return out
 
 
-def parse_stim_dem(dem_path: Path, allow_val_dev: bool = False) -> Dict[str, object]:
+def _assert_path_scope(
+    path_or_entry: str | Path,
+    allow_val_dev: bool = False,
+    allow_vault_final: bool = False,
+) -> None:
+    if allow_vault_final:
+        vault_guard.assert_vault_final_unlocked(path_or_entry, allow_vault_final=True)
+    else:
+        vault_guard.assert_val_dev_unlocked(path_or_entry, allow_val_dev=allow_val_dev)
+
+
+def parse_stim_dem(
+    dem_path: Path, allow_val_dev: bool = False, allow_vault_final: bool = False
+) -> Dict[str, object]:
     """Parse a Stim .dem file into detector coordinates and XOR error mechanisms."""
-    vault_guard.assert_val_dev_unlocked(dem_path, allow_val_dev=allow_val_dev)
+    _assert_path_scope(dem_path, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final)
     raw_lines = dem_path.read_text(encoding="utf-8").splitlines()
     lines = _expand_dem_repeats(raw_lines)
 
@@ -344,10 +365,14 @@ def parse_stim_dem(dem_path: Path, allow_val_dev: bool = False) -> Dict[str, obj
 
 
 def load_b8_detections(
-    b8_path: Path, n_det: int, n_shots: int, allow_val_dev: bool = False
+    b8_path: Path,
+    n_det: int,
+    n_shots: int,
+    allow_val_dev: bool = False,
+    allow_vault_final: bool = False,
 ) -> np.ndarray:
     """Load Stim .b8 little-endian bit-packed detection events into (n_shots, n_det) uint8."""
-    vault_guard.assert_val_dev_unlocked(b8_path, allow_val_dev=allow_val_dev)
+    _assert_path_scope(b8_path, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final)
     raw = np.fromfile(b8_path, dtype=np.uint8)
     bytes_per_shot = (n_det + 7) // 8
     expected_bytes = n_shots * bytes_per_shot
@@ -415,6 +440,7 @@ def verify_run_file_sizes(
     cache_dir: Path,
     cd_path: Path = WILLOW_DEV_DIR / "_cd_index.json",
     allow_val_dev: bool = False,
+    allow_vault_final: bool = False,
 ) -> Dict[str, object]:
     """Verify every cached run file exists and matches its Zip64 central-directory uncompressed byte size."""
     if not cd_path.exists():
@@ -424,13 +450,13 @@ def verify_run_file_sizes(
     checked_files: Dict[str, Dict[str, int]] = {}
     for patch, basis, rnd in runs:
         run_rel = f"{patch}/{basis}/{rnd}"
-        vault_guard.assert_val_dev_unlocked(run_rel, allow_val_dev=allow_val_dev)
+        _assert_path_scope(run_rel, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final)
         for rel_file in TARGET_FILES_PER_RUN:
             zip_key = f"{ZIP_ROOT_PREFIX}/{run_rel}/{rel_file}"
             if zip_key not in cd_index:
                 raise FileNotFoundError(f"Missing Zip64 central-directory entry: {zip_key}")
             local_path = cache_dir / patch / basis / rnd / rel_file
-            vault_guard.assert_val_dev_unlocked(local_path, allow_val_dev=allow_val_dev)
+            _assert_path_scope(local_path, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final)
             if not local_path.exists():
                 raise FileNotFoundError(f"Missing cached file: {local_path}")
             actual = int(local_path.stat().st_size)
@@ -451,30 +477,28 @@ def verify_run_file_sizes(
     }
 
 
-def fetch_willow_val_dev_runs(
-    runs: Sequence[Tuple[str, str, str]] = TARGET_VAL_DEV_RUNS,
-    cache_dir: Path = WILLOW_VAL_DEV_DIR,
-    url: str = WILLOW_105Q_URL,
-    confirm_audit1_go: bool = False,
+def _fetch_scoped_runs(
+    runs: Sequence[Tuple[str, str, str]],
+    cache_dir: Path,
+    url: str,
+    allow_val_dev: bool = False,
+    allow_vault_final: bool = False,
 ) -> List[Path]:
-    """Download VAL_DEV runs ONLY when confirm_audit1_go=True after AUDIT 1 GO."""
-    if not confirm_audit1_go:
-        raise PermissionError("VAL_DEV is sealed until AUDIT 1 GO and --confirm-audit1-go")
-
+    """Shared atomic Range fetcher enforcing vault scope and Zip64 byte-size checks."""
     cd_path = WILLOW_DEV_DIR / "_cd_index.json"
     cd_index = read_remote_zip_cd(url, cache_path=cd_path)
     run_dirs: List[Path] = []
     for patch, basis, rnd in runs:
         run_rel = f"{patch}/{basis}/{rnd}"
-        vault_guard.assert_val_dev_unlocked(run_rel, allow_val_dev=True)
+        _assert_path_scope(run_rel, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final)
         local_dir = cache_dir / patch / basis / rnd
         local_dir.mkdir(parents=True, exist_ok=True)
         run_dirs.append(local_dir)
         for rel_file in TARGET_FILES_PER_RUN:
             zip_key = f"{ZIP_ROOT_PREFIX}/{run_rel}/{rel_file}"
-            vault_guard.assert_val_dev_unlocked(zip_key, allow_val_dev=True)
+            _assert_path_scope(zip_key, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final)
             out_path = local_dir / rel_file
-            vault_guard.assert_val_dev_unlocked(out_path, allow_val_dev=True)
+            _assert_path_scope(out_path, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final)
             if zip_key not in cd_index:
                 raise FileNotFoundError(f"Missing remote ZIP entry: {zip_key}")
             expected_size = int(cd_index[zip_key][2])
@@ -497,22 +521,20 @@ def fetch_willow_val_dev_runs(
     return run_dirs
 
 
-def load_willow_val_dev_run(
+def _load_scoped_run(
     patch: str,
     basis: str,
     rnd: str,
-    prior: str = "rl_optimized",
-    cache_dir: Path = WILLOW_VAL_DEV_DIR,
-    confirm_audit1_go: bool = False,
+    prior: str,
+    cache_dir: Path,
+    allow_val_dev: bool = False,
+    allow_vault_final: bool = False,
 ) -> Dict[str, object]:
-    """Load VAL_DEV hardware detections + Stim .dem ONLY when confirm_audit1_go=True."""
-    if not confirm_audit1_go:
-        raise PermissionError("VAL_DEV is sealed until AUDIT 1 GO and --confirm-audit1-go")
-
+    """Shared hardware detection + Stim .dem loader enforcing explicit vault scope."""
     run_rel = f"{patch}/{basis}/{rnd}"
-    vault_guard.assert_val_dev_unlocked(run_rel, allow_val_dev=True)
+    _assert_path_scope(run_rel, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final)
     run_dir = cache_dir / patch / basis / rnd
-    vault_guard.assert_val_dev_unlocked(run_dir, allow_val_dev=True)
+    _assert_path_scope(run_dir, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final)
 
     meta_path = run_dir / "metadata.json"
     b8_path = run_dir / "detection_events.b8"
@@ -524,13 +546,15 @@ def load_willow_val_dev_run(
     )
     dem_path = run_dir / dem_sub
     for p in (meta_path, b8_path, stim_path, dem_path):
-        vault_guard.assert_val_dev_unlocked(p, allow_val_dev=True)
+        _assert_path_scope(p, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final)
 
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    dem = parse_stim_dem(dem_path, allow_val_dev=True)
+    dem = parse_stim_dem(dem_path, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final)
     n_det = int(dem["n_det"])
     n_shots = int(meta.get("shots", meta.get("num_shots")))
-    Z_hw = load_b8_detections(b8_path, n_det=n_det, n_shots=n_shots, allow_val_dev=True)
+    Z_hw = load_b8_detections(
+        b8_path, n_det=n_det, n_shots=n_shots, allow_val_dev=allow_val_dev, allow_vault_final=allow_vault_final
+    )
     return {
         "patch": patch,
         "basis": basis,
@@ -549,6 +573,58 @@ def load_willow_val_dev_run(
             f"{prior}_error_model.dem": _sha256_file(dem_path),
         },
     }
+
+
+def fetch_willow_val_dev_runs(
+    runs: Sequence[Tuple[str, str, str]] = TARGET_VAL_DEV_RUNS,
+    cache_dir: Path = WILLOW_VAL_DEV_DIR,
+    url: str = WILLOW_105Q_URL,
+    confirm_audit1_go: bool = False,
+) -> List[Path]:
+    """Download VAL_DEV runs ONLY when confirm_audit1_go=True after AUDIT 1 GO."""
+    if not confirm_audit1_go:
+        raise PermissionError("VAL_DEV is sealed until AUDIT 1 GO and --confirm-audit1-go")
+    return _fetch_scoped_runs(runs, cache_dir=cache_dir, url=url, allow_val_dev=True, allow_vault_final=False)
+
+
+def load_willow_val_dev_run(
+    patch: str,
+    basis: str,
+    rnd: str,
+    prior: str = "rl_optimized",
+    cache_dir: Path = WILLOW_VAL_DEV_DIR,
+    confirm_audit1_go: bool = False,
+) -> Dict[str, object]:
+    """Load VAL_DEV hardware detections + Stim .dem ONLY when confirm_audit1_go=True."""
+    if not confirm_audit1_go:
+        raise PermissionError("VAL_DEV is sealed until AUDIT 1 GO and --confirm-audit1-go")
+    return _load_scoped_run(patch, basis, rnd, prior=prior, cache_dir=cache_dir, allow_val_dev=True, allow_vault_final=False)
+
+
+def fetch_willow_vault_final_runs(
+    runs: Sequence[Tuple[str, str, str]] = TARGET_VAULT_FINAL_RUNS,
+    cache_dir: Path = WILLOW_VAULT_FINAL_DIR,
+    url: str = WILLOW_105Q_URL,
+    confirm_audit3_preunseal_go: bool = False,
+) -> List[Path]:
+    """Download VAULT_FINAL runs ONLY when confirm_audit3_preunseal_go=True after AUDIT 3 Pre-Unseal GO."""
+    if not confirm_audit3_preunseal_go:
+        raise PermissionError("VAULT_FINAL is sealed until AUDIT 3 Pre-Unseal GO and --confirm-audit3-preunseal-go")
+    return _fetch_scoped_runs(runs, cache_dir=cache_dir, url=url, allow_val_dev=False, allow_vault_final=True)
+
+
+def load_willow_vault_final_run(
+    patch: str,
+    basis: str,
+    rnd: str,
+    prior: str = "rl_optimized",
+    cache_dir: Path = WILLOW_VAULT_FINAL_DIR,
+    confirm_audit3_preunseal_go: bool = False,
+) -> Dict[str, object]:
+    """Load VAULT_FINAL hardware detections + Stim .dem ONLY when confirm_audit3_preunseal_go=True."""
+    if not confirm_audit3_preunseal_go:
+        raise PermissionError("VAULT_FINAL is sealed until AUDIT 3 Pre-Unseal GO and --confirm-audit3-preunseal-go")
+    return _load_scoped_run(patch, basis, rnd, prior=prior, cache_dir=cache_dir, allow_val_dev=False, allow_vault_final=True)
 
 
 def sample_dem_shots(

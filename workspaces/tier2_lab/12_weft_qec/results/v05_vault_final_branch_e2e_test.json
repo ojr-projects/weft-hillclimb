@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "negative_guard_tests": {
+    "missing_flag_permission_error": "VAULT SEAL VIOLATION: sealed token 'vault_final' in willow_vault_final_r170_to_r250",
+    "out_override_value_error": "--out is prohibited for --split vault_final; canonical output path is enforced.",
+    "external_sealed_72q": "EXTERNAL VAULT SEAL VIOLATION: sealed token '72q' in 72q",
+    "external_sealed_6804040": "EXTERNAL VAULT SEAL VIOLATION: sealed token '6804040' in 6804040",
+    "external_sealed_repetition": "EXTERNAL VAULT SEAL VIOLATION: sealed token 'repetition' in repetition",
+    "external_sealed_obs_flips_predicted": "EXTERNAL VAULT SEAL VIOLATION: sealed token 'obs_flips_predicted' in obs_flips_predicted",
+    "external_sealed_obs_flips_actual": "EXTERNAL VAULT SEAL VIOLATION: sealed token 'obs_flips_actual' in obs_flips_actual",
+    "vault_final_loader_sealed_permission_error": "VAULT_FINAL is sealed until AUDIT 3 Pre-Unseal GO and --confirm-audit3-preunseal-go",
+    "existing_out_file_exists_error": "One-shot confirmatory guard: VAULT_FINAL output already exists (/var/folders/yr/8thzjdcs0rs3ghxwmwtxrfvm0000gn/T/weft_qec_vf_e2e_l98nm4j3/vault_final_e2e_out.json / /var/folders/yr/8thzjdcs0rs3ghxwmwtxrfvm0000gn/T/weft_qec_vf_e2e_l98nm4j3/vault_final_e2e_sidecar.json). Never overwrite.",
+    "existing_sidecar_file_exists_error": "One-shot confirmatory guard: VAULT_FINAL output already exists (/var/folders/yr/8thzjdcs0rs3ghxwmwtxrfvm0000gn/T/weft_qec_vf_e2e_l98nm4j3/vault_final_e2e_out.json / /var/folders/yr/8thzjdcs0rs3ghxwmwtxrfvm0000gn/T/weft_qec_vf_e2e_l98nm4j3/vault_final_e2e_sidecar.json). Never overwrite."
+  },
+  "synthetic_vault_final_loader_ok": true,
+  "lock_sha256_verified": true,
+  "n_locked_files": 11,
+  "fetch_run_dirs_count": 8,
+  "file_size_verified_count": 40,
+  "max_diff_vs_dev_unified": 0.0,
+  "confirmatory_family": [
+    "H1",
+    "H3",
+    "H4"
+  ],
+  "h2_status": "WITHDRAWN_POST_VAL_DEV_DESCRIPTIVE_ONLY",
+  "overall_go": true,
+  "sidecar_sha256_verified": true,
+  "sidecar_sizes": {
+    "d7_o3_motifs": 1236,
+    "d5_o3_motifs": 632,
+    "d7_o4_quads": 275,
+    "r43_boot_reps": 200
+  }
+}
