@@ -171,3 +171,26 @@
    - Built `scripts/test_val_dev_branch_e2e.py` verifying all 5 negative/loader guards plus full `--split val_dev --confirm-audit1-go` execution redirected to `DEV` cache (`results/v05_val_dev_branch_e2e_test.json`, `passed: true`, `max_diff = 0.0`).
    - Fresh Pass-3 `qec_integrity_reviewer` (`a22572f0`) caught & fixed `allow_val_dev=True` propagation in `load_willow_val_dev_run()` (keeping `load_willow_dev_run()` strictly `allow_val_dev=False`), added atomic writes in `fetch_willow_val_dev_runs()`, isolated E2E checkpoints, and tested synthetic `willow_val_dev` loading.
    - Re-verified `shasum -a 256 -c splits/LOCK_SHA256.txt` (`11/11 OK`), `test_val_dev_branch_e2e.py` (`PASSED`), and `run_val_dev_audit2.py --split dev` (`650.1s`, `max_diff = 0.000e+00`, `overall_go = True`) after final edits, and applied all `T12-S13` wording clarifications in `HANDOFF_12_WEFT_QEC_AUDIT_1_PASS3.md` & `VAL_DEV_PREREG.md`.
+
+---
+
+## Entry 009 — `AUDIT 1 GO` Logged (`45b1ba3`) & `T12-S14` Pre-Launch Checklist for `AUDIT 2`
+- **Date:** 2026-12-10
+- **Fable Audit Commit:** `45b1ba3` (`docs/audit/AUDIT_LOG.md` lines 4631–4694)
+- **Authorized Candidate / Lock:** Runner `run_val_dev_audit2.py` SHA256 `780c6a628903e67a37d07cb82d0e4e47415d230fae7a6662e5c75603027db0cc`, `VAL_DEV_PREREG.md` `e0f7d2dde59d149a4ab8b6b369fbe84c5cc8cf61dbd196bc9b6b33d6a7a3cbc3`, `LOCK_SHA256.txt` `6852431ff47ccba431c3500e94e1d8f250dd4345d9b31d802201a746de67ebba` (`11/11 OK`, **immutable from this point forward**).
+- **Verdict & Status:** **`AUDIT 1 GO`** (`T12-S11`, `T12-S12`, and `T12-S13` **CLOSED**; E19–E25 verified). At O.J.R.'s explicit instruction (`"we won't launch yet"`), `VAL_DEV` remains **100% sealed** and unexecuted until O.J.R. gives the launch signal.
+
+### Binding `T12-S14` `[WORDING]` & Launch Checklist for Upcoming `AUDIT 2` Handoff
+1. **Clean Track 12 Checkout:** Verify `git status --porcelain -- workspaces/tier2_lab/12_weft_qec/` is empty before launching `val_dev` so `git_track12_dirty` records `false` at Track 12 tree `f03307e` (only docs `STATUS.md` and `LAB_NOTEBOOK.md` updated since `f03307e`), and quote both `git_commit` and `git_track12_dirty` in the `AUDIT 2` handoff.
+2. **Non-Finite Abort Discipline:** If `allow_nan=False` raises on any summary field during `val_dev`, do **not** patch code or re-run; report the owning hypothesis as not confirmed.
+3. **Burst-Active `H1` Wording:** If `BURST_ACTIVE` runs occur (`frac_gt_2x_med >= 0.005`), report `H1` pass strictly as bounded-mean tail control (`<= 1` Bonferroni hit, max mean `<= 2.00`), never calibration, and explicitly disclose if `< 5` burst runs (`< 1,000` pooled control tests) cause the `pooled_burst_emp_q999 <= 12.8` clause not to fire.
+4. **Order-4 Inflation Reporting:** Report per-run `controls_100` `mean G2` and `mean_w4_hat` alongside every Order-4 hit count (`D1`, `D2_*`), and keep hits with `G2 < 20` out of headline claims.
+5. **E2E Coverage & Fetch Boundary Disclosure:** State explicitly that `test_val_dev_branch_e2e.py` verified `DEV` stand-ins plus a 4-shot synthetic loader directory, while the live Zenodo HTTP fetch and full-size loader first execute on `VAL_DEV` unseal; document any crash-policy completion re-run with checkpoints if an interruption occurs.
+6. **Side-by-Side Baselines & Citation Caveat:** Print `naive_k3_pearson_r` beside WEFT cross-basis correlations (`T12-S9`) in the `AUDIT 2` handoff, and keep the Wagner et al. prior-art sentence marked unverified until directly checked.
+
+### Authorized One-Shot Command (Do Not Execute Until O.J.R. Signals Go)
+```bash
+OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 MKL_NUM_THREADS=3 PYTHONDONTWRITEBYTECODE=1 \
+  /opt/anaconda3/bin/python workspaces/tier2_lab/12_weft_qec/scripts/run_val_dev_audit2.py \
+  --split val_dev --confirm-audit1-go
+```
