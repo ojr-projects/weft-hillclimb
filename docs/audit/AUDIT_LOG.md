@@ -4692,3 +4692,87 @@ at the 11 digests of `LOCK_SHA256.txt` (lock file SHA `6852431ff47ccba431c3500e9
 **Literature:** none verified. **Scope drift:** none.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 12 (`12_weft_qec`) — `AUDIT 2` (`VAL_DEV` replication verification) — 2026-12-10 — Verdict: **`AUDIT 2` does not clear: `overall_go = False` binds. Partial replication recorded (`H1`, `H3`, `H4` confirmed on `VAL_DEV`; `H2` not confirmed). `VAULT_FINAL` stays sealed (`NO-GO`) until a `VAULT_FINAL` pre-registration passes a pre-unseal audit (`T12-S15`).**
+
+- **Audited:** raw output commit `55fd2ac` (`v0.5`), handoff `HANDOFF_12_WEFT_QEC_AUDIT_2.md` at `9a4adf1`, `AUDIT_STATE.md` Track 12 row, `VAL_DEV_PREREG.md`. Waivers: none.
+- **Read-only.** No pipeline file was edited and no committed script was run. All checks are auditor scripts outside the repo that read the two committed JSON files, the frozen manifest, the run checkpoints and (hash and size only) the 80 fetched `VAL_DEV` files.
+- **No sealed content was opened.** `VAL_DEV` (`r90`–`r150`) is now unsealed under `AUDIT 1 GO`. `VAULT_FINAL`, `72Q`, `6804040` and `obs_flips_*` were not touched.
+
+### Auditor checks (all read-only)
+
+| # | Check | Result |
+|---|---|---|
+| E26 | Lock | `shasum -c LOCK_SHA256.txt` 11/11 OK; lock file SHA `6852431f…` unchanged. `git diff f03307e HEAD` on `scripts/`, `splits/`, the manifest and the `DEV` dry-run output is empty. |
+| E27 | Provenance | Recorded `git_commit = a768785`, `git_track12_dirty = False`, `lock_sha256_verified = True`, `n_locked_files = 11`, `80/80` sizes. Result SHA256s equal the handoff (`2a632ca9…`, `74ca1d64…`); the recorded `sidecar_sha256` equals the file. |
+| E28 | Single run | 26/26 checkpoints under `runner_checkpoints/val_dev/` equal the corresponding blocks of the committed JSON. Their mtimes run 09:08:37 → 09:23:45 in pipeline order; both result files 09:23:46; commit `55fd2ac` at 09:24:05, 19 s later. `git log --all` shows one version of each result file. No `.tmp`, emergency or second-run files. Consistent with one uninterrupted 1046 s run committed before analysis. |
+| E29 | Fetched data | All 80 files on disk match the 80 SHA256s recorded in `results.file_sha256`, and their sizes match the ZIP central directory. Each run directory holds exactly `metadata.json`, `detection_events.b8`, `circuit_ideal.stim` and two `error_model.dem`. |
+| E30 | Seal | `scratch/tier2_lab/12_weft_qec/` holds `willow_dev/` (`r50`, `r70`), `willow_val_dev/` (`r90`–`r150` only: 20 files per round), checkpoints and the `.so`. No `r170`–`r250` path, no `obs_flips*`, no `72Q` or `6804040` file anywhere under the track or its scratch. |
+| E31 | `H1`–`H4` recomputed from the sidecar | Every control statistic (5 estimators × 16 runs), all 7 cross-basis correlations × 4 families × 4 rounds × 2 patches, Order-4 control means, `mean_w4_hat`, per-family hit counts, `R43` point estimates, bootstrap means and percentile CIs from the 200 stored replicates, top-10 sign/Bonferroni counts, decoder-prior counts and `A1` hotspot flags: **0 mismatches** with the committed JSON. Recomputed verdicts: `H1 = True`, `H2 = False`, `H3 = True`, `H4 = True`, `overall_go = False`. The 8 `H2` failure strings are reproduced verbatim. Not recomputable from the sidecar: burst anatomy and `A4_sig_48` (neither gates differently: all 16 runs have `frac_gt_2x_med = 0`; `H4` uses `A1_sig_48` only). |
+| E32 | Handoff vs JSON | Every number in handoff §1–§3 that I checked equals the JSON (scorecard, burst ranges, three control estimators per patch, the full `d7` cross-basis table, `d5` ranges, the Order-4 table including the `G2 ≥ 20` counts). |
+| E33 | `H2` anatomy (informative only) | See below. |
+
+### Scorecard as verified
+
+| | Rule | `VAL_DEV` | |
+|---|---|---|---|
+| `H1` | O3 controls: ≤ 1 Bonferroni hit per patch, clean avg ≤ 1.25, max ≤ 1.40. O4: excess/W ≤ 0.040, max \|mean `w4_hat`\| ≤ 1.5e-5 | `d7`: avg 1.0067, max 1.2157, 1 hit. `d5`: avg 0.9621, max 1.1456, 1 hit. O4: 0.00646, 2.39e-6 | pass |
+| `H2` | Class I within-geometry and SI-residual r ≥ 0.90; Class II ≥ 0.70; all rounds, both patches | `d5` 16/16; `d7` Class II 8/8; `d7` Class I fails in `r90` (B1 0.70/0.67, B2 0.81/0.79), `r130` (B1 0.69/0.67), `r150` (B1 0.47/0.42) | **not confirmed** |
+| `H3` | `D1` > 0.55, `B2` < 0.45, diff CI lower > 0.20 on `r90`, X and Z | X: 0.7645 vs 0.2504, CI lower 0.4825. Z: 0.7695 vs 0.2484, CI lower 0.4856 | pass |
+| `H4` | top-10 Class II ≥ 8 same sign and ≥ 5 Bonferroni in all 8 runs; stabs 0 and 26 `A1_sig_48` in ≥ 6/8 | 10/10 and 10/10 in 8/8 runs (min `G2` 219); stab 0 8/8; stab 26 6/8 | pass |
+
+### What the `H2` failure is (E33)
+
+- **It is in the data, not the estimator.** The naive `κ3` baseline, the pooled and the stratified Wald baselines fail on the same cells with the same values (`d7` B1 Class I `naive_k3` r = 0.71, 0.71, 0.42). On this metric WEFT and the baselines are indistinguishable everywhere.
+- **It is not specific to X-versus-Z.** Pairwise Pearson r of the 120 `d7` B1 Class I weights across the 8 runs: same-basis pairs are as bad as cross-basis pairs (X/`r110` vs X/`r130` 0.60; Z/`r130` vs Z/`r150` 0.56; X/`r90` vs every other run 0.33–0.75). Only `r110` X-vs-Z (0.994) and Z/`r130`-vs-X/`r150` (0.98) agree. What failed is stability of the Class I weight map between separate acquisitions.
+- **`r130` and `r150` are local.** `r130`: one motif (486, stabs 13/14/20) is 0.0303 in X against 0.0063 in the other 7 runs; without it r = 0.986. `r150`: the cluster on stabs 28/34/35/38 is 4× larger in Z; without the 25 motifs touching those stabs r = 0.983. These changes are ≫ the estimator SE (median 7e-5).
+- **`r90` is not local, and the handoff's explanation for it does not hold.** Removing the motifs touching stab 14 leaves r = 0.701. 30 of 120 motifs differ between X and Z by more than 5 SE; dropping the 5 largest differences only reaches 0.85. The stab 14 `A1_z` values quoted in the handoff are a same-stabilizer time correlation, not a B1 Class I weight.
+- **`DEV` gave no warning:** `d7` Class I was 0.971–0.989 on both `DEV` rounds. The 0.90 bar was set from two rounds.
+
+### Compliance with `T12-S14`
+
+| Item | Status |
+|---|---|
+| Clean tree, commit and dirty flag quoted | Met (E26, E27). |
+| `NaN` abort rule | Not triggered: exit 0, no re-run (E28). |
+| Burst-active `H1` wording | Not triggered: 0 of 16 runs burst-active; the handoff says the branch was not exercised. One sentence fails claim discipline (`T12-S16a`). |
+| O4 control mean `G2` and `mean_w4_hat` beside hit counts; `G2 < 20` out of headlines | Met (§3 table; the single O4 control hit, 19.296, is flagged). |
+| E2E mock disclosure | Met. |
+| `naive_k3_pearson_r` printed | Met. |
+| Wagner et al. marked unverified | Met. |
+
+### Steers
+
+- **`[T12-S15] [BLOCKING]` `VAULT_FINAL` stays sealed; conditions for a pre-unseal submission.** `VAL_DEV_PREREG.md` §4 makes `overall_go` binding and `META_PLAN.md` §3.3 forbids unsealing until `AUDIT 2` clears. It has not cleared. The pre-registration allows a partial replication with restricted claims; I record that, with these terms:
+  - **(a) `H2` is closed on `VAL_DEV`.** No re-test, re-thresholding, family filtering, outlier removal or switch of statistic on `r90`–`r150` may be reported as confirmation. Every later document that mentions cross-basis or cross-run agreement of Class I weights states that the pre-registered `d7` test failed in 3 of 4 rounds.
+  - **(b) Claims withdrawn until re-earned:** that `d7` Class I hyperedge weights are a stable device property reproducible across bases or acquisitions at r ≥ 0.90. The `d5` result (16/16) and `d7` Class II (8/8) may be reported as the sub-results they are, never as "`H2` passed on `d5`".
+  - **(c) To request unsealing,** submit a `VAULT_FINAL` pre-registration and a new lock for a pre-unseal audit. It must: keep `H1`, `H3`, `H4` with thresholds unchanged or stricter and all frozen indices unchanged; name the `H3` primary round(s) among `r170`–`r250` in advance; state the bind rule; state the crash policy; keep the runner's one-shot guards.
+  - **(d) `H2` on `VAULT_FINAL`, one of two routes, chosen in that document.** Route 1 (recommended): `H2` leaves the confirmatory family and the cross-basis table is descriptive. Route 2: an amended `H2′`, labelled as formulated after seeing `VAL_DEV`, for which `VAL_DEV` is exploratory and `VAULT_FINAL` is the only test. Its statistic and threshold must be derived from a stated noise or power argument, not set under the smallest `VAL_DEV` value (Spearman at a bar below 0.84 would be exactly that). It must address acquisition-to-acquisition stability (E33), not only X-vs-Z. A pass is reported as `H2′`, never as replication of `H2`.
+  - **(e)** O.J.R. decides whether the partial scope is worth a vault unseal; that authorisation is theirs under `META_PLAN.md` §3.1.
+- **`[T12-S16] [WORDING]` Handoff, `AUDIT_STATE.md` and `STATUS.md`.**
+  - **(a)** Remove "Google's public `VAL_DEV` acquisition runs are also pre-cleaned of large cosmic-ray bursts" and "TLS" as causes. Neither is shown by any artifact. Say: no run reached the burst threshold; the cause of the weight changes is unknown.
+  - **(b)** Replace the `r90` diagnosis with E33: broad disagreement, not stab 14.
+  - **(c)** Do not offer Spearman 0.84–0.96 as mitigation next to the verdict. Move it to the descriptive table only.
+  - **(d)** State that the instability is between acquisitions (same-basis pairs fail too) and that all baselines fail identically.
+  - **(e)** "`H1`, `H3`, `H4` replicated cleanly" → "passed the pre-registered bounds", with these margins beside it: O3 controls gave 1 Bonferroni hit in each patch, the maximum allowed, against 0.19 expected in total under exact calibration (Poisson P(≥ 2) ≈ 0.016), both in Z/`r150`; body is nominal (5.6 % and 5.2 % above 3.84; pooled q999 11.6 and 10.4 vs 10.8). Stab 26 passed at exactly 6/8, with X/`r90` at `G2` 12.6 against 10.7, and `A4` significant in 4/8. O4 control means are 1.48 and 1.31 on `r90`.
+  - **(f)** The fall in O4 excess per window (0.025 on `DEV`, 0.0065 here) is not evidence of improvement: the bound divides by W and W doubled. Per-run control means are 1.00–1.48.
+
+### Go/No-Go
+
+- **`AUDIT 2`: not cleared.** Recorded outcome: partial replication, `H1`, `H3`, `H4` confirmed and `H2` not confirmed on `VAL_DEV`, verified from the raw one-shot output.
+- **`VAULT_FINAL`: `NO-GO`** until `T12-S15(c)`–`(d)` pass a pre-unseal audit and O.J.R. authorises. No `VAULT_FINAL`, `72Q`, `6804040` or `obs_flips_*` byte may be fetched before that.
+- The integrity of the run itself is not in question: one run, locked code, clean tree, results committed before analysis, failure reported as failure.
+
+### Scope
+
+**Read:** `HANDOFF_12_WEFT_QEC_AUDIT_2.md`; `AUDIT_STATE.md` (Track 12 row); `VAL_DEV_PREREG.md`; `LOCK_SHA256.txt`; `SPLIT_PROTOCOL.md` (split table lines); `META_PLAN.md` §3.3–3.4 (grep); `run_val_dev_audit2.py` lines 113–127 and 164–338; `v05_willow_dev_unified.py` lines 79–186, 243–300, 600–892; `results/val_dev_audit2_results.json` and `val_dev_audit2_sidecar.json` (programmatically, in full); `frozen_dev_manifest_v05.json` (programmatically); `dev_dryrun_audit2_results.json` (`d7` cross-basis only); 26 checkpoints; `willow_dev/_cd_index.json` (sizes of `VAL_DEV` entries); one `VAL_DEV` `metadata.json`; the 80 `VAL_DEV` files as bytes for hashing only.
+
+**Not read:** `LAB_NOTEBOOK.md` Entries 009–010; `STATUS.md`; the internal `AUDIT 2` verifier's output; `BRIEF.md`; `ROADMAP.md`. Detection events were not parsed, so burst anatomy and `A4` values are taken from the committed JSON. No power certificate (`W`, `MDE_80%`) was submitted or audited.
+
+**Run:** auditor scripts only. **Not run:** any committed pipeline script.
+
+**Literature:** none verified; the Wagner et al. reference remains unverified inference. **Scope drift:** none.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
