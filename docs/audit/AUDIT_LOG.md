@@ -4625,3 +4625,70 @@ The five result artifacts in handoff §2 hash to the printed values. `v06_oos_dd
 - **Scope drift:** none.
 
 *No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
+
+---
+
+## Track 12 (`12_weft_qec`) — `AUDIT 1`, Pass 3 (diff audit of runner, lock, pre-registration, E2E test) — 2026-12-10 — Verdict: **`AUDIT 1 GO`** for one run of `run_val_dev_audit2.py --split val_dev --confirm-audit1-go` at runner SHA `780c6a62…`, under `VAL_DEV_PREREG.md` `e0f7d2dd…` and lock `6852431f…`; reading bound by `T12-S14`. `T12-S11`–`T12-S13` are closed.
+
+- **Audited:** frozen `f03307e` (`v0.5`). `git diff f03307e HEAD` on the track touches only `LAB_NOTEBOOK.md` and `STATUS.md`. Against `54d2522`: `weft_qec_core.py`, `v05_canonical_gates.py` and its JSON, `vault_guard.py`, `v02`, `v03`, `v04` are byte-identical. Handoff: `HANDOFF_12_WEFT_QEC_AUDIT_1_PASS3.md`. Waivers: none.
+- **Read-only.** No pipeline file was edited. One committed script was run, `run_val_dev_audit2.py --split dev`, with output, sidecar and checkpoints outside the repo (E21). `evaluate_preregistered_hypotheses` was called in memory on the committed `DEV` output (E22).
+- **No sealed content was opened.** I did not execute the `val_dev` branch or the E2E test (the test writes into `results/` and invokes that branch); both were audited by reading, and the test's committed JSON was checked.
+
+### Verification of Pass-2 steers
+
+| Steer | Status | Evidence |
+|---|---|---|
+| `T12-S11` [BLOCKING] | **Closed** | `fetch_info` is now `{"mode", "run_dirs": [str(p) …]}`; every write goes through `json.dumps(..., allow_nan=False)` and `tmp → replace`. The sidecar is written and hashed before the main file. Per-run checkpoints are written as each run finishes, and a late exception dumps `part2` and the verdicts before re-raising. `--out` with `val_dev` raises `ValueError`; the no-overwrite guard tests both canonical paths. The crash policy is in the pre-registration. `test_val_dev_branch_e2e.py` drives `main(["--split", "val_dev", "--confirm-audit1-go"])` through to written files on the `DEV` cache with a fetch stub that returns real `Path` objects; its JSON records `passed: true`, 11 locked files, 40 sizes, difference 0.0. |
+| `T12-S12` [BLOCKING] | **Closed** | **Lock:** 11 files, including `v02`–`v04`; `verify_all_locked_digests` requires all 11 names and checks every digest before any fetch; the commit and a dirty flag are recorded. **Decision map:** the runner's conjunction binds; each failed hypothesis is "not confirmed". **`H1` under bursts:** one rule, written down (below). **Order-4 bound:** `(avg mean G2 − 1) / mean windows ≤ 0.040` and `max |mean w4_hat| ≤ 1.5e-5`; `DEV` gives 0.0248 and `5.4e-6`. **Per-motif output:** sidecar with `g2`, `z`, `w_hat` for 1,236 + 632 motifs and 275 quads per run, and 200 bootstrap replicates per basis. **Guards:** `xy`, stabilizer count, bulk-round layout and window count asserted per run before any test; file sizes checked against the archive index at fetch and again before evaluation. |
+| `T12-S13` [WORDING] | **Closed** | The pre-registration calls the Order-4 clause an inflation bound and says hits with `G2 < 20` are not secure; the tail-versus-body distinction, the 0.90 vs 0.805 power figure, the bootstrap means, the non-uniform edges and the "round-trip, not reproduction" wording are in the handoff or pre-registration. `load_willow_dev_run` passes `allow_val_dev=False`. |
+
+### Auditor checks run (all read-only)
+
+| ID | What | Result |
+|---|---|---|
+| E19 | Digests | `shasum -c LOCK_SHA256.txt`: 11/11 OK. All 17 handoff digests match disk and `f03307e`. The pre-registration's digest table agrees with the lock. |
+| E20 | Seal | `scratch/tier2_lab/12_weft_qec/` holds `bitplane_popcnt.so`, `willow_dev/` (`r50`/`r70` only) and `runner_checkpoints/dev/` (14 summaries of `DEV` runs). No `willow_val_dev/`, no `val_dev_audit2_*` file. The only sealed token in `results/` is the guard's own refusal message (`willow_val_dev_r90_to_r150`) quoted in the E2E test JSON. |
+| E21 | `--split dev --out <outside repo>` at `f03307e` | Exit 0 in 602 s. Lock 11/11 verified at start, 40/40 file sizes, `max_abs_diff = 0.0`. `results` and the verdict block equal the committed `dev_dryrun_audit2_results.json`; my sidecar is byte-identical to the committed one (same SHA256). `overall_go = True`. |
+| E22 | `H1`–`H4` recomputed from the committed `DEV` output and sidecar | Identical to the committed verdict block. Sidecar SHA equals the one recorded in the main file. Control means, Bonferroni counts and `mean_w4_hat` recomputed from the sidecar equal the summary values in all 8 `d7` entries. |
+| E23 | The `BURST_ACTIVE` branch of `H1`, which no `DEV` run reaches | With burst flags set in memory on 2 and on all 4 runs per patch, the branch executes, pools the right controls (400 and 800 tests), returns JSON-serialisable values and the same pass. With Order-4 control means scaled by 1.25 the inflation bound fails (0.0496 against 0.040), so the clause can fail. |
+| E24 | Pass-2 against Pass-3 `DEV` results | 82 keys added (`emp_q999`, `n_windows`, `n_stab`, `geometry_verified`, `mean_w4_hat`, three bootstrap means); no value changed. The manifest gained 6 lines, all bootstrap means in the `DEV` reference block; every frozen index is unchanged. |
+| E25 | `val_dev` path by reading | Guard, flag, `--out` and no-overwrite checks precede the lock check, which precedes the fetch. Fetch: each entry's decompressed length is compared with the index before an atomic write. Loader keyword arguments match `load_willow_val_dev_run`'s signature. Geometry assertions hold for `r90`–`r150` given the index sizes (540–900 bytes per shot on `d7` is `24 + 48·(r−1) + 24` detectors). |
+
+### Pre-registered rules as they now stand (for `AUDIT 2`)
+
+- **`H1`, Order 3, each patch:** at most 1 Bonferroni hit over the 8 runs. Clean runs: average mean `G2` ≤ 1.25 and each ≤ 1.40. Burst-active runs (`frac_gt_2x_med ≥ 0.005`): each mean ≤ 2.00, and pooled `q999` ≤ 12.8 when at least 1,000 control tests are pooled.
+- **`H1`, Order 4:** the inflation bound above.
+- **`H2`–`H4`:** unchanged from Pass 2.
+- **Verdict:** `overall_go = H1 ∧ H2 ∧ H3 ∧ H4`, no post-hoc edits.
+
+### Steers
+
+**[T12-S14] [WORDING] — How the `VAL_DEV` run and its result are to be reported. Binding on the `AUDIT 2` handoff; nothing here changes a locked file.**
+- **Clean tree.** `git_track12_dirty` is recorded, not enforced; the committed dry-run shows `true`. Run `val_dev` from a clean checkout whose Track 12 tree equals `f03307e`, and quote the recorded commit and flag.
+- **Abort on a non-finite value.** `allow_nan=False` turns any `NaN` in a summary into an exception. That is the right behaviour: a `NaN` correlation would otherwise pass `H2`, since `NaN < 0.90` is false. If the run aborts this way, the hypothesis that owns the field is reported as not confirmed. The code is not patched and re-run.
+- **Burst-active `H1` is tail control.** A pass with burst runs present shows at most one Bonferroni hit and a bounded mean (up to 2.00). Do not call it calibration. With fewer than five burst runs in a patch the `q999` clause is not evaluated; say so if that happens.
+- **Order 4.** The `H1` clause bounds inflation per window. Report the control mean `G2` and `mean_w4_hat` per run beside every Order-4 hit count, and keep hits with `G2 < 20` out of any headline.
+- **What the E2E test covers.** It exercises the runner's `val_dev` branch with the fetch and loader replaced by `DEV` stand-ins, plus the real loader on a 4-shot synthetic directory. The real fetch and the real loader on full-size files first run on the unseal. A fetch failure happens before any analysis; report any re-run under the crash policy with its checkpoints.
+- **Carry forward.** Print `naive_k3_pearson_r` beside the WEFT correlations (`T12-S9`). The Wagner et al. prior-art sentence remains unverified inference.
+
+### Go/No-Go
+
+**`AUDIT 1 GO`.** One execution of the command in pre-registration §5:
+
+`run_val_dev_audit2.py --split val_dev --confirm-audit1-go`
+
+at the 11 digests of `LOCK_SHA256.txt` (lock file SHA `6852431ff47ccba431c3500e94e1d8f250dd4345d9b31d802201a746de67ebba`). Nothing in the lock may change after this entry. A second execution is permitted only under the crash policy of the pre-registration. `VAULT_FINAL`, `72Q`, `6804040` and `obs_flips_*` stay sealed.
+
+### Scope
+
+**Read in full:** `HANDOFF_12_WEFT_QEC_AUDIT_1_PASS3.md`; `splits/VAL_DEV_PREREG.md`; `splits/LOCK_SHA256.txt`; `scripts/run_val_dev_audit2.py`; `scripts/test_val_dev_branch_e2e.py`; the diffs against `54d2522` of `willow_io.py` and `v05_willow_dev_unified.py`; `results/v05_val_dev_branch_e2e_test.json`.
+
+**Read in part:** `results/dev_dryrun_audit2_results.json` (provenance, parity and verdict blocks; `results` by comparison with the unified JSON); the sidecar (structure, and the `strat_1s_w0` vectors used in E22–E23); `frozen_dev_manifest_v05.json` (diff only); `willow_io.load_willow_val_dev_run` (guard and flag lines); `AUDIT_STATE.md` (Track 12 row).
+
+**Not read:** `LAB_NOTEBOOK.md` Entry 008 and `STATUS.md` (the handoff was audited instead); internal review `a22572f0`; files unchanged since Pass 2; every sealed file.
+
+**Run:** `--split dev` with outputs outside the repo (E21); in-memory calls of `evaluate_preregistered_hypotheses` (E22, E23). **Not run:** `test_val_dev_branch_e2e.py`; `v05_willow_dev_unified.py` `main()`; `v05_canonical_gates.py`; the `val_dev` branch.
+
+**Literature:** none verified. **Scope drift:** none.
+
+*No `[WAIVED — O.J.R.]` tag was applied by the auditor.*
